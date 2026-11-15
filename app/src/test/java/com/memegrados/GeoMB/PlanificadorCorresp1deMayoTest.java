@@ -51,11 +51,10 @@ public class PlanificadorCorresp1deMayoTest {
     }
 
     @Test
-    public void excluidoCorresp_1deMayo_yaNoEsSelfPairExcluido() {
-        // El self-pair {"mxb 1 de mayo","mxb 1 de mayo"} se quitó de EXCL_CORRESP al renombrar L1: ya
-        // no comparten nombre normalizado con la de L2, así que ninguna lógica de nombre+cercanía
-        // los puede confundir, y la exclusión explícita quedó de sobra.
-        assertFalse(Planificador.excluidoCorresp(nn("1ro de Mayo"), nn("1° de Mayo")));
+    public void excluidoCorresp_1deMayoL2_bloqueadoConL1() {
+        // Pedido del usuario: "1° de Mayo" (L2) nunca forma correspondencia con L1 ("1ro de Mayo",
+        // ~828 m), bloqueado explícito en EXCL_CORRESP. Un self-pair no aplica (misma estación).
+        assertTrue(Planificador.excluidoCorresp(nn("1ro de Mayo"), nn("1° de Mayo")));
         assertFalse(Planificador.excluidoCorresp(nn("1° de Mayo"), nn("1° de Mayo")));
     }
 

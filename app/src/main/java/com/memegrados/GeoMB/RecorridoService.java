@@ -2495,6 +2495,7 @@ public class RecorridoService extends Service {
                             ? (Planificador.norm(Planificador.sinMxb(e.nombre)).equals(pn) || nucleoCoincide(p.nombre, e.nombre))
                             : nucleoCoincide(p.nombre, e.nombre);
                     if (!nombreOk) continue;
+                    if (Planificador.excluidoCorresp(Planificador.norm(p.nombre), Planificador.norm(e.nombre))) continue;   // ver Planificador.EXCL_CORRESP
                     double d = haversine(p.pos.latitude, p.pos.longitude,
                             e.posicion.latitude, e.posicion.longitude);
                     if (d <= CORRESP_VOZ_M) { s.add(Planificador.claveTerminal(l.numero)); break; }

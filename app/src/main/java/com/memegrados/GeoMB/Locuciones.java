@@ -138,6 +138,7 @@ public final class Locuciones {
                         ? (Planificador.norm(Planificador.sinMxb(e.nombre)).equals(pn) || nucleoCoincide(nombre, e.nombre))
                         : nucleoCoincide(nombre, e.nombre);
                 if (!nombreOk) continue;
+                if (Planificador.excluidoCorresp(Planificador.norm(nombre), Planificador.norm(e.nombre))) continue;   // ver Planificador.EXCL_CORRESP
                 if (Linea.distancia(pos, e.posicion) <= CORRESP_VOZ_M) { s.add(Planificador.claveTerminal(l.numero)); break; }
             }
         }

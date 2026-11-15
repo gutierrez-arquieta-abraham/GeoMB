@@ -255,6 +255,12 @@ public final class Planificador {
      *  son transbordo real. */
     private static final String[][] EXCL_CORRESP = {
             {"mxb casa de morelos", "mxb puente de fierro"},
+            // "1° de Mayo" de Mexibús L2 (102) NUNCA conecta con L1/L1 Exprés (pedido del usuario): su
+            // vecina de L1 "1ro de Mayo" queda a ~828 m y Hospital a ~990 m. Bloqueado explícito para que
+            // ni un ajuste de coordenadas/nombres ni el aviso de voz lo liguen (el cruce real L1↔L2 es
+            // 1ro de Mayo/Hospital ↔ Las Américas, ver CORRESP_MANUAL).
+            {"mxb 1 de mayo", "mxb 1ro de mayo"},
+            {"mxb 1 de mayo", "mxb hospital"},
             // NOTA: antes había aquí un self-pair {"mxb 1 de mayo","mxb 1 de mayo"} -- "1° de Mayo"
             // de Mexibús L1/L1 Exprés (101/121) y "1° de Mayo" de L2 (102) compartían nombre exacto a
             // ~828 m (justo arriba de RADIO_CORRESP=800, pero expuesto a un futuro ajuste de
@@ -389,9 +395,16 @@ public final class Planificador {
 
     /** ¿El par de nombres está excluido explícitamente de correspondencia (en cualquier orden)? */
     static boolean excluidoCorresp(String na, String nb) {
-        for (String[] p : EXCL_CORRESP)
-            if ((na.equals(p[0]) && nb.equals(p[1])) || (na.equals(p[1]) && nb.equals(p[0]))) return true;
+        // Con o sin el prefijo "mxb " (las paradas del recorrido a veces lo traen y a veces no).
+        String a = sinPrefMxb(na), b = sinPrefMxb(nb);
+        for (String[] p : EXCL_CORRESP) {
+            String p0 = sinPrefMxb(p[0]), p1 = sinPrefMxb(p[1]);
+            if ((a.equals(p0) && b.equals(p1)) || (a.equals(p1) && b.equals(p0))) return true;
+        }
         return false;
+    }
+    private static String sinPrefMxb(String n) {
+        return n == null ? "" : n.startsWith("mxb ") ? n.substring(4) : n;
     }
 
     /** ¿El par (línea, nombre) forma una correspondencia manual declarada (en cualquier orden)? */
