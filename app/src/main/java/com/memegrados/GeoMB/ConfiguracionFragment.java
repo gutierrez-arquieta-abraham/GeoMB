@@ -3,6 +3,7 @@ package com.memegrados.GeoMB;
 import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -77,6 +78,16 @@ public class ConfiguracionFragment extends Fragment {
     private final ActivityResultLauncher<String> elegirImagenReporteApp =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) fijarImagenReporteApp(uri);
+            });
+
+    // Exportar / importar los audios de voz como .zip (ver VozZip), con el selector de archivos del sistema.
+    private final ActivityResultLauncher<String> exportarAudiosZip =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+                if (uri != null) exportarAudios(uri);
+            });
+    private final ActivityResultLauncher<String[]> importarAudiosZip =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) importarAudios(uri);
             });
 
     @Nullable
@@ -817,6 +828,8 @@ public class ConfiguracionFragment extends Fragment {
         }
         // Opciones extra al inicio (descargar todas) y al final (borrar).
         cod.add(0, -2); nom.add(0, getString(R.string.audios_todas));
+        cod.add(-3);    nom.add(getString(R.string.audios_exportar));
+        cod.add(-4);    nom.add(getString(R.string.audios_importar));
         cod.add(-1);    nom.add(getString(R.string.audios_borrar));
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle(R.string.audios_titulo)
@@ -828,10 +841,59 @@ public class ConfiguracionFragment extends Fragment {
                                 getString(R.string.audios_borrados, n), android.widget.Toast.LENGTH_SHORT).show();
                     } else if (c == -2) {
                         preguntarVozYDescargar(todas, getString(R.string.audios_todas));
+                    } else if (c == -3) {
+                        try { exportarAudiosZip.launch("GeoMB_audios_voz.zip"); }
+                        catch (android.content.ActivityNotFoundException e) { avisoSinSelector(); }
+                    } else if (c == -4) {
+                        try { importarAudiosZip.launch(new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"}); }
+                        catch (android.content.ActivityNotFoundException e) { avisoSinSelector(); }
                     } else {
                         preguntarVozYDescargar(java.util.Collections.singletonList(c), nom.get(w));
                     }
                 }).show();
+    }
+
+    private void avisoSinSelector() {
+        android.widget.Toast.makeText(requireContext(), R.string.audios_zip_error, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    /** Escribe la caché de voz completa (voz/<voz>/...) en el .zip elegido, en segundo plano. */
+    private void exportarAudios(Uri uri) {
+        final Context app = requireContext().getApplicationContext();
+        android.widget.Toast.makeText(app, R.string.audios_zip_trabajando, android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String msg;
+            try (java.io.OutputStream out = app.getContentResolver().openOutputStream(uri, "w")) {
+                if (out == null) throw new java.io.IOException("sin flujo");
+                msg = app.getString(R.string.audios_exportados, VozZip.exportar(app, out));
+            } catch (Throwable t) {
+                android.util.Log.w("GeoMB", "exportar audios", t);
+                msg = app.getString(R.string.audios_zip_error);
+            }
+            final String m = msg;
+            handler.post(() -> android.widget.Toast.makeText(app, m, android.widget.Toast.LENGTH_LONG).show());
+        }, "exportar-voz").start();
+    }
+
+    /** Copia a la caché los .mp3 del .zip elegido que respeten la jerarquía voz/<voz>/...; desde
+     *  ahí RecorridoService los usa sin pedirlos al servidor. */
+    private void importarAudios(Uri uri) {
+        final Context app = requireContext().getApplicationContext();
+        android.widget.Toast.makeText(app, R.string.audios_zip_trabajando, android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String msg;
+            try (java.io.InputStream in = app.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException("sin flujo");
+                VozZip.Resultado r = VozZip.importar(app, in);
+                msg = r.importados == 0 ? app.getString(R.string.audios_importados_ninguno)
+                        : app.getString(R.string.audios_importados, r.importados, r.omitidos);
+            } catch (Throwable t) {
+                android.util.Log.w("GeoMB", "importar audios", t);
+                msg = app.getString(R.string.audios_zip_error);
+            }
+            final String m = msg;
+            handler.post(() -> android.widget.Toast.makeText(app, m, android.widget.Toast.LENGTH_LONG).show());
+        }, "importar-voz").start();
     }
 
     /** Si ALGUNA de estas líneas tiene Ximena activa en su sistema (ver Modos.vozXimenaPermitida()),

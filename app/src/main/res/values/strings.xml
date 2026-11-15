@@ -377,6 +377,13 @@
     <string name="audios_listo">Audios listos (%1$d)</string>
     <string name="audios_todas">⬇ Descargar TODAS las líneas</string>
     <string name="audios_borrar">🗑 Borrar audios descargados</string>
+    <string name="audios_exportar">📤 Exportar audios (.zip)</string>
+    <string name="audios_importar">📥 Importar audios (.zip)</string>
+    <string name="audios_zip_trabajando">Procesando audios…</string>
+    <string name="audios_exportados">Audios exportados (%1$d)</string>
+    <string name="audios_importados">Audios importados: %1$d (ignorados: %2$d)</string>
+    <string name="audios_importados_ninguno">El .zip no trae audios con la estructura voz/&lt;voz&gt;/…</string>
+    <string name="audios_zip_error">No se pudo procesar el archivo .zip</string>
     <string name="audios_borrados">Audios borrados (%1$d)</string>
     <string name="audios_cancelar">Cancelar descarga</string>
     <string name="audios_en_curso">Ya hay una descarga de audios en curso</string>
