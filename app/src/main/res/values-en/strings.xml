@@ -238,7 +238,6 @@
     <string name="voz_proxima">Next station: %1$s</string>
     <string name="voz_afectacion">Attention: there are service disruptions. Check your route.</string>
     <string name="voz_llegando_est">Arriving at station: %1$s</string>
-    <string name="voz_llegando_terminal">Arriving at terminal: %1$s</string>
     <string name="voz_linea_n">Line %1$d</string>
     <string name="voz_linea_l4">Line 4 %1$s</string>
     <string name="voz_linea_mxb">Meksibús Line %1$d</string>
@@ -246,7 +245,6 @@
     <string name="voz_palabra_correspondencia">transfer</string>
     <string name="voz_palabra_conexion">connection</string>
     <string name="voz_palabra_transbordo">transfer</string>
-    <string name="voz_prep_corresp">Attention, you are approaching the station where you will make your %1$s. Please get ready. Station %2$s. %1$s with %3$s.</string>
     <string name="voz_baja_realiza">Get off and make your %1$s</string>
     <string name="voz_servicio_equivocado">Attention: it looks like you are on a %1$s bus. Adjusting your trip.</string>
     <string name="voz_ultima_est">Last station of your route. Get off the unit to continue on your way, and have a great trip</string>
@@ -266,8 +264,6 @@
     <string name="voz_sis_lineas">%1$s Lines %2$s</string>
     <string name="voz_ruta_norte">North Route</string>
     <string name="voz_ruta_sur">South Route</string>
-    <string name="voz_terminal">Last stop of the route. No one may remain on board the vehicle</string>
-    <string name="voz_terminal_cabina">Last stop of the route. No one may remain on board the cabin</string>
     <string name="voz_tip_espacios">Respect the vehicle\'s exclusive spaces</string>
     <string name="voz_tip_objetos">Keep your valuables in a safe place</string>
     <string name="voz_tip_correr">Do not run in the station to board the vehicle</string>

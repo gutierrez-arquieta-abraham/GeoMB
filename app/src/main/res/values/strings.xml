@@ -247,7 +247,6 @@
     <string name="voz_proxima_ximena_prefijo">Próxima estación…</string>
     <string name="voz_afectacion">Atención: hay afectaciones en el servicio. Verifica tu ruta.</string>
     <string name="voz_llegando_est">Llegando a estación: %1$s</string>
-    <string name="voz_llegando_terminal">Llegando a terminal: %1$s</string>
     <!-- Mismo texto que voz_llegando_est/voz_llegando_est_ximena pero SIN el %s final: para el caso
          SIMPLE (sin terminal ni correspondencia/bajada) de vozLlegada(), igual que voz_proxima_prefijo. -->
     <string name="voz_llegando_est_prefijo">Llegando a estación:</string>
@@ -260,7 +259,6 @@
     <string name="voz_palabra_correspondencia">correspondencia</string>
     <string name="voz_palabra_conexion">conexión</string>
     <string name="voz_palabra_transbordo">transbordo</string>
-    <string name="voz_prep_corresp">Atención, estás llegando a la estación donde realizarás tu %1$s. Favor de irte preparando. Estación %2$s. %1$s con %3$s.</string>
     <!-- Al llegar a la estación donde bajas a transbordar (%1$s = transbordo/correspondencia/conexión). -->
     <string name="voz_baja_realiza">Baja y realiza tu %1$s</string>
     <!-- Mensaje de despedida al llegar a la ÚLTIMA estación del recorrido: se agrega al final
@@ -313,8 +311,6 @@
     <string name="voz_sis_lineas">%1$s Líneas %2$s</string>
     <string name="voz_ruta_norte">Ruta Norte</string>
     <string name="voz_ruta_sur">Ruta Sur</string>
-    <string name="voz_terminal">Última estación del recorrido. Ninguna persona deberá permanecer a bordo de la unidad</string>
-    <string name="voz_terminal_cabina">Última estación del recorrido. Ninguna persona deberá permanecer a bordo de la cabina</string>
     <string name="voz_tip_espacios">Respeta los espacios exclusivos de la unidad</string>
     <string name="voz_tip_objetos">Mantén tus objetos de valor en un lugar seguro</string>
     <string name="voz_tip_correr">Evita correr en la estación para abordar la unidad</string>

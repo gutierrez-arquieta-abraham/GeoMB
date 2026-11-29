@@ -35,9 +35,8 @@ import java.util.concurrent.Executors;
 //   voz/<voz>/<sistema>/<línea>/<estación>/    lo de cada estación
 // Una frase repetida en varias líneas se descarga UNA vez y se copia.
 //
-// Fase 1 = por cada estación: "Llegando a estación: X" y "Próxima
-// estación: X" (los textos EXACTOS del recorrido). Las variantes de
-// correspondencia/conexión son Fase 2 (ver Locuciones).
+// Frases: conectores/tips/"N estaciones" (generales), nombre de cada
+// estación, y avisos completos de terminal/correspondencia (Locuciones).
 //
 // Se baja en PAQUETES .zip (POST /api/tts/paquete del EC2, hasta 300 frases
 // por petición) desde la caché permanente del servidor: cada frase se
@@ -63,9 +62,6 @@ public final class DescargaVoz {
      *  cautivo, router sin servicio) intentaba las CENTENAS de audios uno por uno, cada uno tardando
      *  hasta ~23 s en fallar (los timeouts de descargarUno), sintiéndose "trabada" por mucho tiempo. */
     private static final int FALLOS_SEGUIDOS_ABORTAR = 6;
-    /** Mismos consejos de seguridad que RecorridoService.tipAleatorio() (sin el "rosa", que solo
-     *  aplica a Mexibús -- ver textosLinea()), para predescargar TODAS las variantes posibles. */
-    private static final int[] TIPS_BASE = {R.string.voz_tip_espacios, R.string.voz_tip_objetos, R.string.voz_tip_correr};
 
     /** Conectores FIJOS (sin ningún %s) que usan los avisos ya migrados a Fragmento (ver
      *  RecorridoService.avisoAbordajeFragmentos()/vozProxima()/vozLlegada()) -- reproducirlos aquí
@@ -88,8 +84,8 @@ public final class DescargaVoz {
 
     public static void cancelar() { cancelar = true; }
 
-    /** Todos los textos (exactos) de una línea, cada uno con su estación: base por estación (Fase 1)
-     *  + variantes de correspondencia/terminal (Fase 2), replicadas vía {@link Locuciones}. */
+    /** Avisos COMPLETOS de terminal o correspondencia de cada estación de la línea (los mismos textos
+     *  que arma el recorrido en vivo, vía Locuciones). Los avisos simples van en pedazos aparte. */
     static List<Fragmento> textosLinea(Context ctx, int linea) {
         // Set por (estación+texto): en la práctica los nombres de estación ya son únicos dentro de
         // una línea, así que esto rara vez deduplica algo real -- pero es la clave CORRECTA ahora que
@@ -115,20 +111,10 @@ public final class DescargaVoz {
             String nom = Locuciones.nom(e.nombre);
             if (nom == null || nom.isEmpty()) continue;
             com.google.android.gms.maps.model.LatLng pos = e.posicion;
-            // Fase 1: avisos base. "Llegando a estación: X" real casi nunca suena a secas -- ver
-            // RecorridoService.vozLlegada(): si es la última parada del VIAJE (que puede ser
-            // cualquier estación, no solo una terminal de línea) se le añade "última estación de tu
-            // recorrido", y si no, tipAleatorio() le añade un consejo de seguridad al azar la mitad
-            // de las veces. Sin predescargar esas combinaciones, casi CUALQUIER llegada sin
-            // correspondencia terminaba en TTS por defecto, no solo las que sí son
-            // correspondencia/conexión/transbordo (esas se aceptan con TTS por lo combinatorio).
-            String llegandoBase = ctx.getString(R.string.voz_llegando_est, nom);
-            agregar(t, vistos, linea, nom, llegandoBase);
-            agregar(t, vistos, linea, nom, llegandoBase + ". " + ult);
-            for (int tipRes : TIPS_BASE) agregar(t, vistos, linea, nom, llegandoBase + ". " + ctx.getString(tipRes));
-            if (linea >= 100 && linea < 200) agregar(t, vistos, linea, nom, llegandoBase + ". " + ctx.getString(R.string.voz_tip_rosa));
-            agregar(t, vistos, linea, nom, ctx.getString(R.string.voz_proxima, nom));
-            // Fase 2: terminal o correspondencia
+            // El caso SIMPLE ("Próxima estación:" / "Llegando a estación:" + nombre + tip o "última
+            // estación") ya va en pedazos: conectores en fragmentosComunes() y el nombre en
+            // fragmentosEstacionLinea(). Aquí solo los avisos completos de terminal o correspondencia,
+            // armados con las MISMAS funciones (Locuciones) y variantes de voz que el recorrido en vivo.
             if (Locuciones.esTerminal(linea, e.nombre)) {
                 String tl = Locuciones.vozTerminal(ctx, linea, e.nombre, pos, true);   // llegada
                 String tp = Locuciones.vozTerminal(ctx, linea, e.nombre, pos, false);  // próxima
@@ -146,11 +132,11 @@ public final class DescargaVoz {
                 java.util.TreeSet<Integer> bases = Locuciones.basesCorresp(ctx, linea, e.nombre, pos);
                 String tf = Locuciones.transferenciaTexto(ctx, linea, bases);
                 if (!tf.isEmpty()) {
-                    String px = ctx.getString(R.string.voz_prox_base, nom) + tf;
+                    String px = ctx.getString(Locuciones.vozTxt(ctx, R.string.voz_prox_base, R.string.voz_prox_base_ximena, linea), nom) + tf;
                     agregar(t, vistos, linea, nom, px);
                     for (int b : bases)   // una variante por cada palabra real de la estación
                         agregar(t, vistos, linea, nom, px + ". " + prepPor.get(Locuciones.palabraTransferencia(linea, b)));
-                    String lg = ctx.getString(R.string.voz_lleg_base, nom) + tf;
+                    String lg = ctx.getString(Locuciones.vozTxt(ctx, R.string.voz_lleg_base, R.string.voz_lleg_base_ximena, linea), nom) + tf;
                     agregar(t, vistos, linea, nom, lg);
                     agregar(t, vistos, linea, nom, lg + ". " + ult);
                     for (int pal : palabras)

@@ -15,10 +15,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Réplica EXACTA (aislada) de la generación de textos de correspondencia/terminal de
- * {@link RecorridoService}, para pre-descargar sus audios (Fase 2) con los mismos strings.
- * Debe mantenerse en sincronía con RecorridoService; si algún string divergiera, solo se
- * pierde el acierto de caché (se baja online), nunca truena.
+ * Lógica ÚNICA de los textos de voz de estación: nombre hablado, correspondencias, terminal y
+ * etiquetas de línea. La usan {@link RecorridoService} (en vivo) y {@link DescargaVoz}
+ * (predescarga), así el texto -- y por tanto el hash de su audio -- siempre coincide.
  */
 // ============================================================
 // CLASE    : Locuciones
@@ -27,17 +26,12 @@ import java.util.TreeSet;
 //
 // DESCRIPCIÓN:
 //
-// Réplica EXACTA (aislada) de cómo RecorridoService genera los textos de
-// correspondencia/terminal, para pre-descargar sus audios (Fase 2) con los
-// MISMOS strings.
-//
-// IMPORTANTE: debe mantenerse EN SINCRONÍA con RecorridoService. Si algún
-// texto divergiera, solo se pierde el acierto de caché (se baja online),
-// nunca truena. Clase de UTILIDAD (final + static).
+// Lógica ÚNICA de los textos de voz de estación (nombre hablado,
+// correspondencias, terminal, etiquetas de línea). La comparten
+// RecorridoService (en vivo) y DescargaVoz (predescarga): un cambio aquí
+// aplica a ambos. Clase de UTILIDAD (final + static).
 // ============================================================
 public final class Locuciones {
-
-    private static final double CORRESP_VOZ_M = 600.0;
 
     private Locuciones() {}
 
@@ -93,9 +87,14 @@ public final class Locuciones {
         return R.string.voz_palabra_conexion;
     }
 
+    /** Radio para considerar correspondencia en la voz. */
+    static final double CORRESP_VOZ_M = 600.0;
+
     private static final Set<String> STOP_NUCLEO = new HashSet<>(Arrays.asList(
             "mxb", "mxc", "mb", "conexion", "mexibus", "meksibus", "mexicable", "meksicable",
             "metrobus", "linea", "y", "e"));
+
+    /** Núcleo del nombre: sin prefijos de sistema, "conexión", ni tokens de línea (l1, l4, l1a). */
     private static String nucleo(String nombre) {
         StringBuilder sb = new StringBuilder();
         for (String w : Planificador.norm(nombre).split(" ")) {
@@ -105,45 +104,70 @@ public final class Locuciones {
         }
         return sb.toString();
     }
-    private static boolean nucleoCoincide(String a, String b) {
+
+    /** ¿Coinciden los núcleos de dos nombres (igual o uno contiene al otro)? */
+    static boolean nucleoCoincide(String a, String b) {
         String na = nucleo(a), nb = nucleo(b);
         if (na.isEmpty() || nb.isEmpty()) return false;
         return na.equals(nb) || na.contains(nb) || nb.contains(na);
     }
 
-    /** Líneas con las que la estación tiene correspondencia (mismo criterio que el recorrido). */
+    /** Distancia Haversine en metros. */
+    static double distanciaM(LatLng a, LatLng b) {
+        double dLat = Math.toRadians(b.latitude - a.latitude), dLon = Math.toRadians(b.longitude - a.longitude);
+        double h = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(a.latitude)) * Math.cos(Math.toRadians(b.latitude))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 2 * 6371000.0 * Math.asin(Math.min(1.0, Math.sqrt(h)));
+    }
+
+    /** Elige el string normal o su variante "_ximena" según la voz activa del sistema de la línea
+     *  (Modos.vozActual): Mia/TTS nunca ven la variante Ximena. */
+    static int vozTxt(Context ctx, int normal, int ximena, int linea) {
+        return "Ximena".equals(Modos.vozActual(ctx, linea)) ? ximena : normal;
+    }
+
+    /**
+     * Líneas con las que ESTA estación tiene correspondencia (Metrobús + Mexibús + Mexicable). La usan
+     * el recorrido en vivo y la predescarga: una sola copia, así el texto (y su audio) siempre coincide.
+     * <ul>
+     *   <li>claveTerminal() (no baseLinea()): baseLinea() colapsa ordinario↔ramal y se saltaba los
+     *       ramales que comparten estación con su ordinario (Ojo de Agua, Las Américas, Acuitlapilco).</li>
+     *   <li>Mismo sistema: mismo nombre o mismo núcleo (Buenavista L1/L4 vs "Buenavista II/III" de L3).
+     *       Entre sistemas: el núcleo debe coincidir (Santa Clara↔Santa Clara), no basta la cercanía.</li>
+     *   <li>Pares bloqueados en Planificador.EXCL_CORRESP nunca cuentan (p. ej. 1° de Mayo L2 ↔ L1).</li>
+     *   <li>Más las correspondencias MANUALES (Planificador.CORRESP_MANUAL, línea exacta para no
+     *       perder los ramales), cuyos nombres no comparten ninguna palabra (1ro de Mayo↔Las Américas).</li>
+     * </ul>
+     */
     static TreeSet<Integer> lineasEnEstacion(Context ctx, int linea, String nombre, LatLng pos) {
         TreeSet<Integer> s = new TreeSet<>();
         if (pos == null) return s;
-        // claveTerminal() (NO baseLinea()) -- debe mantenerse en sincronía con
-        // RecorridoService.lineasEnEstacion(), ver su comentario: baseLinea() colapsa
-        // ordinario↔ramal además de ordinario↔exprés, así que se saltaba por error cualquier
-        // ramal que comparte estación física con su ordinario (Ojo de Agua, Las Américas,
-        // Acuitlapilco).
         int bp = Planificador.claveTerminal(linea), sisP = Sistemas.sistemaDe(linea);
-        String pn = Planificador.norm(Planificador.sinMxb(nombre));
-        List<Linea> todas = new ArrayList<>(GtfsRepository.getLineas(ctx));
-        todas.addAll(GtfsRepository.getMexibus(ctx));
-        for (Linea l : todas) {
-            if (Planificador.claveTerminal(l.numero) == bp) continue;
-            boolean mismoSistema = Sistemas.sistemaDe(l.numero) == sisP;
-            for (Estacion e : l.estaciones) {
-                if (e.soloMapa) continue;
-                // Mismo sistema: mismo nombre, o mismo núcleo como respaldo (p. ej. Buenavista L1/L4 vs
-                // "Buenavista II"/"Buenavista III" de L3): debe mantenerse en sincronía con
-                // RecorridoService.lineasEnEstacion(), si no las frases pre-descargadas no calzan con
-                // las que se generan en vivo y siempre se cae al respaldo en línea/TTS.
-                boolean nombreOk = mismoSistema
-                        ? (Planificador.norm(Planificador.sinMxb(e.nombre)).equals(pn) || nucleoCoincide(nombre, e.nombre))
-                        : nucleoCoincide(nombre, e.nombre);
-                if (!nombreOk) continue;
-                if (Planificador.excluidoCorresp(Planificador.norm(nombre), Planificador.norm(e.nombre))) continue;   // ver Planificador.EXCL_CORRESP
-                if (Linea.distancia(pos, e.posicion) <= CORRESP_VOZ_M) { s.add(Planificador.claveTerminal(l.numero)); break; }
+        try {
+            String pn = Planificador.norm(Planificador.sinMxb(nombre));
+            List<Linea> todas = new ArrayList<>(GtfsRepository.getLineas(ctx));
+            todas.addAll(GtfsRepository.getMexibus(ctx));
+            for (Linea l : todas) {
+                if (Planificador.claveTerminal(l.numero) == bp) continue;   // mismo servicio: no es transbordo
+                boolean mismoSistema = Sistemas.sistemaDe(l.numero) == sisP;
+                for (Estacion e : l.estaciones) {
+                    if (e.soloMapa) continue;
+                    boolean nombreOk = mismoSistema
+                            ? (Planificador.norm(Planificador.sinMxb(e.nombre)).equals(pn) || nucleoCoincide(nombre, e.nombre))
+                            : nucleoCoincide(nombre, e.nombre);
+                    if (!nombreOk) continue;
+                    if (Planificador.excluidoCorresp(Planificador.norm(nombre), Planificador.norm(e.nombre))) continue;
+                    if (distanciaM(pos, e.posicion) <= CORRESP_VOZ_M) { s.add(Planificador.claveTerminal(l.numero)); break; }
+                }
             }
-        }
+        } catch (RuntimeException ignore) {}
+        s.addAll(Planificador.corrManualLineas(linea, Planificador.norm(nombre)));
         return s;
     }
 
+    /** Correspondencias declaradas en el propio nombre de la estación (p. ej. Pantitlán / Calle 6 de
+     *  Mexibús L3 → "(conexión Metrobús L4)"). */
     private static void correspManuales(String nombre, int linea, TreeSet<Integer> bases) {
         String nn = Planificador.norm(nombre);
         java.util.regex.Matcher m = java.util.regex.Pattern
@@ -155,16 +179,11 @@ public final class Locuciones {
         bases.remove(baseLinea(linea));
     }
 
+    /** Bases de correspondencia de la parada, respetando la visibilidad de cada capa (Mexibús/Mexicable
+     *  se controlan por separado: si una está apagada, no se anuncia ESE sistema). */
     static TreeSet<Integer> basesCorresp(Context ctx, int linea, String nombre, LatLng pos) {
         TreeSet<Integer> bases = lineasEnEstacion(ctx, linea, nombre, pos);
         correspManuales(nombre, linea, bases);
-        // Defecto real confirmado (descargas de audio): esta réplica se había quedado desincronizada
-        // de RecorridoService.lineasEnEstacion(), que SÍ consulta Planificador.CORRESP_MANUAL (pares
-        // con nombres que no comparten ninguna palabra, p. ej. "1ro de Mayo"↔"Las Américas", 288 m) --
-        // sin esto, el audio PRE-DESCARGADO para esas estaciones nunca mencionaba la correspondencia,
-        // aunque la ruta sí transborde ahí. Mismo criterio que RecorridoService: línea EXACTA (no
-        // baseLinea), para preservar ramales (112 = "2A") distintos de su ordinario (102 = "2").
-        bases.addAll(Planificador.corrManualLineas(linea, Planificador.norm(nombre)));
         boolean mxb = Modos.mostrarMexibus(ctx);
         boolean mxc = Modos.mostrarMexicable(ctx);
         java.util.Iterator<Integer> it = bases.iterator();
@@ -175,6 +194,8 @@ public final class Locuciones {
         return bases;
     }
 
+    /** Lista de líneas agrupadas por sistema: "Líneas 1 y 3" (mismo sistema) o "Metrobús Líneas 1 y 3"
+     *  / "Meksibús Línea 4 y Meksicable Línea 2" (otro sistema, con su nombre). */
     private static String listaLineas(Context ctx, int lineaActual, TreeSet<Integer> bases) {
         int sisAct = Sistemas.sistemaDe(lineaActual);
         LinkedHashMap<Integer, List<String>> porSis = new LinkedHashMap<>();
@@ -194,9 +215,13 @@ public final class Locuciones {
         return unir(partes);
     }
 
+    /**
+     * Texto de transferencia de una estación: agrupa las líneas por PALABRA (transbordo Metrobús↔Metrobús,
+     * correspondencia Mexibús/Mexicable entre sí, conexión entre Metrobús y Edomex) y, dentro de cada
+     * palabra, por sistema. Ej. desde Mexibús: ", conexión con Metrobús Líneas 1 y 3". Quita "yo mismo"
+     * con claveTerminal() (no baseLinea(): viajando en un ramal borraba la mención de su ordinario).
+     */
     static String transferenciaTexto(Context ctx, int lineaActual, TreeSet<Integer> bases) {
-        // claveTerminal() (NO baseLinea()) -- ver el mismo comentario en RecorridoService: viajando
-        // en un RAMAL esto borraba por error la mención real de su ordinario (misma baseLinea).
         bases.remove(Planificador.claveTerminal(lineaActual));
         if (bases.isEmpty()) return "";
         int[] orden = {R.string.voz_palabra_transbordo, R.string.voz_palabra_correspondencia, R.string.voz_palabra_conexion};
@@ -210,16 +235,18 @@ public final class Locuciones {
             if (g.isEmpty()) continue;
             String lista = listaLineas(ctx, lineaActual, g);
             String palabra = ctx.getString(r);
-            if (primero) { v.append(ctx.getString(R.string.voz_tf_primera, palabra, lista)); primero = false; }
-            else { v.append(ctx.getString(R.string.voz_tf_sig, cap(palabra), lista)); }
+            if (primero) {
+                v.append(ctx.getString(vozTxt(ctx, R.string.voz_tf_primera, R.string.voz_tf_primera_ximena, lineaActual), palabra, lista));
+                primero = false;
+            } else {
+                v.append(ctx.getString(vozTxt(ctx, R.string.voz_tf_sig, R.string.voz_tf_sig_ximena, lineaActual), cap(palabra), lista));
+            }
         }
         return v.toString();
     }
 
     /** Etiqueta de línea para nombrar la conexión ("Meksibús Línea 2", "L4 Ruta Sur", "Meksicable Línea
-     *  1", "Línea 1", …). Réplica EXACTA de RecorridoService.etiquetaLinea(): debe mantenerse en
-     *  sincronía (si no, el audio de "camina hasta la conexión con …" nunca calza con el pre-descargado
-     *  y se cae siempre al TTS en vivo). */
+     *  1", "Línea 1A", …); L4 añade su ruta (Norte/Sur) según la estación. */
     static String etiquetaLinea(Context ctx, int n, String estacion) {
         if (n >= 200) return ctx.getString(R.string.voz_linea_mxc, n - 200);
         if (n >= 111 && n <= 113) return ctx.getString(R.string.voz_linea_mxb, n - 110) + "A";
@@ -232,8 +259,7 @@ public final class Locuciones {
         return ctx.getString(R.string.voz_linea_n, n);
     }
 
-    /** "{estación} {etiqueta de línea}" para "camina hasta la conexión con …". Réplica EXACTA de
-     *  RecorridoService.nombreConexion(): debe mantenerse en sincronía. */
+    /** "{estación} {etiqueta de línea}" para "camina hasta la conexión con …". */
     static String nombreConexion(Context ctx, int baseDestino, String nombre) {
         return nom(nombre) + " " + etiquetaLinea(ctx, baseDestino, nombre);
     }
@@ -254,9 +280,13 @@ public final class Locuciones {
         return Planificador.esTerminalDe(linea, nombre);
     }
 
+    /** Aviso de estación TERMINAL de línea (llegada o próxima), con su texto de transferencia. Ej.
+     *  Metrobús L1 Indios Verdes: "…estación terminal, Indios Verdes, transbordo con Línea 7. Conexión
+     *  con Meksibús Línea 4 y Meksicable Línea 2". */
     static String vozTerminal(Context ctx, int linea, String nombre, LatLng pos, boolean llegada) {
-        StringBuilder v = new StringBuilder(ctx.getString(
-                llegada ? R.string.voz_term_lleg : R.string.voz_term_prox, nom(nombre)));
+        int base = llegada ? R.string.voz_term_lleg : R.string.voz_term_prox;
+        int ximena = llegada ? R.string.voz_term_lleg_ximena : R.string.voz_term_prox_ximena;
+        StringBuilder v = new StringBuilder(ctx.getString(vozTxt(ctx, base, ximena, linea), nom(nombre)));
         return v.append(transferenciaTexto(ctx, linea, basesCorresp(ctx, linea, nombre, pos))).toString();
     }
 }

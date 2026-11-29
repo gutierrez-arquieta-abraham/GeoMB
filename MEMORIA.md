@@ -100,14 +100,12 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   ramales en la carpeta del troncal) y copia la misma estación desde otra línea/sistema. `DescargaVoz` pide cada frase una sola vez
   y la copia a las demás carpetas. Exportar/importar `.zip` (`VozZip`) con esa misma jerarquía; un zip del esquema anterior también sirve.
   Corrección de pronunciación: una sola copia, `Locuciones.nom()` (la usan recorrido y predescarga).
-- **Mapa de sincronización (fuente repetida de bugs de drift):** `Locuciones.java` es una réplica AISLADA de la lógica de voz de
-  `RecorridoService.java` (la usa `DescargaVoz` para pre-descargar audio sin tener un recorrido activo) — **no comparten código**,
-  así que un fix en uno NO se propaga al otro. Pares que deben tocarse juntos: `lineasEnEstacion()`, `basesCorresp()`,
-  `transferenciaTexto()`, `esTerminal()`, `vozTerminal()`. Ambas copias sí llaman a las mismas funciones compartidas de
-  `Planificador` (`corrManualLineas()`, `claveTerminal()`, `CORRESP_MANUAL`), así que un fix ahí (p. ej. una fila nueva de
-  correspondencia) se refleja automáticamente en las dos — el riesgo real es solo cuando el fix toca la lógica PROPIA de
-  `lineasEnEstacion()`/`transferenciaTexto()` en vez de la tabla compartida (pasó 2 veces esta sesión: `claveTerminal()` vs
-  `baseLinea()`, y `basesCorresp()` sin su llamada a `corrManualLineas()`). Al tocar cualquiera de los 5, revisar su par.
+- **Lógica de voz ÚNICA en `Locuciones`** (antes `Locuciones` era una réplica aislada de `RecorridoService` y se desincronizaba):
+  `nom()`, `lineasEnEstacion()` (Haversine ≤600 m + `EXCL_CORRESP` + `corrManualLineas()`), `basesCorresp()`, `transferenciaTexto()`,
+  `vozTerminal()`, `etiquetaLinea()`, `nombreConexion()`, `esTerminal()`, `palabraTransferencia()`, `vozTxt()` (variantes `_ximena`).
+  `RecorridoService` solo tiene envoltorios que reciben la `Parada` y delegan; `DescargaVoz` llama lo mismo, así el texto (y su hash
+  de audio) es idéntico en vivo y en la predescarga. La predescarga ya no baja los avisos simples completos ("Llegando a estación: X"):
+  en vivo van en pedazos (conector en `_generales` + nombre en la carpeta de la estación).
 
 ### Progreso y bitácora persistentes — `RecorridoService`
 - Mientras dura el viaje se guarda en disco (prefs `recorrido_estado`): `ruta` (secuencia), `base` (Ruta completa vía
