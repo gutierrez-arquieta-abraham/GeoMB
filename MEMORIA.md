@@ -75,7 +75,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   al trazo (snap) + brújula propia (`ic_compass`).
 - Voz **Mia** (AWS Polly) guardada en almacenamiento externo propio de la app `Android/data/<paquete>/files/voz/` (NO caché: el
   sistema podía borrarla bajo presión de espacio; accesible con un explorador de archivos, sin permisos especiales; cae a
-  `getFilesDir()/voz/` si no hay externo disponible) (`Integer.toHexString(("Mia|"+texto).hashCode())+".mp3"`), endpoint
+  `getFilesDir()/voz/` si no hay externo disponible; carpetas: ver "Caché de voz" abajo), endpoint
   `/api/tts?voz=Mia&texto=`, timeout ~4 s → respaldo TTS Android (connect 3 s/read 8 s). **Tururu 70%**; jingle `tururu_mxb`(≥100)
   /`tururu_mb`, elegido por la **línea que VAS VIAJANDO** (`seq.get(best).linea`), no la de la próxima parada.
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
@@ -93,6 +93,13 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   núcleo + <350 m, `coUbicada`) para no repetir "próxima Indios Verdes" ni pisar el aviso de conexión.
 - **Puente de Fierro:** la llegada considera además el **acceso peatonal** (19.602869, −99.033683), usando el mínimo entre andén y acceso.
 - L4 nombra su **ruta** en la voz (Norte/Sur/L4 en tramo compartido). Descarga de audios offline (`DescargaVoz`/`Locuciones`): base + correspondencia/terminal; por línea/todas/borrar.
+- **Caché de voz (esquema 2, `Fragmento.rutaRelativa` + `CacheVoz`):** `voz/<voz>/_generales/<hash>.mp3` (conectores, tips,
+  "N estaciones", avisos sin estación) y `voz/<voz>/<Metrobus|Mexibus|Mexicable>/<L1|L1A|...>/<estación>/<hash>.mp3` (todo lo de la
+  estación, incluido su nombre; el exprés comparte carpeta con su troncal, el ramal tiene la suya). `hash = Integer.toHexString(texto.hashCode())`.
+  `CacheVoz.existente()` revisa antes de pedir al servidor: mueve lo del esquema anterior (`_comunes/`, `_estaciones/`, `<línea>/_general/`,
+  ramales en la carpeta del troncal) y copia la misma estación desde otra línea/sistema. `DescargaVoz` pide cada frase una sola vez
+  y la copia a las demás carpetas. Exportar/importar `.zip` (`VozZip`) con esa misma jerarquía; un zip del esquema anterior también sirve.
+  Corrección de pronunciación: una sola copia, `Locuciones.nom()` (la usan recorrido y predescarga).
 - **Mapa de sincronización (fuente repetida de bugs de drift):** `Locuciones.java` es una réplica AISLADA de la lógica de voz de
   `RecorridoService.java` (la usa `DescargaVoz` para pre-descargar audio sin tener un recorrido activo) — **no comparten código**,
   así que un fix en uno NO se propaga al otro. Pares que deben tocarse juntos: `lineasEnEstacion()`, `basesCorresp()`,
