@@ -51,16 +51,37 @@ final class Fragmento {
         return new Fragmento(COMUN, texto, 0, null);
     }
 
-    /** Subruta bajo voz/<voz>/ (sin ese prefijo): para ESTACION/COMUN es una carpeta GLOBAL que
-     *  NO depende de 'linea' (se ignora); para LEGACY es la carpeta de siempre por sistema+línea+
-     *  estación. Única fuente de verdad para la ruta -- RecorridoService (en vivo) y DescargaVoz
-     *  (predescarga masiva) deben calcular EXACTAMENTE lo mismo para el mismo Fragmento, o lo
-     *  predescargado nunca se encuentra en el teléfono. */
+    /** ¿Aviso general (no ligado a una estación)? Conectores, tips, "N estaciones" y los avisos
+     *  completos sin estación (abordaje, afectaciones): se guardan UNA vez para todas las líneas. */
+    boolean esGeneral() {
+        return tipo == COMUN || (tipo == LEGACY && (estacion == null || estacion.trim().isEmpty()));
+    }
+
+    /** Nombre del archivo: hash del texto (igual en todos los teléfonos y en el servidor). */
+    String nombreArchivo() {
+        return Integer.toHexString(texto.hashCode()) + ".mp3";
+    }
+
+    /** Subruta bajo voz/<voz>/ -- ÚNICA fuente de verdad (RecorridoService en vivo, DescargaVoz y
+     *  VozZip deben dar lo mismo, o lo descargado nunca se encuentra). Dos carpetas:
+     *  <ul>
+     *    <li>{@code _generales/<hash>.mp3}: avisos generales ({@link #esGeneral()}), compartidos.</li>
+     *    <li>{@code <sistema>/<línea>/<estación>/<hash>.mp3}: lo de cada estación, por sistema y línea
+     *        ({@code Metrobus/L1/Indios Verdes/}, {@code Mexibus/L1A/...}; el exprés comparte carpeta
+     *        con su troncal). El nombre de estación (ESTACION) va en la carpeta de su propia estación.</li>
+     *  </ul>
+     *  Si la misma estación ya está en otra línea, {@link CacheVoz#existente} la copia de ahí en vez de
+     *  descargarla otra vez. */
     String rutaRelativa(int linea) {
-        String sub = tipo == ESTACION ? "_estaciones"
-                : tipo == COMUN ? "_comunes"
-                : Sistemas.carpeta(Sistemas.sistemaDe(linea)) + "/L" + Sistemas.numeroDeLinea(linea)
-                        + "/" + Locuciones.carpetaEstacion(estacion);
-        return sub + "/" + Integer.toHexString(texto.hashCode()) + ".mp3";
+        if (esGeneral()) return CARPETA_GENERALES + "/" + nombreArchivo();
+        return carpetaLinea(linea) + "/" + Locuciones.carpetaEstacion(tipo == ESTACION ? texto : estacion)
+                + "/" + nombreArchivo();
+    }
+
+    static final String CARPETA_GENERALES = "_generales";
+
+    /** {@code <sistema>/<línea>} (p. ej. "Metrobus/L7", "Mexibus/L2A"). */
+    static String carpetaLinea(int linea) {
+        return Sistemas.carpeta(Sistemas.sistemaDe(linea)) + "/" + LineaId.desde(linea).etiqueta();
     }
 }

@@ -50,8 +50,8 @@ public final class Locuciones {
     }
 
     /** Corrige la ortografía SOLO para la voz de siglas/palabras que el TTS lee mal (acrónimos sin vocales
-     *  que pronunciar, o palabras en inglés leídas con reglas fonéticas del español). Debe mantenerse en
-     *  sincronía con RecorridoService.nom() y DescargaVoz.nomDe(). */
+     *  que pronunciar, o palabras en inglés leídas con reglas fonéticas del español). Única copia: la usan
+     *  RecorridoService (en vivo) y DescargaVoz (predescarga). */
     private static String respellVoz(String nombre) {
         if (nombre == null) return null;
         return nombre

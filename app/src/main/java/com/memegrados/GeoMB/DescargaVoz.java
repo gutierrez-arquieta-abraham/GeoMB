@@ -17,13 +17,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Pre-descarga (Fase 1) los audios base del recorrido de una LÍNEA al MISMO almacenamiento que usa
- * {@link RecorridoService} ({@code Android/data/<paquete>/files/voz/Mia/<sistema>/L<línea>/<estación>/},
- * nombre {@code hash(texto).mp3} -- NO caché, para que no se borren solos bajo presión de espacio; es
- * almacenamiento externo PROPIO de la app, visible con un explorador de archivos y sin permisos
- * especiales), para que el recorrido los reproduzca offline. Fase 1 = por cada estación: "Llegando
- * a estación: X" y "Próxima estación: X" (los strings exactos del recorrido). Las variantes de
- * correspondencia/conexión son Fase 2.
+ * Pre-descarga los audios del recorrido de una o varias LÍNEAS al MISMO almacenamiento que usa
+ * {@link RecorridoService} (ver {@link CacheVoz} y {@link Fragmento#rutaRelativa}): los generales en
+ * {@code voz/<voz>/_generales/} y los de cada estación en {@code voz/<voz>/<sistema>/<línea>/<estación>/}.
+ * Lo que ya está en el teléfono (en cualquier carpeta) no se vuelve a pedir.
  */
 // ============================================================
 // CLASE    : DescargaVoz   (interfaz Progreso)
@@ -32,11 +29,11 @@ import java.util.concurrent.Executors;
 //
 // DESCRIPCIÓN:
 //
-// Pre-descarga (Fase 1) los audios base del recorrido de UNA línea al
-// MISMO almacenamiento que usa RecorridoService (Android/data/<paquete>/
-// files/voz/Mia/<sistema>/L<línea>/<estación>/, nombre hash(texto).mp3 --
-// NO caché), para que el recorrido se oiga OFFLINE sin que el sistema
-// borre los audios ya descargados.
+// Pre-descarga los audios del recorrido al MISMO almacenamiento que usa
+// RecorridoService (Android/data/<paquete>/files/voz/, ver CacheVoz):
+//   voz/<voz>/_generales/                      conectores, tips, "N estaciones"
+//   voz/<voz>/<sistema>/<línea>/<estación>/    lo de cada estación
+// Una frase repetida en varias líneas se descarga UNA vez y se copia.
 //
 // Fase 1 = por cada estación: "Llegando a estación: X" y "Próxima
 // estación: X" (los textos EXACTOS del recorrido). Las variantes de
@@ -91,23 +88,15 @@ public final class DescargaVoz {
 
     public static void cancelar() { cancelar = true; }
 
-    /** Un texto a pre-descargar junto con la ESTACIÓN a la que pertenece (ver la carpeta
-     *  voz/<voz>/<sistema>/L<línea>/<estación>/ en archivoVoz() -- mismo esquema que
-     *  RecorridoService.archivoVoz()/carpetaEstacion()). */
-    static final class TextoEstacion {
-        final String texto, estacion;
-        TextoEstacion(String texto, String estacion) { this.texto = texto; this.estacion = estacion; }
-    }
-
     /** Todos los textos (exactos) de una línea, cada uno con su estación: base por estación (Fase 1)
      *  + variantes de correspondencia/terminal (Fase 2), replicadas vía {@link Locuciones}. */
-    public static List<TextoEstacion> textosLinea(Context ctx, int linea) {
+    static List<Fragmento> textosLinea(Context ctx, int linea) {
         // Set por (estación+texto): en la práctica los nombres de estación ya son únicos dentro de
         // una línea, así que esto rara vez deduplica algo real -- pero es la clave CORRECTA ahora que
         // la carpeta de cada texto depende de su estación (antes deduplicaba por texto a secas, sin
         // esa dependencia).
         Set<String> vistos = new LinkedHashSet<>();
-        List<TextoEstacion> t = new ArrayList<>();
+        List<Fragmento> t = new ArrayList<>();
         Linea l = GtfsRepository.porNumero(ctx, linea);
         if (l == null) return t;
         // Preparación con la palabra de cada tipo de cambio (debe coincidir con RecorridoService.prepTransferencia()).
@@ -123,7 +112,7 @@ public final class DescargaVoz {
         int[] palabras = {R.string.voz_palabra_transbordo, R.string.voz_palabra_correspondencia};
         for (Estacion e : l.estaciones) {
             if (e.soloMapa) continue;
-            String nom = nomDe(e.nombre);
+            String nom = Locuciones.nom(e.nombre);
             if (nom == null || nom.isEmpty()) continue;
             com.google.android.gms.maps.model.LatLng pos = e.posicion;
             // Fase 1: avisos base. "Llegando a estación: X" real casi nunca suena a secas -- ver
@@ -134,22 +123,22 @@ public final class DescargaVoz {
             // correspondencia terminaba en TTS por defecto, no solo las que sí son
             // correspondencia/conexión/transbordo (esas se aceptan con TTS por lo combinatorio).
             String llegandoBase = ctx.getString(R.string.voz_llegando_est, nom);
-            agregar(t, vistos, nom, llegandoBase);
-            agregar(t, vistos, nom, llegandoBase + ". " + ult);
-            for (int tipRes : TIPS_BASE) agregar(t, vistos, nom, llegandoBase + ". " + ctx.getString(tipRes));
-            if (linea >= 100 && linea < 200) agregar(t, vistos, nom, llegandoBase + ". " + ctx.getString(R.string.voz_tip_rosa));
-            agregar(t, vistos, nom, ctx.getString(R.string.voz_proxima, nom));
+            agregar(t, vistos, linea, nom, llegandoBase);
+            agregar(t, vistos, linea, nom, llegandoBase + ". " + ult);
+            for (int tipRes : TIPS_BASE) agregar(t, vistos, linea, nom, llegandoBase + ". " + ctx.getString(tipRes));
+            if (linea >= 100 && linea < 200) agregar(t, vistos, linea, nom, llegandoBase + ". " + ctx.getString(R.string.voz_tip_rosa));
+            agregar(t, vistos, linea, nom, ctx.getString(R.string.voz_proxima, nom));
             // Fase 2: terminal o correspondencia
             if (Locuciones.esTerminal(linea, e.nombre)) {
                 String tl = Locuciones.vozTerminal(ctx, linea, e.nombre, pos, true);   // llegada
                 String tp = Locuciones.vozTerminal(ctx, linea, e.nombre, pos, false);  // próxima
-                agregar(t, vistos, nom, tl); agregar(t, vistos, nom, tp); agregar(t, vistos, nom, tl + ". " + ult);
+                agregar(t, vistos, linea, nom, tl); agregar(t, vistos, linea, nom, tp); agregar(t, vistos, linea, nom, tl + ". " + ult);
                 // Terminal donde se cambia de línea: "Próxima estación terminal…" + preparación, y la
                 // llegada + qué hacer (como RecorridoService.vozProxima()/vozLlegada()).
                 for (int b : Locuciones.basesCorresp(ctx, linea, e.nombre, pos)) {
                     int pal = Locuciones.palabraTransferencia(linea, b);
-                    agregar(t, vistos, nom, tp + ". " + prepPor.get(pal));
-                    agregar(t, vistos, nom, tl + ". " + (pal == R.string.voz_palabra_conexion
+                    agregar(t, vistos, linea, nom, tp + ". " + prepPor.get(pal));
+                    agregar(t, vistos, linea, nom, tl + ". " + (pal == R.string.voz_palabra_conexion
                             ? ctx.getString(R.string.voz_camina_conexion, Locuciones.nombreConexion(ctx, b, e.nombre))
                             : ctx.getString(R.string.voz_baja_realiza, ctx.getString(pal))));
                 }
@@ -158,20 +147,20 @@ public final class DescargaVoz {
                 String tf = Locuciones.transferenciaTexto(ctx, linea, bases);
                 if (!tf.isEmpty()) {
                     String px = ctx.getString(R.string.voz_prox_base, nom) + tf;
-                    agregar(t, vistos, nom, px);
+                    agregar(t, vistos, linea, nom, px);
                     for (int b : bases)   // una variante por cada palabra real de la estación
-                        agregar(t, vistos, nom, px + ". " + prepPor.get(Locuciones.palabraTransferencia(linea, b)));
+                        agregar(t, vistos, linea, nom, px + ". " + prepPor.get(Locuciones.palabraTransferencia(linea, b)));
                     String lg = ctx.getString(R.string.voz_lleg_base, nom) + tf;
-                    agregar(t, vistos, nom, lg);
-                    agregar(t, vistos, nom, lg + ". " + ult);
+                    agregar(t, vistos, linea, nom, lg);
+                    agregar(t, vistos, linea, nom, lg + ". " + ult);
                     for (int pal : palabras)
-                        agregar(t, vistos, nom, lg + ". " + ctx.getString(R.string.voz_baja_realiza, ctx.getString(pal)));
+                        agregar(t, vistos, linea, nom, lg + ". " + ctx.getString(R.string.voz_baja_realiza, ctx.getString(pal)));
                     // "conexión" (Metrobús↔Edomex): una variante por cada línea de conexión real de la
                     // estación, con el texto EXACTO que usa RecorridoService.instruccionBajada() (nombra
                     // la estación+línea de destino, no el genérico de arriba).
                     for (int b : bases) {
                         if (Locuciones.palabraTransferencia(linea, b) != R.string.voz_palabra_conexion) continue;
-                        agregar(t, vistos, nom, lg + ". " + ctx.getString(R.string.voz_camina_conexion,
+                        agregar(t, vistos, linea, nom, lg + ". " + ctx.getString(R.string.voz_camina_conexion,
                                 Locuciones.nombreConexion(ctx, b, e.nombre)));
                     }
                 }
@@ -182,16 +171,15 @@ public final class DescargaVoz {
 
     /** Agrega (estacion, texto) a la lista si ese PAR no se había visto (dedup -- ver su comentario
      *  en textosLinea()). */
-    private static void agregar(List<TextoEstacion> t, Set<String> vistos, String estacion, String texto) {
-        if (vistos.add(estacion + "\u0000" + texto)) t.add(new TextoEstacion(texto, estacion));
+    private static void agregar(List<Fragmento> t, Set<String> vistos, int linea, String estacion, String texto) {
+        if (vistos.add(estacion + "\u0000" + texto)) t.add(Fragmento.legacy(texto, linea, estacion));
     }
 
     /** Fragmentos GLOBALES que no dependen de la línea: conectores fijos, las 3 variantes de
      *  preparación de transferencia (transbordo/correspondencia/conexión -- también deterministas,
      *  mismo criterio que CONECTORES_FIJOS) y el catálogo de "N estaciones". Se piden UNA sola vez
      *  por voz real distinta en el lote (ver descargarVarias()), sin importar cuántas líneas se
-     *  estén bajando -- ver Fragmento/RecorridoService.archivoVoz() para el porqué de la carpeta
-     *  global voz/<voz>/_comunes/.
+     *  estén bajando -- carpeta voz/<voz>/_generales/ (ver Fragmento.rutaRelativa()).
      *
      *  OJO: queda fuera a propósito el fragmento "resto" (servicio+rosa) de
      *  RecorridoService.avisoAbordajeFragmentos() -- depende de servicioNombre()/esRosa(), lógica de
@@ -207,10 +195,9 @@ public final class DescargaVoz {
         return f;
     }
 
-    /** Nombre (ya "habla-ready", ver nomDe()) de cada estación de la línea, como Fragmento ESTACION
-     *  -- carpeta GLOBAL voz/<voz>/_estaciones/, reusable aunque la misma estación ya se haya bajado
-     *  para otra línea (ver descargarVarias()). Dedup dentro de ESTA línea (en la práctica los
-     *  nombres ya son únicos dentro de una línea, igual que en textosLinea()). */
+    /** Nombre (ya "habla-ready", ver Locuciones.nom()) de cada estación de la línea, como Fragmento
+     *  ESTACION -- va en la carpeta de su estación en ESTA línea; si ya está en otra, se copia (ver
+     *  CacheVoz.existente()). */
     private static List<Fragmento> fragmentosEstacionLinea(Context ctx, int linea) {
         List<Fragmento> f = new ArrayList<>();
         Linea l = GtfsRepository.porNumero(ctx, linea);
@@ -218,51 +205,16 @@ public final class DescargaVoz {
         LinkedHashSet<String> vistos = new LinkedHashSet<>();
         for (Estacion e : l.estaciones) {
             if (e.soloMapa) continue;
-            String nom = nomDe(e.nombre);
+            String nom = Locuciones.nom(e.nombre);
             if (nom != null && !nom.isEmpty() && vistos.add(nom)) f.add(Fragmento.estacion(nom));
         }
         return f;
     }
 
-    /** Archivo destino de un Fragmento GLOBAL (ESTACION/COMUN) para la voz dada -- mismo esquema que
-     *  archivoVoz() (LEGACY) de más abajo, pero vía Fragmento.rutaRelativa() (el 0 no importa:
-     *  ESTACION/COMUN lo ignoran). */
-    private static File archivoFragmento(Context ctx, Fragmento frag, String voz) {
-        File base = ctx.getExternalFilesDir(null);
-        if (base == null) base = ctx.getFilesDir();
-        File f = new File(base, "voz/" + voz + "/" + frag.rutaRelativa(0));
-        File dir = f.getParentFile();
-        if (dir != null && !dir.exists()) dir.mkdirs();
-        return f;
-    }
-
-    /** Descarga los audios de UNA línea, con la voz "Mia" (ver {@link #descargarLinea(Context, int,
-     *  String, Progreso)} para elegir otra). */
-    public static void descargarLinea(Context ctx, int linea, Progreso cb) {
-        descargarLinea(ctx, linea, "Mia", cb);
-    }
-
-    /** Descarga los audios de UNA línea con la voz indicada (p. ej. "Ximena" si ese sistema tiene
-     *  el modo experimental activo -- ver ConfiguracionFragment.menuAudios()). */
-    public static void descargarLinea(Context ctx, int linea, String voz, Progreso cb) {
-        descargarVarias(ctx, java.util.Collections.singletonList(linea), voz, cb);
-    }
-
-    /** Descarga los audios de VARIAS líneas (para "descargar todas") con la voz "Mia" (ver el
-     *  overload con `voz` para elegir otra). */
-    public static void descargarVarias(Context ctx, List<Integer> lineas, Progreso cb) {
-        descargarVarias(ctx, lineas, "Mia", cb);
-    }
-
-    /** Descarga los audios de VARIAS líneas con la voz indicada, en segundo plano. Los textos LEGACY
-     *  (ver textosLinea()) van en SU PROPIA carpeta (voz/<voz>/<sistema>/L<línea>/): si el mismo
-     *  texto se repite entre 2 líneas, se descarga una vez por cada una -- la carpeta de cada línea
-     *  queda completa por sí sola. Los fragmentos nuevos (ver Fragmento/fragmentosComunes()/
-     *  fragmentosEstacionLinea()) son distintos A PROPÓSITO: viven en carpetas GLOBALES
-     *  (voz/<voz>/_estaciones/, voz/<voz>/_comunes/) y se piden UNA sola vez por voz real distinta
-     *  en el lote, sin importar cuántas líneas se estén bajando -- son justo los que
-     *  RecorridoService reusa entre avisos/líneas, así que descargarlos por línea sería desperdiciar
-     *  ancho de banda repitiendo lo mismo. */
+    /** Descarga los audios de VARIAS líneas con la voz indicada, en segundo plano: generales en
+     *  voz/<voz>/_generales/ y los de cada estación en su carpeta de sistema/línea (ver
+     *  Fragmento.rutaRelativa()). Nada que ya esté en el teléfono se vuelve a pedir, y una frase
+     *  repetida entre líneas se descarga una sola vez (ver Item.copias). */
     public static void descargarVarias(Context ctx, List<Integer> lineas, String voz, Progreso cb) {
         final Context app = ctx.getApplicationContext();
         cancelar = false;
@@ -274,40 +226,31 @@ public final class DescargaVoz {
                     MAIN.post(() -> { if (cb != null) cb.error(app.getString(R.string.audios_sin_red)); });
                     return;
                 }
-                // Cada frase con su archivo destino (la voz REAL por línea, ver vozReal()); las que ya
-                // están en el teléfono cuentan como hechas desde el principio.
-                List<Item> faltan = new ArrayList<>();
-                int total = 0, ok = 0;
-                // Dedup DENTRO de este lote: si 2 líneas comparten una estación, o si 2+ líneas resuelven
-                // la MISMA voz real, los fragmentos globales correspondientes solo se piden una vez (ya
-                // en disco, lo evita el chequeo de archivo existente igual que siempre).
-                Set<String> vistoEstacionVoz = new LinkedHashSet<>();
-                Set<String> comunesHechosPara = new LinkedHashSet<>();
+                // Cada frase con su archivo destino (la voz REAL por línea, ver vozReal()). Lo que ya está
+                // en el teléfono (también en otra carpeta/línea, ver CacheVoz.existente()) cuenta como hecho.
+                // La MISMA frase en varias carpetas (p. ej. el nombre "Indios Verdes" en L1 y en L7) se
+                // pide UNA vez y se copia a las demás.
+                java.util.Map<String, Item> porTexto = new java.util.LinkedHashMap<>();
+                List<File> todos = new ArrayList<>();
+                Set<String> rutas = new java.util.HashSet<>();
+                int ok = 0;
                 for (int ln : lineas) {
                     String v = vozReal(app, voz, ln);
-                    for (TextoEstacion te : textosLinea(app, ln)) {
-                        total++;
-                        File out = archivoVoz(app, te.texto, ln, v, te.estacion);
-                        if (out == null) continue;
-                        if (out.exists() && out.length() > 0) { ok++; continue; }
-                        faltan.add(new Item(te.texto, v, out));
-                    }
-                    for (Fragmento frag : fragmentosEstacionLinea(app, ln)) {
-                        if (!vistoEstacionVoz.add(v + "\u0000" + frag.texto)) continue;
-                        total++;
-                        File out = archivoFragmento(app, frag, v);
-                        if (out.exists() && out.length() > 0) { ok++; continue; }
-                        faltan.add(new Item(frag.texto, v, out));
-                    }
-                    if (comunesHechosPara.add(v)) {
-                        for (Fragmento frag : fragmentosComunes(app)) {
-                            total++;
-                            File out = archivoFragmento(app, frag, v);
-                            if (out.exists() && out.length() > 0) { ok++; continue; }
-                            faltan.add(new Item(frag.texto, v, out));
-                        }
+                    List<Fragmento> frags = new ArrayList<>(textosLinea(app, ln));
+                    frags.addAll(fragmentosEstacionLinea(app, ln));
+                    frags.addAll(fragmentosComunes(app));
+                    for (Fragmento frag : frags) {
+                        File out = CacheVoz.archivo(app, v, frag, ln);
+                        if (!rutas.add(out.getPath())) continue;   // generales: una sola vez por voz
+                        todos.add(out);
+                        if (CacheVoz.existente(app, v, frag, ln) != null) { ok++; continue; }
+                        Item it = porTexto.get(v + "\u0000" + frag.texto);
+                        if (it == null) porTexto.put(v + "\u0000" + frag.texto, new Item(frag.texto, v, out));
+                        else it.copias.add(out);
                     }
                 }
+                List<Item> faltan = new ArrayList<>(porTexto.values());
+                int total = todos.size();
                 final int totalF = total;
                 final int[] hechos = {ok};
                 MAIN.post(() -> { if (cb != null) cb.avance(hechos[0], totalF); });
@@ -349,7 +292,7 @@ public final class DescargaVoz {
                 }
                 if (sinPaquete) {   // servidor sin /api/tts/paquete: todo lo que falte, de a una frase
                     resto.clear();
-                    for (Item it : faltan) if (!(it.out.exists() && it.out.length() > 0)) resto.add(it);
+                    for (Item it : faltan) if (!CacheVoz.valido(it.out)) resto.add(it);
                 }
 
                 // 2) De a una (respaldo): lo que el paquete no pudo dar.
@@ -360,7 +303,7 @@ public final class DescargaVoz {
                     try { bien = descargarUno(it); } catch (Exception ignore) {}
                     if (bien) {
                         fallosSeguidos = 0;
-                        hechos[0]++;
+                        hechos[0] += it.repartir();
                         MAIN.post(() -> { if (cb != null) cb.avance(hechos[0], totalF); });
                     } else if (++fallosSeguidos >= FALLOS_SEGUIDOS_ABORTAR) {
                         MAIN.post(() -> { if (cb != null) cb.error(app.getString(R.string.audios_sin_red)); });
@@ -368,26 +311,7 @@ public final class DescargaVoz {
                     }
                 }
                 ok = 0;
-                Set<String> vistoEstacionVoz2 = new LinkedHashSet<>();
-                Set<String> comunesHechosPara2 = new LinkedHashSet<>();
-                for (int ln : lineas) {
-                    String v = vozReal(app, voz, ln);
-                    for (TextoEstacion te : textosLinea(app, ln)) {
-                        File f = archivoVoz(app, te.texto, ln, v, te.estacion);
-                        if (f != null && f.exists() && f.length() > 0) ok++;
-                    }
-                    for (Fragmento frag : fragmentosEstacionLinea(app, ln)) {
-                        if (!vistoEstacionVoz2.add(v + "\u0000" + frag.texto)) continue;
-                        File f = archivoFragmento(app, frag, v);
-                        if (f.exists() && f.length() > 0) ok++;
-                    }
-                    if (comunesHechosPara2.add(v)) {
-                        for (Fragmento frag : fragmentosComunes(app)) {
-                            File f = archivoFragmento(app, frag, v);
-                            if (f.exists() && f.length() > 0) ok++;
-                        }
-                    }
-                }
+                for (File f : todos) if (CacheVoz.valido(f)) ok++;
                 final int okF = ok, totF = totalF;
                 MAIN.post(() -> { if (cb != null) cb.fin(okF, totF); });
             } catch (Throwable t) {   // un error aquí (hilo de fondo) cerraría la app: se avisa como falla
@@ -397,11 +321,22 @@ public final class DescargaVoz {
         });
     }
 
-    /** Una frase por descargar: texto, voz REAL y archivo destino en el teléfono. */
+    /** Una frase por descargar: texto, voz REAL, archivo destino y las otras carpetas que llevan la
+     *  misma frase (se copian al terminar, sin volver a descargarla). */
     private static final class Item {
         final String texto, voz;
         final File out;
+        final List<File> copias = new ArrayList<>();
         Item(String texto, String voz, File out) { this.texto = texto; this.voz = voz; this.out = out; }
+
+        /** Copia el audio ya descargado a las demás carpetas; devuelve cuántos archivos quedaron. */
+        int repartir() {
+            int n = 1;
+            for (File c : copias) {
+                try { CacheVoz.copiar(out, c); n++; } catch (java.io.IOException ignore) {}
+            }
+            return n;
+        }
     }
 
     /** La voz REAL de una línea: `vozElegida` es la PREFERENCIA del usuario ("Mia" o "Ximena"), pero
@@ -462,7 +397,7 @@ public final class DescargaVoz {
                     }
                     if (tmp.length() > 0 && tmp.renameTo(out)) {
                         escrito[idx] = true;
-                        avance.mas(1);
+                        avance.mas(lote.get(idx).repartir());
                     } else {
                         tmp.delete();
                     }
@@ -479,7 +414,7 @@ public final class DescargaVoz {
     /** Baja UNA frase con GET /api/tts (respaldo del paquete). Devuelve true si quedó el archivo. */
     private static boolean descargarUno(Item it) throws java.io.IOException {
         File out = it.out;
-        if (out.exists() && out.length() > 0) return true;   // ya cacheado
+        if (CacheVoz.valido(out)) return true;   // ya cacheado
         URL url = new URL("https://geomb.duckdns.org/api/tts?voz=" + it.voz + "&texto="
                 + android.net.Uri.encode(it.texto));
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
@@ -488,130 +423,21 @@ public final class DescargaVoz {
         c.setRequestProperty("Accept", "audio/mpeg");
         try {
             if (c.getResponseCode() / 100 != 2) return false;
-            try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
+            File tmp = new File(out.getPath() + ".tmp");
+            try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[8192];
                 int n;
                 while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
             }
-            if (out.length() == 0) { out.delete(); return false; }
+            if (tmp.length() == 0 || !tmp.renameTo(out)) { tmp.delete(); return false; }
             return true;
         } finally {
             c.disconnect();
         }
     }
 
-    /** Voces que puede haber descargado la pre-descarga masiva (ver menuAudios(): "Mia" siempre
-     *  disponible; "Ximena" solo si el usuario la elige cuando el sistema de esa línea tiene el
-     *  modo experimental activo) -- borrarLinea()/cuantosDescargados() revisan AMBAS, porque la
-     *  misma línea pudo haberse descargado primero en una y después en la otra. */
-    private static final String[] VOCES_CONOCIDAS = {"Mia", "Ximena"};
-
-    /** Borra los audios (Fase 1) de una línea, en CUALQUIERA de las voces que se hayan descargado.
-     *  A PROPÓSITO no toca los fragmentos globales (ESTACION/COMUN, ver Fragmento): son compartidos
-     *  entre líneas -- si "borrar línea 1" borrara el nombre "Indios Verdes" y la línea 2 (que
-     *  también lo necesita) ya estaba descargada, le rompería la línea 2 sin que se note. Solo
-     *  borrarTodo() los limpia (recorre toda la carpeta voz/, globales incluidos). */
-    public static int borrarLinea(Context ctx, int linea) {
-        int n = 0;
-        for (TextoEstacion te : textosLinea(ctx, linea)) {
-            for (String voz : VOCES_CONOCIDAS) {
-                File f = archivoVoz(ctx, te.texto, linea, voz, te.estacion);
-                if (f != null && f.exists() && f.delete()) n++;
-            }
-        }
-        return n;
-    }
-
-    /** Borra TODOS los audios descargados (toda la carpeta voz/, recursivo: ya tiene subcarpetas
-     *  <voz>/<sistema>/<línea>/). Devuelve cuántos ARCHIVOS borró (no cuenta carpetas). */
+    /** Borra TODOS los audios descargados (toda la carpeta voz/). Devuelve cuántos archivos borró. */
     public static int borrarTodo(Context ctx) {
-        File base = ctx.getExternalFilesDir(null);
-        if (base == null) base = ctx.getFilesDir();
-        return borrarRecursivo(new File(base, "voz"));
-    }
-
-    private static int borrarRecursivo(File dir) {
-        int n = 0;
-        File[] fs = dir.listFiles();
-        if (fs == null) return 0;
-        for (File f : fs) {
-            if (f.isDirectory()) n += borrarRecursivo(f);
-            else if (f.delete()) n++;
-        }
-        return n;
-    }
-
-    /** ¿Cuántos audios de la línea ya están descargados, en CUALQUIERA de las voces? (para mostrar
-     *  estado). Si se descargó en las 2 voces, cuenta ambas (coherente con borrarLinea()). Incluye
-     *  los fragmentos globales que esta línea necesita (nombres de estación + comunes): si no
-     *  están, el aviso fragmentado de esta línea igual cae al TTS en vivo la primera vez, así que
-     *  "completa" debe depender de ellos también -- coherente con lo que ya cuenta descargarVarias(). */
-    public static int cuantosDescargados(Context ctx, int linea) {
-        int n = 0;
-        for (TextoEstacion te : textosLinea(ctx, linea)) {
-            for (String voz : VOCES_CONOCIDAS) {
-                File f = archivoVoz(ctx, te.texto, linea, voz, te.estacion);
-                if (f != null && f.exists() && f.length() > 0) n++;
-            }
-        }
-        for (Fragmento frag : fragmentosEstacionLinea(ctx, linea)) {
-            for (String voz : VOCES_CONOCIDAS) {
-                File f = archivoFragmento(ctx, frag, voz);
-                if (f.exists() && f.length() > 0) n++;
-            }
-        }
-        for (Fragmento frag : fragmentosComunes(ctx)) {
-            for (String voz : VOCES_CONOCIDAS) {
-                File f = archivoFragmento(ctx, frag, voz);
-                if (f.exists() && f.length() > 0) n++;
-            }
-        }
-        return n;
-    }
-
-    // --- MISMO esquema que RecorridoService.archivoVoz (para que coincidan los hashes y la carpeta).
-    // Almacenamiento EXTERNO propio de la app (Android/data/<paquete>/files/voz/, NO getCacheDir()):
-    // el sistema nunca lo borra bajo presión de espacio (solo al desinstalar la app), y a diferencia
-    // de getFilesDir() sí es accesible con un explorador de archivos, sin permisos especiales. Si no
-    // hay almacenamiento externo disponible, cae al interno para no perder la función.
-    // Subcarpetas voz/<voz>/<sistema>/L<línea>/<estación>/ -- navegables/filtrables a mano (ver
-    // Sistemas.carpeta()/numeroDeLinea()/Locuciones.carpetaEstacion()). Por DEFAULT la pre-descarga
-    // masiva sigue siendo "Mia" (ver los overloads sin
-    // `voz` de descargarLinea()/descargarVarias()): esta es una descarga de TODAS las estaciones de
-    // una línea de un golpe, mientras que RecorridoService.decirConVoz() solo pide UNA frase a la vez
-    // según el recorrido real -- el costo ahí queda acotado por cuánto de verdad viajas. Por eso
-    // ConfiguracionFragment solo ofrece elegir "Ximena" aquí cuando el sistema de esa línea YA tiene
-    // su propio switch activo (Modos.vozXimenaMetrobus()/Mexibus()/Mexicable()) -- nunca por default. ---
-    private static File archivoVoz(Context ctx, String texto, int linea, String voz, String estacion) {
-        File base = ctx.getExternalFilesDir(null);
-        if (base == null) base = ctx.getFilesDir();
-        File dir = new File(base, "voz/" + voz + "/" + Sistemas.carpeta(Sistemas.sistemaDe(linea))
-                + "/L" + Sistemas.numeroDeLinea(linea) + "/" + Locuciones.carpetaEstacion(estacion));
-        if (!dir.exists()) dir.mkdirs();
-        return new File(dir, Integer.toHexString(texto.hashCode()) + ".mp3");
-    }
-
-    /** Réplica exacta de RecorridoService.nom(): sin 'MXB ' y cortando en '('. */
-    private static String nomDe(String nombre) {
-        if (nombre == null) return null;
-        String s = Planificador.sinMxb(nombre);
-        int par = s.indexOf('(');
-        return respellVoz(par >= 0 ? s.substring(0, par).trim() : s);
-    }
-
-    /** Corrige la ortografía SOLO para la voz de siglas/palabras que el TTS lee mal (acrónimos sin vocales
-     *  que pronunciar, o palabras en inglés leídas con reglas fonéticas del español). Debe mantenerse en
-     *  sincronía con RecorridoService.nom() y Locuciones.nom(). */
-    private static String respellVoz(String nombre) {
-        if (nombre == null) return null;
-        return nombre
-                .replace("ISSEMYM", "I-semim")        // "Isemim" (sin guión) sonaba "esemim": se perdía la I inicial
-                .replace("CCH", "Cecehache")
-                .replace("SCOP", "Escop")
-                .replace("New's Divine", "Niuz Diváin")
-                .replace("1ro de Mayo", "Primero de Mayo")   // "uno Ro" leído literal -- L1/L1 Exprés
-                .replace("1° de Mayo", "Primero de Mayo")    // mismo caso, L2
-                .replace("1a de Villa", "Primera de Villa")  // "una de Villa" leído literal (voz Ximena) -- Mexibús
-                .replace(" - ", ", ");   // "Bandera - Tultitlán", "Héroes - Canosas", "Lindavista - Vallejo"
+        return CacheVoz.borrarTodo(ctx);
     }
 }

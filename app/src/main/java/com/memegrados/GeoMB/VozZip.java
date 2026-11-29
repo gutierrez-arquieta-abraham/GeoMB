@@ -20,9 +20,10 @@ import java.util.zip.ZipOutputStream;
  * Exporta e importa los audios del aviso de estaciones como un .zip con la MISMA jerarquía que usa
  * la caché de voz (ver {@link Fragmento#rutaRelativa(int)}):
  * <pre>
- *   voz/&lt;voz&gt;/_estaciones/&lt;hash&gt;.mp3
- *   voz/&lt;voz&gt;/_comunes/&lt;hash&gt;.mp3
- *   voz/&lt;voz&gt;/&lt;sistema&gt;/L&lt;línea&gt;/&lt;estación&gt;/&lt;hash&gt;.mp3
+ *   voz/&lt;voz&gt;/_generales/&lt;hash&gt;.mp3
+ *   voz/&lt;voz&gt;/&lt;sistema&gt;/&lt;línea&gt;/&lt;estación&gt;/&lt;hash&gt;.mp3
+ * (un .zip con el esquema anterior -- _comunes/, _estaciones/ -- también se importa: CacheVoz
+ * reacomoda cada audio la primera vez que se usa).
  * </pre>
  * Como el nombre de cada archivo es el hash de la frase (igual en todos los teléfonos), un audio
  * importado queda exactamente donde {@code RecorridoService} lo busca y ya no se pide al servidor.
@@ -43,15 +44,9 @@ public final class VozZip {
      *  ni caracteres de control), hasta 120 caracteres. */
     private static final Pattern SEGMENTO = Pattern.compile("[^\\\\/:*?\"<>|\\p{Cntrl}]{1,120}");
 
-    static File raizVoz(Context ctx) {
-        File base = ctx.getExternalFilesDir(null);
-        if (base == null) base = ctx.getFilesDir();
-        return new File(base, "voz");
-    }
-
     /** Escribe todos los .mp3 de la caché en {@code out} (lo cierra). Devuelve cuántos exportó. */
     public static int exportar(Context ctx, OutputStream out) throws IOException {
-        File raiz = raizVoz(ctx);
+        File raiz = CacheVoz.raiz(ctx);
         int[] n = {0};
         try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(out))) {
             // Los mp3 ya vienen comprimidos: STORED/DEFLATED casi igual; nivel bajo = más rápido.
@@ -59,8 +54,8 @@ public final class VozZip {
             agregar(zip, raiz, "voz", n);
             ZipEntry info = new ZipEntry("geomb_voz.txt");
             zip.putNextEntry(info);
-            String txt = "GeoMB audios de voz\nformato=1\naudios=" + n[0]
-                    + "\nestructura=voz/<voz>/{_estaciones|_comunes|<sistema>/L<linea>/<estacion>}/<hash>.mp3\n";
+            String txt = "GeoMB audios de voz\nformato=2\naudios=" + n[0]
+                    + "\nestructura=voz/<voz>/{_generales|<sistema>/<linea>/<estacion>}/<hash>.mp3\n";
             zip.write(txt.getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
         }
@@ -91,7 +86,7 @@ public final class VozZip {
     /** Lee el .zip de {@code in} (lo cierra) y copia a la caché solo los .mp3 bajo voz/ con una ruta
      *  válida. Sobrescribe el existente con el mismo nombre (misma frase). */
     public static Resultado importar(Context ctx, InputStream in) throws IOException {
-        File raiz = raizVoz(ctx);
+        File raiz = CacheVoz.raiz(ctx);
         String raizCanon = raiz.getCanonicalPath() + File.separator;
         Resultado res = new Resultado();
         long total = 0;

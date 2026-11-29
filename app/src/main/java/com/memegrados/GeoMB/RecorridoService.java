@@ -1710,8 +1710,9 @@ public class RecorridoService extends Service {
     private void decirConVoz(Fragmento frag, int linea, Runnable alTerminar) {
         if (destruido) { vozOcupada = false; return; }
         String texto = frag.texto;
-        java.io.File cache = archivoVoz(frag, linea);
-        if (cache != null && cache.exists() && cache.length() > 0) { reproducir(cache, alTerminar); return; }   // ya en caché: no gasta datos
+        // Ya en el teléfono (también si quedó en otra carpeta o en otra línea, ver CacheVoz): no gasta datos.
+        java.io.File cache = CacheVoz.existente(this, Modos.vozActual(this, linea), frag, linea);
+        if (cache != null) { reproducir(cache, alTerminar); return; }
         // Modo ahorro de datos (activo por defecto en datos móviles, desactivable en "Acerca de"):
         // si esta frase no está ya cacheada, no se descarga la voz del backend -se habla directo con
         // la voz local del teléfono (TTS, sin conexión, cero datos).
@@ -1745,26 +1746,9 @@ public class RecorridoService extends Service {
         }, "voz-mia").start();
     }
 
-    // Almacenamiento externo PROPIO de la app (Android/data/<paquete>/files/voz/, NO getCacheDir()):
-    // igual que el interno, el sistema NUNCA lo borra bajo presión de espacio (solo al desinstalar
-    // la app), pero a diferencia de getFilesDir() sí es accesible con un explorador de archivos --
-    // el usuario puede revisar/copiar los .mp3 ya descargados. Sin permisos especiales: una carpeta
-    // "de datos de la app" no necesita permiso de almacenamiento en ninguna versión de Android.
-    // Si por lo que sea no hay almacenamiento externo disponible (SD extraíble desmontada, etc.),
-    // cae al interno para no perder la función.
-    // LEGACY: subcarpetas voz/<voz>/<sistema>/L<línea>/<estación>/ (igual que siempre). ESTACION/
-    // COMUN: carpeta GLOBAL voz/<voz>/_estaciones/ o voz/<voz>/_comunes/ -- el mismo nombre de
-    // estación o el mismo conector/número vale para CUALQUIER línea/sistema donde vuelva a aparecer,
-    // así no se vuelve a sintetizar/descargar por cada línea o tipo de aviso (ver Fragmento). El
-    // nombre del archivo es el hash del texto; no necesita llevar la voz/estación (viven en la carpeta).
+    /** Dónde guardar el audio del fragmento (voz/<voz>/..., ver Fragmento.rutaRelativa()/CacheVoz). */
     private java.io.File archivoVoz(Fragmento frag, int linea) {
-        java.io.File base = getExternalFilesDir(null);
-        if (base == null) base = getFilesDir();
-        String voz = Modos.vozActual(this, linea);
-        java.io.File f = new java.io.File(base, "voz/" + voz + "/" + frag.rutaRelativa(linea));
-        java.io.File dir = f.getParentFile();
-        if (dir != null && !dir.exists()) dir.mkdirs();
-        return f;
+        return CacheVoz.archivo(this, Modos.vozActual(this, linea), frag, linea);
     }
 
     private java.io.File descargarVoz(Fragmento frag, int linea) {
@@ -1821,35 +1805,10 @@ public class RecorridoService extends Service {
         }
     }
 
-    /** Nombre para HABLAR: sin el prefijo interno "MXB " ni el paréntesis de conexión
-     *  ("Pantitlán (conexión Metrobús L4)" → "Pantitlán"). */
+    /** Nombre para HABLAR (ver Locuciones.nom(): sin "MXB ", sin el paréntesis de conexión y con la
+     *  ortografía corregida para la voz). La MISMA función que usa la predescarga, así los hashes coinciden. */
     private static String nom(Planificador.Parada p) {
-        if (p == null) return null;
-        String s = Planificador.sinMxb(p.nombre);
-        int par = s.indexOf('(');
-        return respellVoz(par >= 0 ? s.substring(0, par).trim() : s);
-    }
-
-    /** Respeta el nombre EXACTO para mostrar, pero corrige la ortografía SOLO para la voz de siglas/
-     *  palabras que el TTS lee mal (acrónimos sin vocales que pronunciar, o palabras en inglés leídas con
-     *  reglas fonéticas del español): debe mantenerse en sincronía con Locuciones.nom() y
-     *  DescargaVoz.nomDe(), sus réplicas para pre-descargar/cachear el mismo audio. */
-    private static String respellVoz(String nombre) {
-        if (nombre == null) return null;
-        return nombre
-                .replace("ISSEMYM", "I-semim")        // "Isemim" (sin guión) sonaba "esemim": se perdía la I inicial
-                .replace("CCH", "Cecehache")          // sin vocales que leer: intentaba deletrearlo mal
-                .replace("SCOP", "Escop")             // el español no empieza palabra con "sc-"
-                .replace("New's Divine", "Niuz Diváin")   // nombre en inglés leído letra por letra
-                // "1ro"/"1°" leído literal ("uno Ro", "uno grado") en vez de "Primero" -- defecto real
-                // confirmado en "1ro de Mayo" (Mexibús L1/L1 Exprés); "1° de Mayo" (L2) es el mismo caso.
-                .replace("1ro de Mayo", "Primero de Mayo")
-                .replace("1° de Mayo", "Primero de Mayo")
-                .replace("1a de Villa", "Primera de Villa")  // "una de Villa" leído literal (voz Ximena) -- Mexibús
-                // Nombres de 2 localidades unidas por guión (p. ej. "Bandera - Tultitlán", "Héroes -
-                // Canosas", "Lindavista - Vallejo"): el TTS leía el guión como una pausa/separación
-                // rara ("guion largo"). Coma: pausa natural de enumeración, sin el símbolo.
-                .replace(" - ", ", ");
+        return p == null ? null : Locuciones.nom(p.nombre);
     }
 
     /** Nombre para MOSTRAR (notificación): sin MXB y con nº de línea si el nombre se repite. */

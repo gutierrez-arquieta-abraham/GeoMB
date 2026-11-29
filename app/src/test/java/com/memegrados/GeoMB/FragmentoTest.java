@@ -67,19 +67,32 @@ public class FragmentoTest {
     }
 
     @Test
-    public void rutaRelativa_estacion_esGlobal_ignoraLinea() {
+    public void rutaRelativa_estacion_vaEnSuCarpetaPorSistemaYLinea() {
         Fragmento f = Fragmento.estacion("Indios Verdes");
-        String nombreArchivo = Integer.toHexString(f.texto.hashCode()) + ".mp3";
-        assertEquals("_estaciones/" + nombreArchivo, f.rutaRelativa(1));
-        assertEquals(f.rutaRelativa(1), f.rutaRelativa(101));   // misma ruta sin importar la línea
+        String archivo = Integer.toHexString(f.texto.hashCode()) + ".mp3";
+        assertEquals("Metrobus/L1/Indios Verdes/" + archivo, f.rutaRelativa(1));
+        assertEquals("Metrobus/L7/Indios Verdes/" + archivo, f.rutaRelativa(7));
+        assertEquals("Mexibus/L4/Indios Verdes/" + archivo, f.rutaRelativa(104));
     }
 
     @Test
-    public void rutaRelativa_comun_esGlobal_ignoraLinea() {
-        Fragmento f = Fragmento.comun("5 estaciones");
-        String nombreArchivo = Integer.toHexString(f.texto.hashCode()) + ".mp3";
-        assertEquals("_comunes/" + nombreArchivo, f.rutaRelativa(1));
-        assertEquals(f.rutaRelativa(1), f.rutaRelativa(202));
+    public void rutaRelativa_ramalTieneCarpetaPropia_expresComparteConTroncal() {
+        Fragmento f = Fragmento.estacion("Ojo de Agua");
+        assertTrue(f.rutaRelativa(111).startsWith("Mexibus/L1A/"));
+        assertEquals(f.rutaRelativa(101), f.rutaRelativa(121));
+    }
+
+    @Test
+    public void rutaRelativa_generales_unaSolaCarpeta() {
+        Fragmento c = Fragmento.comun("5 estaciones");
+        String archivo = Integer.toHexString(c.texto.hashCode()) + ".mp3";
+        assertEquals("_generales/" + archivo, c.rutaRelativa(1));
+        assertEquals(c.rutaRelativa(1), c.rutaRelativa(202));
+        // Aviso completo sin estación (abordaje, afectación): también general, no por línea.
+        Fragmento g = Fragmento.legacy("Hay una afectación en tu ruta", 3, null);
+        assertTrue(g.esGeneral());
+        assertEquals(g.rutaRelativa(3), g.rutaRelativa(105));
+        assertTrue(g.rutaRelativa(3).startsWith("_generales/"));
     }
 
     @Test
