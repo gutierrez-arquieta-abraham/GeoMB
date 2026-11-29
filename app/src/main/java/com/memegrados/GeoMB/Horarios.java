@@ -270,12 +270,6 @@ public final class Horarios {
         return sb.length() > 0 ? sb.toString() : null;
     }
 
-    /** ¿La línea tiene ALGÚN horario para hoy (aunque ya haya cerrado)? */
-    public static boolean lineaOperaHoy(Context ctx, int linea, Calendar dia) {
-        for (Ruta r : deLinea(ctx, linea)) if (ventanasHoy(r, dia) != null) return true;
-        return false;
-    }
-
     /** Ventana de servicio de HOY para la línea: [primera salida más temprana, última más tardía]. */
     public static String ventanaHoy(Context ctx, int linea, Calendar dia) {
         int prim = Integer.MAX_VALUE, ult = Integer.MIN_VALUE;

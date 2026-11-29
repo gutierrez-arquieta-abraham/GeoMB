@@ -114,9 +114,6 @@
     <string name="mapa_unidades">Mostrar u ocultar unidades</string>
     <string name="mapa_unidades_on">Unidades visibles</string>
     <string name="mapa_unidades_off">Unidades ocultas</string>
-    <string name="mapa_mexibus">Mexibús</string>
-    <string name="mapa_mexibus_on">Mexibús visible en el mapa</string>
-    <string name="mapa_mexibus_off">Mexibús oculto</string>
     <string name="mapa_iconos">Estilo de iconos</string>
     <string name="mapa_iconos_nuevos">Iconos nuevos (pictogramas)</string>
     <string name="mapa_iconos_antiguos">Iconos antiguos (puntos)</string>
@@ -131,7 +128,6 @@
     <string name="ruta_motivo_bloqueo">bloqueo o manifestación</string>
     <string name="ruta_motivo_mantenimiento">mantenimiento</string>
     <string name="ruta_motivo_afectacion">afectación en el servicio</string>
-    <string name="notif_lineas_titulo">Avisos por línea (control maestro)</string>
     <string name="notif_lineas_desc">Elige de qué líneas quieres recibir avisos de afectación. Las apagadas no te notifican.</string>
     <string name="notif_lineas_desactivar">Desactivar todas</string>
     <string name="notif_lineas_seleccionar">Seleccionar líneas</string>
@@ -142,7 +138,6 @@
     <string name="reporte_titulo">Reportar irregularidad</string>
     <string name="reporte_desc">Envía un reporte formal a Atención a Usuarios de Metrobús. Se prepara un correo desde tu cuenta con los datos; tú lo revisas y lo envías.</string>
     <string name="reporte_tipo">Tipo de irregularidad</string>
-    <string name="reporte_linea">Línea</string>
     <string name="reporte_eco">Unidad (número económico)</string>
     <string name="reporte_eco_hint">Ej. 9507 (opcional)</string>
     <string name="reporte_estacion">Estación / ubicación</string>
@@ -150,16 +145,13 @@
     <string name="reporte_descripcion">Descripción</string>
     <string name="reporte_descripcion_hint">Describe lo ocurrido…</string>
     <string name="reporte_contacto">Contacto para seguimiento</string>
-    <string name="reporte_nombre_hint">Nombre (opcional)</string>
     <string name="reporte_tel_hint">Teléfono (opcional)</string>
     <string name="reporte_adjuntar">Adjuntar evidencia (foto, video o audio) *</string>
     <string name="reporte_foto_adjunta">Evidencia: %1$s</string>
     <string name="reporte_enviar">Preparar correo</string>
     <string name="reporte_falta_desc">Describe brevemente la irregularidad</string>
     <string name="reporte_falta_evidencia">La evidencia es obligatoria: adjunta foto, video o audio</string>
-    <string name="reporte_evidencia_tipo">La evidencia debe ser foto, video o audio</string>
     <string name="reporte_requiere_login">Inicia sesión para poder enviar el reporte</string>
-    <string name="reporte_evidencia_nota">La evidencia es obligatoria y debe mostrar o describir la irregularidad.</string>
     <string name="reporte_ev_foto">Tomar foto</string>
     <string name="reporte_ev_video">Grabar video</string>
     <string name="reporte_ev_audio">Grabar audio</string>
@@ -198,9 +190,6 @@
     <string name="panel_admin_enviado">Enviado: %1$s (línea %2$s)</string>
     <string name="panel_admin_error_envio">Error: %1$s</string>
     <string name="verif_titulo">Verificación de identidad</string>
-    <string name="verif_pendiente">Para reportar, Metrobús requiere verificar tu identidad con tu identificación oficial y una foto facial (solo se guarda tu nombre). La verificación con proveedor aún no está configurada; puedes continuar en modo pruebas.</string>
-    <string name="verif_pruebas">Continuar (pruebas)</string>
-    <string name="verif_ok">Identidad verificada (modo pruebas)</string>
     <string name="verif_continuar">Continuar</string>
     <string name="verif_error">No se pudo iniciar la verificación. Intenta más tarde.</string>
     <string name="verif_consent_texto">Para verificar tu identidad, un proveedor externo (Didit) procesará tu identificación oficial y una foto facial en vivo, conforme a su aviso de privacidad. GeoMB guardará ÚNICAMENTE tu nombre y una marca de \"verificado\" ligada a este dispositivo; no almacena tu identificación ni tu rostro. Los datos biométricos son datos personales sensibles.</string>
@@ -209,7 +198,6 @@
     <string name="reporte_tipo_unidad">Unidad</string>
     <string name="reporte_tipo_personal">Personal (Oficiales/Chalecos)</string>
     <string name="reporte_tipo_estacion">Estaciones</string>
-    <string name="reporte_sin_linea">Sin línea</string>
     <string name="reporte_unidades_cerca">Unidades cerca</string>
     <string name="reporte_unidades_ninguna">No hay unidades cerca de esa ubicación</string>
     <string name="reporte_elige_estacion">Elige primero la estación (o activa la ubicación)</string>
@@ -221,25 +209,15 @@
     <string name="reporte_cargo_chaleco">Personal con chaleco</string>
     <string name="reporte_cargo_operador">Operador / chofer</string>
     <string name="reporte_cargo_otro">Otro</string>
-    <string name="ruta_toma">Toma L%1$d dirección %2$s</string>
-    <string name="ruta_luego">Luego %1$s a L%2$d dirección %3$s</string>
-    <string name="ruta_toma2">Toma una unidad con dirección %1$s</string>
-    <string name="ruta_luego2">Luego %1$s y toma dirección %2$s</string>
-    <string name="ruta_toma3">Toma %1$s dirección %2$s</string>
-    <string name="ruta_luego3">Luego %1$s a %2$s dirección %3$s</string>
     <string name="transf_transbordo">realiza transbordo</string>
     <string name="transf_correspondencia">realiza correspondencia</string>
     <string name="transf_conexion">realiza conexión</string>
     <string name="ruta_camina">Camina hasta llegar a %1$s</string>
     <string name="ruta_pasaje_extra">Sal y paga otro pasaje en %1$s (vuelta de sentido)</string>
-    <string name="desamb_metrobus">Metrobús L%1$s</string>
-    <string name="desamb_mexibus">Mexibús L%1$s</string>
-    <string name="desamb_falta_linea">Falta especificar línea</string>
     <string name="desamb_sist_metrobus">Metrobús</string>
     <string name="desamb_sist_mexibus">Mexibús</string>
     <string name="desamb_sist_mexicable">Mexicable</string>
     <string name="desamb_cual_estacion">¿A qué estación te refieres?</string>
-    <string name="servicio_titulo">¿Qué servicio vas a tomar?</string>
     <string name="servicio_express_switch">Servicio exprés (salta estaciones)</string>
     <string name="servicio_titulo_linea">¿Qué servicio en %1$s?</string>
     <string name="servicio_ordinario">Ordinario</string>
@@ -256,36 +234,24 @@
     <string name="notif_proxima">PRÓXIMA ESTACIÓN</string>
     <string name="notif_anterior">Anterior</string>
     <string name="notif_posterior">Después</string>
-    <string name="notif_proxima_corto">Próxima</string>
     <string name="notif_origen_fmt">Origen: %1$s</string>
     <string name="notif_destino_fmt">Destino: %1$s</string>
-    <string name="voz_llegando">Llegando a %1$s</string>
     <string name="voz_proxima">Próxima estación: %1$s</string>
     <!-- Variantes SOLO para la voz Ximena (clon del anuncio real del Metrobús, ver tts_backend.py):
          redacción y pausas largas calcadas de la transcripción real. Mia/TTS del sistema siguen
          usando los strings de arriba sin tocar. Ver RecorridoService.vozTxt(). -->
-    <string name="voz_proxima_ximena">Próxima estación… %1$s</string>
     <!-- Mismo texto que voz_proxima/voz_proxima_ximena pero SIN el %s final: para el caso SIMPLE
          (sin terminal ni correspondencia) de vozProxima(), hablado como conector + nombre de estación
          por separado, así el nombre se cachea una sola vez sin importar en qué aviso vuelva a salir. -->
     <string name="voz_proxima_prefijo">Próxima estación:</string>
     <string name="voz_proxima_ximena_prefijo">Próxima estación…</string>
-    <string name="voz_transborda">Estás llegando a %1$s. Baja y haz tu correspondencia a la Línea %2$s.</string>
-    <string name="voz_llegaste">Llegaste a %1$s, última estación de tu recorrido.</string>
     <string name="voz_afectacion">Atención: hay afectaciones en el servicio. Verifica tu ruta.</string>
-    <string name="ruta_inicio">Inicio</string>
-    <string name="ruta_final">Destino</string>
     <string name="voz_llegando_est">Llegando a estación: %1$s</string>
     <string name="voz_llegando_terminal">Llegando a terminal: %1$s</string>
-    <string name="voz_llegando_est_ximena">Llegando a… %1$s</string>
     <!-- Mismo texto que voz_llegando_est/voz_llegando_est_ximena pero SIN el %s final: para el caso
          SIMPLE (sin terminal ni correspondencia/bajada) de vozLlegada(), igual que voz_proxima_prefijo. -->
     <string name="voz_llegando_est_prefijo">Llegando a estación:</string>
     <string name="voz_llegando_est_ximena_prefijo">Llegando a…</string>
-    <string name="voz_llegando_terminal_ximena">Llegando a… terminal %1$s</string>
-    <string name="voz_transbordo_linea">. Correspondencia con Línea %1$d</string>
-    <string name="voz_transbordo_varias">. Correspondencia con Líneas %1$s</string>
-    <string name="voz_transbordo">. Correspondencia con %1$s</string>
     <string name="voz_linea_n">Línea %1$d</string>
     <string name="voz_linea_l4">Línea 4 %1$s</string>
     <!-- Escritura FONÉTICA para el TTS (que lee "Mexi" como "meji"): se pronuncia "meksibús"/"meksicable". -->
@@ -295,11 +261,6 @@
     <string name="voz_palabra_conexion">conexión</string>
     <string name="voz_palabra_transbordo">transbordo</string>
     <string name="voz_prep_corresp">Atención, estás llegando a la estación donde realizarás tu %1$s. Favor de irte preparando. Estación %2$s. %1$s con %3$s.</string>
-    <!-- Avisos de correspondencia (%1$s=estación, %2$s=palabra correspondencia/transbordo/conexión, %3$s=líneas) -->
-    <string name="voz_prox_transf">Próxima estación %1$s, %2$s con %3$s</string>
-    <string name="voz_prox_transf_prep">Próxima estación %1$s, %2$s con %3$s. Atención, estás próximo a llegar a realizar una %2$s, favor de irte preparando</string>
-    <string name="voz_lleg_transf_hace">Llegando a estación %1$s, realiza tu %2$s con %3$s</string>
-    <string name="voz_lleg_transf_paso">Llegando a estación %1$s, %2$s con %3$s</string>
     <!-- Al llegar a la estación donde bajas a transbordar (%1$s = transbordo/correspondencia/conexión). -->
     <string name="voz_baja_realiza">Baja y realiza tu %1$s</string>
     <!-- Mensaje de despedida al llegar a la ÚLTIMA estación del recorrido: se agrega al final
@@ -311,15 +272,7 @@
     <!-- Mexicable (teleférico): se viaja en CABINA, no "unidad" (variantes de voz_ultima_est/voz_terminal/
          voz_aborda/voz_toma_unidad/voz_baja_unidad_dir para línea >= 200). -->
     <string name="voz_ultima_est_cabina">Última estación de tu recorrido. Baja de la cabina para continuar tu camino y que tengas un buen viaje</string>
-    <!-- Aviso de dirección/sentido del tramo + total de estaciones del viaje (%1$s=terminal, %2$d=estaciones). -->
-    <string name="voz_direccion">Dirección %1$s. %2$d estaciones</string>
-    <!-- Cambio de unidad (ordinario↔exprés) o de ruta (L4 Norte↔Sur), antepuesto al aviso de dirección. -->
-    <string name="voz_cambio_unidad">Cambias de unidad</string>
-    <string name="voz_cambio_ruta">Cambias de ruta</string>
-    <!-- Aviso de abordaje inicial: destino (terminal del sentido) + servicio + rosa + total de estaciones. -->
-    <string name="voz_aborda">Aborda una unidad con destino a %1$s</string>
-    <string name="voz_aborda_cabina">Aborda una cabina con destino a %1$s</string>
-    <!-- Mismo texto que voz_aborda/voz_aborda_cabina pero SIN el %s final: para hablarlo como
+    <!-- Aviso de abordaje inicial, sin el nombre de la terminal: para hablarlo como
          fragmento aparte seguido del nombre de la terminal (ver avisoAbordajeFragmentos()), que así
          se cachea una sola vez sin importar cuántas veces/terminales distintas se usen. -->
     <string name="voz_aborda_prefijo">Aborda una unidad con destino a</string>
@@ -421,7 +374,6 @@
     <string name="push_actualizar_titulo">Actualización disponible</string>
     <string name="push_actualizar_texto">Hay una nueva versión de GeoMB. Toca para actualizar.</string>
     <string name="afect_lbl_direccion">Dirección</string>
-    <string name="afect_lbl_info">Información adicional</string>
     <string name="afect_lbl_estaciones">Estaciones afectadas</string>
     <string name="afect_lbl_incidencia">Incidencia</string>
     <string name="perfil_titulo">Personaliza tu experiencia</string>
@@ -438,9 +390,6 @@
     <string name="idioma_boton">Idioma · Tlahtolli</string>
     <string name="idioma_menu">🌐 Idioma / Language</string>
     <string name="idioma_dialogo">Elige el idioma</string>
-    <string name="idioma_es">Español</string>
-    <string name="idioma_en">English</string>
-    <string name="idioma_nah">Náhuatl</string>
     <string name="perfil_editar">Editar perfil / tipo de usuario</string>
     <string name="perfil_guardado">Perfil actualizado</string>
     <string name="config_personalizacion_titulo">Personalización</string>
@@ -450,8 +399,6 @@
     <string name="traduccion_auto_aviso">Este idioma se traduce automáticamente con el motor de Google. La traducción puede estar incompleta o contener errores, y la primera vez se descarga un paquete de idioma. Puedes volver a Español o cambiar de idioma cuando quieras.</string>
 
     <!-- Buscador de unidad -->
-    <string name="buscar_unidad_titulo">Buscar unidad</string>
-    <string name="buscar_unidad_hint">Número de unidad (ej. 1101)</string>
     <string name="buscar_boton">Buscar</string>
     <string name="unidad_numero">Unidad %1$s</string>
     <string name="ver_en_mapa">Ver en mapa</string>
@@ -514,8 +461,6 @@
     <string name="ahorro_datos_switch">Ahorro de datos</string>
     <string name="ahorro_datos_switch_desc">En datos móviles, espacia la actualización de unidades en vivo y usa la voz del teléfono en vez de descargar la voz Mia, para no gastar de más tu paquete de datos. Actívalo/desactívalo según tu plan.</string>
     <string name="notif_titulo">Notificaciones</string>
-    <string name="notif_afect_switch">Avisos de afectaciones al servicio</string>
-    <string name="notif_act_switch">Avisos de nueva versión de la app</string>
     <string name="notif_desc">Notificaciones que llegan del servidor (suscripción). Puedes apagar las que no quieras.</string>
     <string name="sincro_titulo">GeoMB en segundo plano</string>
     <string name="sincro_texto_inicial">Sincronizando unidades…</string>
@@ -544,9 +489,6 @@
     <string name="menu_alerta_activar">🔔 Avisarme cuando esté cerca</string>
     <string name="menu_alerta_desactivar">🔕 Alertas desactivadas (tocar para activar)</string>
     <string name="menu_alerta_radio_fmt">Radio de aviso: %1$s</string>
-    <string name="radio_250m">250 m</string>
-    <string name="radio_500m">500 m</string>
-    <string name="radio_1km">1 km</string>
     <string name="alerta_activada_toast">%1$s: alertas de proximidad activadas (radio %2$s).</string>
     <string name="alerta_desactivada_toast">%1$s: alertas de proximidad desactivadas.</string>
     <string name="radio_actualizado_toast">%1$s: radio de aviso cambiado a %2$s.</string>
@@ -570,7 +512,6 @@
     <string name="config_mis_unidades_titulo">Mis unidades guardadas</string>
     <string name="config_mis_unidades_desc">Guarda tus unidades favoritas y actívales un aviso de proximidad para cada una.</string>
     <string name="config_mis_unidades_boton">⭐ Ver mis unidades</string>
-    <string name="favorito_pista">Mantén presionado \"Seguir\" para guardar/quitar esta unidad de tus favoritas.</string>
 
     <!-- Info por económico -->
     <string name="estado_fuera_servicio">Fuera de servicio</string>
@@ -688,10 +629,6 @@
     <string name="login_sub">Inicia sesión con Google para continuar.\n\nEstos datos seran ocupados unicamente para fines de seguridad de nuestros usuarios y no se usaran para fines ajenos a los mencionados.</string>
     <string name="login_error">No se pudo iniciar sesión. Intenta de nuevo.</string>
 
-    <!-- Aviso genérico cuando algo falla mas se atrapó a tiempo (ver Telemetria.avisarError):
-         no dice detalles técnicos porque el usuario no puede hacer nada con ellos; el detalle
-         completo ya se guardó para revisión (Telemetria.registrarError). -->
-    <string name="aviso_error_generico">Ha ocurrido un error, pero la app sigue funcionando</string>
     <!-- Servicio en pausa (EstadoServicio): textos por defecto si estado_servicio.json no trae los suyos. -->
     <string name="pausa_titulo">Servicio en pausa</string>
     <string name="pausa_mensaje">El servidor de GeoMB está en pausa. Mientras tanto no hay unidades en tiempo real, voz Mia ni alertas de unidades.\n\nEl mapa, las estaciones, el planificador y las afectaciones de Metrobús siguen funcionando.</string>

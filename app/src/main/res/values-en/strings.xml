@@ -113,9 +113,6 @@
     <string name="mapa_unidades">Show or hide vehicles</string>
     <string name="mapa_unidades_on">Vehicles visible</string>
     <string name="mapa_unidades_off">Vehicles hidden</string>
-    <string name="mapa_mexibus">Mexibús</string>
-    <string name="mapa_mexibus_on">Mexibús shown on map</string>
-    <string name="mapa_mexibus_off">Mexibús hidden</string>
     <string name="mapa_iconos">Icon style</string>
     <string name="mapa_iconos_nuevos">New icons (pictograms)</string>
     <string name="mapa_iconos_antiguos">Old icons (dots)</string>
@@ -130,7 +127,6 @@
     <string name="ruta_motivo_bloqueo">blockage or protest</string>
     <string name="ruta_motivo_mantenimiento">maintenance</string>
     <string name="ruta_motivo_afectacion">service disruption</string>
-    <string name="notif_lineas_titulo">Alerts by line (master control)</string>
     <string name="notif_lineas_desc">Choose which lines you want service alerts from. Lines turned off won\'t notify you.</string>
     <string name="notif_lineas_desactivar">Turn all off</string>
     <string name="notif_lineas_seleccionar">Select lines</string>
@@ -141,7 +137,6 @@
     <string name="reporte_titulo">Report an issue</string>
     <string name="reporte_desc">Send a formal report to Metrobús User Support. An email is drafted from your account with the details; you review and send it.</string>
     <string name="reporte_tipo">Type of issue</string>
-    <string name="reporte_linea">Line</string>
     <string name="reporte_eco">Vehicle (fleet number)</string>
     <string name="reporte_eco_hint">e.g. 9507 (optional)</string>
     <string name="reporte_estacion">Station / location</string>
@@ -149,16 +144,13 @@
     <string name="reporte_descripcion">Description</string>
     <string name="reporte_descripcion_hint">Describe what happened…</string>
     <string name="reporte_contacto">Contact for follow-up</string>
-    <string name="reporte_nombre_hint">Name (optional)</string>
     <string name="reporte_tel_hint">Phone (optional)</string>
     <string name="reporte_adjuntar">Attach evidence (photo, video or audio) *</string>
     <string name="reporte_foto_adjunta">Evidence: %1$s</string>
     <string name="reporte_enviar">Prepare email</string>
     <string name="reporte_falta_desc">Briefly describe the issue</string>
     <string name="reporte_falta_evidencia">Evidence is required: attach a photo, video or audio</string>
-    <string name="reporte_evidencia_tipo">Evidence must be a photo, video or audio</string>
     <string name="reporte_requiere_login">Sign in to submit the report</string>
-    <string name="reporte_evidencia_nota">Evidence is required and must show or describe the issue.</string>
     <string name="reporte_ev_foto">Take photo</string>
     <string name="reporte_ev_video">Record video</string>
     <string name="reporte_ev_audio">Record audio</string>
@@ -197,9 +189,6 @@
     <string name="panel_admin_enviado">Sent: %1$s (line %2$s)</string>
     <string name="panel_admin_error_envio">Error: %1$s</string>
     <string name="verif_titulo">Identity verification</string>
-    <string name="verif_pendiente">To report, Metrobús requires verifying your identity with your official ID and a facial photo (only your name is stored). The KYC provider isn\'t configured yet; you can continue in test mode.</string>
-    <string name="verif_pruebas">Continue (test)</string>
-    <string name="verif_ok">Identity verified (test mode)</string>
     <string name="verif_continuar">Continue</string>
     <string name="verif_error">Couldn\'t start verification. Try again later.</string>
     <string name="verif_consent_texto">To verify your identity, a third-party provider (Didit) will process your official ID and a live facial photo under its privacy policy. GeoMB will store ONLY your name and a device-linked \"verified\" flag; it does not store your ID or your face. Biometric data is sensitive personal data.</string>
@@ -208,7 +197,6 @@
     <string name="reporte_tipo_unidad">Vehicle</string>
     <string name="reporte_tipo_personal">Personnel</string>
     <string name="reporte_tipo_estacion">Station (Metrobús)</string>
-    <string name="reporte_sin_linea">No line</string>
     <string name="reporte_unidades_cerca">Nearby vehicles</string>
     <string name="reporte_unidades_ninguna">No vehicles near that location</string>
     <string name="reporte_elige_estacion">Pick the station first (or enable location)</string>
@@ -220,25 +208,15 @@
     <string name="reporte_cargo_chaleco">Vest-wearing staff</string>
     <string name="reporte_cargo_operador">Operator / driver</string>
     <string name="reporte_cargo_otro">Other</string>
-    <string name="ruta_toma">Take L%1$d toward %2$s</string>
-    <string name="ruta_luego">Then %1$s to L%2$d toward %3$s</string>
-    <string name="ruta_toma2">Take a unit heading to %1$s</string>
-    <string name="ruta_luego2">Then %1$s and take direction %2$s</string>
     <string name="transf_transbordo">transfer</string>
     <string name="transf_correspondencia">transfer</string>
     <string name="transf_conexion">connect</string>
     <string name="ruta_camina">Walk until you reach %1$s</string>
     <string name="ruta_pasaje_extra">Exit and pay another fare at %1$s (direction change)</string>
-    <string name="ruta_toma3">Take %1$s toward %2$s</string>
-    <string name="ruta_luego3">Then %1$s to %2$s toward %3$s</string>
-    <string name="desamb_metrobus">Metrobús L%1$s</string>
-    <string name="desamb_mexibus">Mexibús L%1$s</string>
-    <string name="desamb_falta_linea">Please specify the line</string>
     <string name="desamb_sist_metrobus">Metrobús</string>
     <string name="desamb_sist_mexibus">Mexibús</string>
     <string name="desamb_sist_mexicable">Mexicable</string>
     <string name="desamb_cual_estacion">Which station do you mean?</string>
-    <string name="servicio_titulo">Which service will you take?</string>
     <string name="servicio_express_switch">Express service (skips stations)</string>
     <string name="servicio_titulo_linea">Which service on %1$s?</string>
     <string name="servicio_ordinario">Ordinary</string>
@@ -255,21 +233,12 @@
     <string name="notif_proxima">NEXT STATION</string>
     <string name="notif_anterior">Previous</string>
     <string name="notif_posterior">After</string>
-    <string name="notif_proxima_corto">Next</string>
     <string name="notif_origen_fmt">Origin: %1$s</string>
     <string name="notif_destino_fmt">Destination: %1$s</string>
-    <string name="voz_llegando">Arriving at %1$s</string>
     <string name="voz_proxima">Next station: %1$s</string>
-    <string name="voz_transborda">You are arriving at %1$s. Get off and transfer to Line %2$s.</string>
-    <string name="voz_llegaste">You arrived at %1$s, the last station of your trip.</string>
     <string name="voz_afectacion">Attention: there are service disruptions. Check your route.</string>
-    <string name="ruta_inicio">Start</string>
-    <string name="ruta_final">Destination</string>
     <string name="voz_llegando_est">Arriving at station: %1$s</string>
     <string name="voz_llegando_terminal">Arriving at terminal: %1$s</string>
-    <string name="voz_transbordo_linea">. Transfer to Line %1$d</string>
-    <string name="voz_transbordo_varias">. Transfer to Lines %1$s</string>
-    <string name="voz_transbordo">. Transfer to %1$s</string>
     <string name="voz_linea_n">Line %1$d</string>
     <string name="voz_linea_l4">Line 4 %1$s</string>
     <string name="voz_linea_mxb">Meksibús Line %1$d</string>
@@ -278,10 +247,6 @@
     <string name="voz_palabra_conexion">connection</string>
     <string name="voz_palabra_transbordo">transfer</string>
     <string name="voz_prep_corresp">Attention, you are approaching the station where you will make your %1$s. Please get ready. Station %2$s. %1$s with %3$s.</string>
-    <string name="voz_prox_transf">Next station %1$s, %2$s with %3$s</string>
-    <string name="voz_prox_transf_prep">Next station %1$s, %2$s with %3$s. Attention, you are about to make a %2$s, please get ready</string>
-    <string name="voz_lleg_transf_hace">Arriving at %1$s, make your %2$s with %3$s</string>
-    <string name="voz_lleg_transf_paso">Arriving at %1$s, %2$s with %3$s</string>
     <string name="voz_baja_realiza">Get off and make your %1$s</string>
     <string name="voz_servicio_equivocado">Attention: it looks like you are on a %1$s bus. Adjusting your trip.</string>
     <string name="voz_ultima_est">Last station of your route. Get off the unit to continue on your way, and have a great trip</string>
@@ -364,7 +329,6 @@
     <string name="afect_lbl_direccion">Direction</string>
     <string name="afect_lbl_estaciones">Affected stations</string>
     <string name="afect_lbl_incidencia">Incident</string>
-    <string name="afect_lbl_info">Additional information</string>
     <string name="perfil_titulo">Personalize your experience</string>
     <string name="perfil_tipo_label">What type of user are you?</string>
     <string name="perfil_normal">Regular user</string>
@@ -387,8 +351,6 @@
     <string name="traduccion_auto_aviso">This language is translated automatically by Google\'s engine. The translation may be incomplete or contain errors, and a language pack is downloaded the first time. You can switch back to Spanish or change language whenever you want.</string>
 
     <!-- Unit search -->
-    <string name="buscar_unidad_titulo">Search unit</string>
-    <string name="buscar_unidad_hint">Unit number (e.g. 1101)</string>
     <string name="buscar_boton">Search</string>
     <string name="unidad_numero">Unit %1$s</string>
     <string name="ver_en_mapa">View on map</string>
@@ -451,8 +413,6 @@
     <string name="ahorro_datos_switch">Data saver</string>
     <string name="ahorro_datos_switch_desc">On mobile data, slows down live vehicle updates and uses the phone\'s voice instead of downloading the Mia voice, so it doesn\'t eat into your data plan. Turn it on/off depending on your plan.</string>
     <string name="notif_titulo">Notifications</string>
-    <string name="notif_afect_switch">Service disruption alerts</string>
-    <string name="notif_act_switch">New app version alerts</string>
     <string name="notif_desc">Notifications pushed from the server (subscription). You can turn off the ones you don\'t want.</string>
     <string name="sincro_titulo">GeoMB in background</string>
     <string name="sincro_texto_inicial">Syncing units…</string>
@@ -481,9 +441,6 @@
     <string name="menu_alerta_activar">🔔 Notify me when it\'s nearby</string>
     <string name="menu_alerta_desactivar">🔕 Alerts off (tap to enable)</string>
     <string name="menu_alerta_radio_fmt">Alert radius: %1$s</string>
-    <string name="radio_250m">250 m</string>
-    <string name="radio_500m">500 m</string>
-    <string name="radio_1km">1 km</string>
     <string name="alerta_activada_toast">%1$s: proximity alerts enabled (radius %2$s).</string>
     <string name="alerta_desactivada_toast">%1$s: proximity alerts disabled.</string>
     <string name="radio_actualizado_toast">%1$s: alert radius changed to %2$s.</string>
@@ -507,7 +464,6 @@
     <string name="config_mis_unidades_titulo">My saved units</string>
     <string name="config_mis_unidades_desc">Save your favorite units and enable a proximity alert for each one.</string>
     <string name="config_mis_unidades_boton">⭐ View my units</string>
-    <string name="favorito_pista">Long-press \"Follow\" to save/remove this unit from your favorites.</string>
 
     <!-- Info by unit number -->
     <string name="estado_fuera_servicio">Out of service</string>
@@ -627,14 +583,10 @@
     <!-- Generic notice for a caught error that didn't crash the app (see Telemetria.avisarError):
          no technical details, since the user can't act on them; the full detail is already
          logged for review (Telemetria.registrarError). -->
-    <string name="aviso_error_generico">An error occurred, but the app is still working</string>
 
     <!-- Idioma / Language -->
     <string name="app_name">GeoMB</string>
     <string name="idioma_menu">🌐 Language / Idioma</string>
-    <string name="idioma_es">Español</string>
-    <string name="idioma_en">English</string>
-    <string name="idioma_nah">Náhuatl</string>
     <string name="pausa_titulo">Service paused</string>
     <string name="pausa_mensaje">The GeoMB server is paused. In the meantime there are no real-time buses, Mia voice or bus alerts.\n\nThe map, stations, trip planner and Metrobús service alerts still work.</string>
     <string name="pausa_entendido">Got it</string>

@@ -18,7 +18,5 @@
     <!-- Idioma -->
     <string name="idioma_boton">Tlahtolli</string>
     <string name="idioma_dialogo">Xikpehpena motlahtol</string>
-    <string name="idioma_es">Caxtillantlahtolli</string>
-    <string name="idioma_nah">Nahuatlahtolli</string>
 
 </resources>

@@ -87,7 +87,6 @@ public class ManifestacionesService extends Service {
     private static final String CANAL = "manifestaciones";       // ongoing (silencioso)
     private static final String CANAL_AVISO = "manifestaciones_avisos"; // tarjetas de afectación
     private static final int ID_ONGOING = 4301;
-    private static final int ID_ESTADO_BASE = 4310;              // (heredado) estado por línea
     private static final int ID_ESTADO_CLAVE_BASE = 43100;       // estado por AFECTACIÓN (43100..44099), evita duplicados
     private static final int ID_OTROS_BASE = 4330;              // elevadores + mantenimiento (2 al día)
     private static final int ID_OTROS_SUMMARY = 4329;
@@ -548,7 +547,6 @@ public class ManifestacionesService extends Service {
         }
     }
 
-
     /**
      * L4 no es una troncal lineal: además de sus 2 "terminales" oficiales ({@link Planificador#terminales})
      * tiene ramas reales con su propio nombre de extremo (RutasMixtas: L4-HAO va de Archivo General de
@@ -890,9 +888,6 @@ public class ManifestacionesService extends Service {
         }
     }
 
-    private static final java.util.regex.Pattern P_DIR = java.util.regex.Pattern.compile(
-            "(?:direcci[oó]n|sentido|hacia)\\s*:?\\s*([^.;\\n]{2,40})", java.util.regex.Pattern.CASE_INSENSITIVE);
-
     private static final String[] MESES = {"enero", "febrero", "marzo", "abril", "mayo", "junio",
             "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
 
@@ -924,13 +919,6 @@ public class ManifestacionesService extends Service {
         v = v.replaceFirst("(?i)^(estaciones afectadas|informaci[oó]n adicional|sentido de circulaci[oó]n"
                 + "|periodo de cierre|direcci[oó]n\\s*/?\\s*sentido|direcci[oó]n|estado|estaci[oó]n|motivo|l[ií]nea)\\s*", "");
         return v.trim();
-    }
-
-    /** Extrae "Dirección/Sentido/Hacia X" del texto (o "" si no aparece). */
-    private static String extraerDireccion(String texto) {
-        if (texto == null) return "";
-        java.util.regex.Matcher m = P_DIR.matcher(texto);
-        return m.find() ? m.group(1).trim() : "";
     }
 
     // Palabra justo antes de un punto que NO marca fin de oración -- son abreviaturas REALES del

@@ -12,9 +12,6 @@ public interface EventoEstacionDao {
     @Insert
     void insertar(EventoEstacionEntity e);
 
-    @Query("SELECT * FROM eventos_estacion WHERE recorridoId = :recorridoId ORDER BY ts")
-    List<EventoEstacionEntity> deRecorrido(long recorridoId);
-
     @Query("SELECT * FROM eventos_estacion WHERE sincronizado = 0")
     List<EventoEstacionEntity> pendientesSync();
 

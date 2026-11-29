@@ -118,14 +118,6 @@ public final class RealtimeRepository {
         return res;
     }
 
-    /** Cuántas unidades en servicio hay por línea (1..7). */
-    public int cuentaLinea(int numeroLinea) {
-        int c = 0;
-        for (UnidadReal u : ultimo)
-            if (u.linea != null && u.linea == numeroLinea && visibleParaUsuario(u)) c++;
-        return c;
-    }
-
     /** Descarga el feed en segundo plano y responde en el hilo principal. El try/catch de aquí solo
      *  cubre la descarga+parseo; cb.onData/onError corren DESPUÉS, dentro del post() al hilo
      *  principal, así que se protegen aparte -- si no, una excepción del consumidor (casi todas las

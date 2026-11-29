@@ -59,7 +59,6 @@ import java.util.regex.Pattern;
 // ============================================================
 public final class Planificador {
 
-    private static final double SEG_PARADA = 100.0;
     private static final double SEG_TRANSBORDO = 300.0;
     // Penalización de la "vuelta" en estaciones de 2 plataformas (DOS_PLATAFORMAS): en la vida real
     // cuesta SALIR y pagar otro pasaje, no solo caminar. El algoritmo no modela dinero, así que se
@@ -806,16 +805,6 @@ public final class Planificador {
         return grupos;
     }
 
-    /** ¿La estación (por nombre limpio) existe en la línea {@code numero}? (para ofrecer Ordinario/Express). */
-    public static boolean estacionEnLinea(Context ctx, String nombre, int numero) {
-        Linea l = GtfsRepository.porNumero(ctx, numero);
-        if (l == null) return false;
-        String cn = norm(sinMxb(nombre));
-        for (Estacion e : l.estaciones)
-            if (!e.soloMapa && norm(sinMxb(e.nombre)).equals(cn)) return true;
-        return false;
-    }
-
     private static int puntaje(String nn, String q) {
         if (nn.equals(q)) return 1000;
         if (nn.startsWith(q)) return 800 - (nn.length() - q.length());
@@ -890,7 +879,6 @@ public final class Planificador {
     private static final Set<String> L6_IDA = set("de los misterios", "hospital infantil la villa",
             "416 poniente", "deportivo los galeana", "ampliacion providencia", "volcan de fuego");    // fuera hacia Villa de Aragón
     private static final Set<String> L6_VUELTA = set("482", "414", "416 oriente");                    // fuera hacia El Rosario
-    private static final Set<String> L7_IDA = set("hospital infantil la villa");   // Indios→sur va por De los Misterios
 
     private static Set<String> set(String... xs) {
         return new java.util.HashSet<>(java.util.Arrays.asList(xs));

@@ -65,10 +65,9 @@ public final class Locuciones {
                 .replace(" - ", ", ");   // "Bandera - Tultitlán", "Héroes - Canosas", "Lindavista - Vallejo"
     }
 
+    /** Familia de la línea (101/111/121 → 101), ver {@link LineaId#base()}. */
     static int baseLinea(int n) {
-        if (n >= 200) return 200 + (n % 10);
-        if (n >= 100) return 100 + (n % 10);
-        return n;
+        return LineaId.desde(n).base().codigo();
     }
     /** Número de línea para la voz en listas de correspondencia ("Mexibús Líneas 2 y 2A"). Ramales
      *  Mexibús 111/112/113 = "1A/2A/3A" (antes salían "11/12/13": "correspondencia con Línea 12"). */

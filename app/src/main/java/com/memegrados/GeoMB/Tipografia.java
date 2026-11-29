@@ -160,40 +160,6 @@ public final class Tipografia {
         return bmp;
     }
 
-    /**
-     * Renderiza varias líneas de texto en Tipo Metro a un solo Bitmap (para notificaciones).
-     * Cada línea tiene su tamaño (sp), negrita y color.
-     */
-    public static Bitmap renderBloque(Context c, String[] textos, float[] sp, boolean[] bold, int[] color) {
-        if (textos == null || textos.length == 0) return null;
-        float d = c.getResources().getDisplayMetrics().scaledDensity;
-        Typeface tf = metro(c);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int ancho = 1, alto = 0;
-        int[] hLinea = new int[textos.length];
-        int[] baseY = new int[textos.length];
-        for (int i = 0; i < textos.length; i++) {
-            p.setTypeface(bold[i] ? Typeface.create(tf, Typeface.BOLD) : tf);
-            p.setTextSize(sp[i] * d);
-            Paint.FontMetrics fm = p.getFontMetrics();
-            int w = (int) Math.ceil(p.measureText(textos[i] != null ? textos[i] : ""));
-            int h = (int) Math.ceil(fm.bottom - fm.top);
-            hLinea[i] = h;
-            baseY[i] = alto + (int) Math.ceil(-fm.top);
-            ancho = Math.max(ancho, w);
-            alto += h + (int) (2 * d);
-        }
-        Bitmap bmp = Bitmap.createBitmap(Math.max(1, ancho), Math.max(1, alto), Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bmp);
-        for (int i = 0; i < textos.length; i++) {
-            p.setTypeface(bold[i] ? Typeface.create(tf, Typeface.BOLD) : tf);
-            p.setTextSize(sp[i] * d);
-            p.setColor(color[i]);
-            cv.drawText(textos[i] != null ? textos[i] : "", 0, baseY[i], p);
-        }
-        return bmp;
-    }
-
     /** Logo de línea: cuadro redondeado con el color oficial y el número en Tipo Metro blanco. */
     public static Bitmap logoLinea(Context c, int colorLinea, String numero) {
         float d = c.getResources().getDisplayMetrics().density;

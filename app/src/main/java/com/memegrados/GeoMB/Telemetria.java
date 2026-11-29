@@ -103,16 +103,6 @@ public final class Telemetria {
         });
     }
 
-    /** Igual que {@link #registrarError}, pero además avisa al usuario con un Toast breve y sin
-     *  jerga técnica: para los pocos catch que evitan una caída real de la app (servicios en
-     *  primer plano, notificaciones push, etc.), donde quedarse callado se sentiría como que la
-     *  función simplemente dejó de funcionar sin explicación. */
-    public static void avisarError(Context c, int tipo, String contexto, String mensaje) {
-        registrarError(c, tipo, contexto, mensaje);
-        Context app = c.getApplicationContext();
-        MAIN.post(() -> android.widget.Toast.makeText(app, R.string.aviso_error_generico, android.widget.Toast.LENGTH_SHORT).show());
-    }
-
     private static final String PREFS_CRASH = "geomb_crashes_pendientes";
 
     /**

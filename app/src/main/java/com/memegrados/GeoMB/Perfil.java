@@ -58,11 +58,6 @@ public final class Perfil {
         return p(c).getInt(K_GENERO, HOMBRE);
     }
 
-    /** Los servicios rosas (unidades exclusivas para mujeres) solo se ofrecen si el perfil es Mujer. */
-    public static boolean serviciosRosa(Context c) {
-        return genero(c) == MUJER;
-    }
-
     /** Guarda el perfil y lo marca como configurado. */
     public static void guardar(Context c, int tipo, boolean movilidadReducida, int genero) {
         p(c).edit()
