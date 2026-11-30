@@ -293,6 +293,7 @@ public class LlegadasFragment extends Fragment {
             if (a.categoria != Manifestaciones.C_ESTADO || a.lineaNum <= 0) continue;
             EstadoLinea el = estado.get(a.lineaNum);
             if (el == null) { el = new EstadoLinea(); estado.put(a.lineaNum, el); }
+            el.afectaciones.add(a);
             el.tipo = juntar(el.tipo, a.estado);
             el.info = juntar(el.info, a.info);
             el.estaciones = juntar(el.estaciones, a.lugar);
@@ -358,7 +359,11 @@ public class LlegadasFragment extends Fragment {
         String tipo;        // tipo de afectación (encabezado)
         String info;        // información adicional
         String estaciones;  // estaciones afectadas
+        final List<Manifestaciones.Afectacion> afectaciones = new ArrayList<>();   // para las tarjetas
     }
+
+    /** Líneas cuya tarjeta de afectación está desplegada (sobrevive a los refrescos de la tabla). */
+    private final java.util.Set<Integer> lineasAbiertas = new java.util.HashSet<>();
 
     /** Concatena dos textos con " · " omitiendo vacíos/duplicados. La página oficial suele partir
      *  un solo incidente en varias filas casi idénticas (mismo motivo, con o sin punto final,
@@ -496,7 +501,43 @@ public class LlegadasFragment extends Fragment {
         // Tipo Metro SOLO en el badge y el nombre de línea (se aplica aquí para que sobreviva a los
         // refrescos). El texto de estado que cicla ('est') se deja con la tipografía por defecto.
         Tipografia.aplicar(badge, nom);
-        return row;
+        if (!afect || el.afectaciones.isEmpty()) return row;
+
+        // Línea afectada: tocar la fila despliega/oculta su tarjeta (mismo diseño que elevadores),
+        // una por afectación si la línea trae varias a la vez.
+        android.widget.LinearLayout bloque = new android.widget.LinearLayout(requireContext());
+        bloque.setOrientation(android.widget.LinearLayout.VERTICAL);
+        TextView flecha = new TextView(requireContext());
+        flecha.setTextSize(14f);
+        flecha.setTextColor(0xFFC8103E);
+        android.widget.LinearLayout.LayoutParams fp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fp.leftMargin = Math.round(6 * d);
+        flecha.setLayoutParams(fp);
+        row.addView(flecha);
+        bloque.addView(row);
+
+        android.widget.LinearLayout tarjetas = new android.widget.LinearLayout(requireContext());
+        tarjetas.setOrientation(android.widget.LinearLayout.VERTICAL);
+        for (Manifestaciones.Afectacion a : el.afectaciones) tarjetas.addView(AfectacionesAdapter.tarjeta(tarjetas, a));
+        bloque.addView(tarjetas);
+
+        boolean abierta = lineasAbiertas.contains(linea);
+        tarjetas.setVisibility(abierta ? View.VISIBLE : View.GONE);
+        flecha.setText(abierta ? "▴" : "▾");
+        row.setContentDescription(nombre + ". " + getString(R.string.estado_ver_afectacion));
+        android.util.TypedValue fondo = new android.util.TypedValue();
+        requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, fondo, true);
+        row.setBackgroundResource(fondo.resourceId);
+        row.setOnClickListener(v -> {
+            boolean abrir = tarjetas.getVisibility() != View.VISIBLE;
+            if (abrir) lineasAbiertas.add(linea); else lineasAbiertas.remove(linea);
+            ViewGroup raiz = (ViewGroup) bloque.getParent();
+            if (raiz != null) android.transition.TransitionManager.beginDelayedTransition(raiz);
+            tarjetas.setVisibility(abrir ? View.VISIBLE : View.GONE);
+            flecha.setText(abrir ? "▴" : "▾");
+        });
+        return bloque;
     }
 
     // ---- aviso (notificación) ----

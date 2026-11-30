@@ -481,6 +481,7 @@
     <string name="nav_servicio">Service</string>
     <string name="nav_llegadas">Arrivals</string>
     <string name="llegadas_titulo">Arrivals</string>
+    <string name="estado_ver_afectacion">Tap to see the disruption</string>
     <string name="estado_servicio_titulo">Service status</string>
     <string name="estado_metrobus">METROBÚS</string>
     <string name="estado_mexibus">MEXIBÚS · MEXICABLE</string>

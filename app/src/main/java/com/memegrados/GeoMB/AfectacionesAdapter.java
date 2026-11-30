@@ -56,7 +56,23 @@ public class AfectacionesAdapter extends RecyclerView.Adapter<AfectacionesAdapte
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
-        Manifestaciones.Afectacion a = datos.get(pos);
+        enlazar(h, datos.get(pos));
+    }
+
+    /** La MISMA tarjeta (diseño de elevadores/mantenimiento) suelta, a todo lo ancho: para desplegar
+     *  la afectación de una línea dentro de la tabla de Estado del servicio. */
+    static View tarjeta(ViewGroup parent, Manifestaciones.Afectacion a) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_afectacion, parent, false);
+        ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(v.getLayoutParams());
+        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        float d = parent.getResources().getDisplayMetrics().density;
+        lp.setMargins(0, Math.round(4 * d), 0, Math.round(6 * d));
+        v.setLayoutParams(lp);
+        enlazar(new VH(v), a);
+        return v;
+    }
+
+    private static void enlazar(VH h, Manifestaciones.Afectacion a) {
         android.content.Context ctx = h.itemView.getContext();
         float dens = ctx.getResources().getDisplayMetrics().density;
 
