@@ -172,6 +172,15 @@ public final class CartaEstacion {
                 c.setChipIconSize(20 * ctx.getResources().getDisplayMetrics().density);
                 c.setChipIconVisible(true);
             }
+            if (CartaDesambiguacion.tieneLogoLinea(ctx, n)) {
+                // Con logo: sin fondo de color (el logo ya lo identifica); texto normal y borde delgado
+                // del color de la línea.
+                float dens = ctx.getResources().getDisplayMetrics().density;
+                c.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
+                c.setChipStrokeColor(android.content.res.ColorStateList.valueOf(colorLinea(ctx, n)));
+                c.setChipStrokeWidth(1.5f * dens);
+                c.setTextColor(v.txtNombre.getCurrentTextColor());
+            }
             v.chipsCorresp.addView(c);
         }
         int vis = bases.isEmpty() ? View.GONE : View.VISIBLE;

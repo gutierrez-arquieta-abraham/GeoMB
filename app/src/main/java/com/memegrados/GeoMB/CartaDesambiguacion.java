@@ -132,6 +132,16 @@ public final class CartaDesambiguacion {
         return badgeLinea(ctx, colorLinea(ctx, linea), Planificador.etiquetaLineaCortaPub(linea));
     }
 
+    /** ¿La línea tiene logo propio (no el badge de color de respaldo de {@link #bmpLinea})? */
+    public static boolean tieneLogoLinea(Context ctx, int linea) {
+        if (linea < 100) return drawableId(ctx, "linea_" + linea) != 0;
+        if (linea < 200) {
+            String suf = sufijoMxb(linea);
+            return suf != null && (drawableId(ctx, "mexibus_" + suf) != 0 || drawableId(ctx, "mexibus_ant_" + suf) != 0);
+        }
+        return false;
+    }
+
     private static int drawableId(Context ctx, String nombre) {
         return ctx.getResources().getIdentifier(nombre, "drawable", ctx.getPackageName());
     }
