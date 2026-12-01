@@ -41,7 +41,7 @@ public final class Servicios {
     private Servicios() {}
 
     public static final class Servicio {
-        public final String nombre;   // etiqueta visible ("Ordinario", "Express", "Ordinario · Rosa"…)
+        public final String nombre;   // etiqueta visible ("Ordinario", "Express", "Express · Rosa")
         public final int linea;       // línea a rutear (10X ordinario, 12X exprés)
         public final boolean rosa;    // unidad exclusiva para mujeres (mismo recorrido)
         Servicio(String nombre, int linea, boolean rosa) { this.nombre = nombre; this.linea = linea; this.rosa = rosa; }
@@ -84,10 +84,8 @@ public final class Servicios {
         boolean hayExp = ex != 0 && sirve(ctx, ex, origen, destino) && !Manifestaciones.expresBloqueado(base);
         if (hayOrd) res.add(new Servicio("Ordinario", base, false));
         if (hayExp) res.add(new Servicio("Express", ex, false));
-        if (incluirRosa) {
-            if (hayOrd) res.add(new Servicio("Ordinario · Rosa", base, true));
-            if (hayExp) res.add(new Servicio("Express · Rosa", ex, true));
-        }
+        // El servicio Rosa de las 4 troncales es EXPRÉS (no hay "Ordinario · Rosa").
+        if (incluirRosa && hayExp) res.add(new Servicio("Express · Rosa", ex, true));
         // Si solo hay una forma de viajar y sin Rosa, no hay elección: se devuelve vacío.
         return res.size() <= 1 ? new ArrayList<>() : res;
     }

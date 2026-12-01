@@ -9,9 +9,8 @@ import java.util.List;
  * Qué servicios para en una estación y con qué líneas tiene correspondencia. Lo usan la carta de
  * estación ({@link CartaEstacion}) y los recuadros de servicio sobre el ícono del mapa.
  * <ul>
- *   <li>Mexibús: ordinario (su línea 10X/11X), exprés (la 12X de su línea) y rosa (servicios de
- *       {@code servicios_mexibus.json} marcados rosa que paran ahí, o "_prefijos: Rosa" = en toda la
- *       línea). Si los servicios traen "color" (los del letrero oficial: L3 verde/morado/naranja/azul/
+ *   <li>Mexibús: ordinario (su línea 10X/11X), exprés (la 12X de su línea) y rosa (en las 4 troncales es
+ *       exprés: solo donde para su exprés -- servicio rosa propio o "_prefijos: Rosa" del exprés). Si los servicios traen "color" (los del letrero oficial: L3 verde/morado/naranja/azul/
  *       rojo), cada uno tiene su propio recuadro con ese color.</li>
  *   <li>Metrobús: no tiene exprés ni rosa; sus "servicios" son las rutas de Horarios que pasan por la
  *       estación (p. ej. "Indios Verdes – Insurgentes").</li>
@@ -64,13 +63,14 @@ final class ServiciosEstacion {
                 if (exp ? !expres : !ordinario) continue;
                 if (!s.paraEn(nombre)) continue;
                 if (!exp && s.color != 0) colorOrd = s.color;
-                if (s.rosa || s.prefijoRosa) {
+                // Rosa: en las 4 troncales es un servicio EXPRÉS, así que solo se marca donde para el
+                // exprés (su servicio rosa propio, o "_prefijos: Rosa" del exprés), nunca en todas.
+                if (exp && (s.rosa || s.prefijoRosa)) {
                     rosa = true;
                     if (s.rosa && s.color != 0) colorRosa = s.color;
                     else if (s.prefijoRosa && s.colorRosa != 0 && colorRosa == 0) colorRosa = s.colorRosa;
-                } else if (exp && s.color != 0) {
-                    expresCol.add(new Marca(EXPRES, s.codigo, s.color));
                 }
+                if (exp && !s.rosa && s.color != 0) expresCol.add(new Marca(EXPRES, s.codigo, s.color));
                 if (s.codigo != null && !s.codigo.isEmpty() && !rutas.contains(s.codigo)) rutas.add(s.codigo);
             }
             if (ordinario) marcas.add(new Marca(ORDINARIO, null, colorOrd));
