@@ -240,6 +240,7 @@
     <string name="reporte_borrar_confirmar">Delete this report?</string>
     <string name="reporte_sin_visor">No app to view PDF</string>
     <string name="reporte_velocidad_asunto">Speeding report · %1$s</string>
+    <string name="reporte_velocidad_cuerpo_mxb">Hello,\n\nAttached is a speeding report detected by GPS during my Mexibús trip, with top speed, duration, start and end coordinates and times.</string>
     <string name="reporte_velocidad_cuerpo">Hello,\n\nAttached is a speeding report detected by GPS during my trip, with top speed, duration, start and end coordinates and times.</string>
     <string name="velocidad_reportar">Report</string>
     <string name="velocidad_tipo_reporte">Speeding</string>

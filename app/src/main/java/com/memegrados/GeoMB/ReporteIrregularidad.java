@@ -48,6 +48,33 @@ public final class ReporteIrregularidad {
     /** Destino activo de los reportes. */
     public static final String DESTINO = DESTINO_OFICIAL;
 
+    // ---- Mexibús / Mexicable (Estado de México) ----
+    /** SITRAMYTEM (Sistema de Transporte Masivo y Teleférico del Estado de México): correo de quejas
+     *  que publica su página de Línea 2 (sitramytem.edomex.gob.mx/linea2). */
+    public static final String DESTINO_SITRAMYTEM = "quejasitramytem@edomex.gob.mx";
+    /** Operadoras (copia): Transmasivo opera L1 y L4 (correo de su página de contacto); Red de
+     *  Transporte de Oriente opera L3 (correo de mexibusiii.mx/contacto). L2 (Transcomunicador) y
+     *  Mexicable no publican un correo de quejas propio: solo SITRAMYTEM. */
+    static final String OPERADORA_TRANSMASIVO = "usuarios@transmasivo.com.mx";
+    static final String OPERADORA_L3 = "mexibusiii@hotmail.com";
+
+    /** Destinatarios (para, copia) del reporte según la línea. */
+    static String[][] destinos(int linea) {
+        if (linea < 100) return new String[][]{{DESTINO}, {}};
+        if (linea >= 200) return new String[][]{{DESTINO_SITRAMYTEM}, {}};
+        int base = Servicios.base(linea);
+        if (base == 101 || base == 104) return new String[][]{{DESTINO_SITRAMYTEM}, {OPERADORA_TRANSMASIVO}};
+        if (base == 103) return new String[][]{{DESTINO_SITRAMYTEM}, {OPERADORA_L3}};
+        return new String[][]{{DESTINO_SITRAMYTEM}, {}};
+    }
+
+    /** Saludo del correo según el sistema. */
+    static String saludo(int linea) {
+        return linea >= 100
+                ? "Estimado Sistema de Transporte Masivo y Teleférico del Estado de México (SITRAMYTEM):\n\n"
+                : "Estimada área de Atención a Usuarios de Metrobús:\n\n";
+    }
+
     private ReporteIrregularidad() {}
 
     /** Compat: reporte simple (sin tipo/descr./contacto/evidencia). */
@@ -115,7 +142,7 @@ public final class ReporteIrregularidad {
                 + " · " + fecha;
 
         StringBuilder b = new StringBuilder();
-        b.append("Estimada área de Atención a Usuarios de Metrobús:\n\n");
+        b.append(saludo(linea));
         b.append("Por medio del presente reporto una irregularidad en el servicio, ");
         b.append("con los siguientes datos verificables:\n\n");
         b.append("• Fecha y hora: ").append(fecha).append('\n');
@@ -189,7 +216,9 @@ public final class ReporteIrregularidad {
         } else {
             i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
         }
-        i.putExtra(Intent.EXTRA_EMAIL, new String[]{DESTINO});
+        String[][] dst = destinos(linea);
+        i.putExtra(Intent.EXTRA_EMAIL, dst[0]);
+        if (dst[1].length > 0) i.putExtra(Intent.EXTRA_CC, dst[1]);
         i.putExtra(Intent.EXTRA_SUBJECT, asunto);
         i.putExtra(Intent.EXTRA_TEXT, b.toString());
         try {

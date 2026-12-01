@@ -42,6 +42,9 @@ public final class ReportePdf {
 
     private static final int A4_W = 595, A4_H = 842, MARGEN = 48;
     private static final int ROJO = 0xFFCF102D;
+    /** Turquesa del logo de Mexibús ("azul de Mexibús") y rosa del de Mexicable. */
+    private static final int AZUL_MEXIBUS = 0xFF13BCBF;
+    private static final int ROSA_MEXICABLE = 0xFFFF8C9F;
 
     private ReportePdf() {}
 
@@ -82,14 +85,19 @@ public final class ReportePdf {
 
             // ---- Membrete institucional: banda con logos Metrobús | GeoMB ----
             final int bandH = 72, logoH = 38;
-            p.setColor(ROJO);
+            // Banda y logo del SISTEMA de la línea: Metrobús rojo, Mexibús turquesa, Mexicable rosa.
+            boolean esMxb = linea >= 100 && linea < 200, esMxc = linea >= 200;
+            p.setColor(esMxb ? AZUL_MEXIBUS : esMxc ? ROSA_MEXICABLE : ROJO);
             cv.drawRect(0, 0, A4_W, bandH, p);                   // banda superior
 
-            // Logos Metrobús y GeoMB VECTORIALES (VectorDrawable), rasterizados a alta resolución
-            // e incrustados a resolución completa: nítidos a cualquier zoom.
+            // Logos del sistema y GeoMB VECTORIALES (VectorDrawable), rasterizados a alta resolución
+            // e incrustados a resolución completa: nítidos a cualquier zoom. Mexibús/Mexicable: su logo PNG.
             final int RENDER_H = 512;
             float lx = MARGEN;
-            lx = dibujarLogo(cv, rasterizarVector(ctx, R.drawable.logo_mb_v, RENDER_H), lx, bandH, logoH);
+            Bitmap logoSistema = esMxb || esMxc
+                    ? BitmapFactory.decodeResource(ctx.getResources(), esMxb ? R.drawable.logo_mexibus_nuevo : R.drawable.logo_mexicable_nuevo)
+                    : rasterizarVector(ctx, R.drawable.logo_mb_v, RENDER_H);
+            lx = dibujarLogo(cv, logoSistema, lx, bandH, logoH);
 
             p.setColor(Color.WHITE);
             p.setStrokeWidth(2);
@@ -101,7 +109,8 @@ public final class ReportePdf {
             // Icono de línea DESDE EL DRAWABLE (linea_1..7) con contorno negro alrededor.
             int idLinea = (linea >= 1 && linea <= 7)
                     ? ctx.getResources().getIdentifier("linea_" + linea, "drawable", ctx.getPackageName()) : 0;
-            Bitmap li = idLinea != 0 ? BitmapFactory.decodeResource(ctx.getResources(), idLinea) : null;
+            Bitmap li = idLinea != 0 ? BitmapFactory.decodeResource(ctx.getResources(), idLinea)
+                    : linea >= 100 ? CartaDesambiguacion.bmpLinea(ctx, linea) : null;   // logo de línea Mexibús/Mexicable
             if (li != null) dibujarIconoLinea(cv, li, A4_W - MARGEN - 44, 14, 44);
 
             int y = bandH + 22;

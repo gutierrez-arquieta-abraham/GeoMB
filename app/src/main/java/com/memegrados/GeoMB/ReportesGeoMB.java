@@ -39,7 +39,8 @@ final class ReportesGeoMB {
                     ctx.getString(R.string.velocidad_tipo_reporte), ep.descripcion(),
                     null, null, null, null, null);
             if (pdf == null) return null;
-            String nombre = "GeoMB_exceso_velocidad_"
+            // La línea va en el nombre ("..._L104_...") para mandarlo después al destinatario correcto.
+            String nombre = "GeoMB_exceso_velocidad_L" + linea + "_"
                     + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(ep.inicioMs())) + ".pdf";
             return copiarADocumentos(ctx, pdf, nombre);
         } catch (Exception e) {
@@ -114,6 +115,12 @@ final class ReportesGeoMB {
             Telemetria.registrarError(ctx, Telemetria.ERR_EXCEPCION, "ReportesGeoMB.listar", String.valueOf(e));
         }
         return res;
+    }
+
+    /** Línea guardada en el nombre del archivo ("..._L104_..."); 0 si no trae (reportes viejos). */
+    static int lineaDe(String nombre) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("_L(\\d+)_").matcher(nombre == null ? "" : nombre);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
 
     static boolean borrar(Context ctx, Guardado g) {

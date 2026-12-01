@@ -241,6 +241,7 @@
     <string name="reporte_borrar_confirmar">¿Borrar este reporte?</string>
     <string name="reporte_sin_visor">No hay una app para ver PDF</string>
     <string name="reporte_velocidad_asunto">Reporte de exceso de velocidad · %1$s</string>
+    <string name="reporte_velocidad_cuerpo_mxb">Estimado Sistema de Transporte Masivo y Teleférico del Estado de México (SITRAMYTEM):\n\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido en Mexibús, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\n\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento.</string>
     <string name="reporte_velocidad_cuerpo">Estimada área de Atención a Usuarios de Metrobús:\n\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\n\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento.</string>
     <string name="velocidad_reportar">Reportar</string>
     <string name="velocidad_tipo_reporte">Exceso de velocidad</string>

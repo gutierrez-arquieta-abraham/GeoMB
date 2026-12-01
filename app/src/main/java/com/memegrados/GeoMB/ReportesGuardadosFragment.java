@@ -131,12 +131,16 @@ public class ReportesGuardadosFragment extends Fragment {
 
     /** Correo a Atención a Usuarios con el PDF adjunto (el usuario revisa y envía, como los demás reportes). */
     private void enviar(ReportesGeoMB.Guardado g) {
+        int linea = ReportesGeoMB.lineaDe(g.nombre);
+        String[][] dst = ReporteIrregularidad.destinos(linea);   // Metrobús, o SITRAMYTEM + operadora
         Intent i = new Intent(Intent.ACTION_SEND)
                 .setType("message/rfc822")
-                .putExtra(Intent.EXTRA_EMAIL, new String[]{ReporteIrregularidad.DESTINO})
+                .putExtra(Intent.EXTRA_EMAIL, dst[0])
+                .putExtra(Intent.EXTRA_CC, dst[1])
                 .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.reporte_velocidad_asunto,
                         new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(g.fechaMs))))
-                .putExtra(Intent.EXTRA_TEXT, getString(R.string.reporte_velocidad_cuerpo))
+                .putExtra(Intent.EXTRA_TEXT, linea >= 100 ? getString(R.string.reporte_velocidad_cuerpo_mxb)
+                        : getString(R.string.reporte_velocidad_cuerpo))
                 .putExtra(Intent.EXTRA_STREAM, g.uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
