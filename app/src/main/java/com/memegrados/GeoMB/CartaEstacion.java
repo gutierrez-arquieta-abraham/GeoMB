@@ -126,6 +126,18 @@ public final class CartaEstacion {
         ServiciosEstacion s = ServiciosEstacion.de(ctx, linea, e.nombre);
         v.chipsServicios.removeAllViews();
         java.util.List<String> rutas = new java.util.ArrayList<>(s.rutas);
+        if (linea < 100) {
+            // Metrobús: una etiqueta por ruta con sus terminales ("Villa de Aragón – El Rosario",
+            // "Villa de Aragón – IPN"...), en el color de la línea; sin "Troncal" ni lista aparte.
+            if (rutas.isEmpty()) {
+                Linea ln = GtfsRepository.porNumero(ctx, linea);
+                rutas.add(ln != null ? ln.nombre : ctx.getString(R.string.estacion_svc_troncal));
+            }
+            for (String r : rutas) v.chipsServicios.addView(chip(ctx, r, color));
+            v.txtRutas.setVisibility(View.GONE);
+            llenarCorrespondencias(ctx, v, e, linea);
+            return;
+        }
         for (ServiciosEstacion.Marca m : s.marcas) {
             String txt;
             if (m.nombre != null) {   // servicio con nombre propio (L3 "Express 1"…): ya va en la etiqueta
@@ -154,6 +166,10 @@ public final class CartaEstacion {
             v.txtRutas.setVisibility(View.VISIBLE);
         }
 
+        llenarCorrespondencias(ctx, v, e, linea);
+    }
+
+    private static void llenarCorrespondencias(Context ctx, Vistas v, Estacion e, int linea) {
         java.util.TreeSet<Integer> bases;
         try {
             bases = Locuciones.basesCorresp(ctx, linea, e.nombre, e.posicion);
