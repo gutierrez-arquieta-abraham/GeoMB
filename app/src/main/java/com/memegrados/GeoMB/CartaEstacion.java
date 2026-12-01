@@ -135,7 +135,9 @@ public final class CartaEstacion {
                 rutas.remove(m.nombre);
             } else {
                 txt = ctx.getString(m.tipo == ServiciosEstacion.EXPRES ? R.string.estacion_svc_expres
-                        : m.tipo == ServiciosEstacion.ROSA ? R.string.estacion_svc_rosa : R.string.estacion_svc_ordinario);
+                        : m.tipo == ServiciosEstacion.ROSA ? R.string.estacion_svc_rosa
+                        : linea < 100 ? R.string.estacion_svc_troncal      // Metrobús: no hay "ordinario"
+                        : R.string.estacion_svc_ordinario);
             }
             v.chipsServicios.addView(chip(ctx, txt, m.color));
         }
@@ -156,7 +158,15 @@ public final class CartaEstacion {
         v.chipsCorresp.removeAllViews();
         for (int n : bases) {
             String sis = n >= 200 ? "Mexicable" : n >= 100 ? "Mexibús" : "Metrobús";
-            v.chipsCorresp.addView(chip(ctx, sis + " L" + Planificador.etiquetaLineaCortaPub(n), colorLinea(ctx, n)));
+            com.google.android.material.chip.Chip c = chip(ctx, sis + " L" + Planificador.etiquetaLineaCortaPub(n), colorLinea(ctx, n));
+            // Ícono de la línea (logo de Metrobús/Mexibús, o círculo con su número) junto al texto.
+            android.graphics.Bitmap logo = CartaDesambiguacion.bmpLinea(ctx, n);
+            if (logo != null) {
+                c.setChipIcon(new android.graphics.drawable.BitmapDrawable(ctx.getResources(), logo));
+                c.setChipIconSize(20 * ctx.getResources().getDisplayMetrics().density);
+                c.setChipIconVisible(true);
+            }
+            v.chipsCorresp.addView(c);
         }
         int vis = bases.isEmpty() ? View.GONE : View.VISIBLE;
         v.txtCorrespTitulo.setVisibility(vis);

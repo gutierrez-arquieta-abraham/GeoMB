@@ -10,7 +10,8 @@ import java.util.List;
  * estación ({@link CartaEstacion}) y los recuadros de servicio sobre el ícono del mapa.
  * <ul>
  *   <li>Mexibús: ordinario (su línea 10X/11X), exprés (la 12X de su línea) y rosa (en las 4 troncales es
- *       exprés: solo donde para su exprés -- servicio rosa propio o "_prefijos: Rosa" del exprés). Si los servicios traen "color" (los del letrero oficial: L3 verde/morado/naranja/azul/
+ *       exprés: solo donde para su exprés -- servicio rosa propio o "_prefijos: Rosa" del exprés;
+ *       L2 además tiene rosa ordinario: su servicio ordinario trae "color_rosa"). Si los servicios traen "color" (los del letrero oficial: L3 verde/morado/naranja/azul/
  *       rojo), cada uno tiene su propio recuadro con ese color.</li>
  *   <li>Metrobús: no tiene exprés ni rosa; sus "servicios" son las rutas de Horarios que pasan por la
  *       estación (p. ej. "Indios Verdes – Insurgentes").</li>
@@ -65,6 +66,11 @@ final class ServiciosEstacion {
                 if (!exp && s.color != 0) colorOrd = s.color;
                 // Rosa: en las 4 troncales es un servicio EXPRÉS, así que solo se marca donde para el
                 // exprés (su servicio rosa propio, o "_prefijos: Rosa" del exprés), nunca en todas.
+                // Excepción: L2 también tiene rosa ORDINARIO (su servicio ordinario trae color_rosa).
+                if (!exp && s.prefijoRosa && s.colorRosa != 0) {
+                    rosa = true;
+                    if (colorRosa == 0) colorRosa = s.colorRosa;
+                }
                 if (exp && (s.rosa || s.prefijoRosa)) {
                     rosa = true;
                     if (s.rosa && s.color != 0) colorRosa = s.color;
