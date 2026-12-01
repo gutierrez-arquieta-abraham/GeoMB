@@ -52,12 +52,23 @@ public final class ServiciosMexibus {
         public final String origen, destino;    // terminales de la ruta (pueden ser null)
         public final boolean pendienteEstaciones;
         public final java.util.List<String> estaciones;   // paradas propias del servicio (o vacío)
+        /** "_prefijos" incluye "Rosa": la línea tiene unidades rosas en este servicio, en TODAS sus paradas. */
+        public final boolean prefijoRosa;
 
         Svc(int linea, String codigo, String tipo, boolean rosa, String origen, String destino,
-            boolean pend, java.util.List<String> estaciones) {
+            boolean pend, java.util.List<String> estaciones, boolean prefijoRosa) {
             this.linea = linea; this.codigo = codigo; this.tipo = tipo; this.rosa = rosa;
             this.origen = origen; this.destino = destino; this.pendienteEstaciones = pend;
             this.estaciones = estaciones;
+            this.prefijoRosa = prefijoRosa;
+        }
+
+        /** ¿Este servicio para en {@code nombre}? Sin lista propia = para en todas las de su línea. */
+        public boolean paraEn(String nombre) {
+            if (estaciones.isEmpty()) return true;
+            String q = limpia(nombre);
+            for (String e : estaciones) if (limpia(e).equals(q)) return true;
+            return false;
         }
     }
 
@@ -86,7 +97,8 @@ public final class ServiciosMexibus {
                         o.isNull("origen") ? null : o.optString("origen", null),
                         o.isNull("destino") ? null : o.optString("destino", null),
                         o.optBoolean("pendiente_estaciones", false),
-                        ests));
+                        ests,
+                        o.optString("_prefijos", "").toLowerCase(java.util.Locale.ROOT).contains("rosa")));
             }
         } catch (Exception e) {
             e.printStackTrace();

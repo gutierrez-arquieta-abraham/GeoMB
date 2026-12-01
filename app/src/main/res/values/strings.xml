@@ -530,6 +530,11 @@
     <string name="nav_llegadas">Llegadas</string>
     <string name="llegadas_titulo">Llegadas</string>
     <string name="estado_ver_afectacion">Toca para ver la afectación</string>
+    <string name="estacion_servicios">Servicios</string>
+    <string name="estacion_correspondencias">Correspondencias y transbordos</string>
+    <string name="estacion_svc_ordinario">Ordinario</string>
+    <string name="estacion_svc_expres">Exprés</string>
+    <string name="estacion_svc_rosa">Rosa</string>
     <string name="estado_servicio_titulo">Estado del servicio</string>
     <string name="estado_metrobus">METROBÚS</string>
     <string name="estado_mexibus">MEXIBÚS · MEXICABLE</string>

@@ -454,6 +454,11 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
 
         cartaContainer = view.findViewById(R.id.map_carta_container);
         panelZoom = view.findViewById(R.id.panel_zoom);
+        // La carta cambia de alto DESPUÉS de mostrarse (se expande, llegan modelo/placa, etc.):
+        // reacomoda el panel de zoom cada vez para que nunca quede encimado sobre ella.
+        cartaContainer.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (t != ot || b != ob) ajustarPanelZoom();
+        });
         bannerServidor = view.findViewById(R.id.banner_servidor);
 
         // Buscador inline: busca el económico y centra el mapa en la unidad.
@@ -1388,7 +1393,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             if (em.marker != null || (!citi && !vista.contains(em.pos))) continue;
             Marker m = mapa.addMarker(new MarkerOptions()
                     .position(em.pos).title(em.titulo).snippet(citi ? null : "Mexibús")
-                    .icon(iconoMexibus(em)).anchor(0.5f, 0.5f).zIndex(4f));
+                    .icon(iconoMexibus(em)).anchor(0.5f, citi ? 0.5f : ANCLA_Y_SERVICIOS).zIndex(4f));
             if (m != null) em.marker = m;
         }
     }
@@ -1428,27 +1433,70 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     ? EstiloCiti.rumbos(l, em.pos) : new java.util.ArrayList<>();
             return EstiloCiti.iconoEstacion(requireContext(), em.e.icono, em.color, rumbos, fuera, escalaEstaciones);
         }
-        return (em.e.icono != null && !em.e.icono.isEmpty())
-                ? iconoEstacion(em.e, em.color, fuera) : iconoEstacionMexibus(em.color, fuera);
+        return iconoMexibusConServicios(em, fuera);
     }
 
-    /** Icono de estación del Mexibús: anillo del color de la línea (los KML no traen pictogramas). */
-    private BitmapDescriptor iconoEstacionMexibus(int color, boolean fueraDeServicio) {
-        String key = "MXdot|" + color + "|" + (fueraDeServicio ? 1 : 0) + "|" + escalaEstaciones;
+    /** Alto de la fila de puntos de servicio, relativo al ícono, y el ancla vertical que deja el
+     *  CENTRO del ícono (no el de la imagen completa) sobre la estación. */
+    private static final float FILA_SERVICIOS = 0.32f;
+    private static final float ANCLA_Y_SERVICIOS = (FILA_SERVICIOS + 0.5f) / (1f + FILA_SERVICIOS);
+    private final Map<String, ServiciosEstacion> cacheServicios = new HashMap<>();
+
+    /** Ícono de estación Mexibús con una fila de recuadros ARRIBA, uno por servicio que para ahí:
+     *  color de la línea = ordinario, morado = exprés, rosa = servicio rosa (ver ServiciosEstacion). */
+    private BitmapDescriptor iconoMexibusConServicios(EstMapa em, boolean fuera) {
+        String kSvc = em.linea + "|" + em.e.nombre;
+        ServiciosEstacion svc = cacheServicios.get(kSvc);
+        if (svc == null) { svc = ServiciosEstacion.de(requireContext(), em.linea, em.e.nombre); cacheServicios.put(kSvc, svc); }
+        boolean pict = em.e.icono != null && !em.e.icono.isEmpty();
+        boolean nuevos = Modos.iconosNuevos(requireContext());
+        String key = "MXS|" + (pict ? em.e.icono : "") + "|" + em.color + "|" + (nuevos ? 1 : 0) + "|" + (fuera ? 1 : 0)
+                + "|" + escalaEstaciones + "|" + (svc.ordinario ? 1 : 0) + (svc.expres ? 1 : 0) + (svc.rosa ? 1 : 0);
         BitmapDescriptor cached = cacheIco.get(key);
         if (cached != null) return cached;
-        int disco = fueraDeServicio ? GRIS_FUERA_SERVICIO : color;
-        int px = Math.max(6, Math.round(20 * escalaEstaciones * getResources().getDisplayMetrics().density));
-        Bitmap bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+
+        float dens = getResources().getDisplayMetrics().density;
+        int px = Math.max(8, Math.round((pict ? 28 : 20) * escalaEstaciones * dens));
+        int fila = Math.round(px * FILA_SERVICIOS);
+        int alto = px + fila;
+        Bitmap bmp = Bitmap.createBitmap(px, alto, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+
+        // Ícono de la estación (abajo), mismo dibujo de siempre.
+        Bitmap pic = pict ? Iconos.pictograma(requireContext(), em.e.icono, px) : null;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(disco);
-        c.drawCircle(px / 2f, px / 2f, px * 0.46f, p);        // disco del color de la línea
-        p.setColor(Color.WHITE);
-        c.drawCircle(px / 2f, px / 2f, px * 0.30f, p);        // centro blanco
-        p.setColor(disco);
-        c.drawCircle(px / 2f, px / 2f, px * 0.16f, p);        // punto interno (estilo estación)
-        if (fueraDeServicio) dibujarBadgeAfectacion(c, px);
+        if (pic != null) {
+            c.drawBitmap(pic, 0, fila, fuera ? paintGris() : null);
+        } else {
+            int disco = fuera ? GRIS_FUERA_SERVICIO : em.color;
+            float cx = px / 2f, cy = fila + px / 2f;
+            p.setColor(disco); c.drawCircle(cx, cy, px * 0.46f, p);
+            p.setColor(Color.WHITE); c.drawCircle(cx, cy, px * 0.30f, p);
+            p.setColor(disco); c.drawCircle(cx, cy, px * 0.16f, p);
+        }
+
+        // Fila de recuadros de servicio (arriba), centrada.
+        java.util.List<Integer> colores = new java.util.ArrayList<>();
+        if (svc.ordinario) colores.add(fuera ? GRIS_FUERA_SERVICIO : em.color);
+        if (svc.expres) colores.add(fuera ? GRIS_FUERA_SERVICIO : ServiciosEstacion.COLOR_EXPRES);
+        if (svc.rosa) colores.add(fuera ? GRIS_FUERA_SERVICIO : ServiciosEstacion.COLOR_ROSA);
+        float lado = fila * 0.78f, hueco = Math.max(1f, px * 0.05f), borde = Math.max(1f, lado * 0.14f);
+        float anchoFila = colores.size() * lado + (colores.size() - 1) * hueco;
+        float x = (px - anchoFila) / 2f, y = (fila - lado) / 2f, r = lado * 0.25f;
+        for (int col : colores) {
+            p.setColor(Color.WHITE);
+            c.drawRoundRect(x, y, x + lado, y + lado, r, r, p);
+            p.setColor(col);
+            c.drawRoundRect(x + borde, y + borde, x + lado - borde, y + lado - borde, r * 0.7f, r * 0.7f, p);
+            x += lado + hueco;
+        }
+
+        if (fuera) {   // badge de afectación sobre el ícono (no sobre los puntos)
+            c.save();
+            c.translate(0, fila);
+            dibujarBadgeAfectacion(c, px);
+            c.restore();
+        }
         BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
         cacheIco.put(key, bd);
         return bd;
@@ -1751,7 +1799,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  fusionado al mapa general, panelZoom se quedaba fijo aunque esos otros paneles ocuparan todo
      *  su espacio. */
     private void ajustarPanelZoom() {
-        if (panelZoom == null) return;
+        if (panelZoom == null || citi) return;   // CITI oculta este panel (configurarCiti())
         panelZoom.post(() -> {
             // Ajuste puramente cosmético: cualquier excepción aquí (vista ya desprendida, medidas
             // en 0 por una carrera con el layout, etc.) nunca debe tumbar la app -- en el peor caso
@@ -1761,7 +1809,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 float aire = 12f * panelZoom.getResources().getDisplayMetrics().density;
                 int[] posPanel = new int[2];
                 panelZoom.getLocationOnScreen(posPanel);
-                int panelSuperior = posPanel[1];
+                // Posición NATURAL (sin el desplazamiento que ya se le aplicó antes): si no, cada
+                // ajuste partía de donde lo dejó el anterior y el panel se iba quedando encimado.
+                int panelSuperior = posPanel[1] - Math.round(panelZoom.getTranslationY());
                 int altura = panelZoom.getHeight();
 
                 // Banda vertical permitida: no antes de limiteArriba (abajo del panel de origen/
@@ -1793,7 +1843,14 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 // ambos paneles expandidos a la vez), prioriza no treparse sobre el de abajo (el
                 // activo/en primer plano) aunque eso implique quedar detrás del de arriba.
                 int deseado = Math.max(limiteArriba, Math.min(panelSuperior, limiteAbajo - altura));
-                panelZoom.animate().translationY(deseado - panelSuperior).setDuration(150).start();
+                // Sin espacio entre ambos paneles (carta alta o pantalla chica): se oculta en vez de
+                // quedar encimado sobre la carta; vuelve en cuanto haya lugar.
+                boolean cabe = limiteAbajo == Integer.MAX_VALUE || deseado + altura <= limiteAbajo;
+                panelZoom.animate().translationY(deseado - panelSuperior)
+                        .alpha(cabe ? 1f : 0f).setDuration(150)
+                        .withEndAction(() -> panelZoom.setVisibility(cabe ? View.VISIBLE : View.INVISIBLE))
+                        .start();
+                if (cabe) panelZoom.setVisibility(View.VISIBLE);
             } catch (Exception ignore) {}
         });
     }
@@ -2742,6 +2799,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         });
 
         panelResultado = view.findViewById(R.id.panel_resultado);
+
+        panelResultado.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+
+            if (t != ot || b != ob) ajustarPanelZoom();
+
+        });
         // La tarjeta de unidad/estación va ENCIMA del resultado de viaje cuando este se ve (antes ambas
         // colgaban de panel_mapa y se solapaban); se reacomoda sola si el resultado aparece o se va.
         if (!citi) view.getViewTreeObserver().addOnGlobalLayoutListener(oyenteAnclaCarta);

@@ -27,7 +27,8 @@ public final class CartaEstacion {
     public static final class Vistas {
         public final MaterialCardView card;
         public final ImageView imgEstacion;
-        public final TextView txtNombre, txtLinea, txtAfectacion;
+        public final TextView txtNombre, txtLinea, txtAfectacion, txtRutas, txtCorrespTitulo;
+        public final com.google.android.material.chip.ChipGroup chipsServicios, chipsCorresp;
 
         public Vistas(View raiz) {
             card = raiz.findViewById(R.id.card_estacion);
@@ -35,6 +36,10 @@ public final class CartaEstacion {
             txtNombre = raiz.findViewById(R.id.txt_estacion_nombre);
             txtLinea = raiz.findViewById(R.id.txt_estacion_linea);
             txtAfectacion = raiz.findViewById(R.id.txt_estacion_afectacion);
+            txtRutas = raiz.findViewById(R.id.txt_estacion_rutas);
+            txtCorrespTitulo = raiz.findViewById(R.id.txt_estacion_corresp_titulo);
+            chipsServicios = raiz.findViewById(R.id.chips_estacion_servicios);
+            chipsCorresp = raiz.findViewById(R.id.chips_estacion_corresp);
         }
     }
 
@@ -110,7 +115,57 @@ public final class CartaEstacion {
             v.txtAfectacion.setVisibility(View.GONE);
         }
 
+        llenarServicios(ctx, v, e, linea, color);
         v.card.setVisibility(View.VISIBLE);
+    }
+
+    /** Servicios que paran aquí (ver {@link ServiciosEstacion}) y correspondencias con otras líneas
+     *  (las mismas que anuncia la voz, ver {@link Locuciones#basesCorresp}). */
+    private static void llenarServicios(Context ctx, Vistas v, Estacion e, int linea, int color) {
+        if (v.chipsServicios == null) return;
+        ServiciosEstacion s = ServiciosEstacion.de(ctx, linea, e.nombre);
+        v.chipsServicios.removeAllViews();
+        if (s.ordinario) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_ordinario), color));
+        if (s.expres) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_expres), ServiciosEstacion.COLOR_EXPRES));
+        if (s.rosa) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_rosa), ServiciosEstacion.COLOR_ROSA));
+        if (s.rutas.isEmpty()) {
+            v.txtRutas.setVisibility(View.GONE);
+        } else {
+            v.txtRutas.setText("• " + android.text.TextUtils.join("\n• ", s.rutas));
+            v.txtRutas.setVisibility(View.VISIBLE);
+        }
+
+        java.util.TreeSet<Integer> bases;
+        try {
+            bases = Locuciones.basesCorresp(ctx, linea, e.nombre, e.posicion);
+        } catch (RuntimeException ex) {
+            bases = new java.util.TreeSet<>();
+        }
+        bases.remove(Planificador.claveTerminal(linea));
+        v.chipsCorresp.removeAllViews();
+        for (int n : bases) {
+            String sis = n >= 200 ? "Mexicable" : n >= 100 ? "Mexibús" : "Metrobús";
+            v.chipsCorresp.addView(chip(ctx, sis + " L" + Planificador.etiquetaLineaCortaPub(n), colorLinea(ctx, n)));
+        }
+        int vis = bases.isEmpty() ? View.GONE : View.VISIBLE;
+        v.txtCorrespTitulo.setVisibility(vis);
+        v.chipsCorresp.setVisibility(vis);
+    }
+
+    /** Etiqueta (no tocable) con fondo del color dado y texto blanco. */
+    private static com.google.android.material.chip.Chip chip(Context ctx, String texto, int fondo) {
+        com.google.android.material.chip.Chip c = new com.google.android.material.chip.Chip(ctx);
+        c.setText(texto);
+        c.setTextColor(0xFFFFFFFF);
+        c.setTextSize(12f);
+        c.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(fondo));
+        c.setChipStrokeWidth(0f);
+        c.setClickable(false);
+        c.setCheckable(false);
+        c.setFocusable(false);
+        c.setEnsureMinTouchTargetSize(false);
+        c.setChipMinHeight(26 * ctx.getResources().getDisplayMetrics().density);
+        return c;
     }
 
     /** Color de una línea por su número (gris si no se encuentra). */
