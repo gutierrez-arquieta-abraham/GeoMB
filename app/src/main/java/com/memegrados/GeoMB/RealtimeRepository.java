@@ -61,6 +61,9 @@ public final class RealtimeRepository {
      *  (Config.PATH_VEHICLES) -- lo lee MapFragment para avisar que puede ser menos preciso y que
      *  las notificaciones (FCM, siempre del lado del servidor) van a llegar más tarde. */
     public static volatile boolean ultimoCaminoLocal = false;
+    /** ETag de la última lista bajada del servidor (GET condicional) y si {@code ultimo} vino de él. */
+    private static volatile String etagVehicles;
+    private static volatile boolean ultimoDelServidor = false;
 
     /** Filtros activos (compartidos entre mapa y listado). */
     public static final Filtro filtro = new Filtro();
@@ -131,7 +134,17 @@ public final class RealtimeRepository {
                 if (appCtx == null || !Modos.interpretacionLocal(appCtx)) {
                     // Por defecto: SOLO lo que ya interpretó el servidor (JSON armado). La
                     // interpretación en el teléfono es una función oculta (Modos.interpretacionLocal).
-                    listaObtenida = parsear(Backend.descargar(Config.PATH_VEHICLES));
+                    // GET condicional: si el feed no cambió desde la última consulta (304), se
+                    // reusa la lista que ya se tiene y no viaja el cuerpo.
+                    Backend.Respuesta r = Backend.descargarSiCambio(Config.PATH_VEHICLES, etagVehicles);
+                    if (r.sinCambio && ultimoDelServidor) {
+                        listaObtenida = ultimo;
+                    } else {
+                        listaObtenida = parsear(r.cuerpo != null ? r.cuerpo
+                                : Backend.descargar(Config.PATH_VEHICLES));
+                    }
+                    etagVehicles = r.etag;
+                    ultimoDelServidor = true;
                     caminoLocal = false;
                 } else try {
                     // Camino nuevo (ver UnidadRtEdge): la app baja y decodifica el feed directo
@@ -141,11 +154,13 @@ public final class RealtimeRepository {
                     // error como si fuera un fallo real de la descarga.
                     listaObtenida = UnidadRtEdge.obtener();
                     caminoLocal = true;
+                    ultimoDelServidor = false;
                 } catch (Exception edgeErr) {
                     try {
                         String json = Backend.descargar(Config.PATH_VEHICLES);
                         listaObtenida = parsear(json);
                         caminoLocal = false;
+                        ultimoDelServidor = false;   // sin ETag por este camino: la próxima baja completa
                     } catch (Exception backendErr) {
                         // Los 2 caminos de siempre pasan por el backend propio (EC2/Oracle): si
                         // AMBOS fallan, es el backend el que está caído, no solo el feed. Último
@@ -153,6 +168,7 @@ public final class RealtimeRepository {
                         // funcionando pese a eso (p. ej. un corte por falta de pago del EC2).
                         listaObtenida = UnidadRtDirecto.obtener();
                         caminoLocal = true;
+                        ultimoDelServidor = false;
                     }
                 }
                 final List<UnidadReal> lista = listaObtenida;

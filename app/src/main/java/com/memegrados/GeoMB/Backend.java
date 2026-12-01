@@ -53,7 +53,23 @@ public final class Backend {
     public static String descargar(String path) throws java.io.IOException {
         // Servidor apagado a propósito: ni lo intenta.
         if (EstadoServicio.enPausa()) throw new java.io.IOException("servicio en pausa");
-        return get(Config.BASE_URL + path);
+        return get(Config.BASE_URL + path, null, null);
+    }
+
+    /** Resultado de {@link #descargarSiCambio}: cuerpo nuevo, o {@code sinCambio} (HTTP 304). */
+    public static final class Respuesta {
+        public final String cuerpo, etag;
+        public final boolean sinCambio;
+        Respuesta(String cuerpo, String etag, boolean sinCambio) { this.cuerpo = cuerpo; this.etag = etag; this.sinCambio = sinCambio; }
+    }
+
+    /** GET condicional: manda el ETag de la copia que ya tiene el cliente; si el servidor contesta
+     *  304 (no cambió), no viaja el cuerpo -- en roaming/redes lentas ahorra casi toda la descarga. */
+    public static Respuesta descargarSiCambio(String path, String etagPrevio) throws java.io.IOException {
+        if (EstadoServicio.enPausa()) throw new java.io.IOException("servicio en pausa");
+        String[] etag = new String[1];
+        String cuerpo = get(Config.BASE_URL + path, etagPrevio, etag);
+        return new Respuesta(cuerpo, etag[0], cuerpo == null);
     }
 
     // ========================================================
@@ -75,7 +91,12 @@ public final class Backend {
     //     no error (buena práctica: liberar recursos).
     //
     // ========================================================
-    private static String get(String urlStr) throws java.io.IOException {
+    // Conexión REUTILIZABLE: Android (OkHttp por dentro) deja el socket en su pool si el cuerpo se
+    // lee completo y NO se llama disconnect() -- antes cada consulta cerraba el socket y la
+    // siguiente repetía TCP + TLS (3 viajes de ida y vuelta extra: en roaming, ~1-2 s por consulta).
+    // gzip: HttpURLConnection lo pide y lo descomprime solo, mientras no se fije Accept-Encoding aquí.
+    // Devuelve null si el servidor contestó 304 (solo con etagPrevio).
+    private static String get(String urlStr, String etagPrevio, String[] etagNuevo) throws java.io.IOException {
         long inicio = System.currentTimeMillis();
         ultimoHttpStatus = 0;   // 0 = sin respuesta HTTP (falla de conexión/timeout), distinto de un código real
         HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
@@ -84,6 +105,7 @@ public final class Backend {
             conn.setReadTimeout(15000);
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("X-App-Version", String.valueOf(BuildConfig.VERSION_CODE));
+            if (etagPrevio != null) conn.setRequestProperty("If-None-Match", etagPrevio);
             conn.connect();
             int status = conn.getResponseCode();
             ultimoEndpoint = urlStr;
@@ -93,7 +115,13 @@ public final class Backend {
                 avisarActualizacionRequerida(conn);
                 throw new java.io.IOException("HTTP 426");
             }
+            if (status == 304 && etagPrevio != null) {
+                if (etagNuevo != null) etagNuevo[0] = etagPrevio;
+                try { conn.getInputStream().close(); } catch (Exception ignore) {}
+                return null;
+            }
             if (status / 100 != 2) throw new java.io.IOException("HTTP " + status);
+            if (etagNuevo != null) etagNuevo[0] = conn.getHeaderField("ETag");
             StringBuilder sb = new StringBuilder();
             try (BufferedReader r = new BufferedReader(
                     new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
@@ -104,9 +132,8 @@ public final class Backend {
         } catch (Exception e) {
             ultimoEndpoint = urlStr;
             ultimaLatenciaMs = System.currentTimeMillis() - inicio;
+            conn.disconnect();   // solo ante error: un socket a medias no se debe reutilizar
             throw e;
-        } finally {
-            conn.disconnect();
         }
     }
 
