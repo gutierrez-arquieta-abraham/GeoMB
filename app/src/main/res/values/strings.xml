@@ -244,10 +244,13 @@
     <string name="reporte_velocidad_cuerpo_mxb">Estimado Sistema de Transporte Masivo y Teleférico del Estado de México (SITRAMYTEM):\n\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido en Mexibús, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\n\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento.</string>
     <string name="reporte_velocidad_cuerpo">Estimada área de Atención a Usuarios de Metrobús:\n\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\n\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento.</string>
     <string name="reporte_eco_titulo">Número económico</string>
-    <string name="reporte_eco_mensaje">Escribe el número económico de la unidad (viene pintado en el autobús). La empresa no hace falta: cada corredor tiene una sola operadora.</string>
+    <string name="reporte_eco_mensaje">Escribe el número económico de la unidad. Está por fuera al frente, atrás y en los costados; por dentro, al frente y atrás (en los eléctricos de L4, normalmente arriba de las puertas). La empresa no hace falta: cada corredor tiene una sola operadora.</string>
     <string name="reporte_eco_continuar">Continuar</string>
     <string name="reporte_eco_no_se">No lo sé</string>
     <string name="reporte_eco_linea">• Unidad (económico): %1$s</string>
+    <string name="velocidad_eco_titulo">Reporte de velocidad listo: ingresa el económico</string>
+    <string name="velocidad_eco_accion">Ingresar económico</string>
+    <string name="reporte_eco_donde">El número económico está por fuera al frente, atrás y en los costados de la unidad; por dentro, al frente y atrás (en los eléctricos de L4, normalmente arriba de las puertas).</string>
     <string name="velocidad_reportar">Reportar</string>
     <string name="velocidad_tipo_reporte">Exceso de velocidad</string>
     <string name="velocidad_descripcion_reporte">La app detectó %1$d km/h por GPS durante el recorrido.</string>

@@ -2347,15 +2347,19 @@ public class RecorridoService extends Service {
         String texto = getString(R.string.velocidad_episodio_texto, Math.round(ep.maxKmh()),
                 EpisodioVelocidad.duracion(ep.msArribaDelUmbral()))
                 + (guardado ? " " + getString(R.string.velocidad_guardado_en) : "");
+        // Mexibús/Mexicable: el reporte necesita el económico -- se pide aquí mismo, diciendo dónde
+        // encontrarlo en la unidad (al tocar se abre la ventana para escribirlo y luego el correo).
+        boolean pideEco = linea >= 100;
+        if (pideEco) texto += "\n\n" + getString(R.string.reporte_eco_donde);
         Notification n = new NotificationCompat.Builder(this, CANAL_VELOCIDAD)
                 .setSmallIcon(R.drawable.ic_route)
-                .setContentTitle(getString(R.string.velocidad_exceso_titulo))
+                .setContentTitle(getString(pideEco ? R.string.velocidad_eco_titulo : R.string.velocidad_exceso_titulo))
                 .setContentText(texto)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pi)
-                .addAction(R.drawable.ic_route, getString(R.string.velocidad_reportar), pi)
+                .addAction(R.drawable.ic_route, getString(pideEco ? R.string.velocidad_eco_accion : R.string.velocidad_reportar), pi)
                 .build();
         nm.notify(ID_VELOCIDAD, n);
     }

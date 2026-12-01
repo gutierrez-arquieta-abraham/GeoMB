@@ -243,10 +243,13 @@
     <string name="reporte_velocidad_cuerpo_mxb">Hello,\n\nAttached is a speeding report detected by GPS during my Mexibús trip, with top speed, duration, start and end coordinates and times.</string>
     <string name="reporte_velocidad_cuerpo">Hello,\n\nAttached is a speeding report detected by GPS during my trip, with top speed, duration, start and end coordinates and times.</string>
     <string name="reporte_eco_titulo">Unit number</string>
-    <string name="reporte_eco_mensaje">Enter the unit number painted on the bus. The company is not needed: each corridor has a single operator.</string>
+    <string name="reporte_eco_mensaje">Enter the unit number. It is on the outside at the front, back and sides; inside, at the front and back (on L4 electric buses, usually above the doors). The company is not needed: each corridor has a single operator.</string>
     <string name="reporte_eco_continuar">Continue</string>
     <string name="reporte_eco_no_se">I don\'t know</string>
     <string name="reporte_eco_linea">• Unit number: %1$s</string>
+    <string name="velocidad_eco_titulo">Speeding report ready: enter the unit number</string>
+    <string name="velocidad_eco_accion">Enter unit number</string>
+    <string name="reporte_eco_donde">The unit number is on the outside at the front, back and sides of the bus; inside, at the front and back (on L4 electric buses, usually above the doors).</string>
     <string name="velocidad_reportar">Report</string>
     <string name="velocidad_tipo_reporte">Speeding</string>
     <string name="velocidad_descripcion_reporte">The app detected %1$d km/h by GPS during the trip.</string>
