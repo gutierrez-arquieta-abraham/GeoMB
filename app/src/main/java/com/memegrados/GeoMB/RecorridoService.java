@@ -2283,14 +2283,81 @@ public class RecorridoService extends Service {
     private void revisarVelocidad(android.location.Location l) {
         ultimaVelocidadKmh = l.hasSpeed() ? l.getSpeed() * 3.6f : -1f;
         if (ultimaVelocidadKmh < 0) return;
+        long ahora = System.currentTimeMillis();
+        if (episodioVelocidad != null) episodioVelocidad.agregar(ahora, l.getLatitude(), l.getLongitude(), ultimaVelocidadKmh);
         if (ultimaVelocidadKmh >= UMBRAL_VELOCIDAD_KMH) {
             if (!avisoVelocidad) {
                 avisoVelocidad = true;
+                // Empieza un episodio: se registra cada lectura hasta que baje del umbral de reinicio.
+                episodioVelocidad = new EpisodioVelocidad(UMBRAL_VELOCIDAD_KMH, ahora,
+                        l.getLatitude(), l.getLongitude(), ultimaVelocidadKmh);
                 avisarExcesoVelocidad(ultimaVelocidadKmh);
             }
         } else if (ultimaVelocidadKmh < UMBRAL_VELOCIDAD_RESET_KMH) {
             avisoVelocidad = false;
+            cerrarEpisodioVelocidad();
         }
+    }
+
+    /** Episodio de exceso de velocidad en curso (null = ninguno). */
+    private EpisodioVelocidad episodioVelocidad;
+
+    /** Cierra el episodio (bajó la velocidad, o terminó el recorrido): guarda su reporte PDF en
+     *  Documentos/reportesGeoMB y actualiza la notificación con los datos completos. */
+    private void cerrarEpisodioVelocidad() {
+        final EpisodioVelocidad ep = episodioVelocidad;
+        episodioVelocidad = null;
+        if (ep == null) return;
+        List<Planificador.Parada> seq = paradas;
+        int idx = Math.max(0, Math.min(actualIdx, seq == null || seq.isEmpty() ? 0 : seq.size() - 1));
+        final int linea = (seq != null && !seq.isEmpty()) ? seq.get(idx).linea : 0;
+        final String sentido = direccionDeLineaActual();
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                android.net.Uri guardado = ReportesGeoMB.guardarExcesoVelocidad(app, ep, linea, sentido);
+                handler.post(() -> avisarEpisodioGuardado(ep, linea, sentido, guardado != null));
+            } catch (Throwable t) {
+                android.util.Log.w("GeoMB", "RecorridoService: no se guardó el reporte de velocidad", t);
+            }
+        }, "reporte-velocidad").start();
+    }
+
+    /** Reemplaza el aviso de exceso con el resumen del episodio; al tocarlo arma el reporte con todo. */
+    private void avisarEpisodioGuardado(EpisodioVelocidad ep, int linea, String sentido, boolean guardado) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(new NotificationChannel(CANAL_VELOCIDAD,
+                    getString(R.string.canal_velocidad), NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        double[] ini = ep.inicio();
+        Intent i = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_REPORTAR_VELOCIDAD, true)
+                .putExtra(MainActivity.EXTRA_VEL_LINEA, linea)
+                .putExtra(MainActivity.EXTRA_VEL_TERMINAL, sentido)
+                .putExtra(MainActivity.EXTRA_VEL_KMH, ep.maxKmh())
+                .putExtra(MainActivity.EXTRA_VEL_MOMENTO, ep.inicioMs())
+                .putExtra(MainActivity.EXTRA_VEL_LAT, ini[0])
+                .putExtra(MainActivity.EXTRA_VEL_LON, ini[1])
+                .putExtra(MainActivity.EXTRA_VEL_DESC, ep.descripcion());
+        PendingIntent pi = PendingIntent.getActivity(this, 2, i,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        String texto = getString(R.string.velocidad_episodio_texto, Math.round(ep.maxKmh()),
+                EpisodioVelocidad.duracion(ep.msArribaDelUmbral()))
+                + (guardado ? " " + getString(R.string.velocidad_guardado_en) : "");
+        Notification n = new NotificationCompat.Builder(this, CANAL_VELOCIDAD)
+                .setSmallIcon(R.drawable.ic_route)
+                .setContentTitle(getString(R.string.velocidad_exceso_titulo))
+                .setContentText(texto)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(pi)
+                .addAction(R.drawable.ic_route, getString(R.string.velocidad_reportar), pi)
+                .build();
+        nm.notify(ID_VELOCIDAD, n);
     }
 
     /** Notificación (canal aparte, APARTE de la del recorrido en curso: esa es de baja prioridad y
@@ -2445,6 +2512,7 @@ public class RecorridoService extends Service {
     }
 
     @Override public void onDestroy() {
+        cerrarEpisodioVelocidad();   // termina el recorrido a media alta velocidad: igual se guarda
         activo = false; actualIdx = -1; ultimaPos = null;
         ultimaVelocidadKmh = -1f; avisoVelocidad = false;
         corresPendienteIdx = -1;

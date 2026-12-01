@@ -7,4 +7,6 @@
     <files-path name="evidencia_files" path="evidencia/" />
     <external-cache-path name="evidencia_ext" path="evidencia/" />
     <external-files-path name="evidencia_ext_files" path="evidencia/" />
+    <!-- Reportes de velocidad en Android 7-9 (ReportesGeoMB: Documents/reportesGeoMB propio de la app). -->
+    <external-files-path name="reportes_geomb" path="Documents/reportesGeoMB/" />
 </paths>

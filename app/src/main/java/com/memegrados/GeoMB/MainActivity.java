@@ -71,6 +71,8 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_VEL_LON = "vel_lon";
     /** Hora (ms) en que RecorridoService detectó el exceso de velocidad. */
     public static final String EXTRA_VEL_MOMENTO = "vel_momento";
+    /** Descripción completa del episodio de exceso (ver EpisodioVelocidad.descripcion()). */
+    public static final String EXTRA_VEL_DESC = "vel_desc";
     public static final String EXTRA_VEL_KMH = "vel_kmh";
 
     private int seleccionadoId = -1;

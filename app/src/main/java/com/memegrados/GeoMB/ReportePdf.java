@@ -51,6 +51,24 @@ public final class ReportePdf {
                               String unidadEco, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
                               String reportanteNombre, String reportanteCorreo, Bitmap mapa) {
+        File f = generarArchivo(ctx, momentoMs, linea, nombreLinea, sentido, tramo, estacion, pos, unidadEco,
+                tipo, descripcion, personalNombre, personalCargo, reportanteNombre, reportanteCorreo, mapa);
+        if (f == null) return null;
+        try {
+            // FileProvider: la app de correo es OTRA app y NO puede leer nuestro cacheDir directamente
+            // (seguridad de Android); este Uri "content://" sí (con FLAG_GRANT_READ_URI_PERMISSION).
+            return FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Igual que {@link #generar}, pero devuelve el archivo (en cacheDir/reportes) o null. */
+    public static File generarArchivo(Context ctx, long momentoMs, int linea, String nombreLinea, String sentido,
+                              String tramo, String estacion, LatLng pos,
+                              String unidadEco, String tipo, String descripcion,
+                              String personalNombre, String personalCargo,
+                              String reportanteNombre, String reportanteCorreo, Bitmap mapa) {
         Date cuando = momentoMs > 0 ? new Date(momentoMs) : new Date();
         String fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(cuando);
 
@@ -184,11 +202,7 @@ public final class ReportePdf {
             if (!dir.exists()) dir.mkdirs();
             File f = new File(dir, "reporte_" + System.currentTimeMillis() + ".pdf");
             try (FileOutputStream fo = new FileOutputStream(f)) { doc.writeTo(fo); }
-            // FileProvider: la app de correo es OTRA app y NO puede leer nuestro
-            // cacheDir directamente (seguridad de Android). FileProvider entrega un
-            // Uri "content://" temporal que sí puede abrir (junto con el flag
-            // FLAG_GRANT_READ_URI_PERMISSION que pone ReporteIrregularidad).
-            return FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+            return f;
         } catch (Exception e) {
             return null;
         } finally {

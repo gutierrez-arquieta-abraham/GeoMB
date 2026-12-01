@@ -36,7 +36,8 @@ public class ServicioFragment extends Fragment {
         if (savedInstanceState == null) mostrar(new LlegadasFragment());
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {
-                mostrar(tab.getPosition() == 0 ? new LlegadasFragment() : new ReporteFragment());
+                int pos = tab.getPosition();
+                mostrar(pos == 0 ? new LlegadasFragment() : pos == 1 ? new ReporteFragment() : new ReportesGuardadosFragment());
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}

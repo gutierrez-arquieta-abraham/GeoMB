@@ -289,9 +289,10 @@ public final class ReporteIrregularidad {
         LatLng pos = intent.hasExtra(MainActivity.EXTRA_VEL_LAT)
                 ? new LatLng(intent.getDoubleExtra(MainActivity.EXTRA_VEL_LAT, 0), intent.getDoubleExtra(MainActivity.EXTRA_VEL_LON, 0))
                 : null;
+        String desc = intent.getStringExtra(MainActivity.EXTRA_VEL_DESC);   // episodio completo (si ya terminó)
         enviar(a, momento, linea, null, pos, null, terminal,
                 a.getString(R.string.velocidad_tipo_reporte),
-                a.getString(R.string.velocidad_descripcion_reporte, Math.round(kmh)),
+                desc != null ? desc : a.getString(R.string.velocidad_descripcion_reporte, Math.round(kmh)),
                 null, null, null, null, null, null);
     }
 }
