@@ -1340,8 +1340,18 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             boolean vis = esMxc ? visMxc : visMxb;
             boolean expres = l.numero >= 121 && l.numero <= 124;   // exprés Mexibús: punteado (Mexicable 201+ va sólido)
             float ancho = citi ? EstiloCiti.anchoTrazo(requireContext()) : (expres ? 7f : 9f);
+            // Colores de servicio (GeoMB): el exprés se dibuja por tramos con el color de cada servicio
+            // que lo recorre; el ordinario, con el color de su servicio (ver serviciosTrazo()).
+            List<TrazoServicios.Svc> svcs = !citi && expres ? serviciosTrazo(l.numero) : null;
+            if (svcs != null && !svcs.isEmpty()) {
+                dibujarTrazoServicios(l, l.ruta, vis, ancho, svcs);
+                if (l.rutaVuelta != null) dibujarTrazoServicios(l, l.rutaVuelta, vis, ancho, svcs);
+                registrarEstacionesMexibus(l);
+                continue;
+            }
+            int colorTrazo = citi ? l.color : colorOrdinarioMexibus(l);
             PolylineOptions po = new PolylineOptions()
-                    .addAll(l.ruta).color(l.color).geodesic(false).visible(vis)
+                    .addAll(l.ruta).color(colorTrazo).geodesic(false).visible(vis)
                     .width(ancho).zIndex(expres ? 5f : 3f);
             if (expres) po.pattern(punteado);
             Polyline pl = mapa.addPolyline(po);
@@ -1352,31 +1362,91 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             // misma visibilidad/estilo, para no dejar sin trazo las calles exclusivas de ese sentido.
             if (l.rutaVuelta != null) {
                 PolylineOptions pov = new PolylineOptions()
-                        .addAll(l.rutaVuelta).color(l.color).geodesic(false).visible(vis)
+                        .addAll(l.rutaVuelta).color(colorTrazo).geodesic(false).visible(vis)
                         .width(ancho).zIndex(expres ? 5f : 3f);
                 if (expres) pov.pattern(punteado);
                 Polyline plv = mapa.addPolyline(pov);
                 plv.setTag(l.numero);
                 mexibusLineas.add(plv);
             }
-            // Los MARCADORES NO se crean aquí (eran cientos de golpe → congelaba el arranque). Solo se
-            // registran; se crean por demanda al acercar, en crearMexibusVisibles() (igual que el Metrobús).
-            for (Estacion e : l.estaciones) {
-                if (l.numero == 104 && e.nombre.startsWith("Indios Verdes")) {
-                    // Indios Verdes L4: 2 andenes separados (sur/norte), mismas coordenadas EXACTAS que
-                    // Planificador.IV_L4_LLEGA/IV_L4_SALE (antes este mapa tenía su propio par de
-                    // coordenadas hardcodeado aparte, que se fue desalineando ~10-26 m de la lógica real
-                    // de avisos -- único punto de verdad ahora).
-                    EstMapa a = new EstMapa(e, l.numero, l.color);
-                    a.pos = Planificador.IV_L4_LLEGA; a.titulo = "Indios Verdes · andén sur (dir. La Raza)";
-                    EstMapa b = new EstMapa(e, l.numero, l.color);
-                    b.pos = Planificador.IV_L4_SALE; b.titulo = "Indios Verdes · andén norte (dir. UMB Tecámac)";
-                    mexibusEst.add(a); mexibusEst.add(b);
-                    continue;
+            registrarEstacionesMexibus(l);
+        }
+    }
+
+    /** Registra las estaciones de la línea para crear sus marcadores por demanda. */
+    private void registrarEstacionesMexibus(Linea l) {
+        // Los MARCADORES NO se crean aquí (eran cientos de golpe → congelaba el arranque). Solo se
+        // registran; se crean por demanda al acercar, en crearMexibusVisibles() (igual que el Metrobús).
+        for (Estacion e : l.estaciones) {
+            if (l.numero == 104 && e.nombre.startsWith("Indios Verdes")) {
+                // Indios Verdes L4: 2 andenes separados (sur/norte), mismas coordenadas EXACTAS que
+                // Planificador.IV_L4_LLEGA/IV_L4_SALE (antes este mapa tenía su propio par de
+                // coordenadas hardcodeado aparte, que se fue desalineando ~10-26 m de la lógica real
+                // de avisos -- único punto de verdad ahora).
+                EstMapa a = new EstMapa(e, l.numero, l.color);
+                a.pos = Planificador.IV_L4_LLEGA; a.titulo = "Indios Verdes · andén sur (dir. La Raza)";
+                EstMapa b = new EstMapa(e, l.numero, l.color);
+                b.pos = Planificador.IV_L4_SALE; b.titulo = "Indios Verdes · andén norte (dir. UMB Tecámac)";
+                mexibusEst.add(a); mexibusEst.add(b);
+                continue;
+            }
+            EstMapa em = new EstMapa(e, l.numero, l.color);
+            em.titulo = Planificador.nombreMostrar(requireContext(), e.nombre, l.numero);
+            mexibusEst.add(em);
+        }
+    }
+
+    /** Color del trazo ORDINARIO de Mexibús: el de su servicio en servicios_mexibus.json (L1 verde
+     *  claro, L2 rojo, L3 verde, L4 naranja) o, si no trae, el de la línea. */
+    private int colorOrdinarioMexibus(Linea l) {
+        if (l.numero < 101 || l.numero > 104) return l.color;
+        for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), l.numero))
+            if ("ordinario".equals(s.tipo) && s.color != 0) return s.color;
+        return l.color;
+    }
+
+    /** Servicios exprés (con color) que recorren la línea exprés {@code expresLinea} (12X): cada uno con
+     *  sus paradas; el rosa de "_prefijos: Rosa" va como un servicio más con las paradas del exprés. */
+    private List<TrazoServicios.Svc> serviciosTrazo(int expresLinea) {
+        List<TrazoServicios.Svc> res = new ArrayList<>();
+        for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), expresLinea - 20)) {
+            if (!"express".equals(s.tipo)) continue;
+            List<String> paradas = new ArrayList<>();
+            for (String e : s.estaciones) paradas.add(ServiciosEstacion.clave(e));
+            if (s.color != 0) res.add(new TrazoServicios.Svc(s.color, paradas));
+            if (s.prefijoRosa && s.colorRosa != 0) res.add(new TrazoServicios.Svc(s.colorRosa, paradas));
+        }
+        return res;
+    }
+
+    /** Dibuja el trazo exprés por tramos: en cada tramo, un punteado por servicio que lo recorre, con
+     *  los guiones de cada color intercalados (mismo ciclo, desfasados); un solo servicio = el
+     *  punteado de siempre en su color. */
+    private void dibujarTrazoServicios(Linea l, List<LatLng> ruta, boolean vis, float ancho, List<TrazoServicios.Svc> svcs) {
+        List<String> nombres = new ArrayList<>();
+        List<LatLng> pos = new ArrayList<>();
+        for (Estacion e : l.estaciones) {
+            if (e.soloMapa || e.posicion == null) continue;
+            nombres.add(ServiciosEstacion.clave(e.nombre));
+            pos.add(e.posicion);
+        }
+        final float guion = 24f;
+        for (TrazoServicios.Tramo t : TrazoServicios.tramos(ruta, nombres, pos, svcs)) {
+            int k = t.colores.size();
+            for (int j = 0; j < k; j++) {
+                List<PatternItem> patron = new ArrayList<>();
+                if (k == 1) {
+                    patron.add(new Dash(guion)); patron.add(new Gap(18f));
+                } else {
+                    if (j > 0) patron.add(new Gap(j * guion));
+                    patron.add(new Dash(guion));
+                    if (k - 1 - j > 0) patron.add(new Gap((k - 1 - j) * guion));
                 }
-                EstMapa em = new EstMapa(e, l.numero, l.color);
-                em.titulo = Planificador.nombreMostrar(requireContext(), e.nombre, l.numero);
-                mexibusEst.add(em);
+                Polyline pl = mapa.addPolyline(new PolylineOptions()
+                        .addAll(t.puntos).color(t.colores.get(j)).geodesic(false).visible(vis)
+                        .width(ancho).zIndex(5f).pattern(patron));
+                pl.setTag(l.numero);
+                mexibusLineas.add(pl);
             }
         }
     }
