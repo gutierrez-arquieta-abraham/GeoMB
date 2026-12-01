@@ -194,7 +194,8 @@ public final class Planificador {
      *  {@code limpio} (ya normalizado para mostrar, sin "MXB ") está en el conjunto de nombres
      *  ambiguos (mismo nombre, línea base distinta -- ver {@link #ambiguos}). */
     static String nombreMostrarConAmbiguos(String limpio, int linea, java.util.Set<String> ambiguos) {
-        return ambiguos.contains(norm(limpio)) ? limpio + " " + etiquetaLineaCorta(linea) : limpio;
+        // "[Estación] L#" (pedido del usuario): "Puente de Fierro L4", "Las Américas L2A".
+        return ambiguos.contains(norm(limpio)) ? limpio + " L" + etiquetaLineaCorta(linea) : limpio;
     }
     /**
      * Correspondencias MANUALES: transbordos reales que quedan a MÁS de {@link #RADIO_CORRESP}

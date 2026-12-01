@@ -272,6 +272,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private boolean recorrido = false;
     private boolean seguirCamara;      // durante el recorrido, la cámara sigue al usuario (como Maps)
     private Polyline progresoLine;     // overlay que opaca lo ya recorrido
+    // Resultado de ruta minimizado a un ícono en la barra de búsqueda (ver minimizarResultado()).
+    // La ruta se conserva en memoria (estático) hasta que se cierre la app, aunque el mapa se recree.
+    private static Planificador.Ruta rutaGuardada;
+    private static boolean resultadoMinimizado = false;
+    private android.widget.ImageView btnResultadoMin;
+    private android.animation.ObjectAnimator parpadeoResultado;
+    private int estadoIconoResultado = -1;   // último estado pintado (evita repintar cada tick)
     private final Runnable tickRecorrido = new Runnable() {
         @Override public void run() {
             try {
@@ -283,6 +290,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     dibujarRuta(rr);
                 }
                 if (recorrido) refrescarRecorridoUI();
+                actualizarIconoResultado();
             } catch (Exception e) {
                 GeoMBApplication app = GeoMBApplication.get();
                 if (app != null) Telemetria.registrarError(app, Telemetria.ERR_EXCEPCION, "MapFragment.tickRecorrido", String.valueOf(e.getMessage()));
@@ -2954,6 +2962,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 requireContext(), androidx.recyclerview.widget.RecyclerView.HORIZONTAL, false));
         rvEstacionesRuta.setAdapter(sliderAdapterRuta);
         filaResultadoResumen.setOnClickListener(v -> alternarResultado());
+        view.findViewById(R.id.btn_cerrar_resultado).setOnClickListener(v -> minimizarResultado());
+        btnResultadoMin = view.findViewById(R.id.btn_resultado_min);
+        btnResultadoMin.setOnClickListener(v -> restaurarResultado());
+        btnResultadoMin.setOnLongClickListener(v -> { confirmarQuitarRuta(); return true; });
         resAviso.setOnClickListener(v -> mostrarCartaAfectacionesRuta());
         btnRecorrido.setOnClickListener(v -> alternarRecorrido());
     }
@@ -3060,7 +3072,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  dibujarRuta() ya se encarga de retomar recorrido/seguirCamara al ver RecorridoService.activo. */
     private void retrazarSiRecorridoRuta() {
         if (citi) return;   // la app original no tenía planificador: no se dibuja la ruta del recorrido
-        if (mapa == null || rutaActiva != null || !RecorridoService.activo) return;
+        if (mapa == null || rutaActiva != null) return;
+        if (!RecorridoService.activo) {
+            // Sin recorrido: la última ruta trazada sigue disponible hasta cerrar la app.
+            if (rutaGuardada != null) dibujarRuta(rutaGuardada);
+            return;
+        }
         // El SO mató la app a media ruta y el servicio la retomó del disco: se dibuja esa ruta
         // completa (con lo ya recorrido) en vez de volver a planear.
         if (ultDestinoRuta == null) {
@@ -3081,6 +3098,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     }
 
     private void trazar() {
+        resultadoMinimizado = false;   // una ruta NUEVA se muestra abierta
         if (mapa == null) return;
         desambiguarRuta(inOrigen, origenCanon, origenLinea, origenSeleccionPos, (om, or, lo, posO) ->
                 desambiguarRuta(inDestino, destinoCanon, destinoLinea, null, (dm, dr, ld, posD) ->
@@ -3361,7 +3379,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (hor != null) { if (aviso.length() > 0) aviso.append("\n"); aviso.append(hor); }
         resAviso.setVisibility(aviso.length() > 0 ? View.VISIBLE : View.GONE);
         if (aviso.length() > 0) resAviso.setText(aviso.toString());
-        panelResultado.setVisibility(View.VISIBLE);
+        rutaGuardada = r;
+        if (resultadoMinimizado) {
+            panelResultado.setVisibility(View.GONE);   // se re-trazó al volver al mapa: sigue minimizado
+        } else {
+            panelResultado.setVisibility(View.VISIBLE);
+        }
+        estadoIconoResultado = -1;
         configurarSwitchServicio(r);
 
         boolean veniaRecorrido = recorrido;
@@ -3580,7 +3604,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         float kmh = RecorridoService.ultimaVelocidadKmh;
         if (kmh < 0) { txtVelocidad.setVisibility(View.GONE); return; }
         txtVelocidad.setVisibility(View.VISIBLE);
-        txtVelocidad.setText(getString(R.string.velocidad_valor_kmh, Math.round(kmh)));
+        txtVelocidad.setText(Math.round(kmh) + "\nkm/h");   // círculo: número arriba, unidad abajo
         txtVelocidad.setTextColor(kmh >= RecorridoService.UMBRAL_VELOCIDAD_KMH
                 ? ContextCompat.getColor(requireContext(), R.color.mb_red)
                 : com.google.android.material.color.MaterialColors.getColor(txtVelocidad, com.google.android.material.R.attr.colorOnSurface));
@@ -3691,6 +3715,82 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             b.setView(rv);
         }
         b.show();
+    }
+
+    /** Cierra el panel de resultado y lo deja como ícono en la barra de búsqueda. */
+    private void minimizarResultado() {
+        if (panelResultado == null || rutaActiva == null) return;
+        resultadoMinimizado = true;
+        panelResultado.setVisibility(View.GONE);
+        estadoIconoResultado = -1;
+        actualizarIconoResultado();
+        recentrarTrasPanel();
+        ajustarPanelZoom();
+    }
+
+    private void restaurarResultado() {
+        if (panelResultado == null || rutaActiva == null) return;
+        resultadoMinimizado = false;
+        panelResultado.setVisibility(View.VISIBLE);
+        estadoIconoResultado = -1;
+        actualizarIconoResultado();
+        recentrarTrasPanel();
+        ajustarPanelZoom();
+    }
+
+    private void confirmarQuitarRuta() {
+        if (!isAdded()) return;
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setMessage(R.string.resultado_quitar)
+                .setPositiveButton(android.R.string.ok, (d, w) -> quitarRuta())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Quita la ruta del mapa (y detiene el recorrido si había uno). */
+    private void quitarRuta() {
+        if (recorrido || RecorridoService.activo) detenerRecorrido();
+        for (Polyline p : trazoRuta) p.remove();
+        trazoRuta.clear();
+        for (Marker m : marcadoresRuta) m.remove();
+        marcadoresRuta.clear();
+        iconosRuta.clear();
+        if (progresoLine != null) { progresoLine.remove(); progresoLine = null; }
+        rutaActiva = null;
+        rutaGuardada = null;
+        resultadoMinimizado = false;
+        if (panelResultado != null) panelResultado.setVisibility(View.GONE);
+        aplicarOpacidadRed(false);
+        estadoIconoResultado = -1;
+        actualizarIconoResultado();
+        ajustarPanelZoom();
+    }
+
+    /** Ícono del resultado minimizado: verde = ruta lista; amarillo = recorrido en espera (aún
+     *  ubicándote, antes de la primera estación); intermitente = recorrido en curso. */
+    private void actualizarIconoResultado() {
+        if (btnResultadoMin == null || citi) return;
+        boolean ver = resultadoMinimizado && rutaActiva != null;
+        int estado = !ver ? 0 : !RecorridoService.activo ? 1 : RecorridoService.actualIdx < 0 ? 2 : 3;
+        if (estado == estadoIconoResultado) return;
+        estadoIconoResultado = estado;
+        if (parpadeoResultado != null) { parpadeoResultado.cancel(); parpadeoResultado = null; }
+        btnResultadoMin.setAlpha(1f);
+        if (estado == 0) { btnResultadoMin.setVisibility(View.GONE); return; }
+        btnResultadoMin.setVisibility(View.VISIBLE);
+        android.graphics.drawable.GradientDrawable fondo = new android.graphics.drawable.GradientDrawable();
+        fondo.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        fondo.setColor(estado == 1 ? 0xFF2E9E44          // verde: resultado listo
+                : estado == 2 ? 0xFFF2B705               // amarillo: en espera de recorrido
+                : ContextCompat.getColor(requireContext(), R.color.mb_red));   // en curso
+        btnResultadoMin.setBackground(fondo);
+        if (estado == 3) {   // en curso: intermitente
+            parpadeoResultado = android.animation.ObjectAnimator.ofFloat(btnResultadoMin, View.ALPHA, 1f, 0.25f);
+            parpadeoResultado.setDuration(650);
+            parpadeoResultado.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            parpadeoResultado.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            parpadeoResultado.start();
+        }
     }
 
     private void alternarResultado() {
@@ -4007,6 +4107,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         trazoRuta.clear();
         marcadoresRuta.clear();
         iconosRuta.clear();
+        if (parpadeoResultado != null) { parpadeoResultado.cancel(); parpadeoResultado = null; }
+        btnResultadoMin = null;
+        estadoIconoResultado = -1;
         centroCarga = null;
         coloresLinea.clear();
         mapa = null;

@@ -95,6 +95,20 @@
                 android:textColorHint="@color/mb_gray"
                 android:textSize="16sp" />
 
+            <!-- Resultado de ruta minimizado (MapFragment.actualizarIconoResultado): verde = ruta lista,
+                 amarillo = recorrido en espera (ubicándote), intermitente = recorrido en curso.
+                 Toque: vuelve a abrir el resultado; toque largo: quitar la ruta. -->
+            <ImageView
+                android:id="@+id/btn_resultado_min"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@string/resultado_abrir"
+                android:padding="7dp"
+                android:src="@drawable/ic_direcciones"
+                android:visibility="gone"
+                app:tint="#FFFFFF" />
+
             <!-- Entrada al planificador de ruta: abre/cierra panel_origen_destino. -->
             <ImageButton
                 android:id="@+id/btn_planificar"
@@ -363,6 +377,27 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Velocímetro circular (solo durante un recorrido activo, ver MapFragment.actualizarVelocimetro):
+         arriba del contador de unidades. Rojo al pasar RecorridoService.UMBRAL_VELOCIDAD_KMH. -->
+    <TextView
+        android:id="@+id/txt_velocidad"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_velocimetro"
+        android:elevation="6dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="0.85"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/txt_conteo"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="42\nkm/h"
+        tools:visibility="visible" />
+
     <!-- Botón de filtros -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_filtros"
@@ -590,6 +625,18 @@
                     android:rotation="-90"
                     android:src="@drawable/ic_chevron_right"
                     app:tint="?attr/colorPrimary" />
+
+                <!-- Minimiza el resultado a un ícono en la barra de búsqueda (btn_resultado_min). -->
+                <ImageView
+                    android:id="@+id/btn_cerrar_resultado"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="6dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/resultado_minimizar"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_close_small"
+                    app:tint="?attr/colorPrimary" />
             </LinearLayout>
 
             <!-- Deslizador horizontal de estaciones (EstacionRutaAdapter): vista compacta y siempre
@@ -665,25 +712,6 @@
                     android:textStyle="bold"
                     android:visibility="gone"
                     tools:text="Vas en Deportivo 18 de Marzo · Siguiente: La Raza" />
-
-                <!-- Velocímetro: solo visible durante un recorrido activo (ver MapFragment.
-                     refrescarRecorridoUI/detenerRecorrido). Cambia a rojo arriba del umbral de
-                     RecorridoService.UMBRAL_VELOCIDAD_KMH, mismo momento en que se manda el aviso
-                     de exceso de velocidad. -->
-                <TextView
-                    android:id="@+id/txt_velocidad"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_conteo"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    tools:text="42 km/h"
-                    tools:visibility="visible" />
             </LinearLayout>
 
             <androidx.appcompat.widget.SwitchCompat

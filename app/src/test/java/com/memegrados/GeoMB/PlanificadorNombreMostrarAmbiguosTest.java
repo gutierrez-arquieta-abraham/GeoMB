@@ -34,9 +34,9 @@ public class PlanificadorNombreMostrarAmbiguosTest {
     @Test
     public void metrobus_nombreAmbiguo_agregaSufijoDeLinea() {
         // Antes del fix esto NUNCA pasaba para Metrobús (línea < 100), sin importar ambiguos().
-        assertEquals("Deportivo 18 de Marzo 6",
+        assertEquals("Deportivo 18 de Marzo L6",
                 Planificador.nombreMostrarConAmbiguos("Deportivo 18 de Marzo", 6, AMBIGUOS));
-        assertEquals("Deportivo 18 de Marzo 1",
+        assertEquals("Deportivo 18 de Marzo L1",
                 Planificador.nombreMostrarConAmbiguos("Deportivo 18 de Marzo", 1, AMBIGUOS));
     }
 
@@ -51,14 +51,14 @@ public class PlanificadorNombreMostrarAmbiguosTest {
         // Comportamiento ya existente para Mexibús/Mexicable (línea >= 100): sin cambios. El sufijo
         // es el número de línea "corto" (etiquetaLineaCorta: 102 -> "2"), no el crudo "102".
         Set<String> amb = Collections.singleton("las americas");
-        assertEquals("Las Américas 2",
+        assertEquals("Las Américas L2",
                 Planificador.nombreMostrarConAmbiguos("Las Américas", 102, amb));
     }
 
     @Test
     public void etiquetaDeLinea_metrobus_esSoloElNumero() {
-        // Formato real esperado en pantalla para Metrobús: "Indios Verdes 7", no "Indios Verdes L7".
-        assertEquals("Indios Verdes 7",
+        // Formato real esperado en pantalla para Metrobús: "Indios Verdes L7", no "Indios Verdes L7".
+        assertEquals("Indios Verdes L7",
                 Planificador.nombreMostrarConAmbiguos("Indios Verdes",
                         7, Collections.singleton("indios verdes")));
     }

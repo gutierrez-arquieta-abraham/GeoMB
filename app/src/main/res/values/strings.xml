@@ -231,6 +231,9 @@
     <string name="velocidad_reportar">Reportar</string>
     <string name="velocidad_tipo_reporte">Exceso de velocidad</string>
     <string name="velocidad_descripcion_reporte">La app detectó %1$d km/h por GPS durante el recorrido.</string>
+    <string name="resultado_minimizar">Minimizar resultado</string>
+    <string name="resultado_abrir">Ver resultado de la ruta</string>
+    <string name="resultado_quitar">¿Quitar la ruta del mapa?</string>
     <string name="velocidad_valor_kmh">%1$d km/h</string>
     <string name="notif_proxima">PRÓXIMA ESTACIÓN</string>
     <string name="notif_anterior">Anterior</string>
