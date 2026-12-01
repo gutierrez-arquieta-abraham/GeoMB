@@ -32,6 +32,13 @@ final class ServiciosEstacion {
         Marca(int tipo, String nombre, int color) { this.tipo = tipo; this.nombre = nombre; this.color = color; }
     }
     static final int ORDINARIO = 0, EXPRES = 1, ROSA = 2;
+    /** Nombres de las 2 marcas rosas cuando la línea tiene ambas (L2, L4). */
+    static final String ROSA_ORDINARIO = "rosa_ordinario", ROSA_EXPRES = "rosa_expres";
+
+    static int oscurecer(int c) {
+        int r = (int) (((c >> 16) & 0xFF) * 0.72), g = (int) (((c >> 8) & 0xFF) * 0.72), b = (int) ((c & 0xFF) * 0.72);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
 
     final boolean ordinario, expres, rosa;
     /** Recuadros en orden: ordinario, exprés (uno por servicio con color propio), rosa. */
@@ -57,7 +64,7 @@ final class ServiciosEstacion {
             boolean expres = !esRamal && enLinea(ctx, (esExpres ? linea : linea + 20), nombre);
             int colorOrd = esExpres ? colorDe(ctx, ord) : colorLinea;
             String codigoOrd = null;   // "TR1" en L1
-            boolean rosa = false;
+            boolean rosaOrd = false, rosaExp = false, lineaConRosaOrd = false;
             int colorRosa = 0;
             List<Marca> expresCol = new ArrayList<>();
             for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, esRamal ? 0 : ord)) {
@@ -70,11 +77,12 @@ final class ServiciosEstacion {
                 // exprés (su servicio rosa propio, o "_prefijos: Rosa" del exprés), nunca en todas.
                 // Excepción: L2 y L4 también tienen rosa ORDINARIO (su servicio ordinario trae color_rosa).
                 if (!exp && s.prefijoRosa && s.colorRosa != 0) {
-                    rosa = true;
+                    rosaOrd = true;
+                    lineaConRosaOrd = true;
                     if (colorRosa == 0) colorRosa = s.colorRosa;
                 }
                 if (exp && (s.rosa || s.prefijoRosa)) {
-                    rosa = true;
+                    rosaExp = true;
                     if (s.rosa && s.color != 0) colorRosa = s.color;
                     else if (s.prefijoRosa && s.colorRosa != 0 && colorRosa == 0) colorRosa = s.colorRosa;
                 }
@@ -84,7 +92,15 @@ final class ServiciosEstacion {
             if (ordinario) marcas.add(new Marca(ORDINARIO, codigoOrd, colorOrd));
             if (!expresCol.isEmpty()) marcas.addAll(expresCol);
             else if (expres && !soloRosaExpres(ctx, ord, nombre)) marcas.add(new Marca(EXPRES, null, COLOR_EXPRES));
-            if (rosa) marcas.add(new Marca(ROSA, null, colorRosa != 0 ? colorRosa : COLOR_ROSA));
+            int cRosa = colorRosa != 0 ? colorRosa : COLOR_ROSA;
+            if (lineaConRosaOrd) {
+                // L2 y L4: rosa ORDINARIO (todas) y rosa EXPRÉS (paradas exprés), cada uno con su
+                // recuadro; el exprés un tono más oscuro para distinguirlos en el mapa.
+                if (rosaOrd) marcas.add(new Marca(ROSA, ROSA_ORDINARIO, cRosa));
+                if (rosaExp) marcas.add(new Marca(ROSA, ROSA_EXPRES, oscurecer(cRosa)));
+            } else if (rosaExp) {
+                marcas.add(new Marca(ROSA, null, cRosa));   // L1/L3: el rosa solo es exprés
+            }
             return new ServiciosEstacion(marcas, rutas);
         }
         if (linea < 100) {

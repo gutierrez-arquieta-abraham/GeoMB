@@ -536,6 +536,8 @@
     <string name="estacion_svc_ordinario">Ordinario</string>
     <string name="estacion_svc_troncal">Troncal</string>
     <string name="estacion_svc_expres">Exprés</string>
+    <string name="estacion_svc_rosa_ordinario">Rosa ordinario</string>
+    <string name="estacion_svc_rosa_expres">Rosa exprés</string>
     <string name="estacion_svc_rosa">Rosa</string>
     <string name="servicios_y_horarios">Servicios y horarios</string>
     <string name="servicio_desde_hoy">Desde %1$s: %2$s</string>

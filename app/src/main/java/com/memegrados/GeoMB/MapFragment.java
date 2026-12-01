@@ -1412,12 +1412,17 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  sus paradas; el rosa de "_prefijos: Rosa" va como un servicio más con las paradas del exprés. */
     private List<TrazoServicios.Svc> serviciosTrazo(int expresLinea) {
         List<TrazoServicios.Svc> res = new ArrayList<>();
+        // L2/L4 (también rosa ordinario): el rosa exprés va en el tono oscuro, como su recuadro.
+        boolean conRosaOrd = false;
+        for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), expresLinea - 20))
+            if (!"express".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0) conRosaOrd = true;
         for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), expresLinea - 20)) {
             if (!"express".equals(s.tipo)) continue;
             List<String> paradas = new ArrayList<>();
             for (String e : s.estaciones) paradas.add(ServiciosEstacion.clave(e));
             if (s.color != 0) res.add(new TrazoServicios.Svc(s.color, paradas));
-            if (s.prefijoRosa && s.colorRosa != 0) res.add(new TrazoServicios.Svc(s.colorRosa, paradas));
+            if (s.prefijoRosa && s.colorRosa != 0)
+                res.add(new TrazoServicios.Svc(conRosaOrd ? ServiciosEstacion.oscurecer(s.colorRosa) : s.colorRosa, paradas));
         }
         return res;
     }

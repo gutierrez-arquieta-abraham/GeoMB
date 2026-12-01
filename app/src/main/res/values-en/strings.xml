@@ -488,6 +488,8 @@
     <string name="estacion_svc_ordinario">Regular</string>
     <string name="estacion_svc_troncal">Trunk</string>
     <string name="estacion_svc_expres">Express</string>
+    <string name="estacion_svc_rosa_ordinario">Pink regular</string>
+    <string name="estacion_svc_rosa_expres">Pink express</string>
     <string name="estacion_svc_rosa">Rosa</string>
     <string name="servicios_y_horarios">Services and schedules</string>
     <string name="servicio_desde_hoy">From %1$s: %2$s</string>
