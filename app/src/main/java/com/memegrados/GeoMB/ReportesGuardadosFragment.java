@@ -132,6 +132,15 @@ public class ReportesGuardadosFragment extends Fragment {
     /** Correo a Atención a Usuarios con el PDF adjunto (el usuario revisa y envía, como los demás reportes). */
     private void enviar(ReportesGeoMB.Guardado g) {
         int linea = ReportesGeoMB.lineaDe(g.nombre);
+        if (linea >= 100 && getActivity() != null) {   // Mexibús/Mexicable: primero el económico
+            ReporteIrregularidad.pedirEconomico(requireActivity(), eco -> enviarCon(g, linea, eco));
+            return;
+        }
+        enviarCon(g, linea, null);
+    }
+
+    private void enviarCon(ReportesGeoMB.Guardado g, int linea, String eco) {
+        if (!isAdded()) return;
         String[][] dst = ReporteIrregularidad.destinos(linea);   // Metrobús, o SITRAMYTEM + operadora
         Intent i = new Intent(Intent.ACTION_SEND)
                 .setType("message/rfc822")
@@ -139,8 +148,9 @@ public class ReportesGuardadosFragment extends Fragment {
                 .putExtra(Intent.EXTRA_CC, dst[1])
                 .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.reporte_velocidad_asunto,
                         new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(g.fechaMs))))
-                .putExtra(Intent.EXTRA_TEXT, linea >= 100 ? getString(R.string.reporte_velocidad_cuerpo_mxb)
+                .putExtra(Intent.EXTRA_TEXT, (linea >= 100 ? getString(R.string.reporte_velocidad_cuerpo_mxb)
                         : getString(R.string.reporte_velocidad_cuerpo))
+                        + (linea >= 100 ? "\n\n" + getString(R.string.reporte_eco_linea, eco != null ? eco : "N/D") : ""))
                 .putExtra(Intent.EXTRA_STREAM, g.uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {

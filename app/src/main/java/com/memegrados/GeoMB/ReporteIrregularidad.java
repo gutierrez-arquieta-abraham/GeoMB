@@ -52,20 +52,49 @@ public final class ReporteIrregularidad {
     /** SITRAMYTEM (Sistema de Transporte Masivo y Teleférico del Estado de México): correo de quejas
      *  que publica su página de Línea 2 (sitramytem.edomex.gob.mx/linea2). */
     public static final String DESTINO_SITRAMYTEM = "quejasitramytem@edomex.gob.mx";
+    /** Secretaría de Movilidad del Estado de México (quejas). Junto con SITRAMYTEM, destino por
+     *  defecto de todo reporte de Mexibús/Mexicable. */
+    public static final String DESTINO_MOVILIDAD = "quejas.movilidad@edomex.gob.mx";
     /** Operadoras (copia): Transmasivo opera L1 y L4 (correo de su página de contacto); Red de
      *  Transporte de Oriente opera L3 (correo de mexibusiii.mx/contacto). L2 (Transcomunicador) y
      *  Mexicable no publican un correo de quejas propio: solo SITRAMYTEM. */
     static final String OPERADORA_TRANSMASIVO = "usuarios@transmasivo.com.mx";
     static final String OPERADORA_L3 = "mexibusiii@hotmail.com";
 
+    /** Pide el número económico de la unidad (Mexibús/Mexicable). {@code listo} recibe el número, o
+     *  null si el usuario no lo sabe. Cancelar no manda nada. */
+    static void pedirEconomico(android.app.Activity a, java.util.function.Consumer<String> listo) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        android.widget.EditText in = new android.widget.EditText(a);
+        in.setHint(R.string.reporte_eco_hint);
+        in.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        in.setSingleLine(true);
+        int pad = Math.round(20 * a.getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout marco = new android.widget.FrameLayout(a);
+        marco.setPadding(pad, pad / 2, pad, 0);
+        marco.addView(in);
+        new androidx.appcompat.app.AlertDialog.Builder(a)
+                .setTitle(R.string.reporte_eco_titulo)
+                .setMessage(R.string.reporte_eco_mensaje)
+                .setView(marco)
+                .setPositiveButton(R.string.reporte_eco_continuar, (d, w) -> {
+                    String t = in.getText().toString().trim();
+                    listo.accept(t.isEmpty() ? null : t);
+                })
+                .setNeutralButton(R.string.reporte_eco_no_se, (d, w) -> listo.accept(null))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     /** Destinatarios (para, copia) del reporte según la línea. */
     static String[][] destinos(int linea) {
         if (linea < 100) return new String[][]{{DESTINO}, {}};
-        if (linea >= 200) return new String[][]{{DESTINO_SITRAMYTEM}, {}};
+        String[] para = {DESTINO_MOVILIDAD, DESTINO_SITRAMYTEM};
+        if (linea >= 200) return new String[][]{para, {}};
         int base = Servicios.base(linea);
-        if (base == 101 || base == 104) return new String[][]{{DESTINO_SITRAMYTEM}, {OPERADORA_TRANSMASIVO}};
-        if (base == 103) return new String[][]{{DESTINO_SITRAMYTEM}, {OPERADORA_L3}};
-        return new String[][]{{DESTINO_SITRAMYTEM}, {}};
+        if (base == 101 || base == 104) return new String[][]{para, {OPERADORA_TRANSMASIVO}};
+        if (base == 103) return new String[][]{para, {OPERADORA_L3}};
+        return new String[][]{para, {}};
     }
 
     /** Saludo del correo según el sistema. */
@@ -102,6 +131,16 @@ public final class ReporteIrregularidad {
                               String unidadEco, String sentido, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
                               String nombreContacto, String telContacto, String correoUsuario, Uri foto) {
+        // Mexibús/Mexicable: el reporte de una UNIDAD (no de estación) pide el económico antes de armar
+        // el correo si no viene (la empresa no hace falta: hay una operadora por corredor).
+        boolean deEstacion = tipo != null && tipo.equals(ctx.getString(R.string.reporte_tipo_estacion));
+        if (linea >= 100 && vacio(unidadEco) && !deEstacion && ctx instanceof android.app.Activity) {
+            final String fTipo = tipo, fDesc = descripcion, fPersNom = personalNombre, fPersCargo = personalCargo,
+                    fNom = nombreContacto, fTel = telContacto, fCorreo = correoUsuario;
+            pedirEconomico((android.app.Activity) ctx, eco -> enviar(ctx, momentoMs, linea, estacion, pos,
+                    eco == null ? "N/D" : eco, sentido, fTipo, fDesc, fPersNom, fPersCargo, fNom, fTel, fCorreo, foto));
+            return;
+        }
         // Firma: si quien llama no la trae (p. ej. el aviso de velocidad), la cuenta con la que se
         // inició sesión -- antes el PDF quedaba con "Atentamente," y nada abajo.
         if (vacio(nombreContacto)) nombreContacto = nombreSesion();
