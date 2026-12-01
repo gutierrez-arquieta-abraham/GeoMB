@@ -129,7 +129,9 @@ public final class CartaEstacion {
         for (ServiciosEstacion.Marca m : s.marcas) {
             String txt;
             if (m.nombre != null) {   // servicio con nombre propio (L3 "Express 1"…): ya va en la etiqueta
-                txt = m.nombre.replace("Express", ctx.getString(R.string.estacion_svc_expres));
+                String exp = ctx.getString(R.string.estacion_svc_expres);
+                txt = m.nombre.contains("Express") ? m.nombre.replace("Express", exp)
+                        : (m.tipo == ServiciosEstacion.EXPRES ? exp + " " + m.nombre : m.nombre);   // "Exprés TR3"
                 rutas.remove(m.nombre);
             } else {
                 txt = ctx.getString(m.tipo == ServiciosEstacion.EXPRES ? R.string.estacion_svc_expres

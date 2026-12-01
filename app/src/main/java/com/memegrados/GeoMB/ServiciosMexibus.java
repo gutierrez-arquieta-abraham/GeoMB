@@ -56,14 +56,17 @@ public final class ServiciosMexibus {
         public final boolean prefijoRosa;
         /** Color del servicio en el letrero oficial de su línea (0 = sin color propio). */
         public final int color;
+        /** Color de las unidades rosas de "_prefijos: Rosa" (0 = sin color propio). */
+        public final int colorRosa;
 
         Svc(int linea, String codigo, String tipo, boolean rosa, String origen, String destino,
-            boolean pend, java.util.List<String> estaciones, boolean prefijoRosa, int color) {
+            boolean pend, java.util.List<String> estaciones, boolean prefijoRosa, int color, int colorRosa) {
             this.linea = linea; this.codigo = codigo; this.tipo = tipo; this.rosa = rosa;
             this.origen = origen; this.destino = destino; this.pendienteEstaciones = pend;
             this.estaciones = estaciones;
             this.prefijoRosa = prefijoRosa;
             this.color = color;
+            this.colorRosa = colorRosa;
         }
 
         /** ¿Este servicio para en {@code nombre}? Sin lista propia = para en todas las de su línea. */
@@ -102,7 +105,8 @@ public final class ServiciosMexibus {
                         o.optBoolean("pendiente_estaciones", false),
                         ests,
                         o.optString("_prefijos", "").toLowerCase(java.util.Locale.ROOT).contains("rosa"),
-                        color(o.optString("color", ""))));
+                        color(o.optString("color", "")),
+                        color(o.optString("color_rosa", ""))));
             }
         } catch (Exception e) {
             e.printStackTrace();

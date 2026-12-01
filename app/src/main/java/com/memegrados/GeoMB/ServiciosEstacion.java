@@ -67,6 +67,7 @@ final class ServiciosEstacion {
                 if (s.rosa || s.prefijoRosa) {
                     rosa = true;
                     if (s.rosa && s.color != 0) colorRosa = s.color;
+                    else if (s.prefijoRosa && s.colorRosa != 0 && colorRosa == 0) colorRosa = s.colorRosa;
                 } else if (exp && s.color != 0) {
                     expresCol.add(new Marca(EXPRES, s.codigo, s.color));
                 }
