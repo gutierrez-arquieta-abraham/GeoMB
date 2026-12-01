@@ -67,14 +67,17 @@ public final class AfectacionesMexibus {
                             int linea = a.optInt("linea", 0);
                             if (linea <= 0) continue;
                             String estado = a.isNull("estado") ? "" : a.optString("estado", "");
-                            String lugar  = a.isNull("lugar")  ? "" : a.optString("lugar", "");
-                            String info   = a.isNull("info")   ? "" : a.optString("info", "");
+                            String lugar  = TextoAfectacion.limpiarLugar(a.isNull("lugar") ? "" : a.optString("lugar", ""));
+                            String info   = TextoAfectacion.limpiarInfo(a.isNull("info") ? "" : a.optString("info", ""));
                             // categoría ESTADO → aparece en la tabla de estado por línea (no en el panel de elevadores).
                             lista.add(new Manifestaciones.Afectacion("", linea, lugar, estado, "", info,
                                     false, Manifestaciones.C_ESTADO));
                             // Bloqueo de ruteo según el caso (suspensión total / circuito / paso de largo).
                             Linea l = GtfsRepository.porNumero(app, linea);
-                            if (l != null) bloqueoLinea(l, estado, a.optJSONArray("circuito"), lugar, bloq);
+                            // Solo Mexibús/Mexicable: las filas de Metrobús que también trae el panel ya las
+                            // interpreta (por estación, sentido y tramo) ManifestacionesService; aquí su
+                            // estado genérico ("Sin servicio") cerraría la línea ENTERA por error.
+                            if (l != null && linea >= 100) bloqueoLinea(l, estado, a.optJSONArray("circuito"), lugar, bloq);
                         }
                     }
                 } catch (Exception e) {
