@@ -501,15 +501,14 @@ public class LlegadasFragment extends Fragment {
         // Tipo Metro SOLO en el badge y el nombre de línea (se aplica aquí para que sobreviva a los
         // refrescos). El texto de estado que cicla ('est') se deja con la tipografía por defecto.
         Tipografia.aplicar(badge, nom);
-        if (!afect || el.afectaciones.isEmpty()) return row;
-
-        // Línea afectada: tocar la fila despliega/oculta su tarjeta (mismo diseño que elevadores),
-        // una por afectación si la línea trae varias a la vez.
+        // Tocar CUALQUIER línea despliega su tarjeta de "Servicios y horarios"; si está afectada, al
+        // lado (carrusel deslizable) van también sus tarjetas de afectación (mismo diseño que elevadores).
+        final List<Manifestaciones.Afectacion> afects = afect && el != null ? el.afectaciones : new ArrayList<>();
         android.widget.LinearLayout bloque = new android.widget.LinearLayout(requireContext());
         bloque.setOrientation(android.widget.LinearLayout.VERTICAL);
         TextView flecha = new TextView(requireContext());
         flecha.setTextSize(14f);
-        flecha.setTextColor(0xFFC8103E);
+        flecha.setTextColor(afects.isEmpty() ? colTxt : 0xFFC8103E);
         android.widget.LinearLayout.LayoutParams fp = new android.widget.LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         fp.leftMargin = Math.round(6 * d);
@@ -517,21 +516,39 @@ public class LlegadasFragment extends Fragment {
         row.addView(flecha);
         bloque.addView(row);
 
-        android.widget.LinearLayout tarjetas = new android.widget.LinearLayout(requireContext());
-        tarjetas.setOrientation(android.widget.LinearLayout.VERTICAL);
-        for (Manifestaciones.Afectacion a : el.afectaciones) tarjetas.addView(AfectacionesAdapter.tarjeta(tarjetas, a));
+        android.widget.FrameLayout tarjetas = new android.widget.FrameLayout(requireContext());
         bloque.addView(tarjetas);
-
+        Runnable llenar = () -> {   // se arma al abrir (no para las ~16 líneas de golpe)
+            if (tarjetas.getChildCount() > 0) return;
+            if (afects.isEmpty()) {
+                tarjetas.addView(TarjetaServiciosLinea.crear(tarjetas, linea, ViewGroup.LayoutParams.MATCH_PARENT));
+                return;
+            }
+            int ancho = Math.round(300 * d);
+            android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(requireContext());
+            hs.setHorizontalScrollBarEnabled(false);
+            android.widget.LinearLayout fila = new android.widget.LinearLayout(requireContext());
+            for (Manifestaciones.Afectacion a : afects) {
+                View t = AfectacionesAdapter.tarjeta(fila, a, ancho);
+                ((ViewGroup.MarginLayoutParams) t.getLayoutParams()).rightMargin = Math.round(10 * d);
+                fila.addView(t);
+            }
+            fila.addView(TarjetaServiciosLinea.crear(fila, linea, ancho));
+            hs.addView(fila);
+            tarjetas.addView(hs);
+        };
         boolean abierta = lineasAbiertas.contains(linea);
+        if (abierta) llenar.run();
         tarjetas.setVisibility(abierta ? View.VISIBLE : View.GONE);
         flecha.setText(abierta ? "▴" : "▾");
-        row.setContentDescription(nombre + ". " + getString(R.string.estado_ver_afectacion));
+        row.setContentDescription(nombre + ". " + getString(afects.isEmpty()
+                ? R.string.estado_ver_servicios : R.string.estado_ver_afectacion));
         android.util.TypedValue fondo = new android.util.TypedValue();
         requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, fondo, true);
         row.setBackgroundResource(fondo.resourceId);
         row.setOnClickListener(v -> {
             boolean abrir = tarjetas.getVisibility() != View.VISIBLE;
-            if (abrir) lineasAbiertas.add(linea); else lineasAbiertas.remove(linea);
+            if (abrir) { lineasAbiertas.add(linea); llenar.run(); } else lineasAbiertas.remove(linea);
             ViewGroup raiz = (ViewGroup) bloque.getParent();
             if (raiz != null) android.transition.TransitionManager.beginDelayedTransition(raiz);
             tarjetas.setVisibility(abrir ? View.VISIBLE : View.GONE);

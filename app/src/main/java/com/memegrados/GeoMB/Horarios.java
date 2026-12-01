@@ -270,6 +270,17 @@ public final class Horarios {
         return sb.length() > 0 ? sb.toString() : null;
     }
 
+    /** Salidas de HOY de una ruta, por terminal: {"Desde Origen", "05:00–00:30"}, {"Desde Destino", …}.
+     *  Vacío si no circula ese día. */
+    public static List<String[]> salidasHoy(Ruta r, Calendar dia) {
+        List<String[]> res = new ArrayList<>();
+        Ventana[] v = ventanasHoy(r, dia);
+        if (v == null) return res;
+        if (v[0] != null) res.add(new String[]{r.origen, hhmm(v[0].prim) + "–" + hhmm(v[0].ult)});
+        if (v.length > 1 && v[1] != null) res.add(new String[]{r.destino, hhmm(v[1].prim) + "–" + hhmm(v[1].ult)});
+        return res;
+    }
+
     /** Ventana de servicio de HOY para la línea: [primera salida más temprana, última más tardía]. */
     public static String ventanaHoy(Context ctx, int linea, Calendar dia) {
         int prim = Integer.MAX_VALUE, ult = Integer.MIN_VALUE;

@@ -62,9 +62,14 @@ public class AfectacionesAdapter extends RecyclerView.Adapter<AfectacionesAdapte
     /** La MISMA tarjeta (diseño de elevadores/mantenimiento) suelta, a todo lo ancho: para desplegar
      *  la afectación de una línea dentro de la tabla de Estado del servicio. */
     static View tarjeta(ViewGroup parent, Manifestaciones.Afectacion a) {
+        return tarjeta(parent, a, ViewGroup.LayoutParams.MATCH_PARENT);
+    }
+
+    /** Igual, con ancho fijo en px (para ponerla al lado de otra tarjeta en un carrusel). */
+    static View tarjeta(ViewGroup parent, Manifestaciones.Afectacion a, int ancho) {
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_afectacion, parent, false);
         ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(v.getLayoutParams());
-        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        lp.width = ancho;
         float d = parent.getResources().getDisplayMetrics().density;
         lp.setMargins(0, Math.round(4 * d), 0, Math.round(6 * d));
         v.setLayoutParams(lp);
