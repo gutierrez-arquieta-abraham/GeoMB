@@ -69,9 +69,20 @@ public final class ReporteIrregularidad {
         in.setHint(R.string.reporte_eco_hint);
         in.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         in.setSingleLine(true);
-        int pad = Math.round(20 * a.getResources().getDisplayMetrics().density);
-        android.widget.FrameLayout marco = new android.widget.FrameLayout(a);
+        float dens = a.getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * dens);
+        android.widget.LinearLayout marco = new android.widget.LinearLayout(a);
+        marco.setOrientation(android.widget.LinearLayout.VERTICAL);
         marco.setPadding(pad, pad / 2, pad, 0);
+        // Infografía "Siempre identifica el número de tu autobús" (Metrobús): dónde está el económico.
+        android.widget.ImageView ayuda = new android.widget.ImageView(a);
+        ayuda.setImageResource(R.drawable.ayuda_economico);
+        ayuda.setAdjustViewBounds(true);
+        ayuda.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        ayuda.setMaxHeight(Math.round(260 * dens));
+        ayuda.setContentDescription(a.getString(R.string.reporte_eco_donde));
+        marco.addView(ayuda, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         marco.addView(in);
         new androidx.appcompat.app.AlertDialog.Builder(a)
                 .setTitle(R.string.reporte_eco_titulo)
