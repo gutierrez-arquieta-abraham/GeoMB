@@ -1885,6 +1885,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  destino del planificador (arriba). Antes solo consideraba la carta -- con el planificador
      *  fusionado al mapa general, panelZoom se quedaba fijo aunque esos otros paneles ocuparan todo
      *  su espacio. */
+    /** La carta cambia de alto con una transición (150 ms): se reacomoda al empezar y otra vez al
+     *  terminar, con su tamaño final (si no, el panel quedaba con la medida de antes, encimado). */
+    private void ajustarPanelZoomTrasAnimar() {
+        ajustarPanelZoom();
+        if (panelZoom != null) panelZoom.postDelayed(this::ajustarPanelZoom, 220);
+    }
+
     private void ajustarPanelZoom() {
         if (panelZoom == null || citi) return;   // CITI oculta este panel (configurarCiti())
         panelZoom.post(() -> {
@@ -1910,6 +1917,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     int[] posOd = new int[2];
                     panelOrigenDestino.getLocationOnScreen(posOd);
                     limiteArriba = posOd[1] + panelOrigenDestino.getHeight() + (int) aire;
+                } else if (getView() != null) {
+                    View buscador = getView().findViewById(R.id.search_bar);   // nunca debajo del buscador
+                    if (buscador != null && buscador.getVisibility() == View.VISIBLE && buscador.getHeight() > 0) {
+                        int[] posB = new int[2];
+                        buscador.getLocationOnScreen(posB);
+                        limiteArriba = posB[1] + buscador.getHeight() + (int) aire;
+                    }
                 }
 
                 View limiteAbajoVista = null;
@@ -1922,7 +1936,16 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 if (limiteAbajoVista != null) {
                     int[] posLim = new int[2];
                     limiteAbajoVista.getLocationOnScreen(posLim);
-                    limiteAbajo = posLim[1] - (int) aire;
+                    int arriba = posLim[1];
+                    // Orilla VISIBLE de la carta: puede estar más arriba que la del contenedor
+                    // (márgenes, o mientras su transición de expandir aún no termina).
+                    if (limiteAbajoVista instanceof ViewGroup && ((ViewGroup) limiteAbajoVista).getChildCount() > 0) {
+                        View hija = ((ViewGroup) limiteAbajoVista).getChildAt(0);
+                        int[] posHija = new int[2];
+                        hija.getLocationOnScreen(posHija);
+                        if (hija.getHeight() > 0) arriba = Math.min(arriba, posHija[1]);
+                    }
+                    limiteAbajo = arriba - (int) aire;
                 }
 
                 // Top deseado: lo más cerca posible de su posición natural, pero sin salirse de la
@@ -2021,7 +2044,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 new android.transition.AutoTransition().setDuration(150));
         cartaVistas.filaPildora.setVisibility(View.GONE);
         cartaVistas.contenidoExpandido.setVisibility(View.VISIBLE);
-        ajustarPanelZoom();
+        ajustarPanelZoomTrasAnimar();
     }
 
     /** Carta completa → píldora (ver btn_cerrar_carta en mostrarCartaUnidad(): el primer toque de
@@ -2033,7 +2056,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 new android.transition.AutoTransition().setDuration(150));
         cartaVistas.contenidoExpandido.setVisibility(View.GONE);
         cartaVistas.filaPildora.setVisibility(View.VISIBLE);
-        ajustarPanelZoom();
+        ajustarPanelZoomTrasAnimar();
     }
 
     /** "Seguir" (inactivo) vs. "Siguiendo" (activo): mismo botón primario, solo cambia texto +
