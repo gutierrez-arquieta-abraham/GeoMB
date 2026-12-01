@@ -137,6 +137,43 @@
     <string name="nav_reporte">Report</string>
     <string name="reporte_titulo">Report an issue</string>
     <string name="reporte_desc">Send a formal report to Metrobús User Support. An email is drafted from your account with the details; you review and send it.</string>
+    <string name="reporte_motivo">Reason</string>
+    <string name="reporte_linea_campo">Line</string>
+    <string name="reporte_sentido_campo">Direction</string>
+    <string name="reporte_cuando">Date and time</string>
+    <string name="reporte_placa">Plate (optional)</string>
+    <string name="reporte_placa_hint">e.g. 1240002</string>
+    <string name="reporte_placa_en_desc">Bus plate: %1$s</string>
+    <string name="reporte_sin_especificar">Not specified</string>
+    <string name="reporte_hacia">Towards %1$s</string>
+    <string-array name="reporte_motivos_unidad">
+        <item>Speeding</item>
+        <item>Reckless driving</item>
+        <item>Skipped the stop</item>
+        <item>Dirty or damaged bus</item>
+        <item>Faulty doors or ramp</item>
+        <item>Overcrowded bus</item>
+        <item>Loud music or noise</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="reporte_motivos_personal">
+        <item>Rude treatment</item>
+        <item>Harassment</item>
+        <item>Improper charge</item>
+        <item>Refused service</item>
+        <item>Distracted driver (phone)</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="reporte_motivos_estacion">
+        <item>Faulty turnstile or validator</item>
+        <item>Card top-up failure</item>
+        <item>Elevator or escalator out of service</item>
+        <item>Cleanliness</item>
+        <item>Lighting</item>
+        <item>Security</item>
+        <item>Damaged signage</item>
+        <item>Other</item>
+    </string-array>
     <string name="reporte_tipo">Type of issue</string>
     <string name="reporte_eco">Vehicle (fleet number)</string>
     <string name="reporte_eco_hint">e.g. 9507 (optional)</string>
@@ -173,6 +210,37 @@
     <string name="panel_admin_sin_lector">No file picker found on this device</string>
     <string name="panel_admin_linea">Line</string>
     <string name="panel_admin_estado">Status</string>
+    <string name="panel_admin_estacion_fin">To station (range, optional)</string>
+    <string name="panel_admin_estacion_fin_ninguna">— Only the station above —</string>
+    <string name="panel_admin_sentido">Direction</string>
+    <string name="panel_admin_sentido_ambos">Both directions</string>
+    <string name="panel_admin_servicio">Affected service</string>
+    <string-array name="panel_servicios_metrobus">
+        <item>All services</item>
+        <item>Trunk</item>
+        <item>Short turn</item>
+    </string-array>
+    <string-array name="panel_servicios_l4">
+        <item>All services</item>
+        <item>North Route</item>
+        <item>South Route</item>
+        <item>AICM Route (Airport)</item>
+        <item>Hidalgo – Alameda Oriente</item>
+    </string-array>
+    <string-array name="panel_servicios_mexibus">
+        <item>All services</item>
+        <item>Regular</item>
+        <item>Express</item>
+        <item>Express 1</item>
+        <item>Express 2</item>
+        <item>Express 3</item>
+        <item>Pink regular</item>
+        <item>Pink express</item>
+    </string-array>
+    <string-array name="panel_servicios_mexicable">
+        <item>All services</item>
+        <item>Cabins</item>
+    </string-array>
     <string name="panel_admin_estacion">Station</string>
     <string name="panel_admin_estacion_ninguna">-- Station --</string>
     <string name="panel_admin_otras_estaciones_hint">Other stations (optional, separated by \"and\")</string>

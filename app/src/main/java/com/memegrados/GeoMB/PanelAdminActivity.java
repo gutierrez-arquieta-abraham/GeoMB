@@ -79,7 +79,8 @@ public class PanelAdminActivity extends AppCompatActivity {
 
     private View scrollForm, txtVacio;
     private ProgressBar prog;
-    private Spinner spLinea, spEstado, spEstacion;
+    private Spinner spLinea, spEstado, spEstacion, spEstacionFin, spSentido, spServicio;
+    private final List<String> sentidosPanel = new ArrayList<>();   // índice 0 = ambos (null)
     private EditText inOtrasEstaciones, inInfo, inDuracion, inCircuito;
 
     // Identidad mTLS ya resuelta (KeyStore + contraseña, en memoria SOLO para esta sesión):
@@ -114,6 +115,9 @@ public class PanelAdminActivity extends AppCompatActivity {
         spLinea = findViewById(R.id.sp_panel_linea);
         spEstado = findViewById(R.id.sp_panel_estado);
         spEstacion = findViewById(R.id.sp_panel_estacion);
+        spEstacionFin = findViewById(R.id.sp_panel_estacion_fin);
+        spSentido = findViewById(R.id.sp_panel_sentido);
+        spServicio = findViewById(R.id.sp_panel_servicio);
         inOtrasEstaciones = findViewById(R.id.in_panel_otras_estaciones);
         inInfo = findViewById(R.id.in_panel_info);
         inDuracion = findViewById(R.id.in_panel_duracion);
@@ -167,10 +171,45 @@ public class PanelAdminActivity extends AppCompatActivity {
         int idx = spLinea.getSelectedItemPosition();
         List<String> nombres = new ArrayList<>();
         nombres.add(getString(R.string.panel_admin_estacion_ninguna));
-        if (idx >= 0) {
-            for (Estacion e : estacionesDeLinea(LINEAS[idx][0])) nombres.add(e.nombre);
-        }
+        List<Estacion> ests = idx >= 0 ? estacionesDeLinea(LINEAS[idx][0]) : new ArrayList<>();
+        for (Estacion e : ests) if (!e.soloMapa) nombres.add(e.nombre);
         spEstacion.setAdapter(adaptador(nombres));
+        // Hasta (tramo): mismas estaciones; "ninguna" = solo la estación de arriba.
+        List<String> fin = new ArrayList<>();
+        fin.add(getString(R.string.panel_admin_estacion_fin_ninguna));
+        fin.addAll(nombres.subList(1, nombres.size()));
+        spEstacionFin.setAdapter(adaptador(fin));
+        // Sentido: ambos o hacia cada terminal de la línea.
+        sentidosPanel.clear();
+        sentidosPanel.add(null);
+        List<String> sen = new ArrayList<>();
+        sen.add(getString(R.string.panel_admin_sentido_ambos));
+        if (!ests.isEmpty()) {
+            for (Estacion t : new Estacion[]{ests.get(0), ests.get(ultimaReal(ests))}) {
+                String nom = Planificador.sinMxb(t.nombre);
+                int par = nom.indexOf('(');
+                if (par >= 0) nom = nom.substring(0, par).trim();
+                if (sentidosPanel.contains(nom)) continue;
+                sentidosPanel.add(nom);
+                sen.add(getString(R.string.reporte_hacia, nom));
+            }
+        }
+        spSentido.setAdapter(adaptador(sen));
+        // Servicio afectado según el sistema de la línea.
+        int n = idx >= 0 ? Integer.parseInt(LINEAS[idx][0]) : 0;
+        int arr = n == 4 ? R.array.panel_servicios_l4 : n >= 200 ? R.array.panel_servicios_mexicable
+                : n >= 100 ? R.array.panel_servicios_mexibus : R.array.panel_servicios_metrobus;
+        spServicio.setAdapter(adaptador(Arrays.asList(getResources().getStringArray(arr))));
+    }
+
+    private static int ultimaReal(List<Estacion> ests) {
+        int k = ests.size() - 1;
+        while (k > 0 && ests.get(k).soloMapa) k--;
+        return k;
+    }
+
+    private static String cap(String t) {
+        return t.isEmpty() ? t : Character.toUpperCase(t.charAt(0)) + t.substring(1);
     }
 
     private List<Estacion> estacionesDeLinea(String codigo) {
@@ -277,10 +316,23 @@ public class PanelAdminActivity extends AppCompatActivity {
         String estacionElegida = spEstacion.getSelectedItemPosition() > 0
                 ? (String) spEstacion.getSelectedItem() : "";
         String otras = inOtrasEstaciones.getText().toString().trim();
+        // Tramo "A - B" (mismo formato que la columna "Estaciones afectadas" oficial).
+        String estacionFin = spEstacionFin.getSelectedItemPosition() > 0 ? (String) spEstacionFin.getSelectedItem() : "";
+        if (!estacionElegida.isEmpty() && !estacionFin.isEmpty() && !estacionFin.equals(estacionElegida))
+            estacionElegida = estacionElegida + " - " + estacionFin;
         String lugar = estacionElegida.isEmpty() ? otras
                 : otras.isEmpty() ? estacionElegida : estacionElegida + " y " + otras;
 
         String info = inInfo.getText().toString().trim();
+        // Sentido y servicio afectado: frases que la app ya reconoce ("en dirección a X", "en ambos sentidos").
+        String sentido = spSentido.getSelectedItemPosition() > 0 ? sentidosPanel.get(spSentido.getSelectedItemPosition()) : null;
+        String servicio = spServicio.getSelectedItemPosition() > 0 ? (String) spServicio.getSelectedItem() : null;
+        StringBuilder extra = new StringBuilder();
+        if (sentido != null) extra.append("en dirección a ").append(sentido);
+        else if (!lugar.isEmpty()) extra.append("en ambos sentidos");
+        if (servicio != null) extra.append(extra.length() > 0 ? ". " : "").append("Servicio afectado: ").append(servicio);
+        if (extra.length() > 0) info = info.isEmpty() ? cap(extra.toString()) : info.replaceAll("[.\\s]+$", "") + " " + extra;
+        final String infoFinal = info;
         String duracion = inDuracion.getText().toString().trim();
         String circuito = inCircuito.getText().toString().trim();
 
@@ -300,7 +352,7 @@ public class PanelAdminActivity extends AppCompatActivity {
                     agregarParam(body, "linea", codigoLinea);
                     agregarParam(body, "estado", estado);
                     agregarParam(body, "lugar", lugar);
-                    agregarParam(body, "info", info);
+                    agregarParam(body, "info", infoFinal);
                     agregarParam(body, "circuito", circuito);
                     agregarParam(body, "duracion_h", duracion);
                     byte[] datos = body.toString().getBytes("UTF-8");

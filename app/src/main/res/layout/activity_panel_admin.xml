@@ -108,6 +108,32 @@
                     android:inputType="text"
                     android:maxLines="1" />
 
+                <!-- Hasta qué estación (tramo "A - B"), sentido y servicio afectado: se escriben en
+                     lugar/info con el mismo formato que ya interpreta la app (PanelAdminActivity.enviar). -->
+                <TextView style="@style/ReporteLabel" android:text="@string/panel_admin_estacion_fin" />
+
+                <Spinner
+                    android:id="@+id/sp_panel_estacion_fin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+
+                <TextView style="@style/ReporteLabel" android:text="@string/panel_admin_sentido" />
+
+                <Spinner
+                    android:id="@+id/sp_panel_sentido"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+
+                <TextView style="@style/ReporteLabel" android:text="@string/panel_admin_servicio" />
+
+                <Spinner
+                    android:id="@+id/sp_panel_servicio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+
                 <TextView style="@style/ReporteLabel" android:text="@string/panel_admin_info" />
 
                 <EditText

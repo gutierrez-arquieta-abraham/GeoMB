@@ -59,8 +59,15 @@ public class ReporteFragment extends Fragment {
 
     private static final float RADIO_UNIDADES_M = 500f;
 
-    private Spinner spTipo, spCargo;
-    private EditText inEco, inEstacion, inDesc, inInvolucrado, inTel;
+    private Spinner spTipo, spCargo, spMotivo, spLineaRep, spSentidoRep;
+    private EditText inEco, inEstacion, inDesc, inInvolucrado, inTel, inPlaca;
+    private com.google.android.material.button.MaterialButton btnCuando;
+    /** Líneas del selector (0 = sin especificar): Metrobús, Mexibús (troncales y ramales) y Mexicable. */
+    private final java.util.List<Integer> codigosLinea = new java.util.ArrayList<>();
+    /** Terminales del selector de sentido (índice 0 = sin especificar → null). */
+    private final java.util.List<String> sentidos = new java.util.ArrayList<>();
+    /** Hora del hecho (por defecto, cuando se abrió el formulario; editable). */
+    private long momentoHecho;
     private TextView txtFoto, txtVerificado;
     private View grpUnidad, grpPersonal, grpEstacion;
     private View btnPanelAdmin;
@@ -69,6 +76,9 @@ public class ReporteFragment extends Fragment {
     private LatLng posReporte;
     private int lineaReporte = 0;
     private final long abiertoEn = System.currentTimeMillis();
+    {
+        momentoHecho = abiertoEn;
+    }
 
     private int intentosVerif = 0;
     private final Handler hVerif = new Handler(Looper.getMainLooper());
@@ -113,6 +123,14 @@ public class ReporteFragment extends Fragment {
         grpUnidad = v.findViewById(R.id.grp_unidad);
         grpPersonal = v.findViewById(R.id.grp_personal);
         grpEstacion = v.findViewById(R.id.grp_estacion);
+        spMotivo = v.findViewById(R.id.sp_motivo);
+        spLineaRep = v.findViewById(R.id.sp_linea_reporte);
+        spSentidoRep = v.findViewById(R.id.sp_sentido_reporte);
+        inPlaca = v.findViewById(R.id.in_placa);
+        btnCuando = v.findViewById(R.id.btn_cuando);
+        configurarLineas();
+        btnCuando.setOnClickListener(x -> elegirCuando());
+        pintarCuando();
 
         spTipo.setAdapter(adaptador(new String[]{
                 getString(R.string.reporte_tipo_unidad),       // 0 Unidad
@@ -126,7 +144,7 @@ public class ReporteFragment extends Fragment {
 
         // Case por tipo: muestra solo los datos que aplican.
         spTipo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v2, int pos, long id) { mostrarCampos(pos); }
+            @Override public void onItemSelected(AdapterView<?> p, View v2, int pos, long id) { mostrarCampos(pos); llenarMotivos(pos); }
             @Override public void onNothingSelected(AdapterView<?> p) {}
         });
         mostrarCampos(spTipo.getSelectedItemPosition());
@@ -151,6 +169,94 @@ public class ReporteFragment extends Fragment {
     private void actualizarPanelAdmin() {
         if (btnPanelAdmin != null)
             btnPanelAdmin.setVisibility(Modos.personalizado(requireContext()) ? View.VISIBLE : View.GONE);
+    }
+
+    private java.util.List<Linea> todasLineas() {
+        java.util.List<Linea> t = new java.util.ArrayList<>(GtfsRepository.getLineas(requireContext()));
+        t.addAll(GtfsRepository.getMexibus(requireContext()));
+        return t;
+    }
+
+    /** Selector de línea: Metrobús 1-7, Mexibús troncales y ramales, Mexicable (el exprés va con su troncal). */
+    private void configurarLineas() {
+        java.util.List<String> nombres = new java.util.ArrayList<>();
+        codigosLinea.clear();
+        codigosLinea.add(0);
+        nombres.add(getString(R.string.reporte_sin_especificar));
+        for (Linea l : todasLineas()) {
+            if (l.numero >= 121 && l.numero <= 124) continue;
+            codigosLinea.add(l.numero);
+            String sis = l.numero >= 200 ? "Mexicable" : l.numero >= 100 ? "Mexibús" : "Metrobús";
+            String par = l.numero >= 100 ? Planificador.terminalesMexibusPar(l.numero) : l.nombre;
+            nombres.add(sis + " L" + Planificador.etiquetaLineaCortaPub(l.numero) + (par != null ? " · " + par : ""));
+        }
+        spLineaRep.setAdapter(adaptador(nombres.toArray(new String[0])));
+        spLineaRep.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> p, View v2, int pos, long id) { llenarSentidos(codigosLinea.get(pos)); }
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+        });
+        llenarSentidos(0);
+    }
+
+    private void seleccionarLinea(int linea) {
+        lineaReporte = linea;
+        int base = linea >= 121 && linea <= 124 ? linea - 20 : linea;   // exprés: su troncal
+        int i = codigosLinea.indexOf(base);
+        if (i > 0 && spLineaRep != null) spLineaRep.setSelection(i);
+    }
+
+    /** Sentido: "hacia" cada terminal de la línea elegida. */
+    private void llenarSentidos(int linea) {
+        sentidos.clear();
+        sentidos.add(null);
+        java.util.List<String> nombres = new java.util.ArrayList<>();
+        nombres.add(getString(R.string.reporte_sin_especificar));
+        Linea l = linea > 0 ? GtfsRepository.porNumero(requireContext(), linea) : null;
+        if (l != null && !l.estaciones.isEmpty()) {
+            String a = Planificador.sinMxb(l.estaciones.get(0).nombre);
+            String b = Planificador.sinMxb(l.estaciones.get(l.ultimaReal()).nombre);
+            for (String t : new String[]{a, b}) {
+                int par = t.indexOf('(');
+                String limpio = par >= 0 ? t.substring(0, par).trim() : t;
+                if (sentidos.contains(limpio)) continue;
+                sentidos.add(limpio);
+                nombres.add(getString(R.string.reporte_hacia, limpio));
+            }
+        }
+        spSentidoRep.setAdapter(adaptador(nombres.toArray(new String[0])));
+    }
+
+    /** Motivos frecuentes según el tipo (se agregan al tipo del reporte: "Unidad · Exceso de velocidad"). */
+    private void llenarMotivos(int tipoPos) {
+        if (spMotivo == null) return;
+        int arr = tipoPos == 1 ? R.array.reporte_motivos_personal
+                : tipoPos == 2 ? R.array.reporte_motivos_estacion : R.array.reporte_motivos_unidad;
+        spMotivo.setAdapter(adaptador(getResources().getStringArray(arr)));
+    }
+
+    private void pintarCuando() {
+        if (btnCuando == null) return;
+        btnCuando.setText(new java.text.SimpleDateFormat("EEE dd/MM/yyyy · HH:mm", java.util.Locale.getDefault())
+                .format(new java.util.Date(momentoHecho)));
+    }
+
+    /** Fecha y hora del hecho (no puede ser futura). */
+    private void elegirCuando() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(momentoHecho);
+        android.app.DatePickerDialog dp = new android.app.DatePickerDialog(requireContext(), (dv, y, m, d) -> {
+            java.util.Calendar c2 = java.util.Calendar.getInstance();
+            c2.setTimeInMillis(momentoHecho);
+            c2.set(y, m, d);
+            new android.app.TimePickerDialog(requireContext(), (tv, h, min) -> {
+                c2.set(java.util.Calendar.HOUR_OF_DAY, h);
+                c2.set(java.util.Calendar.MINUTE, min);
+                momentoHecho = Math.min(c2.getTimeInMillis(), System.currentTimeMillis());
+                pintarCuando();
+            }, c2.get(java.util.Calendar.HOUR_OF_DAY), c2.get(java.util.Calendar.MINUTE), true).show();
+        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH));
+        dp.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dp.show();
     }
 
     /** Case por tipo: Unidad(0)=económico; Personal(1)=económico + nombre/cargo; Estación(2)=estación. */
@@ -192,10 +298,10 @@ public class ReporteFragment extends Fragment {
             UnidadReal u = RealtimeRepository.get().buscar(eco);
             if (u != null) {
                 posReporte = u.posicion;
-                if (u.linea != null) lineaReporte = u.linea;
+                if (u.linea != null) seleccionarLinea(u.linea);
             }
-        } else if (RealtimeRepository.lineaSeleccionada >= 1 && RealtimeRepository.lineaSeleccionada <= 7) {
-            lineaReporte = RealtimeRepository.lineaSeleccionada;
+        } else if (RealtimeRepository.lineaSeleccionada > 0) {
+            seleccionarLinea(RealtimeRepository.lineaSeleccionada);
         }
     }
 
@@ -241,13 +347,13 @@ public class ReporteFragment extends Fragment {
         LatLng p = posicionEstacion(nn);
         if (p != null) posReporte = p;
         int ln = lineaEstacion(nn);
-        if (ln > 0) lineaReporte = ln;
+        if (ln > 0) seleccionarLinea(ln);
     }
 
     private LatLng posicionEstacion(String nn) {
         double lat = 0, lon = 0;
         int c = 0;
-        for (Linea l : GtfsRepository.getLineas(requireContext()))
+        for (Linea l : todasLineas())
             for (Estacion e : l.estaciones) {
                 if (e.nombre == null || e.posicion == null) continue;
                 if (Planificador.norm(e.nombre).equals(nn)) {
@@ -258,7 +364,7 @@ public class ReporteFragment extends Fragment {
     }
 
     private int lineaEstacion(String nn) {
-        for (Linea l : GtfsRepository.getLineas(requireContext()))
+        for (Linea l : todasLineas())
             for (Estacion e : l.estaciones) {
                 if (e.nombre == null || e.posicion == null) continue;
                 if (Planificador.norm(e.nombre).equals(nn)) return l.numero;
@@ -320,7 +426,7 @@ public class ReporteFragment extends Fragment {
                     UnidadReal u = lista.get(w);
                     inEco.setText(u.numero);
                     posReporte = u.posicion;
-                    if (u.linea != null && u.linea >= 1 && u.linea <= 7) lineaReporte = u.linea;
+                    if (u.linea != null) seleccionarLinea(u.linea);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -427,6 +533,14 @@ public class ReporteFragment extends Fragment {
 
         int tipoPos = spTipo.getSelectedItemPosition();
         String tipo = (String) spTipo.getSelectedItem();
+        String motivo = spMotivo != null ? (String) spMotivo.getSelectedItem() : null;
+        String tipoCompleto = motivo != null && !motivo.isEmpty() ? tipo + " · " + motivo : tipo;
+        int lineaSel = spLineaRep != null && spLineaRep.getSelectedItemPosition() > 0
+                ? codigosLinea.get(spLineaRep.getSelectedItemPosition()) : lineaReporte;
+        String sentido = spSentidoRep != null && spSentidoRep.getSelectedItemPosition() > 0
+                ? sentidos.get(spSentidoRep.getSelectedItemPosition()) : null;
+        String placa = inPlaca != null ? inPlaca.getText().toString().trim() : "";
+        if (!placa.isEmpty() && tipoPos != 2) desc = getString(R.string.reporte_placa_en_desc, placa) + "\n" + desc;
         String tel = inTel.getText().toString().trim();
         String nombre = Verificacion.nombre(requireContext());   // reportante: nombre de la sesión
 
@@ -441,8 +555,8 @@ public class ReporteFragment extends Fragment {
             }
         }
 
-        ReporteIrregularidad.enviar(requireContext(), abiertoEn, lineaReporte,
-                estacion, posReporte, eco, null, tipo, desc,
+        ReporteIrregularidad.enviar(requireContext(), momentoHecho, lineaSel,
+                estacion, posReporte, eco, sentido, tipoCompleto, desc,
                 personalNombre, personalCargo,
                 nombre.isEmpty() ? null : nombre,
                 tel.isEmpty() ? null : tel, correoUsuario(), evidenciaUri);

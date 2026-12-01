@@ -138,6 +138,43 @@
     <string name="nav_reporte">Reportar</string>
     <string name="reporte_titulo">Reportar irregularidad</string>
     <string name="reporte_desc">Envía un reporte formal a Atención a Usuarios de Metrobús. Se prepara un correo desde tu cuenta con los datos; tú lo revisas y lo envías.</string>
+    <string name="reporte_motivo">Motivo</string>
+    <string name="reporte_linea_campo">Línea</string>
+    <string name="reporte_sentido_campo">Sentido</string>
+    <string name="reporte_cuando">Fecha y hora del hecho</string>
+    <string name="reporte_placa">Placa (opcional)</string>
+    <string name="reporte_placa_hint">Ej. 1240002</string>
+    <string name="reporte_placa_en_desc">Placa de la unidad: %1$s</string>
+    <string name="reporte_sin_especificar">Sin especificar</string>
+    <string name="reporte_hacia">Hacia %1$s</string>
+    <string-array name="reporte_motivos_unidad">
+        <item>Exceso de velocidad</item>
+        <item>Conducción imprudente</item>
+        <item>No hizo parada / pasó de largo</item>
+        <item>Unidad sucia o en mal estado</item>
+        <item>Puertas o rampa con falla</item>
+        <item>Unidad saturada</item>
+        <item>Música o ruido excesivo</item>
+        <item>Otro</item>
+    </string-array>
+    <string-array name="reporte_motivos_personal">
+        <item>Maltrato o trato grosero</item>
+        <item>Acoso</item>
+        <item>Cobro indebido</item>
+        <item>Negó el servicio</item>
+        <item>Operador distraído (celular)</item>
+        <item>Otro</item>
+    </string-array>
+    <string-array name="reporte_motivos_estacion">
+        <item>Torniquete o validador con falla</item>
+        <item>Recarga de tarjeta con falla</item>
+        <item>Elevador o escalera sin servicio</item>
+        <item>Limpieza</item>
+        <item>Iluminación</item>
+        <item>Seguridad / vigilancia</item>
+        <item>Señalética dañada</item>
+        <item>Otro</item>
+    </string-array>
     <string name="reporte_tipo">Tipo de irregularidad</string>
     <string name="reporte_eco">Unidad (número económico)</string>
     <string name="reporte_eco_hint">Ej. 9507 (opcional)</string>
@@ -174,6 +211,37 @@
     <string name="panel_admin_sin_lector">No se encontró un selector de archivos en este dispositivo</string>
     <string name="panel_admin_linea">Línea</string>
     <string name="panel_admin_estado">Estado</string>
+    <string name="panel_admin_estacion_fin">Hasta la estación (tramo, opcional)</string>
+    <string name="panel_admin_estacion_fin_ninguna">— Solo la estación de arriba —</string>
+    <string name="panel_admin_sentido">Sentido</string>
+    <string name="panel_admin_sentido_ambos">Ambos sentidos</string>
+    <string name="panel_admin_servicio">Servicio afectado</string>
+    <string-array name="panel_servicios_metrobus">
+        <item>Todos los servicios</item>
+        <item>Troncal</item>
+        <item>Vuelta corta</item>
+    </string-array>
+    <string-array name="panel_servicios_l4">
+        <item>Todos los servicios</item>
+        <item>Ruta Norte</item>
+        <item>Ruta Sur</item>
+        <item>Ruta AICM (Aeropuerto)</item>
+        <item>Hidalgo – Alameda Oriente</item>
+    </string-array>
+    <string-array name="panel_servicios_mexibus">
+        <item>Todos los servicios</item>
+        <item>Ordinario</item>
+        <item>Exprés</item>
+        <item>Exprés 1</item>
+        <item>Exprés 2</item>
+        <item>Exprés 3</item>
+        <item>Rosa ordinario</item>
+        <item>Rosa exprés</item>
+    </string-array>
+    <string-array name="panel_servicios_mexicable">
+        <item>Todos los servicios</item>
+        <item>Cabinas</item>
+    </string-array>
     <string name="panel_admin_estacion">Estación</string>
     <string name="panel_admin_estacion_ninguna">-- Estación --</string>
     <string name="panel_admin_otras_estaciones_hint">Otras estaciones (opcional, separadas por \"y\")</string>

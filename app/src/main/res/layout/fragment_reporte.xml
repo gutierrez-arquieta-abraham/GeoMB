@@ -49,6 +49,39 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
 
+        <!-- Motivo (según el tipo), línea (Metrobús, Mexibús y Mexicable), sentido y hora del hecho. -->
+        <TextView style="@style/ReporteLabel" android:text="@string/reporte_motivo" />
+
+        <Spinner
+            android:id="@+id/sp_motivo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <TextView style="@style/ReporteLabel" android:text="@string/reporte_linea_campo" />
+
+        <Spinner
+            android:id="@+id/sp_linea_reporte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <TextView style="@style/ReporteLabel" android:text="@string/reporte_sentido_campo" />
+
+        <Spinner
+            android:id="@+id/sp_sentido_reporte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <TextView style="@style/ReporteLabel" android:text="@string/reporte_cuando" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_cuando"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <!-- Grupo UNIDAD / PERSONAL (unidad y personal · personal ajeno) -->
         <LinearLayout
             android:id="@+id/grp_unidad"
@@ -64,6 +97,16 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/reporte_eco_hint"
                 android:inputType="number"
+                android:maxLines="1" />
+
+            <TextView style="@style/ReporteLabel" android:text="@string/reporte_placa" />
+
+            <EditText
+                android:id="@+id/in_placa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/reporte_placa_hint"
+                android:inputType="textCapCharacters"
                 android:maxLines="1" />
 
             <com.google.android.material.button.MaterialButton

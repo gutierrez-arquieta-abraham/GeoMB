@@ -144,7 +144,7 @@ public final class ReporteIrregularidad {
                               String nombreContacto, String telContacto, String correoUsuario, Uri foto) {
         // Mexibús/Mexicable: el reporte de una UNIDAD (no de estación) pide el económico antes de armar
         // el correo si no viene (la empresa no hace falta: hay una operadora por corredor).
-        boolean deEstacion = tipo != null && tipo.equals(ctx.getString(R.string.reporte_tipo_estacion));
+        boolean deEstacion = tipo != null && tipo.startsWith(ctx.getString(R.string.reporte_tipo_estacion));
         if (linea >= 100 && vacio(unidadEco) && !deEstacion && ctx instanceof android.app.Activity) {
             final String fTipo = tipo, fDesc = descripcion, fPersNom = personalNombre, fPersCargo = personalCargo,
                     fNom = nombreContacto, fTel = telContacto, fCorreo = correoUsuario;
