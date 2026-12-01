@@ -1134,14 +1134,16 @@ public final class Planificador {
     private static Route dirRoute(Linea l, String id, boolean ida, Set<String> excluir) {
         // Mexibús (numero >= 100) muestra su nombre ("Mexibús L1") en vez de "L101".
         String visible = l.numero >= 100 ? l.nombre : null;
-        Route r = new Route(id, visible, false, true, l, l.color);
+        // Mexibús: color de su SERVICIO (ordinario o exprés, servicios_mexibus.json), igual que en el mapa.
+        int col = ServiciosMexibus.colorServicio(l.numero, l.color);
+        Route r = new Route(id, visible, false, true, l, col);
         int n = l.estaciones.size();
         for (int k = 0; k < n; k++) {
             Estacion e = l.estaciones.get(ida ? k : n - 1 - k);
             if (e.soloMapa) continue;   // 2º andén a ras: solo mapa, no rutea
             String nn = norm(e.nombre);
             if (excluir.contains(nn)) continue;
-            r.stops.add(new Stop(e.nombre, nn, e.icono, e.posicion, l.numero, l.color));
+            r.stops.add(new Stop(e.nombre, nn, e.icono, e.posicion, l.numero, col));
         }
         return r;
     }
@@ -1186,8 +1188,9 @@ public final class Planificador {
                 if (!patrones.add(clave.toString())) continue;   // ese trazo ya se agregó (p. ej. TR3 vs TR3 rosa)
                 String vis = (l12.nombre != null ? l12.nombre : ("L" + (ex % 100))) + " " + s.codigo;
                 String base = "V" + ex + s.codigo.replaceAll("\\s+", "");
-                rutas.add(rutaDeEstaciones(base + ">", vis, l12, ests, false));
-                rutas.add(rutaDeEstaciones(base + "<", vis, l12, ests, true));
+                int col = s.color != 0 ? s.color : l12.color;   // TR3/TR4, Exprés 1/2/3: su color
+                rutas.add(rutaDeEstaciones(base + ">", vis, l12, ests, false, col));
+                rutas.add(rutaDeEstaciones(base + "<", vis, l12, ests, true, col));
                 agrego = true;
             }
             if (agrego) cubiertas.add(ex);
@@ -1199,12 +1202,12 @@ public final class Planificador {
      *  Se referencia la línea 12X ({@code l12}) para que el trazo use su geometría real (sigue el corredor
      *  aunque el servicio salte estaciones) y las terminales oficiales del sentido. */
     private static Route rutaDeEstaciones(String id, String visible, Linea l12,
-                                          List<Estacion> ests, boolean invertir) {
-        Route r = new Route(id, visible, false, true, l12, l12.color);
+                                          List<Estacion> ests, boolean invertir, int color) {
+        Route r = new Route(id, visible, false, true, l12, color);
         int n = ests.size();
         for (int k = 0; k < n; k++) {
             Estacion e = ests.get(invertir ? n - 1 - k : k);
-            r.stops.add(new Stop(e.nombre, norm(e.nombre), e.icono, e.posicion, l12.numero, l12.color));
+            r.stops.add(new Stop(e.nombre, norm(e.nombre), e.icono, e.posicion, l12.numero, color));
         }
         return r;
     }
@@ -1431,6 +1434,7 @@ public final class Planificador {
         rutas = new ArrayList<>();
         // Exprés Mexibús con lista de paradas propia (L1 TR3/TR4, L3 Express 1/2/3/Rosa): se rutea CADA
         // variante como su propia secuencia (salta las estaciones que no hace) en vez de la 12X genérica.
+        ServiciosMexibus.cargar(ctx);   // colores de servicio (ver dirRoute/rutaDeEstaciones)
         Set<Integer> exprVariante = agregarVariantes(ctx, rutas);
         for (Linea l : GtfsRepository.getRuteables(ctx)) {
             if (l.numero == 4 || l.numero == 7) continue;   // L4 y L7 se rutean por sus servicios (RutasMixtas)

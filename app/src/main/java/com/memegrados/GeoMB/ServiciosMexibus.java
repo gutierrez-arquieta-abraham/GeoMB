@@ -119,6 +119,19 @@ public final class ServiciosMexibus {
         catch (IllegalArgumentException e) { return 0; }
     }
 
+    /** Color del servicio de una línea Mexibús para trazar rutas: 10X = su ordinario, 12X = su exprés
+     *  (el primero con color). Sin datos cargados o sin color propio: {@code porDefecto}. */
+    public static int colorServicio(int linea, int porDefecto) {
+        List<Svc> lista = LISTA;
+        if (lista == null || linea < 101 || linea > 124) return porDefecto;
+        boolean exp = linea >= 121;
+        int base = exp ? linea - 20 : linea;
+        if (base > 104) return porDefecto;   // ramales: color de su línea
+        for (Svc s : lista)
+            if (s.linea == base && s.color != 0 && !s.rosa && "express".equals(s.tipo) == exp) return s.color;
+        return porDefecto;
+    }
+
     public static List<Svc> deLinea(Context ctx, int base) {
         cargar(ctx);
         List<Svc> res = new ArrayList<>();
