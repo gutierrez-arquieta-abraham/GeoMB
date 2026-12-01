@@ -107,6 +107,9 @@ public class ManifestacionesService extends Service {
     // sentido específico y bloqueen la estación completa por el MISMO cierre real.
     private Set<String> direccionEspecificaAcc = new HashSet<>();
     private List<Manifestaciones.Afectacion> listaAcc = new ArrayList<>();
+    /** Lecturas seguidas en que una afectación ya avisada no aparece (ver notificar()). */
+    private final java.util.Map<String, Integer> ausencias = new java.util.HashMap<>();
+    private static final int LECTURAS_RESTABLECER = 2;
     private List<String> resumenAcc = new ArrayList<>();
     // Afectación inferida por estación (L4 "por servicios", ver bloquearRutaL4()): aparte de
     // listaAcc para no duplicar cada estación en la tabla de "Estado del servicio" ni en el panel
@@ -1796,9 +1799,15 @@ public class ManifestacionesService extends Service {
                     emitirTarjeta(this, nm, idClave(e.getKey()), e.getValue());
                 }
             }
-            // Restablecidas (estaban avisadas y ya no aparecen)
+            // Restablecidas (estaban avisadas y ya no aparecen) -- solo tras LECTURAS_RESTABLECER
+            // lecturas seguidas sin ella: una lectura incompleta de la página avisaba "restablecido"
+            // y al siguiente ciclo la misma afectación otra vez (mismo criterio que el servidor).
+            for (String clave : estadoActual.keySet()) ausencias.remove(clave);
             for (String clave : new ArrayList<>(notifClaves)) {
                 if (!estadoActual.containsKey(clave)) {
+                    int n = ausencias.containsKey(clave) ? ausencias.get(clave) + 1 : 1;
+                    if (n < LECTURAS_RESTABLECER) { ausencias.put(clave, n); continue; }
+                    ausencias.remove(clave);
                     int ln = lineaDeClave(clave);
                     Manifestaciones.Afectacion ok = new Manifestaciones.Afectacion(
                             ln > 0 ? getString(R.string.manifest_linea_fmt, String.valueOf(ln)) : "", ln, "",

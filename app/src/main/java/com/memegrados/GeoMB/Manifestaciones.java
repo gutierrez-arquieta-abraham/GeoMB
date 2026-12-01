@@ -332,11 +332,22 @@ public final class Manifestaciones {
 
     public static long actualizado() { return actualizado; }
 
-    /** Lista completa de afectaciones (Metrobús + Mexibús), solo lectura. */
+    /** Lista completa de afectaciones, solo lectura y SIN repetidas. Junta el scraping local de
+     *  Metrobús ({@code lista}) con el panel del servidor ({@code mexibus}), que también trae
+     *  Metrobús: la misma afectación llegaba por ambos lados y salía dos veces (p. ej. dos tarjetas
+     *  "L2 Goma"). Se compara normalizado (sin acentos/mayúsculas/puntuación); gana la primera. */
     public static List<Afectacion> lista() {
-        List<Afectacion> todo = new ArrayList<>(lista);
-        todo.addAll(mexibus);
+        List<Afectacion> todo = new ArrayList<>(lista.size() + mexibus.size());
+        Set<String> vistas = new HashSet<>();
+        for (List<Afectacion> fuente : java.util.Arrays.asList(lista, mexibus))
+            for (Afectacion a : fuente)
+                if (vistas.add(claveDedup(a))) todo.add(a);
         return Collections.unmodifiableList(todo);
+    }
+
+    static String claveDedup(Afectacion a) {
+        return a.categoria + "|" + a.lineaNum + "|" + Planificador.norm(a.estado) + "|"
+                + Planificador.norm(a.lugar) + "|" + Planificador.norm(a.direccion);
     }
 
     /** Reemplaza las afectaciones de Mexibús (del backend). Devuelve true si cambió. */
