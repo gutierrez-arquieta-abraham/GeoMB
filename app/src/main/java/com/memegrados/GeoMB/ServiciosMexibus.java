@@ -54,20 +54,23 @@ public final class ServiciosMexibus {
         public final java.util.List<String> estaciones;   // paradas propias del servicio (o vacío)
         /** "_prefijos" incluye "Rosa": la línea tiene unidades rosas en este servicio, en TODAS sus paradas. */
         public final boolean prefijoRosa;
+        /** Color del servicio en el letrero oficial de su línea (0 = sin color propio). */
+        public final int color;
 
         Svc(int linea, String codigo, String tipo, boolean rosa, String origen, String destino,
-            boolean pend, java.util.List<String> estaciones, boolean prefijoRosa) {
+            boolean pend, java.util.List<String> estaciones, boolean prefijoRosa, int color) {
             this.linea = linea; this.codigo = codigo; this.tipo = tipo; this.rosa = rosa;
             this.origen = origen; this.destino = destino; this.pendienteEstaciones = pend;
             this.estaciones = estaciones;
             this.prefijoRosa = prefijoRosa;
+            this.color = color;
         }
 
         /** ¿Este servicio para en {@code nombre}? Sin lista propia = para en todas las de su línea. */
         public boolean paraEn(String nombre) {
             if (estaciones.isEmpty()) return true;
             String q = limpia(nombre);
-            for (String e : estaciones) if (limpia(e).equals(q)) return true;
+            for (String e : estaciones) if (mismoNombre(limpia(e), q)) return true;
             return false;
         }
     }
@@ -98,12 +101,18 @@ public final class ServiciosMexibus {
                         o.isNull("destino") ? null : o.optString("destino", null),
                         o.optBoolean("pendiente_estaciones", false),
                         ests,
-                        o.optString("_prefijos", "").toLowerCase(java.util.Locale.ROOT).contains("rosa")));
+                        o.optString("_prefijos", "").toLowerCase(java.util.Locale.ROOT).contains("rosa"),
+                        color(o.optString("color", ""))));
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
         LISTA = lista;
+    }
+
+    private static int color(String hex) {
+        try { return hex.isEmpty() ? 0 : android.graphics.Color.parseColor(hex); }
+        catch (IllegalArgumentException e) { return 0; }
     }
 
     public static List<Svc> deLinea(Context ctx, int base) {
@@ -171,6 +180,14 @@ public final class ServiciosMexibus {
             if (todo) return true;
         }
         return false;
+    }
+
+    /** Igual, o uno es el otro con palabras de más al inicio/fin ("riva palacio" = "vicente riva
+     *  palacio"), sin casar pedazos de palabra. */
+    static boolean mismoNombre(String a, String b) {
+        if (a.isEmpty() || b.isEmpty()) return false;
+        return a.equals(b) || a.endsWith(" " + b) || b.endsWith(" " + a)
+                || a.startsWith(b + " ") || b.startsWith(a + " ");
     }
 
     private static boolean coincide(String a, String b) {

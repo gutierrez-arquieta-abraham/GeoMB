@@ -7,10 +7,12 @@ import java.util.List;
 
 /**
  * Qué servicios para en una estación y con qué líneas tiene correspondencia. Lo usan la carta de
- * estación ({@link CartaEstacion}) y los puntos de servicio sobre el ícono del mapa.
+ * estación ({@link CartaEstacion}) y los recuadros de servicio sobre el ícono del mapa.
  * <ul>
  *   <li>Mexibús: ordinario (su línea 10X/11X), exprés (la 12X de su línea) y rosa (servicios de
- *       {@code servicios_mexibus.json} marcados rosa que paran ahí, o "_prefijos: Rosa" = en toda la línea).</li>
+ *       {@code servicios_mexibus.json} marcados rosa que paran ahí, o "_prefijos: Rosa" = en toda la
+ *       línea). Si los servicios traen "color" (los del letrero oficial: L3 verde/morado/naranja/azul/
+ *       rojo), cada uno tiene su propio recuadro con ese color.</li>
  *   <li>Metrobús: no tiene exprés ni rosa; sus "servicios" son las rutas de Horarios que pasan por la
  *       estación (p. ej. "Indios Verdes – Insurgentes").</li>
  *   <li>Mexicable: un solo servicio.</li>
@@ -18,36 +20,63 @@ import java.util.List;
  */
 final class ServiciosEstacion {
 
-    /** Colores de los puntos de servicio (el ordinario usa el de la línea). */
+    /** Colores por defecto (el ordinario usa el de la línea). */
     static final int COLOR_EXPRES = 0xFF7B1FA2;   // morado
     static final int COLOR_ROSA = 0xFFEC407A;     // rosa
 
+    /** Un recuadro de servicio: su nombre visible (o null = "Ordinario"/"Exprés"/"Rosa") y color. */
+    static final class Marca {
+        final int tipo;          // ORDINARIO / EXPRES / ROSA
+        final String nombre;     // "Express 1" o null (usar el genérico del tipo)
+        final int color;
+        Marca(int tipo, String nombre, int color) { this.tipo = tipo; this.nombre = nombre; this.color = color; }
+    }
+    static final int ORDINARIO = 0, EXPRES = 1, ROSA = 2;
+
     final boolean ordinario, expres, rosa;
+    /** Recuadros en orden: ordinario, exprés (uno por servicio con color propio), rosa. */
+    final List<Marca> marcas;
     /** Nombres de servicios/rutas concretos que paran ahí ("TR3", "Indios Verdes – Insurgentes"...). */
     final List<String> rutas;
 
-    private ServiciosEstacion(boolean ordinario, boolean expres, boolean rosa, List<String> rutas) {
-        this.ordinario = ordinario; this.expres = expres; this.rosa = rosa; this.rutas = rutas;
+    private ServiciosEstacion(List<Marca> marcas, List<String> rutas) {
+        boolean o = false, x = false, r = false;
+        for (Marca m : marcas) { o |= m.tipo == ORDINARIO; x |= m.tipo == EXPRES; r |= m.tipo == ROSA; }
+        this.ordinario = o; this.expres = x; this.rosa = r; this.marcas = marcas; this.rutas = rutas;
     }
 
     static ServiciosEstacion de(Context ctx, int linea, String nombre) {
+        List<Marca> marcas = new ArrayList<>();
         List<String> rutas = new ArrayList<>();
+        int colorLinea = colorDe(ctx, linea);
         if (linea >= 100 && linea < 200) {
             boolean esExpres = linea >= 121 && linea <= 124;
             boolean esRamal = linea >= 111 && linea <= 113;
             int ord = esExpres ? linea - 20 : linea;
-            boolean ordinario = enLinea(ctx, ord, nombre);
+            boolean ordinario = esRamal || enLinea(ctx, ord, nombre);
             boolean expres = !esRamal && enLinea(ctx, (esExpres ? linea : linea + 20), nombre);
+            int colorOrd = esExpres ? colorDe(ctx, ord) : colorLinea;
             boolean rosa = false;
-            int base = esRamal ? 0 : ord;
-            for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, base)) {
+            int colorRosa = 0;
+            List<Marca> expresCol = new ArrayList<>();
+            for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, esRamal ? 0 : ord)) {
                 boolean exp = "express".equals(s.tipo);
                 if (exp ? !expres : !ordinario) continue;
                 if (!s.paraEn(nombre)) continue;
-                if (s.rosa || s.prefijoRosa) rosa = true;
+                if (!exp && s.color != 0) colorOrd = s.color;
+                if (s.rosa || s.prefijoRosa) {
+                    rosa = true;
+                    if (s.rosa && s.color != 0) colorRosa = s.color;
+                } else if (exp && s.color != 0) {
+                    expresCol.add(new Marca(EXPRES, s.codigo, s.color));
+                }
                 if (s.codigo != null && !s.codigo.isEmpty() && !rutas.contains(s.codigo)) rutas.add(s.codigo);
             }
-            return new ServiciosEstacion(ordinario || esRamal, expres, rosa, rutas);
+            if (ordinario) marcas.add(new Marca(ORDINARIO, null, colorOrd));
+            if (!expresCol.isEmpty()) marcas.addAll(expresCol);
+            else if (expres && !soloRosaExpres(ctx, ord, nombre)) marcas.add(new Marca(EXPRES, null, COLOR_EXPRES));
+            if (rosa) marcas.add(new Marca(ROSA, null, colorRosa != 0 ? colorRosa : COLOR_ROSA));
+            return new ServiciosEstacion(marcas, rutas);
         }
         if (linea < 100) {
             for (Horarios.Ruta r : Horarios.quePasanPor(ctx, linea, nombre)) {
@@ -55,7 +84,25 @@ final class ServiciosEstacion {
                 if (!rutas.contains(t)) rutas.add(t);
             }
         }
-        return new ServiciosEstacion(true, false, false, rutas);
+        marcas.add(new Marca(ORDINARIO, null, colorLinea));
+        return new ServiciosEstacion(marcas, rutas);
+    }
+
+    /** ¿En esta estación el ÚNICO exprés con paradas propias es el rosa? (L3 Calle 6: el exprés
+     *  que para ahí es Exprés 3 y el Rosa; si solo parara el rosa, no se marca un exprés general). */
+    private static boolean soloRosaExpres(Context ctx, int base, String nombre) {
+        boolean hayLista = false, otro = false;
+        for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, base)) {
+            if (!"express".equals(s.tipo) || s.estaciones.isEmpty()) continue;
+            hayLista = true;
+            if (!s.rosa && s.paraEn(nombre)) otro = true;
+        }
+        return hayLista && !otro;
+    }
+
+    private static int colorDe(Context ctx, int linea) {
+        Linea l = GtfsRepository.porNumero(ctx, linea);
+        return l != null ? l.color : 0xFF757575;
     }
 
     private static boolean enLinea(Context ctx, int linea, String nombre) {

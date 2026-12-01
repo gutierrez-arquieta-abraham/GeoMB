@@ -125,13 +125,22 @@ public final class CartaEstacion {
         if (v.chipsServicios == null) return;
         ServiciosEstacion s = ServiciosEstacion.de(ctx, linea, e.nombre);
         v.chipsServicios.removeAllViews();
-        if (s.ordinario) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_ordinario), color));
-        if (s.expres) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_expres), ServiciosEstacion.COLOR_EXPRES));
-        if (s.rosa) v.chipsServicios.addView(chip(ctx, ctx.getString(R.string.estacion_svc_rosa), ServiciosEstacion.COLOR_ROSA));
-        if (s.rutas.isEmpty()) {
+        java.util.List<String> rutas = new java.util.ArrayList<>(s.rutas);
+        for (ServiciosEstacion.Marca m : s.marcas) {
+            String txt;
+            if (m.nombre != null) {   // servicio con nombre propio (L3 "Express 1"…): ya va en la etiqueta
+                txt = m.nombre.replace("Express", ctx.getString(R.string.estacion_svc_expres));
+                rutas.remove(m.nombre);
+            } else {
+                txt = ctx.getString(m.tipo == ServiciosEstacion.EXPRES ? R.string.estacion_svc_expres
+                        : m.tipo == ServiciosEstacion.ROSA ? R.string.estacion_svc_rosa : R.string.estacion_svc_ordinario);
+            }
+            v.chipsServicios.addView(chip(ctx, txt, m.color));
+        }
+        if (rutas.isEmpty()) {
             v.txtRutas.setVisibility(View.GONE);
         } else {
-            v.txtRutas.setText("• " + android.text.TextUtils.join("\n• ", s.rutas));
+            v.txtRutas.setText("• " + android.text.TextUtils.join("\n• ", rutas));
             v.txtRutas.setVisibility(View.VISIBLE);
         }
 

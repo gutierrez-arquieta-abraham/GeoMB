@@ -1451,7 +1451,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         boolean pict = em.e.icono != null && !em.e.icono.isEmpty();
         boolean nuevos = Modos.iconosNuevos(requireContext());
         String key = "MXS|" + (pict ? em.e.icono : "") + "|" + em.color + "|" + (nuevos ? 1 : 0) + "|" + (fuera ? 1 : 0)
-                + "|" + escalaEstaciones + "|" + (svc.ordinario ? 1 : 0) + (svc.expres ? 1 : 0) + (svc.rosa ? 1 : 0);
+                + "|" + escalaEstaciones + "|" + coloresMarcas(svc);
         BitmapDescriptor cached = cacheIco.get(key);
         if (cached != null) return cached;
 
@@ -1459,8 +1459,16 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         int px = Math.max(8, Math.round((pict ? 28 : 20) * escalaEstaciones * dens));
         int fila = Math.round(px * FILA_SERVICIOS);
         int alto = px + fila;
-        Bitmap bmp = Bitmap.createBitmap(px, alto, Bitmap.Config.ARGB_8888);
+        float lado = fila * 0.78f, hueco = Math.max(1f, px * 0.05f), borde = Math.max(1f, lado * 0.14f);
+        int n = svc.marcas.size();
+        float anchoFila = n * lado + Math.max(0, n - 1) * hueco;
+        // Hasta 5 servicios (L3): si la fila es más ancha que el ícono, la imagen se ensancha (el
+        // ícono queda centrado y el ancla x=0.5 sigue cayendo en la estación).
+        int ancho = Math.max(px, (int) Math.ceil(anchoFila + 2));
+        Bitmap bmp = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+        float dx = (ancho - px) / 2f;
+        c.translate(dx, 0);
 
         // Ícono de la estación (abajo), mismo dibujo de siempre.
         Bitmap pic = pict ? Iconos.pictograma(requireContext(), em.e.icono, px) : null;
@@ -1475,18 +1483,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             p.setColor(disco); c.drawCircle(cx, cy, px * 0.16f, p);
         }
 
-        // Fila de recuadros de servicio (arriba), centrada.
-        java.util.List<Integer> colores = new java.util.ArrayList<>();
-        if (svc.ordinario) colores.add(fuera ? GRIS_FUERA_SERVICIO : em.color);
-        if (svc.expres) colores.add(fuera ? GRIS_FUERA_SERVICIO : ServiciosEstacion.COLOR_EXPRES);
-        if (svc.rosa) colores.add(fuera ? GRIS_FUERA_SERVICIO : ServiciosEstacion.COLOR_ROSA);
-        float lado = fila * 0.78f, hueco = Math.max(1f, px * 0.05f), borde = Math.max(1f, lado * 0.14f);
-        float anchoFila = colores.size() * lado + (colores.size() - 1) * hueco;
+        // Fila de recuadros de servicio (arriba), centrada: uno por servicio con su color
+        // (ordinario = color de la línea o el del letrero; exprés morado o el suyo; rosa).
         float x = (px - anchoFila) / 2f, y = (fila - lado) / 2f, r = lado * 0.25f;
-        for (int col : colores) {
+        for (ServiciosEstacion.Marca m : svc.marcas) {
             p.setColor(Color.WHITE);
             c.drawRoundRect(x, y, x + lado, y + lado, r, r, p);
-            p.setColor(col);
+            p.setColor(fuera ? GRIS_FUERA_SERVICIO : m.color);
             c.drawRoundRect(x + borde, y + borde, x + lado - borde, y + lado - borde, r * 0.7f, r * 0.7f, p);
             x += lado + hueco;
         }
@@ -1500,6 +1503,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
         cacheIco.put(key, bd);
         return bd;
+    }
+
+    private static String coloresMarcas(ServiciosEstacion svc) {
+        StringBuilder sb = new StringBuilder();
+        for (ServiciosEstacion.Marca m : svc.marcas) sb.append(Integer.toHexString(m.color)).append(',');
+        return sb.toString();
     }
 
     /** ¿Esta estación está fuera de servicio en AMBOS sentidos ahora mismo? (afectación real o
