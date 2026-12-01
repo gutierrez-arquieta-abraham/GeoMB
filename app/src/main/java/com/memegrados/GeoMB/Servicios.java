@@ -84,8 +84,8 @@ public final class Servicios {
         boolean hayExp = ex != 0 && sirve(ctx, ex, origen, destino) && !Manifestaciones.expresBloqueado(base);
         if (hayOrd) res.add(new Servicio("Ordinario", base, false));
         if (hayExp) res.add(new Servicio("Express", ex, false));
-        // El servicio Rosa de las 4 troncales es EXPRÉS; solo L2 tiene además rosa ORDINARIO.
-        if (incluirRosa && hayOrd && base == 102) res.add(new Servicio("Ordinario · Rosa", base, true));
+        // El servicio Rosa de las 4 troncales es EXPRÉS; L2 y L4 tienen además rosa ORDINARIO.
+        if (incluirRosa && hayOrd && (base == 102 || base == 104)) res.add(new Servicio("Ordinario · Rosa", base, true));
         if (incluirRosa && hayExp) res.add(new Servicio("Express · Rosa", ex, true));
         // Si solo hay una forma de viajar y sin Rosa, no hay elección: se devuelve vacío.
         return res.size() <= 1 ? new ArrayList<>() : res;
