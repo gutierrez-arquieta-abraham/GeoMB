@@ -127,7 +127,13 @@ public final class RealtimeRepository {
             try {
                 List<UnidadReal> listaObtenida;
                 boolean caminoLocal;
-                try {
+                GeoMBApplication appCtx = GeoMBApplication.get();
+                if (appCtx == null || !Modos.interpretacionLocal(appCtx)) {
+                    // Por defecto: SOLO lo que ya interpretó el servidor (JSON armado). La
+                    // interpretación en el teléfono es una función oculta (Modos.interpretacionLocal).
+                    listaObtenida = parsear(Backend.descargar(Config.PATH_VEHICLES));
+                    caminoLocal = false;
+                } else try {
                     // Camino nuevo (ver UnidadRtEdge): la app baja y decodifica el feed directo
                     // del proveedor, el servidor solo reparte la URL firmada. Si algo falla por
                     // lo que sea (red, catálogo de rutas aún sin cargar, feed caduco), cae al

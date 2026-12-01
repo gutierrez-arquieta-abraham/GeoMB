@@ -200,6 +200,16 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
 - **Filtro de fantasmas** (`RealtimeRepository.filtrarFantasmas`): descarta unidades cuyo `timestamp` está a >**240 s** de la unidad
   MÁS FRESCA del lote (referencia relativa, inmune a desfase de reloj). Sin timestamp → se conservan. Afecta mapa y llegadas.
 
+- **Interpretación local = función OCULTA** (`Modos.interpretacionLocal`, frase "Feed en el teléfono" en el panel
+  personalizado + switch `sw_interp_local`). Por defecto `RealtimeRepository.fetch()` usa SOLO el JSON del servidor
+  (`/data/vehicles.json`). Con la función activa: `UnidadRtEdge` (decodifica el GTFS-rt en el teléfono) → JSON del
+  servidor → `UnidadRtDirecto`, y el mapa muestra el aviso "Interpretando datos en el teléfono".
+- **Servicios de Mexibús en mapa/carta:** `ServiciosEstacion` (recuadros sobre el ícono y etiquetas de la carta) y
+  `TrazoServicios` (trazo exprés partido por tramos con los colores de cada servicio intercalados). Colores en
+  `servicios_mexibus.json` (`color`, `color_rosa`): L1 TR1/TR3/TR3 Rosa/TR4, L2 rojo/verde/magenta, L3 letrero
+  (verde/morado/naranja/azul/rojo), L4 naranja/morado/fucsia. Rosa: exprés en las 4 troncales; L2 y L4 también ordinario.
+  Las líneas exprés (12X) ya no tienen marcadores propios en GeoMB (sí en CITI).
+
 ## Patios / unidades guardadas — `Patios.java` + `assets/patios.json`
 - Patios/encierros ubicados con el feed GTFS-RT de Sonda de madrugada (2026-11-07, 02:00–04:00 CDMX, lecturas cada 10 min):
   grupos de ≥5 unidades detenidas a ≤150 m. Cada patio: `lat/lon/radio_m` (círculo envolvente) + `poligono` (envolvente convexa

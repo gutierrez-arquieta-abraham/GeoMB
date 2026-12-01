@@ -48,6 +48,7 @@ public final class Modos {
     private static final String K_CITI_DISP = "estilo_citi_disp";   // gate (frase secreta)
     private static final String K_CITI = "estilo_citi";
     private static final String K_UNIDADES_PATIO = "ver_unidades_patio";   // función "unidades en patio"
+    private static final String K_INTERP_LOCAL = "interpretacion_local";    // función "interpretación local"
 
     /** Frases secretas EXACTAS (se comparan tal cual, con mayúsculas y acentos). */
     public static final String FRASE_CACHONDO = "CUMsultando a la patrona";
@@ -67,6 +68,10 @@ public final class Modos {
     // a los usuarios normales se les ocultan (solo ven las que están en servicio). Es una función
     // de SUSCRIPCIÓN; mientras no haya cobros vive tras esta frase.
     public static final String FRASE_UNIDADES_PATIO = "Encierro de madrugada";
+    // Interpretación local del tiempo real: bajar y decodificar el feed GTFS-rt EN EL TELÉFONO
+    // (UnidadRtEdge, y UnidadRtDirecto si el servidor no responde). Por defecto la app solo usa lo
+    // que ya interpretó el servidor; esta función oculta la reactiva.
+    public static final String FRASE_INTERPRETACION_LOCAL = "Feed en el teléfono";
 
     private Modos() {}
 
@@ -129,7 +134,7 @@ public final class Modos {
     public static void setPersonalizado(Context c, boolean v) {
         p(c).edit().putBoolean(K_PERSON, v).apply();
         // apagar todo con él
-        if (!v) { setCachondo(c, false); setPbs(c, false); setVozXimenaDisponible(c, false); setEstiloCitiDisponible(c, false); setVerUnidadesPatio(c, false); }
+        if (!v) { setCachondo(c, false); setPbs(c, false); setVozXimenaDisponible(c, false); setEstiloCitiDisponible(c, false); setVerUnidadesPatio(c, false); setInterpretacionLocal(c, false); }
     }
 
     public static void setCachondo(Context c, boolean v) {
@@ -175,6 +180,14 @@ public final class Modos {
      *  Sin la función, el mapa y las listas/conteos de unidades solo muestran las que están en
      *  servicio. AQUÍ se conectará la suscripción (p. ej. {@code || Suscripcion.activa(c, ...)})
      *  cuando haya cobros; por ahora se activa con {@link #FRASE_UNIDADES_PATIO}. */
+    public static boolean interpretacionLocal(Context c) {
+        return personalizado(c) && p(c).getBoolean(K_INTERP_LOCAL, false);
+    }
+
+    public static void setInterpretacionLocal(Context c, boolean v) {
+        p(c).edit().putBoolean(K_INTERP_LOCAL, v).apply();
+    }
+
     public static boolean verUnidadesPatio(Context c) {
         return personalizado(c) && p(c).getBoolean(K_UNIDADES_PATIO, false);
     }
