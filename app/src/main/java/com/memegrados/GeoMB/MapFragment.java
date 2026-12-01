@@ -1375,6 +1375,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
 
     /** Registra las estaciones de la línea para crear sus marcadores por demanda. */
     private void registrarEstacionesMexibus(Linea l) {
+        // GeoMB: el exprés (12X) ya no lleva marcadores propios -- sus paradas son las mismas que las
+        // del ordinario, cuyo ícono ya muestra los recuadros de servicio (exprés incluido). En CITI sí.
+        if (!citi && l.numero >= 121 && l.numero <= 124) return;
         // Los MARCADORES NO se crean aquí (eran cientos de golpe → congelaba el arranque). Solo se
         // registran; se crean por demanda al acercar, en crearMexibusVisibles() (igual que el Metrobús).
         for (Estacion e : l.estaciones) {
@@ -1854,6 +1857,11 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private EstMapa estacionPorNombreLinea(String nombre, int linea) {
         for (EstMapa em : estaciones) if (em.linea == linea && em.e.nombre.equals(nombre)) return em;
         for (EstMapa em : mexibusEst) if (em.linea == linea && em.e.nombre.equals(nombre)) return em;
+        if (linea >= 121 && linea <= 124) {   // exprés sin marcador propio: su estación en el ordinario
+            String q = ServiciosEstacion.clave(nombre);
+            for (EstMapa em : mexibusEst)
+                if (em.linea == linea - 20 && ServiciosEstacion.clave(em.e.nombre).equals(q)) return em;
+        }
         return null;
     }
 

@@ -56,6 +56,7 @@ final class ServiciosEstacion {
             boolean ordinario = esRamal || enLinea(ctx, ord, nombre);
             boolean expres = !esRamal && enLinea(ctx, (esExpres ? linea : linea + 20), nombre);
             int colorOrd = esExpres ? colorDe(ctx, ord) : colorLinea;
+            String codigoOrd = null;   // "TR1" en L1
             boolean rosa = false;
             int colorRosa = 0;
             List<Marca> expresCol = new ArrayList<>();
@@ -64,6 +65,7 @@ final class ServiciosEstacion {
                 if (exp ? !expres : !ordinario) continue;
                 if (!s.paraEn(nombre)) continue;
                 if (!exp && s.color != 0) colorOrd = s.color;
+                if (!exp && s.codigo != null && !s.codigo.isEmpty()) codigoOrd = s.codigo;
                 // Rosa: en las 4 troncales es un servicio EXPRÉS, así que solo se marca donde para el
                 // exprés (su servicio rosa propio, o "_prefijos: Rosa" del exprés), nunca en todas.
                 // Excepción: L2 también tiene rosa ORDINARIO (su servicio ordinario trae color_rosa).
@@ -79,7 +81,7 @@ final class ServiciosEstacion {
                 if (exp && !s.rosa && s.color != 0) expresCol.add(new Marca(EXPRES, s.codigo, s.color));
                 if (s.codigo != null && !s.codigo.isEmpty() && !rutas.contains(s.codigo)) rutas.add(s.codigo);
             }
-            if (ordinario) marcas.add(new Marca(ORDINARIO, null, colorOrd));
+            if (ordinario) marcas.add(new Marca(ORDINARIO, codigoOrd, colorOrd));
             if (!expresCol.isEmpty()) marcas.addAll(expresCol);
             else if (expres && !soloRosaExpres(ctx, ord, nombre)) marcas.add(new Marca(EXPRES, null, COLOR_EXPRES));
             if (rosa) marcas.add(new Marca(ROSA, null, colorRosa != 0 ? colorRosa : COLOR_ROSA));

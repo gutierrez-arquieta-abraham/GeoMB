@@ -131,7 +131,10 @@ public final class CartaEstacion {
             if (m.nombre != null) {   // servicio con nombre propio (L3 "Express 1"…): ya va en la etiqueta
                 String exp = ctx.getString(R.string.estacion_svc_expres);
                 txt = m.nombre.contains("Express") ? m.nombre.replace("Express", exp)
-                        : (m.tipo == ServiciosEstacion.EXPRES ? exp + " " + m.nombre : m.nombre);   // "Exprés TR3"
+                        : m.tipo == ServiciosEstacion.EXPRES ? exp + " " + m.nombre          // "Exprés TR3"
+                        : m.tipo == ServiciosEstacion.ORDINARIO
+                                ? ctx.getString(R.string.estacion_svc_ordinario) + " " + m.nombre   // "Ordinario TR1"
+                                : m.nombre;
                 rutas.remove(m.nombre);
             } else {
                 txt = ctx.getString(m.tipo == ServiciosEstacion.EXPRES ? R.string.estacion_svc_expres
@@ -141,6 +144,9 @@ public final class CartaEstacion {
             }
             v.chipsServicios.addView(chip(ctx, txt, m.color));
         }
+        // El rosa ya va en su etiqueta: no repetir "Express Rosa" en la lista.
+        if (s.rosa) for (java.util.Iterator<String> it = rutas.iterator(); it.hasNext(); )
+            if (it.next().toLowerCase(java.util.Locale.ROOT).contains("rosa")) it.remove();
         if (rutas.isEmpty()) {
             v.txtRutas.setVisibility(View.GONE);
         } else {
