@@ -21,8 +21,8 @@ import java.util.List;
 final class ServiciosEstacion {
 
     /** Colores por defecto (el ordinario usa el de la línea). */
-    static final int COLOR_EXPRES = 0xFF7B1FA2;   // morado
-    static final int COLOR_ROSA = 0xFFEC407A;     // rosa
+    static final int COLOR_EXPRES = 0xFF6B1894;   // Exprés 1 (manual MOVIMEX)
+    static final int COLOR_ROSA = 0xFFE275A4;     // Servicio Rosa (manual MOVIMEX)
 
     /** Un recuadro de servicio: su nombre visible (o null = "Ordinario"/"Exprés"/"Rosa") y color. */
     static final class Marca {

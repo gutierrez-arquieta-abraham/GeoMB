@@ -1,30 +1,30 @@
 {
-  "_nota": "Catálogo de servicios finos de Mexibús por línea base (101-104). color (opcional): color del servicio en el letrero oficial de la línea (L1 Transmasivo: TR-1 verde claro, TR-3 verde oscuro, TR-3 Rosa rosa, TR-4 rojo; L2 Transcomunicador: Ordinario rojo, Exprés verde, Rosa magenta (color_rosa); L4: Ordinario naranja, Exprés morado, Rosa Exprés fucsia. El servicio Rosa de las 4 troncales es EXPRÉS: solo se marca en las paradas exprés. L2 y L4 además tienen rosa ORDINARIO: el color_rosa en su servicio ordinario lo activa en todas sus estaciones; L3: verde ordinario, morado Exprés 1, naranja Exprés 2, azul Exprés 3, rojo Rosa); se usa en los recuadros del mapa y la carta de estación. tipo: ordinario|express|mixto. rosa: unidad exclusiva. origen/destino: terminales de la ruta. estaciones: paradas propias del servicio exprés (el planificador rutea CADA variante como su propia secuencia). L2 (Mixto) sigue sin patrón de paradas: se enruta con la exprés genérica hasta capturarlas.",
+  "_nota": "Catálogo de servicios finos de Mexibús por línea base (101-104). color (opcional): color del servicio según el Manual de identidad gráfica MOVIMEX (dic 2025): ordinario = color de la línea (L1 #09A543, L2 #D4365A, L3 #18A6E0, L4 #F1A502), Exprés 1 #6B1894, Exprés 2 #FB9424, Exprés 3 #E8C935, Rosa #E275A4 (L1: TR3 = Exprés 1, TR4 = Exprés 2; L2 y L4: su exprés = Exprés 1). color_rosa: rosa de '_prefijos: Rosa'. El servicio Rosa de las 4 troncales es EXPRÉS; L2 y L4 además tienen rosa ORDINARIO (color_rosa en su servicio ordinario).",
   "servicios": [
-    { "linea": 101, "codigo": "TR1", "tipo": "ordinario", "rosa": false, "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#76C442" },
-    { "linea": 101, "codigo": "TR3", "tipo": "express",   "rosa": false, "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#009A3E",
+    { "linea": 101, "codigo": "TR1", "tipo": "ordinario", "rosa": false, "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#09A543" },
+    { "linea": 101, "codigo": "TR3", "tipo": "express",   "rosa": false, "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#6B1894",
       "estaciones": ["Ojo de Agua", "Cuahutémoc Norte", "Central de Abastos", "Jardines de Morelos", "Hospital", "1ro de Mayo", "Vocacional 3", "Unitec", "Ciudad Azteca"] },
-    { "linea": 101, "codigo": "TR3", "tipo": "express",   "rosa": true,  "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#EC2C8C",
+    { "linea": 101, "codigo": "TR3", "tipo": "express",   "rosa": true,  "origen": "Ojo de Agua", "destino": "Ciudad Azteca", "color": "#E275A4",
       "estaciones": ["Ojo de Agua", "Cuahutémoc Norte", "Central de Abastos", "Jardines de Morelos", "Hospital", "1ro de Mayo", "Vocacional 3", "Unitec", "Ciudad Azteca"] },
-    { "linea": 101, "codigo": "TR4", "tipo": "express",   "rosa": false, "origen": "Central de Abastos", "destino": "Ciudad Azteca", "color": "#D0021B",
+    { "linea": 101, "codigo": "TR4", "tipo": "express",   "rosa": false, "origen": "Central de Abastos", "destino": "Ciudad Azteca", "color": "#FB9424",
       "estaciones": ["Central de Abastos", "Jardines de Morelos", "Hospital", "1ro de Mayo", "Vocacional 3", "Unitec", "Ciudad Azteca"] },
 
-    { "linea": 102, "tipo": "ordinario", "rosa": false, "_prefijos": "Rosa, Mixto", "color": "#E3262B", "color_rosa": "#E6007E" },
-    { "linea": 102, "tipo": "express",   "rosa": false, "_prefijos": "Rosa, Mixto", "color": "#22A64C", "color_rosa": "#E6007E" },
+    { "linea": 102, "tipo": "ordinario", "rosa": false, "_prefijos": "Rosa, Mixto", "color": "#D4365A", "color_rosa": "#E275A4" },
+    { "linea": 102, "tipo": "express",   "rosa": false, "_prefijos": "Rosa, Mixto", "color": "#6B1894", "color_rosa": "#E275A4" },
 
-    { "linea": 103, "tipo": "ordinario", "rosa": false, "origen": "Chimalhuacán", "destino": "Pantitlán", "color": "#1E9A4A" },
-    { "linea": 103, "codigo": "Express Rosa", "tipo": "express", "rosa": true, "origen": "Chimalhuacán", "destino": "Pantitlán", "color": "#E53940",
+    { "linea": 103, "tipo": "ordinario", "rosa": false, "origen": "Chimalhuacán", "destino": "Pantitlán", "color": "#18A6E0" },
+    { "linea": 103, "codigo": "Express Rosa", "tipo": "express", "rosa": true, "origen": "Chimalhuacán", "destino": "Pantitlán", "color": "#E275A4",
       "estaciones": ["Chimalhuacán", "Acuitlapilco", "Los Patos", "La Presa", "Las Torres", "General Vicente Villada", "Adolfo López Mateos", "Riva Palacio", "Calle 6", "Pantitlán"] },
-    { "linea": 103, "codigo": "Express 1", "tipo": "express", "rosa": false, "origen": "Acuitlapilco",  "destino": "Pantitlán", "color": "#5B2C6F",
+    { "linea": 103, "codigo": "Express 1", "tipo": "express", "rosa": false, "origen": "Acuitlapilco",  "destino": "Pantitlán", "color": "#6B1894",
       "estaciones": ["Acuitlapilco", "Los Patos", "Santa Elena", "La Presa", "Las Flores", "Las Torres", "Rayito de Sol", "General Vicente Villada", "Palacio Municipal", "Adolfo López Mateos", "Nezahualcóyotl", "Riva Palacio", "El Barquito", "Pantitlán"] },
-    { "linea": 103, "codigo": "Express 2", "tipo": "express", "rosa": false, "origen": "Chimalhuacán",  "destino": "Pantitlán", "color": "#F07D1A",
+    { "linea": 103, "codigo": "Express 2", "tipo": "express", "rosa": false, "origen": "Chimalhuacán",  "destino": "Pantitlán", "color": "#FB9424",
       "estaciones": ["Chimalhuacán", "Los Patos", "La Presa", "Las Torres", "General Vicente Villada", "Adolfo López Mateos", "Riva Palacio", "Pantitlán"] },
-    { "linea": 103, "codigo": "Express 3", "tipo": "express", "rosa": false, "origen": "Rayito de Sol", "destino": "Pantitlán", "color": "#1E7FD0",
+    { "linea": 103, "codigo": "Express 3", "tipo": "express", "rosa": false, "origen": "Rayito de Sol", "destino": "Pantitlán", "color": "#E8C935",
       "estaciones": ["Rayito de Sol", "General Vicente Villada", "Palacio Municipal", "Adolfo López Mateos", "Riva Palacio", "El Barquito", "Calle 6", "Pantitlán"] },
 
-    { "linea": 104, "tipo": "ordinario", "rosa": false, "_prefijos": "Rosa", "color": "#F7941D", "color_rosa": "#F23FCF",
+    { "linea": 104, "tipo": "ordinario", "rosa": false, "_prefijos": "Rosa", "color": "#F1A502", "color_rosa": "#E275A4",
       "_nota": "L4 se rutea directo por las líneas 104 (ordinario) y 124 (express); 124 ya trae solo las paradas express, con manejo especial del couplet (La Raza únicamente descenso, Indios Verdes)." },
-    { "linea": 104, "tipo": "express",   "rosa": false, "_prefijos": "Rosa", "color": "#5B2A86", "color_rosa": "#F23FCF",
+    { "linea": 104, "tipo": "express",   "rosa": false, "_prefijos": "Rosa", "color": "#6B1894", "color_rosa": "#E275A4",
       "estaciones_ref": ["UMB", "Flores", "Revolución", "Central de Abastos", "Puente de Fierro", "Nuevo Laredo", "Tulpetlac", "Clínica 93", "Santa Clara", "Clínica 76", "Periférico", "Indios Verdes", "La Raza"] }
   ]
 }

@@ -42,9 +42,10 @@ public final class ReportePdf {
 
     private static final int A4_W = 595, A4_H = 842, MARGEN = 48;
     private static final int ROJO = 0xFFCF102D;
-    /** Turquesa del logo de Mexibús ("azul de Mexibús") y rosa del de Mexicable. */
-    private static final int AZUL_MEXIBUS = 0xFF13BCBF;
-    private static final int ROSA_MEXICABLE = 0xFFFF8C9F;
+    /** Colores institucionales del Manual de identidad gráfica MOVIMEX: Mexibús (Pantone 7467 C) y
+     *  Mexicable (Pantone 177 C). */
+    private static final int AZUL_MEXIBUS = 0xFF009BAB;
+    private static final int ROSA_MEXICABLE = 0xFFFF8189;
 
     private ReportePdf() {}
 

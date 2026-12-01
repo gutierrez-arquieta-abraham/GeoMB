@@ -205,9 +205,10 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   (`/data/vehicles.json`). Con la función activa: `UnidadRtEdge` (decodifica el GTFS-rt en el teléfono) → JSON del
   servidor → `UnidadRtDirecto`, y el mapa muestra el aviso "Interpretando datos en el teléfono".
 - **Servicios de Mexibús en mapa/carta:** `ServiciosEstacion` (recuadros sobre el ícono y etiquetas de la carta) y
-  `TrazoServicios` (trazo exprés partido por tramos con los colores de cada servicio intercalados). Colores en
-  `servicios_mexibus.json` (`color`, `color_rosa`): L1 TR1/TR3/TR3 Rosa/TR4, L2 rojo/verde/magenta, L3 letrero
-  (verde/morado/naranja/azul/rojo), L4 naranja/morado/fucsia. Rosa: exprés en las 4 troncales; L2 y L4 también ordinario.
+  `TrazoServicios` (trazo exprés partido por tramos con los colores de cada servicio intercalados). Colores según el
+  **Manual de identidad gráfica MOVIMEX** (dic 2025, ver `docs/MOVIMEX_colores.md`): líneas en `mexibus.json`,
+  servicios en `servicios_mexibus.json` (`color`, `color_rosa`): Exprés 1 #6B1894, 2 #FB9424, 3 #E8C935, Rosa #E275A4;
+  ordinario = color de la línea. Rosa: exprés en las 4 troncales; L2 y L4 también ordinario.
   Las líneas exprés (12X) ya no tienen marcadores propios en GeoMB (sí en CITI).
 
 ## Patios / unidades guardadas — `Patios.java` + `assets/patios.json`
