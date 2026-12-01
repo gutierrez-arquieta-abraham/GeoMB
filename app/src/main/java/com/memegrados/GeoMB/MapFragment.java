@@ -1342,10 +1342,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             float ancho = citi ? EstiloCiti.anchoTrazo(requireContext()) : (expres ? 7f : 9f);
             // Colores de servicio (GeoMB): el exprés se dibuja por tramos con el color de cada servicio
             // que lo recorre; el ordinario, con el color de su servicio (ver serviciosTrazo()).
-            List<TrazoServicios.Svc> svcs = !citi && expres ? serviciosTrazo(l.numero) : null;
-            if (svcs != null && !svcs.isEmpty()) {
-                dibujarTrazoServicios(l, l.ruta, vis, ancho, svcs);
-                if (l.rutaVuelta != null) dibujarTrazoServicios(l, l.rutaVuelta, vis, ancho, svcs);
+            // Ordinario con más de un servicio (L2/L4: ordinario + rosa ordinario): guiones alternados.
+            List<TrazoServicios.Svc> svcs = citi ? null : expres ? serviciosTrazo(l.numero) : serviciosTrazoOrdinario(l);
+            if (svcs != null && (expres ? !svcs.isEmpty() : svcs.size() > 1)) {
+                float z = expres ? 5f : 3f;
+                dibujarTrazoServicios(l, l.ruta, vis, ancho, svcs, z);
+                if (l.rutaVuelta != null) dibujarTrazoServicios(l, l.rutaVuelta, vis, ancho, svcs, z);
                 registrarEstacionesMexibus(l);
                 continue;
             }
@@ -1430,7 +1432,20 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     /** Dibuja el trazo exprés por tramos: en cada tramo, un punteado por servicio que lo recorre, con
      *  los guiones de cada color intercalados (mismo ciclo, desfasados); un solo servicio = el
      *  punteado de siempre en su color. */
-    private void dibujarTrazoServicios(Linea l, List<LatLng> ruta, boolean vis, float ancho, List<TrazoServicios.Svc> svcs) {
+    /** Servicios que recorren TODA la línea ordinaria: su ordinario y, en L2/L4, el rosa ordinario. */
+    private List<TrazoServicios.Svc> serviciosTrazoOrdinario(Linea l) {
+        List<TrazoServicios.Svc> res = new ArrayList<>();
+        if (l.numero < 101 || l.numero > 104) return res;
+        res.add(new TrazoServicios.Svc(colorOrdinarioMexibus(l), new ArrayList<>()));
+        for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), l.numero))
+            if ("ordinario".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0) {
+                res.add(new TrazoServicios.Svc(s.colorRosa, new ArrayList<>()));
+                break;
+            }
+        return res;
+    }
+
+    private void dibujarTrazoServicios(Linea l, List<LatLng> ruta, boolean vis, float ancho, List<TrazoServicios.Svc> svcs, float z) {
         List<String> nombres = new ArrayList<>();
         List<LatLng> pos = new ArrayList<>();
         for (Estacion e : l.estaciones) {
@@ -1452,7 +1467,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 }
                 Polyline pl = mapa.addPolyline(new PolylineOptions()
                         .addAll(t.puntos).color(t.colores.get(j)).geodesic(false).visible(vis)
-                        .width(ancho).zIndex(5f).pattern(patron));
+                        .width(ancho).zIndex(z).pattern(patron));
                 pl.setTag(l.numero);
                 mexibusLineas.add(pl);
             }
