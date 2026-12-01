@@ -522,6 +522,58 @@ public class ManifestacionesService extends Service {
         return res;
     }
 
+    private static final java.util.regex.Pattern P_SIN_SERVICIO_DE_A = java.util.regex.Pattern.compile(
+            "sin servicio\\s+(?:en\\s+el\\s+tramo\\s+|en\\s+)?(?:de|desde)\\s+(.+?)\\s+(?:a|hasta)\\s+(.+?)"
+                    + "(?=\\s*(?:[.,;]|\\(|\\ben ambos\\b|\\bambos\\b|\\ben direcci|\\bdirecci|\\bpor\\b|$))",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+
+    /** "…sin servicio de Indios Verdes a Manuel González en ambos sentidos…" → "Indios Verdes - Manuel
+     *  González" (para {@link #rangoEstacionesCerradas}); null si el texto no dice un tramo así. */
+    static String tramoSinServicioEnTexto(String info) {
+        if (info == null) return null;
+        java.util.regex.Matcher m = P_SIN_SERVICIO_DE_A.matcher(info);
+        if (!m.find()) return null;
+        String a = m.group(1).trim(), b = m.group(2).trim();
+        if (a.length() < 3 || b.length() < 3) return null;
+        return a + " - " + b;
+    }
+
+    private static final java.util.regex.Pattern P_HASTA = java.util.regex.Pattern.compile(
+            "\\bhasta\\s+(.+?)(?=\\s*(?:[.,;]|\\by\\b|$))",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+
+    /**
+     * L4: dentro de un tramo cerrado, un servicio que "llega hasta X" (caso real: "Ruta AICM hasta
+     * Defensoría Pública") SIGUE dando servicio a X y a las estaciones del tramo que quedan entre X y
+     * el resto de su recorrido -- esas no se cierran. Se aplica a cada secuencia de RutasMixtas que pasa
+     * por X y que de UN lado de X solo tiene estaciones del tramo cerrado (o nada) y del otro sale de él
+     * (así es como termina un servicio recortado); la Ruta Sur, que atraviesa el tramo completo, no.
+     */
+    static java.util.Set<String> quitarAlcanzadosPorHasta(int nlinea, java.util.Set<String> rango, String info) {
+        if (info == null || rango.isEmpty()) return rango;
+        java.util.Set<String> res = new java.util.LinkedHashSet<>(rango);
+        java.util.regex.Matcher m = P_HASTA.matcher(info);
+        while (m.find()) {
+            String x = m.group(1).trim();
+            for (RutasMixtas.SeqMixta sm : RutasMixtas.SECUENCIAS) {
+                int i = idxEnSecuencia(sm, nlinea, x);
+                if (i < 0 || !rango.contains(Planificador.norm(sm.estaciones[i]))) continue;
+                boolean fueraIzq = false, fueraDer = false;
+                for (int k = 0; k < sm.estaciones.length; k++) {
+                    if (k == i || sm.lineas[k] != nlinea) continue;
+                    boolean dentro = rango.contains(Planificador.norm(sm.estaciones[k]));
+                    if (!dentro && k < i) fueraIzq = true;
+                    if (!dentro && k > i) fueraDer = true;
+                }
+                if (fueraIzq == fueraDer) continue;   // atraviesa el tramo o no sale de él: no aplica
+                int desde = fueraDer ? i : 0, hasta = fueraDer ? sm.estaciones.length - 1 : i;
+                for (int k = desde; k <= hasta; k++)
+                    if (sm.lineas[k] == nlinea) res.remove(Planificador.norm(sm.estaciones[k]));
+            }
+        }
+        return res;
+    }
+
     static int[] rangoEstacionesCerradas(String estacionesRaw, List<Estacion> catalogoLinea) {
         if (estacionesRaw == null) return null;
         java.util.regex.Matcher m = P_RANGO_ESTACIONES.matcher(estacionesRaw);
@@ -716,7 +768,11 @@ public class ManifestacionesService extends Service {
                     boolean sinServicio = filaDescribeCierre(sev, estado);
                     // Obstrucción de carril: afecta UN solo sentido (un carril), NO toda la estación ni
                     // parte la línea. Sin dirección clara en el texto, no se bloquea nada.
-                    boolean obstruccionCarril = !retraso && sev.contains("obstru") && sev.contains("carril");
+                    // "...en ambos sentidos" ya no es UN carril: es cierre de la estación en los 2 sentidos
+                    // (caso real L4 Eduardo Molina: "Sin servicio por obstrucción a carril confinado en
+                    // ambos sentidos" no marcaba nada por tratarse como carril sin dirección).
+                    boolean obstruccionCarril = !retraso && sev.contains("obstru") && sev.contains("carril")
+                            && !sev.contains("ambos sentidos");
                     // Solo un bloqueo FÍSICO real (manifestación/bloqueo/plantón: gente/objetos en la
                     // vía) justifica PARTIR la línea (cortarAlrededor/cortarLineaServicios): ahí la
                     // unidad literalmente no puede pasar. "Sin servicio"/"cerrada"/"suspendida" en una
@@ -794,7 +850,17 @@ public class ManifestacionesService extends Service {
                                 java.util.Set<String> rangoSrv = porServicios(nlinea)
                                         ? rangoPorServicios(nlinea, estaciones) : java.util.Collections.emptySet();
                                 int[] rango = porServicios(nlinea) ? null : rangoEstacionesCerradas(estaciones, l.estaciones);
+                                // La explicación puede nombrar un tramo MÁS amplio que la columna de
+                                // estaciones ("Indios Verdes - Potrero" + "sin servicio de Indios Verdes a
+                                // Manuel González"): se toma la unión de ambos.
+                                if (!porServicios(nlinea)) {
+                                    String tramoInfo = tramoSinServicioEnTexto(info);
+                                    int[] rInfo = tramoInfo != null ? rangoEstacionesCerradas(tramoInfo, l.estaciones) : null;
+                                    if (rInfo != null) rango = rango == null ? rInfo
+                                            : new int[]{Math.min(rango[0], rInfo[0]), Math.max(rango[1], rInfo[1])};
+                                }
                                 if (!rangoSrv.isEmpty()) {
+                                    rangoSrv = quitarAlcanzadosPorHasta(nlinea, rangoSrv, info);
                                     rangoYaLocalizado = true;
                                     for (String nn : rangoSrv) {
                                         bloquearNn(nlinea, nn, terminalSentido);
@@ -1658,6 +1724,11 @@ public class ManifestacionesService extends Service {
         String qr = sinRelleno(q);
         for (int k = 0; k < estaciones.size(); k++) {
             if (sinRelleno(Planificador.norm(estaciones.get(k).nombre)).equals(qr)) return k;
+        }
+        // Ortografía del aviso oficial: s/z intercambiadas ("Manuel Gonzáles" = "Manuel González").
+        String qs = qr.replace('z', 's');
+        for (int k = 0; k < estaciones.size(); k++) {
+            if (sinRelleno(Planificador.norm(estaciones.get(k).nombre)).replace('z', 's').equals(qs)) return k;
         }
         for (int k = 0; k < estaciones.size(); k++) {
             String nn = Planificador.norm(estaciones.get(k).nombre);
