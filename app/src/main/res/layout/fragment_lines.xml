@@ -15,14 +15,6 @@
         android:textSize="24sp"
         android:textStyle="bold" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_rutas"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/rutas_por_codigo"
-        app:icon="@drawable/ic_route" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_lineas"

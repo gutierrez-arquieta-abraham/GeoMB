@@ -29,8 +29,19 @@ import java.util.List;
 // ============================================================
 public class RutasFragment extends Fragment {
 
+    private static final String ARG_LINEA = "linea";
+
     private RecyclerView recycler;
     private TextView estado;
+    private int linea = -1;   // >0: solo las rutas de esa línea
+
+    public static RutasFragment nueva(int linea) {
+        RutasFragment f = new RutasFragment();
+        Bundle b = new Bundle();
+        b.putInt(ARG_LINEA, linea);
+        f.setArguments(b);
+        return f;
+    }
 
     @Nullable
     @Override
@@ -43,7 +54,13 @@ public class RutasFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        Tipografia.aplicar((TextView) view.findViewById(R.id.txt_rutas_titulo));
+        linea = getArguments() != null ? getArguments().getInt(ARG_LINEA, -1) : -1;
+        TextView titulo = view.findViewById(R.id.txt_rutas_titulo);
+        Linea sola = linea > 0 ? GtfsRepository.porNumero(requireContext(), linea) : null;
+        if (sola != null) titulo.setText(linea < 100
+                ? getString(R.string.linea_formato, linea) + " · " + getString(R.string.rutas_titulo)
+                : sola.nombre + " · " + getString(R.string.rutas_titulo));
+        Tipografia.aplicar(titulo);
         recycler = view.findViewById(R.id.recycler_rutas);
         estado = view.findViewById(R.id.txt_rutas_estado);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -64,6 +81,7 @@ public class RutasFragment extends Fragment {
 
         List<RutasAdapter.Fila> filas = new ArrayList<>();
         for (Linea l : lineasAMostrar(ctx)) {
+            if (linea > 0 && l.numero != linea) continue;
             List<RutasLinea.Item> servicios = RutasLinea.de(ctx, l.numero, mujer);
             if (servicios.isEmpty()) continue;
             boolean metrobus = l.numero < 100;

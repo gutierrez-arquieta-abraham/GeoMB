@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Lista de las 7 líneas del Metrobús con el conteo de unidades en servicio.
- * Al tocar una línea se abre el listado de sus unidades.
+ * Al tocar una línea se abren sus rutas (RutasFragment).
  */
 // ============================================================
 // CLASE    : LinesFragment   (extends Fragment)
@@ -47,14 +47,11 @@ public class LinesFragment extends Fragment {
 
         Tipografia.aplicar((TextView) view.findViewById(R.id.txt_lineas_titulo));
 
-        view.findViewById(R.id.btn_rutas).setOnClickListener(v ->
-                ((MainActivity) requireActivity()).mostrarRutas());
-
         RecyclerView recycler = view.findViewById(R.id.recycler_lineas);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new LinesAdapter(
                 lineasAMostrar(),
-                linea -> ((MainActivity) requireActivity()).mostrarEstaciones(linea.numero));
+                linea -> ((MainActivity) requireActivity()).mostrarRutas(linea.numero));   // sus rutas (horarios.json)
         recycler.setAdapter(adapter);
 
         // Trae el feed para mostrar cuántas unidades hay en servicio por línea.

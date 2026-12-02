@@ -387,11 +387,11 @@ public class MainActivity extends AppCompatActivity {
         seleccionar(itemId);   // por si ese ítem ya estaba seleccionado (el listener no dispara)
     }
 
-    /** Abre la pantalla de rutas por código (con botón atrás). */
-    public void mostrarRutas() {
+    /** Abre las rutas (servicios de horarios.json) de una línea (con botón atrás). */
+    public void mostrarRutas(int linea) {
         getSupportFragmentManager()
                 .beginTransaction()
-                .replace(R.id.fragment_container, new RutasFragment())
+                .replace(R.id.fragment_container, RutasFragment.nueva(linea))
                 .addToBackStack("rutas")
                 .commitAllowingStateLoss();
     }

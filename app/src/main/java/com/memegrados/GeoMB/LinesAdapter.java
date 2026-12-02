@@ -33,6 +33,7 @@ public class LinesAdapter extends RecyclerView.Adapter<LinesAdapter.LineaViewHol
 
     private final List<Linea> lineas;
     private final OnLineaClick listener;
+    private final android.util.SparseArray<android.graphics.Bitmap> logos = new android.util.SparseArray<>();
 
     public LinesAdapter(List<Linea> lineas, OnLineaClick listener) {
         this.lineas = lineas;
@@ -50,18 +51,14 @@ public class LinesAdapter extends RecyclerView.Adapter<LinesAdapter.LineaViewHol
     @Override
     public void onBindViewHolder(@NonNull LineaViewHolder holder, int position) {
         Linea linea = lineas.get(position);
-        // Etiqueta corta (no el número interno): Metrobús "1".."7"; Mexibús "1".."4"/"1A".."3A";
-        // Mexicable "1"/"2" — el 10X/11X/20X es solo interno y no debe verse (ver CLAUDE.md).
-        String etiqueta = Planificador.etiquetaLineaCortaPub(linea.numero);
-        holder.txtNumero.setText(etiqueta);
-        holder.txtNumero.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, etiqueta.length() > 1 ? 15f : 20f);
-        // Badge circular con color de línea y contorno negro.
-        float dens = holder.itemView.getResources().getDisplayMetrics().density;
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        bg.setColor(linea.color);
-        bg.setStroke(Math.round(2 * dens), 0xFF000000);
-        holder.txtNumero.setBackground(bg);
+        // Ícono propio de la línea (Metrobús linea_N; Mexibús/Mexicable su logo), en caché por línea.
+        android.graphics.Bitmap logo = logos.get(linea.numero);
+        if (logo == null) {
+            logo = Tipografia.bitmapLineaLogo(holder.itemView.getContext(), linea.numero, linea.color);
+            logos.put(linea.numero, logo);
+        }
+        holder.icono.setImageBitmap(logo);
+        holder.icono.setContentDescription(Planificador.etiquetaLineaCortaPub(linea.numero));
         // Metrobús: "Línea N · nombre-de-la-ruta". Mexibús/Mexicable: su nombre ya es autodescriptivo
         // ("Mexibús L1", "Mexicable L2"), así que no se antepone "Línea 101"/"Línea 201".
         holder.txtNombre.setText(linea.numero < 100
@@ -70,7 +67,7 @@ public class LinesAdapter extends RecyclerView.Adapter<LinesAdapter.LineaViewHol
         // Pestaña Líneas: solo estaciones (sin conteo de unidades).
         holder.txtEstaciones.setText(holder.itemView.getContext()
                 .getString(R.string.estaciones_formato, linea.estaciones.size()));
-        Tipografia.aplicar(holder.txtNumero, holder.txtNombre, holder.txtEstaciones);
+        Tipografia.aplicar(holder.txtNombre, holder.txtEstaciones);
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onClick(linea);
         });
@@ -82,13 +79,13 @@ public class LinesAdapter extends RecyclerView.Adapter<LinesAdapter.LineaViewHol
     }
 
     static class LineaViewHolder extends RecyclerView.ViewHolder {
-        final TextView txtNumero;
+        final android.widget.ImageView icono;
         final TextView txtNombre;
         final TextView txtEstaciones;
 
         LineaViewHolder(@NonNull View itemView) {
             super(itemView);
-            txtNumero = itemView.findViewById(R.id.txt_numero_linea);
+            icono = itemView.findViewById(R.id.img_linea);
             txtNombre = itemView.findViewById(R.id.txt_nombre_linea);
             txtEstaciones = itemView.findViewById(R.id.txt_estaciones);
         }
