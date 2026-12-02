@@ -33,11 +33,11 @@ import java.util.List;
 public class UnidadesFragment extends Fragment {
 
     private static final String ARG_LINEA = "linea";
-    private static final String ARG_CODIGO = "codigo";
+    private static final String ARG_SERVICIO = "servicio";
     private static final String ARG_TITULO = "titulo";
 
     private int linea;
-    private int codigo = -1;      // >0 => filtra por ruta (código)
+    private String servicio;      // != null => filtra por servicio de horarios.json (RutasLinea.Item#clave)
     private String titulo;        // título opcional (nombre de la ruta)
     private UnidadesAdapter adapter;
     private TextView vacio;
@@ -51,12 +51,12 @@ public class UnidadesFragment extends Fragment {
         return f;
     }
 
-    /** Unidades de una ruta concreta (línea + código), reusando este mismo layout. */
-    public static UnidadesFragment nuevaRuta(int linea, int codigo, String titulo) {
+    /** Unidades de un servicio de la línea (origen-destino de horarios.json), reusando este layout. */
+    public static UnidadesFragment nuevaServicio(int linea, String clave, String titulo) {
         UnidadesFragment f = new UnidadesFragment();
         Bundle b = new Bundle();
         b.putInt(ARG_LINEA, linea);
-        b.putInt(ARG_CODIGO, codigo);
+        b.putString(ARG_SERVICIO, clave);
         b.putString(ARG_TITULO, titulo);
         f.setArguments(b);
         return f;
@@ -85,7 +85,7 @@ public class UnidadesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         linea = getArguments() != null ? getArguments().getInt(ARG_LINEA, -1) : -1;
-        codigo = getArguments() != null ? getArguments().getInt(ARG_CODIGO, -1) : -1;
+        servicio = getArguments() != null ? getArguments().getString(ARG_SERVICIO) : null;
         titulo = getArguments() != null ? getArguments().getString(ARG_TITULO) : null;
 
         TextView tituloView = view.findViewById(R.id.txt_titulo);
@@ -112,12 +112,12 @@ public class UnidadesFragment extends Fragment {
         List<UnidadReal> lista = linea > 0
                 ? RealtimeRepository.get().deLinea(linea)
                 : RealtimeRepository.get().filtradas();
-        if (codigo > 0) {   // filtra a las unidades de esta ruta (código)
+        if (servicio != null) {   // filtra a las unidades de este servicio (por sus terminales)
+            RutasLinea.Item it = RutasLinea.buscar(requireContext(), linea, servicio);
             List<UnidadReal> deRuta = new java.util.ArrayList<>();
-            for (UnidadReal u : lista) {
-                Ruta r = RutasRepository.porRouteId(u.ruta);
-                if (r != null && r.codigo == codigo) deRuta.add(u);
-            }
+            if (it != null)
+                for (UnidadReal u : lista)
+                    if (Horarios.unidadEsDeRuta(it.ruta, u.origen, u.destino)) deRuta.add(u);
             lista = deRuta;
         }
         adapter.set(lista);

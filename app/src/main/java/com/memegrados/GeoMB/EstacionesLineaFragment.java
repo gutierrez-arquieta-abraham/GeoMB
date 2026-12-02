@@ -35,6 +35,16 @@ import java.util.List;
 public class EstacionesLineaFragment extends Fragment {
 
     private static final String ARG_LINEA = "linea";
+    private static final String ARG_SERVICIO = "servicio";
+    private static final String ARG_TITULO = "titulo";
+
+    /** Solo las estaciones de un servicio (RutasLinea.Item#clave), en orden origen → destino. */
+    public static EstacionesLineaFragment nuevaServicio(int linea, String clave, String titulo) {
+        EstacionesLineaFragment f = nueva(linea);
+        f.requireArguments().putString(ARG_SERVICIO, clave);
+        f.requireArguments().putString(ARG_TITULO, titulo);
+        return f;
+    }
 
     public static EstacionesLineaFragment nueva(int linea) {
         EstacionesLineaFragment f = new EstacionesLineaFragment();
@@ -70,6 +80,17 @@ public class EstacionesLineaFragment extends Fragment {
         Tipografia.aplicarEstacion(titulo, l.numero);   // sigue el modo de iconografía, igual que cada fila
 
         List<EstacionesAdapter.Item> items = new ArrayList<>();
+        String clave = getArguments() != null ? getArguments().getString(ARG_SERVICIO) : null;
+        if (clave != null) {
+            String t = requireArguments().getString(ARG_TITULO);
+            if (t != null) titulo.setText(t);
+            RutasLinea.Item it = RutasLinea.buscar(requireContext(), num, clave);
+            if (it != null)
+                for (RutasLinea.Parada p : RutasLinea.paradas(requireContext(), num, it.ruta, it.tipo))
+                    items.add(itemEstacion(p.nombre, p.icono, colorDe(p.linea), p.linea, p.posicion, false));
+            adapter.set(items);
+            return;
+        }
         if (num == 4) construirPorRutas(items, "L4", 0);
         else if (num == 7) construirPorRutas(items, "L7", 7);   // incluye H72 y demás que tocan L7
         else if (num == 2 || num == 6) construirDireccional(items, l);

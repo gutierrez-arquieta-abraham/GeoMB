@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-/** Lista de rutas por línea: encabezado de línea + filas de ruta (código, recorrido). */
+/** Lista de rutas por línea: encabezado de línea + filas de servicio (recorrido, estaciones). */
 // ============================================================
 // CLASE    : RutasAdapter   (extends RecyclerView.Adapter)
 // PROYECTO : GeoMB
@@ -19,8 +19,8 @@ import java.util.List;
 //
 // DESCRIPCIÓN:
 //
-// ADAPTADOR de "Rutas por código": arma la lista con encabezado de línea +
-// filas de ruta (código, recorrido origen↔destino) para RutasFragment.
+// ADAPTADOR de "Rutas": arma la lista con encabezado de línea + filas de
+// servicio (horarios.json: recorrido origen→destino, estaciones) para RutasFragment.
 // (Un Adapter es el puente entre los datos y las filas del RecyclerView.)
 // ============================================================
 public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -28,35 +28,35 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     private static final int TIPO_HEADER = 0;
     private static final int TIPO_RUTA = 1;
 
-    /** Clic en una ruta: abre el listado de unidades de esa ruta. */
+    /** Clic en una ruta. */
     public interface OnRuta {
-        void abrir(int linea, int codigo, String recorrido);
+        void abrir(RutasLinea.Item servicio);
     }
 
-    /** Fila: encabezado de línea o una ruta. */
+    /** Fila: encabezado de línea o un servicio. */
     public static class Fila {
         final boolean header;
-        final int color;
-        final String titulo;   // header: "Línea N · nombre"; ruta: "Origen ↔ Destino"
-        final int linea;       // solo ruta
-        final int codigo;      // solo ruta
-        final int unidades;    // solo ruta
+        final int color;          // header: color de la línea; servicio: color del servicio
+        final String titulo;      // header: "Línea N · nombre"; servicio: "Origen → Destino"
+        final String etiqueta;    // círculo: "1", "L3"…
+        final String detalle;     // "24 estaciones · Exprés · 5 en servicio"
+        final RutasLinea.Item servicio;
 
-        private Fila(boolean header, int color, String titulo, int linea, int codigo, int unidades) {
+        private Fila(boolean header, int color, String titulo, String etiqueta, String detalle, RutasLinea.Item servicio) {
             this.header = header;
             this.color = color;
             this.titulo = titulo;
-            this.linea = linea;
-            this.codigo = codigo;
-            this.unidades = unidades;
+            this.etiqueta = etiqueta;
+            this.detalle = detalle;
+            this.servicio = servicio;
         }
 
         public static Fila header(int color, String titulo) {
-            return new Fila(true, color, titulo, 0, 0, 0);
+            return new Fila(true, color, titulo, null, null, null);
         }
 
-        public static Fila ruta(int color, int linea, int codigo, String recorrido, int unidades) {
-            return new Fila(false, color, recorrido, linea, codigo, unidades);
+        public static Fila ruta(int color, String etiqueta, String recorrido, String detalle, RutasLinea.Item servicio) {
+            return new Fila(false, color, recorrido, etiqueta, detalle, servicio);
         }
     }
 
@@ -97,18 +97,17 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             Tipografia.aplicar(h.txt);
         } else {
             RutaVH r = (RutaVH) holder;
-            r.codigo.setText(String.valueOf(f.codigo));
+            r.codigo.setText(f.etiqueta);
             r.codigo.setBackgroundTintList(ColorStateList.valueOf(f.color));
             r.accent.setBackgroundColor(f.color);   // barra de acento del color de la línea
             r.recorrido.setText(f.titulo);
-            r.unidades.setText(r.itemView.getContext()
-                    .getString(R.string.ruta_unidades_formato, f.unidades));
+            r.unidades.setText(f.detalle);
             // Pill de conteo: relleno tenue del color de la línea, texto en el color de la línea.
             r.unidades.setBackgroundTintList(ColorStateList.valueOf((f.color & 0x00FFFFFF) | 0x22000000));
             r.unidades.setTextColor(f.color);
             Tipografia.aplicar(r.codigo, r.recorrido, r.unidades);
             r.itemView.setOnClickListener(v -> {
-                if (onRuta != null) onRuta.abrir(f.linea, f.codigo, f.titulo);
+                if (onRuta != null && f.servicio != null) onRuta.abrir(f.servicio);
             });
         }
     }

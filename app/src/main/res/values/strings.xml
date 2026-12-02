@@ -614,10 +614,14 @@
     <string name="placa_formato">Placa: %1$s</string>
 
     <!-- Rutas por código -->
-    <string name="rutas_por_codigo">Rutas por código</string>
-    <string name="rutas_titulo">Rutas por código</string>
+    <string name="rutas_por_codigo">Rutas</string>
+    <string name="rutas_titulo">Rutas</string>
     <string name="rutas_cargando">Cargando rutas…</string>
     <string name="rutas_vacio">No se pudieron cargar las rutas</string>
+    <string name="rutas_estaciones">%1$d estaciones</string>
+    <string name="rutas_que_ver">¿Qué quieres visualizar de esta ruta?</string>
+    <string name="rutas_ver_unidades">Unidades</string>
+    <string name="rutas_ver_estaciones">Estaciones</string>
     <string name="ruta_unidades_formato">%1$d en servicio</string>
 
     <!-- Aviso de llegada por dirección -->

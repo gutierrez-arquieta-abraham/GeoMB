@@ -1,8 +1,7 @@
 package com.memegrados.GeoMB;
 
+import android.content.Context;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,38 +9,28 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Rutas por código: lista las rutas de cada línea (código + recorrido
- * origen ↔ destino) derivadas del GTFS del backend, con cuántas unidades
- * hay en servicio en cada una.
+ * Rutas de cada línea tal como vienen en horarios.json (no las del GTFS): primero la que va de
+ * terminal a terminal y después las demás de más a menos estaciones. Los servicios rosas (ordinario y
+ * exprés) solo aparecen si el perfil es de mujer. Al elegir una ruta de Metrobús se pregunta si se
+ * quieren ver sus unidades o sus estaciones (Mexibús/Mexicable aún no tienen GTFS en vivo: estaciones).
  */
 // ============================================================
 // CLASE    : RutasFragment   (extends Fragment)
 // PROYECTO : GeoMB
 // ============================================================
-//
-// DESCRIPCIÓN:
-//
-// "Rutas por código": lista las rutas de cada línea (código + recorrido
-// origen ↔ destino) derivadas del GTFS del backend, con cuántas unidades
-// hay en servicio en cada una.
-// ============================================================
 public class RutasFragment extends Fragment {
 
     private RecyclerView recycler;
     private TextView estado;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private int intentos = 0;
 
     @Nullable
     @Override
@@ -58,51 +47,44 @@ public class RutasFragment extends Fragment {
         recycler = view.findViewById(R.id.recycler_rutas);
         estado = view.findViewById(R.id.txt_rutas_estado);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-
-        RutasRepository.init();
-        // Trae el feed para contar unidades por ruta.
-        RealtimeRepository.get().fetch(new RealtimeRepository.Callback() {
-            @Override public void onData(List<UnidadReal> u) { intentarConstruir(); }
-            @Override public void onError(String m) { intentarConstruir(); }
-        });
-        intentarConstruir();
-    }
-
-    private void intentarConstruir() {
-        if (!isAdded()) return;
-        if (!RutasRepository.estaCargado()) {
-            if (intentos++ < 15) {
-                handler.postDelayed(this::intentarConstruir, 700);
-            } else {
-                estado.setText(R.string.rutas_vacio);
-                estado.setVisibility(View.VISIBLE);
-            }
-            return;
-        }
         construir();
+        // Trae el feed para contar unidades por ruta (Metrobús) y vuelve a armar la lista.
+        RealtimeRepository.get().fetch(new RealtimeRepository.Callback() {
+            @Override public void onData(List<UnidadReal> u) { if (isAdded()) construir(); }
+            @Override public void onError(String m) { }
+        });
     }
 
     private void construir() {
-        Map<String, Integer> conteo = contarPorRuta();  // "linea:codigo" -> n
+        Context ctx = requireContext();
+        boolean mujer = Perfil.genero(ctx) == Perfil.MUJER;
+        List<UnidadReal> vivas = new ArrayList<>();
+        for (UnidadReal u : RealtimeRepository.get().getUltimo())
+            if (RealtimeRepository.visibleParaUsuario(u)) vivas.add(u);   // sin las guardadas en patio
+
         List<RutasAdapter.Fila> filas = new ArrayList<>();
-
-        for (int linea = 1; linea <= 7; linea++) {
-            List<Ruta> rutas = RutasRepository.deLinea(linea);
-            if (rutas.isEmpty()) continue;
-
-            Linea l = GtfsRepository.porNumero(requireContext(), linea);
-            int color = l != null ? l.color : 0xFFD40D0D;
-            String nombre = l != null ? l.nombre : "";
-            filas.add(RutasAdapter.Fila.header(color,
-                    getString(R.string.linea_formato, linea) + (nombre.isEmpty() ? "" : " · " + nombre)));
-
-            // un renglón por código (ida y vuelta comparten código)
-            LinkedHashMap<Integer, Ruta> porCodigo = new LinkedHashMap<>();
-            for (Ruta r : rutas) if (!porCodigo.containsKey(r.codigo)) porCodigo.put(r.codigo, r);
-            for (Ruta r : porCodigo.values()) {
-                String recorrido = r.origen + " ↔ " + r.destino;
-                Integer n = conteo.get(linea + ":" + r.codigo);
-                filas.add(RutasAdapter.Fila.ruta(color, r.linea, r.codigo, recorrido, n != null ? n : 0));
+        for (Linea l : lineasAMostrar(ctx)) {
+            List<RutasLinea.Item> servicios = RutasLinea.de(ctx, l.numero, mujer);
+            if (servicios.isEmpty()) continue;
+            boolean metrobus = l.numero < 100;
+            filas.add(RutasAdapter.Fila.header(l.color, metrobus
+                    ? getString(R.string.linea_formato, l.numero) + (l.nombre.isEmpty() ? "" : " · " + l.nombre)
+                    : l.nombre));
+            String etiqueta = metrobus ? String.valueOf(l.numero) : CitiDatos.etiqueta(l.numero);
+            for (RutasLinea.Item it : servicios) {
+                StringBuilder det = new StringBuilder();
+                if (it.estaciones > 0) det.append(getString(R.string.rutas_estaciones, it.estaciones));
+                String tipo = it.etiqueta();
+                if (tipo != null) det.append(det.length() > 0 ? " · " : "").append(tipo);
+                if (metrobus) {
+                    int n = 0;
+                    for (UnidadReal u : vivas)
+                        if (u.linea != null && it.ruta.tocaLinea(u.linea)
+                                && Horarios.unidadEsDeRuta(it.ruta, u.origen, u.destino)) n++;
+                    det.append(det.length() > 0 ? " · " : "").append(getString(R.string.ruta_unidades_formato, n));
+                }
+                filas.add(RutasAdapter.Fila.ruta(RutasLinea.color(ctx, it, l.color), etiqueta,
+                        it.ruta.origen + " → " + it.ruta.destino, det.toString(), it));
             }
         }
 
@@ -111,28 +93,38 @@ public class RutasFragment extends Fragment {
             estado.setVisibility(View.VISIBLE);
         } else {
             estado.setVisibility(View.GONE);
-            recycler.setAdapter(new RutasAdapter(filas, (linea, codigo, recorrido) ->
-                    ((MainActivity) requireActivity()).mostrarUnidadesRuta(linea, codigo, recorrido)));
+            recycler.setAdapter(new RutasAdapter(filas, this::elegir));
         }
     }
 
-    /** Cuenta unidades en servicio por "linea:codigo". */
-    private Map<String, Integer> contarPorRuta() {
-        Map<String, Integer> m = new HashMap<>();
-        for (UnidadReal u : RealtimeRepository.get().getUltimo()) {
-            if (!RealtimeRepository.visibleParaUsuario(u)) continue;   // guardada en patio
-            Ruta r = RutasRepository.porRouteId(u.ruta);
-            if (r == null) continue;
-            String k = r.linea + ":" + r.codigo;
-            Integer v = m.get(k);
-            m.put(k, v != null ? v + 1 : 1);
+    /** Metrobús: ¿unidades o estaciones? Mexibús/Mexicable: directo a estaciones (sin GTFS en vivo). */
+    private void elegir(RutasLinea.Item it) {
+        MainActivity a = (MainActivity) requireActivity();
+        String titulo = it.ruta.origen + " → " + it.ruta.destino
+                + (it.etiqueta() != null ? " (" + it.etiqueta() + ")" : "");
+        if (it.lineaBase >= 100) {
+            a.mostrarEstacionesServicio(it.lineaBase, it.clave(), titulo);
+            return;
         }
-        return m;
+        new AlertDialog.Builder(requireContext())
+                .setTitle(titulo)
+                .setMessage(R.string.rutas_que_ver)
+                .setPositiveButton(R.string.rutas_ver_unidades,
+                        (d, w) -> a.mostrarUnidadesServicio(it.lineaBase, it.clave(), titulo))
+                .setNegativeButton(R.string.rutas_ver_estaciones,
+                        (d, w) -> a.mostrarEstacionesServicio(it.lineaBase, it.clave(), titulo))
+                .show();
     }
 
-    @Override
-    public void onDestroyView() {
-        handler.removeCallbacksAndMessages(null);
-        super.onDestroyView();
+    /** Las mismas líneas que el módulo Líneas: Metrobús siempre; Mexibús y Mexicable según ajustes. */
+    private static List<Linea> lineasAMostrar(Context ctx) {
+        List<Linea> res = new ArrayList<>(GtfsRepository.getLineas(ctx));
+        boolean mxb = Modos.mostrarMexibus(ctx), mxc = Modos.mostrarMexicable(ctx);
+        for (Linea l : GtfsRepository.getMexibus(ctx)) {
+            boolean mexibus = (l.numero >= 101 && l.numero <= 104) || (l.numero >= 111 && l.numero <= 113);
+            boolean cable = l.numero >= 201 && l.numero <= 202;
+            if ((mexibus && mxb) || (cable && mxc)) res.add(l);
+        }
+        return res;
     }
 }

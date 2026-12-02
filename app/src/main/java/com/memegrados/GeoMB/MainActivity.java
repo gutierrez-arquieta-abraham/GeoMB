@@ -396,6 +396,15 @@ public class MainActivity extends AppCompatActivity {
                 .commitAllowingStateLoss();
     }
 
+    /** Abre las estaciones de un servicio de la línea, en su orden (con botón atrás). */
+    public void mostrarEstacionesServicio(int linea, String clave, String titulo) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, EstacionesLineaFragment.nuevaServicio(linea, clave, titulo))
+                .addToBackStack("estaciones_servicio")
+                .commitAllowingStateLoss();
+    }
+
     /** Abre el listado de estaciones de una línea (con botón atrás). */
     public void mostrarEstaciones(int linea) {
         getSupportFragmentManager()
@@ -405,11 +414,11 @@ public class MainActivity extends AppCompatActivity {
                 .commitAllowingStateLoss();
     }
 
-    /** Abre el listado de unidades de una ruta concreta (con botón atrás). */
-    public void mostrarUnidadesRuta(int linea, int codigo, String recorrido) {
+    /** Abre el listado de unidades de un servicio de la línea (con botón atrás). */
+    public void mostrarUnidadesServicio(int linea, String clave, String titulo) {
         getSupportFragmentManager()
                 .beginTransaction()
-                .replace(R.id.fragment_container, UnidadesFragment.nuevaRuta(linea, codigo, recorrido))
+                .replace(R.id.fragment_container, UnidadesFragment.nuevaServicio(linea, clave, titulo))
                 .addToBackStack("unidades_ruta")
                 .commitAllowingStateLoss();
     }
