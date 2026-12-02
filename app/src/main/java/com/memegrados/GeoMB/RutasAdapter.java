@@ -37,14 +37,17 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     public static class Fila {
         final boolean header;
         final int color;          // header: color de la línea; servicio: color del servicio
+        final int colorLinea;     // color de la línea (respaldo del ícono)
         final String titulo;      // header: "Línea N · nombre"; servicio: "Origen → Destino"
         final String etiqueta;    // círculo: "1", "L3"…
         final String detalle;     // "24 estaciones · Exprés · 5 en servicio"
         final RutasLinea.Item servicio;
 
-        private Fila(boolean header, int color, String titulo, String etiqueta, String detalle, RutasLinea.Item servicio) {
+        private Fila(boolean header, int color, int colorLinea, String titulo, String etiqueta, String detalle,
+                     RutasLinea.Item servicio) {
             this.header = header;
             this.color = color;
+            this.colorLinea = colorLinea;
             this.titulo = titulo;
             this.etiqueta = etiqueta;
             this.detalle = detalle;
@@ -52,15 +55,17 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         public static Fila header(int color, String titulo) {
-            return new Fila(true, color, titulo, null, null, null);
+            return new Fila(true, color, color, titulo, null, null, null);
         }
 
-        public static Fila ruta(int color, String etiqueta, String recorrido, String detalle, RutasLinea.Item servicio) {
-            return new Fila(false, color, recorrido, etiqueta, detalle, servicio);
+        public static Fila ruta(int color, int colorLinea, String etiqueta, String recorrido, String detalle,
+                                RutasLinea.Item servicio) {
+            return new Fila(false, color, colorLinea, recorrido, etiqueta, detalle, servicio);
         }
     }
 
     private final List<Fila> filas;
+    private final android.util.SparseArray<android.graphics.Bitmap> logos = new android.util.SparseArray<>();
     private final OnRuta onRuta;
 
     public RutasAdapter(List<Fila> filas) {
@@ -97,15 +102,22 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             Tipografia.aplicar(h.txt);
         } else {
             RutaVH r = (RutaVH) holder;
-            r.codigo.setText(f.etiqueta);
-            r.codigo.setBackgroundTintList(ColorStateList.valueOf(f.color));
+            // Ícono propio de la línea (Metrobús linea_N, Mexibús/Mexicable su logo), en caché por línea.
+            int ln = f.servicio != null ? f.servicio.lineaBase : 0;
+            android.graphics.Bitmap logo = logos.get(ln);
+            if (logo == null) {
+                logo = Tipografia.bitmapLineaLogo(r.itemView.getContext(), ln, f.colorLinea);
+                logos.put(ln, logo);
+            }
+            r.icono.setImageBitmap(logo);
+            r.icono.setContentDescription(f.etiqueta);
             r.accent.setBackgroundColor(f.color);   // barra de acento del color de la línea
             r.recorrido.setText(f.titulo);
             r.unidades.setText(f.detalle);
             // Pill de conteo: relleno tenue del color de la línea, texto en el color de la línea.
             r.unidades.setBackgroundTintList(ColorStateList.valueOf((f.color & 0x00FFFFFF) | 0x22000000));
             r.unidades.setTextColor(f.color);
-            Tipografia.aplicar(r.codigo, r.recorrido, r.unidades);
+            Tipografia.aplicar(r.recorrido, r.unidades);
             r.itemView.setOnClickListener(v -> {
                 if (onRuta != null && f.servicio != null) onRuta.abrir(f.servicio);
             });
@@ -128,11 +140,12 @@ public class RutasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     static class RutaVH extends RecyclerView.ViewHolder {
-        final TextView codigo, recorrido, unidades;
+        final android.widget.ImageView icono;
+        final TextView recorrido, unidades;
         final View accent;
         RutaVH(@NonNull View v) {
             super(v);
-            codigo = v.findViewById(R.id.txt_codigo);
+            icono = v.findViewById(R.id.img_linea);
             recorrido = v.findViewById(R.id.txt_recorrido);
             unidades = v.findViewById(R.id.txt_ruta_unidades);
             accent = v.findViewById(R.id.ruta_accent);

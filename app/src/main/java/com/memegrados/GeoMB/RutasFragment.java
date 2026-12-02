@@ -83,7 +83,7 @@ public class RutasFragment extends Fragment {
                                 && Horarios.unidadEsDeRuta(it.ruta, u.origen, u.destino)) n++;
                     det.append(det.length() > 0 ? " · " : "").append(getString(R.string.ruta_unidades_formato, n));
                 }
-                filas.add(RutasAdapter.Fila.ruta(RutasLinea.color(ctx, it, l.color), etiqueta,
+                filas.add(RutasAdapter.Fila.ruta(RutasLinea.color(ctx, it, l.color), l.color, etiqueta,
                         it.ruta.origen + " → " + it.ruta.destino, det.toString(), it));
             }
         }
