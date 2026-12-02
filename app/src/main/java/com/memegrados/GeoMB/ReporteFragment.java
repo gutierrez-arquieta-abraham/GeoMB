@@ -6,8 +6,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -40,7 +38,7 @@ import java.util.List;
  * Reporte de irregularidad con formulario DINÁMICO por tipo:
  *   - Unidad y personal / Personal ajeno -> económico, nombre del personal, cargo.
  *   - Estación -> estación (se ubica como en el mapa).
- * Requiere login + verificación KYC (el nombre del reportante sale de la sesión). Evidencia en vivo
+ * Requiere login + verificación local de identidad (el nombre del reportante sale de su identificación). Evidencia en vivo
  * obligatoria; línea deducida por cercanía; teléfono opcional.
  */
 // ============================================================
@@ -79,9 +77,6 @@ public class ReporteFragment extends Fragment {
     {
         momentoHecho = abiertoEn;
     }
-
-    private int intentosVerif = 0;
-    private final Handler hVerif = new Handler(Looper.getMainLooper());
 
     private final ActivityResultLauncher<Uri> tomarFoto =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
@@ -274,14 +269,6 @@ public class ReporteFragment extends Fragment {
         super.onResume();
         actualizarVerificado();
         actualizarPanelAdmin();
-        intentosVerif = 0;
-        pollVerificacion();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        hVerif.removeCallbacksAndMessages(null);
     }
 
     private ArrayAdapter<String> adaptador(String[] items) {
@@ -310,26 +297,6 @@ public class ReporteFragment extends Fragment {
     private void actualizarVerificado() {
         if (txtVerificado != null)
             txtVerificado.setVisibility(Verificacion.verificado(requireContext()) ? View.VISIBLE : View.GONE);
-    }
-
-    private void pollVerificacion() {
-        // isAdded() se revisa APARTE: actualizarVerificado() llama a requireContext(), que lanza
-        // IllegalStateException si el fragment ya se desprendió (p. ej. el Handler.postDelayed de
-        // este mismo método dispara 3s después de que el usuario ya salió de la pantalla).
-        if (!isAdded()) return;
-        if (Verificacion.verificado(requireContext())) { actualizarVerificado(); return; }
-        String uid = uidUsuario();
-        if (uid == null || !DiditKYC.configurado()) return;
-        DiditKYC.consultarEstado(uid, (verif, nombre) -> {
-            if (!isAdded()) return;
-            if (verif) {
-                Verificacion.marcarVerificado(requireContext(), nombre);
-                actualizarVerificado();
-                Toast.makeText(requireContext(), R.string.verif_listo, Toast.LENGTH_SHORT).show();
-            } else if (intentosVerif++ < 6) {
-                hVerif.postDelayed(this::pollVerificacion, 3000);
-            }
-        });
     }
 
     // ---- estación (mismo método que el mapa) + línea por cercanía ----
@@ -501,23 +468,8 @@ public class ReporteFragment extends Fragment {
             return;
         }
         if (!Verificacion.verificado(requireContext())) {
-            String uid = uidUsuario();
-            if (uid != null && DiditKYC.configurado()) {
-                DiditKYC.consultarEstado(uid, (verif, nombre) -> {
-                    if (!isAdded()) return;
-                    if (verif) {
-                        Verificacion.marcarVerificado(requireContext(), nombre);
-                        actualizarVerificado();
-                        enviar();
-                    } else {
-                        Toast.makeText(requireContext(), R.string.reporte_requiere_verificacion, Toast.LENGTH_LONG).show();
-                        Verificacion.iniciar(this);
-                    }
-                });
-            } else {
-                Toast.makeText(requireContext(), R.string.reporte_requiere_verificacion, Toast.LENGTH_LONG).show();
-                Verificacion.iniciar(this);
-            }
+            Toast.makeText(requireContext(), R.string.reporte_requiere_verificacion, Toast.LENGTH_LONG).show();
+            Verificacion.iniciar(this);
             return;
         }
         String desc = inDesc.getText().toString().trim();
@@ -542,7 +494,7 @@ public class ReporteFragment extends Fragment {
         String placa = inPlaca != null ? inPlaca.getText().toString().trim() : "";
         if (!placa.isEmpty() && tipoPos != 2) desc = getString(R.string.reporte_placa_en_desc, placa) + "\n" + desc;
         String tel = inTel.getText().toString().trim();
-        String nombre = Verificacion.nombre(requireContext());   // reportante: nombre de la sesión
+        String nombre = Verificacion.nombre(requireContext());   // reportante: nombre de su identificación
 
         String eco = null, estacion = null, personalNombre = null, personalCargo = null;
         if (tipoPos == 2) {                       // Estación
@@ -577,13 +529,4 @@ public class ReporteFragment extends Fragment {
         }
     }
 
-    private String uidUsuario() {
-        try {
-            com.google.firebase.auth.FirebaseUser u =
-                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-            return u != null ? u.getUid() : null;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
 }

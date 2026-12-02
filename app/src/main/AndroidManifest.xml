@@ -79,6 +79,11 @@
             android:name=".PanelAdminActivity"
             android:exported="false" />
 
+        <!-- Verificación de identidad LOCAL: escanea la identificación y lee el nombre en el teléfono. -->
+        <activity
+            android:name=".IdentificacionActivity"
+            android:exported="false" />
+
         <service
             android:name=".SeguimientoService"
             android:exported="false"

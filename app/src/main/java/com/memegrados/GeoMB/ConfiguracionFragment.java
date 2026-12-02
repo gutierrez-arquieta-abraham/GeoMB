@@ -434,6 +434,7 @@ public class ConfiguracionFragment extends Fragment {
         if (progreso.isShowing()) progreso.dismiss();
         if (!isAdded()) return;
         try { FirebaseAuth.getInstance().signOut(); } catch (Exception ignore) {}
+        Verificacion.borrar(requireContext());   // nombre + foto de la identificación guardados en el teléfono
         Toast.makeText(requireContext(), mensajeResId, Toast.LENGTH_LONG).show();
         android.content.Intent i = new android.content.Intent(requireContext(), LoginActivity.class)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);

@@ -2286,12 +2286,14 @@ public class RecorridoService extends Service {
         long ahora = System.currentTimeMillis();
         if (episodioVelocidad != null) episodioVelocidad.agregar(ahora, l.getLatitude(), l.getLongitude(), ultimaVelocidadKmh);
         if (ultimaVelocidadKmh >= UMBRAL_VELOCIDAD_KMH) {
-            if (!avisoVelocidad) {
-                avisoVelocidad = true;
-                // Empieza un episodio: se registra cada lectura hasta que baje del umbral de reinicio.
+            // Empieza un episodio: se registra cada lectura hasta que baje del umbral de reinicio.
+            if (episodioVelocidad == null)
                 episodioVelocidad = new EpisodioVelocidad(UMBRAL_VELOCIDAD_KMH, ahora,
                         l.getLatitude(), l.getLongitude(), ultimaVelocidadKmh);
-                avisarExcesoVelocidad(ultimaVelocidadKmh);
+            // Solo avisa cuando ya es exceso: pasó el límite + 3 % o lleva más de 1 min arriba del límite.
+            if (!avisoVelocidad && episodioVelocidad.esExceso()) {
+                avisoVelocidad = true;
+                avisarExcesoVelocidad(episodioVelocidad.maxKmh());
             }
         } else if (ultimaVelocidadKmh < UMBRAL_VELOCIDAD_RESET_KMH) {
             avisoVelocidad = false;
@@ -2307,7 +2309,7 @@ public class RecorridoService extends Service {
     private void cerrarEpisodioVelocidad() {
         final EpisodioVelocidad ep = episodioVelocidad;
         episodioVelocidad = null;
-        if (ep == null) return;
+        if (ep == null || !ep.esExceso()) return;   // dentro de la tolerancia (≤3 % y ≤1 min): sin reporte
         List<Planificador.Parada> seq = paradas;
         int idx = Math.max(0, Math.min(actualIdx, seq == null || seq.isEmpty() ? 0 : seq.size() - 1));
         final int linea = (seq != null && !seq.isEmpty()) ? seq.get(idx).linea : 0;
@@ -2341,6 +2343,8 @@ public class RecorridoService extends Service {
                 .putExtra(MainActivity.EXTRA_VEL_MOMENTO, ep.inicioMs())
                 .putExtra(MainActivity.EXTRA_VEL_LAT, ini[0])
                 .putExtra(MainActivity.EXTRA_VEL_LON, ini[1])
+                .putExtra(MainActivity.EXTRA_VEL_LAT_FIN, ep.fin()[0])
+                .putExtra(MainActivity.EXTRA_VEL_LON_FIN, ep.fin()[1])
                 .putExtra(MainActivity.EXTRA_VEL_DESC, ep.descripcion());
         PendingIntent pi = PendingIntent.getActivity(this, 2, i,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

@@ -1,70 +1,83 @@
 package com.memegrados.GeoMB;
 
 import android.content.Context;
-import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
+import java.io.File;
+
 /**
- * Verificación de identidad (KYC) para habilitar el envío de reportes.
+ * Verificación de identidad LOCAL para habilitar los reportes y firmarlos con el nombre real.
  *
- * Política de datos: SOLO se guarda el NOMBRE y una variable booleana "verificado" ligada al
- * dispositivo (SharedPreferences). La identificación oficial y la foto facial NO se guardan aquí;
- * en la integración real las procesa el proveedor KYC y esta app solo recibe el resultado
- * (verificado sí/no) + el nombre.
- *
- * ESTADO: andamiaje. Falta conectar un proveedor KYC real (Incode / MetaMap / Truora / Veridas…):
- * su SDK captura ID + rostro en vivo, verifica, y al terminar se llama a
- * {@link #marcarVerificado(Context, String)} con el nombre validado. Mientras tanto, {@link #iniciar}
- * ofrece un "modo pruebas" para poder validar el resto del flujo (correo/evidencia).
+ * Política de datos: la foto de la identificación se escanea y se lee EN EL TELÉFONO
+ * ({@link IdentificacionActivity}, ML Kit sin red) y se guarda solo en el almacenamiento privado de
+ * la app ({@link #archivoIdentificacion}); no se manda a ningún servidor ni proveedor externo. Lo que
+ * usa el resto de la app es únicamente el NOMBRE y la marca "verificado" (SharedPreferences).
  */
 // ============================================================
 // CLASE    : Verificacion
 // PROYECTO : GeoMB
-// ============================================================
-//
-// DESCRIPCIÓN:
-//
-// Capa de VERIFICACIÓN de identidad del reportante (andamiaje). Coordina el
-// estado "verificado" y el nombre validado.
-//
-// ESTADO: falta conectar un proveedor KYC real (Incode / MetaMap / Truora /
-// Veridas / Didit). Su SDK captura ID + rostro en vivo, verifica, y al
-// terminar llama a marcarVerificado(context, nombre). Mientras tanto,
-// iniciar() ofrece un "modo pruebas" para validar el resto del flujo.
 // ============================================================
 public final class Verificacion {
 
     private static final String PREFS = "geomb";
     private static final String K_VERIF = "kyc_verificado";
     private static final String K_NOMBRE = "kyc_nombre";
+    private static final String CARPETA = "identificacion";
 
     private Verificacion() {}
 
     /** ¿El dispositivo ya pasó la verificación de identidad? */
     public static boolean verificado(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_VERIF, false);
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_VERIF, false)
+                && !nombre(c).isEmpty();
     }
 
-    /** Nombre guardado tras verificar (único dato personal persistido). */
+    /** Nombre leído de la identificación (único dato personal que usa la app). */
     public static String nombre(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_NOMBRE, "");
     }
 
-    /** Marca el dispositivo como verificado y guarda SOLO el nombre. Lo llama el proveedor KYC al ok. */
-    public static void marcarVerificado(Context c, String nombre) {
+    /** Carpeta privada de la app donde vive la identificación escaneada. */
+    static File carpeta(Context c) {
+        File d = new File(c.getFilesDir(), CARPETA);
+        //noinspection ResultOfMethodCallIgnored
+        d.mkdirs();
+        return d;
+    }
+
+    /** Foto de la identificación confirmada (puede no existir). */
+    static File archivoIdentificacion(Context c) {
+        return new File(carpeta(c), "identificacion.jpg");
+    }
+
+    /** Confirma la verificación: guarda el nombre y deja la foto como la identificación del dispositivo. */
+    static void guardar(Context c, String nombre, File captura) {
+        File destino = archivoIdentificacion(c);
+        if (captura != null && captura.exists() && !captura.equals(destino)) {
+            //noinspection ResultOfMethodCallIgnored
+            destino.delete();
+            //noinspection ResultOfMethodCallIgnored
+            captura.renameTo(destino);
+        }
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(K_VERIF, true)
                 .putString(K_NOMBRE, nombre != null ? nombre.trim() : "")
                 .apply();
     }
 
-    /**
-     * Lanza el flujo de verificación. PRIMERO pide consentimiento (datos biométricos), y luego:
-     * si el proveedor KYC (Didit) está configurado, abre su sesión de verificación (ID + rostro en
-     * vivo); si no, ofrece un "modo pruebas" para continuar validando el resto del flujo.
-     */
+    /** Borra la verificación (nombre + foto). Al eliminar la cuenta o al repetir la verificación. */
+    public static void borrar(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .remove(K_VERIF).remove(K_NOMBRE).apply();
+        File[] fs = carpeta(c).listFiles();
+        if (fs != null) for (File f : fs) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+    }
+
+    /** Pide consentimiento y abre el escaneo local de la identificación. */
     public static void iniciar(Fragment f) {
         Context c = f.getContext();
         if (c == null) return;
@@ -85,18 +98,10 @@ public final class Verificacion {
         cb.setOnCheckedChangeListener((b, marcado) -> ok.setEnabled(marcado));
         ok.setOnClickListener(v -> {
             dlg.dismiss();
-            if (DiditKYC.configurado()) DiditKYC.abrir(c, uid());
-            else Toast.makeText(c, R.string.verif_error, Toast.LENGTH_LONG).show();
+            try { c.startActivity(new Intent(c, IdentificacionActivity.class)); }
+            catch (Exception e) {
+                android.widget.Toast.makeText(c, R.string.verif_error, android.widget.Toast.LENGTH_LONG).show();
+            }
         });
-    }
-
-    private static String uid() {
-        try {
-            com.google.firebase.auth.FirebaseUser u =
-                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-            return u != null ? u.getUid() : null;
-        } catch (IllegalStateException t) {
-            return null;
-        }
     }
 }

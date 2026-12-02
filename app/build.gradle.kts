@@ -80,6 +80,8 @@ dependencies {
 
     // Traducción automática de la interfaz (motor de Google, sin conexión tras descargar modelo)
     implementation("com.google.mlkit:translate:17.0.3")
+    // Lectura de la identificación oficial EN EL TELÉFONO (modelo incluido, sin red): verificación local.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     // Mini base de datos LOCAL (Room): recorridos, tiempos por estación, errores, búsquedas y
     // económicos favoritos. Se sincroniza a Firestore (usuarios/{uid}/...) cuando hay sesión y red.

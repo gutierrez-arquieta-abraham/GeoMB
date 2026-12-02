@@ -69,6 +69,9 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_VEL_TERMINAL = "vel_terminal";
     public static final String EXTRA_VEL_LAT = "vel_lat";
     public static final String EXTRA_VEL_LON = "vel_lon";
+    /** Punto donde TERMINÓ el exceso de velocidad (el mapa del reporte marca inicio y fin). */
+    public static final String EXTRA_VEL_LAT_FIN = "vel_lat_fin";
+    public static final String EXTRA_VEL_LON_FIN = "vel_lon_fin";
     /** Hora (ms) en que RecorridoService detectó el exceso de velocidad. */
     public static final String EXTRA_VEL_MOMENTO = "vel_momento";
     /** Descripción completa del episodio de exceso (ver EpisodioVelocidad.descripcion()). */

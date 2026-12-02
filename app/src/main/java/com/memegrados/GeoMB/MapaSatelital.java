@@ -7,12 +7,14 @@ import android.os.Looper;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.GoogleMapOptions;
 import com.google.android.gms.maps.MapView;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PolylineOptions;
 
@@ -44,12 +46,18 @@ public final class MapaSatelital {
     private static final long TIEMPO_MS = 10_000;
     private static final int ANCHO_PX = 1000, ALTO_PX = 560;
     private static final float ZOOM = 17.5f;
+    private static final float ZOOM_MAX_DOS = 18.5f;   // inicio y fin muy juntos: no acercar de más
 
     private MapaSatelital() {}
 
     /** Captura el punto {@code pos} (con su marcador y, si se da, el {@code tramo} de la línea en
      *  {@code colorTramo}). {@code cb} corre en el hilo principal, una sola vez. */
     public static void capturar(Activity a, LatLng pos, List<LatLng> tramo, int colorTramo, Listo cb) {
+        capturar(a, pos, null, tramo, colorTramo, cb);
+    }
+
+    /** Con {@code fin} (distinto de null): marca el inicio en VERDE y el fin en ROJO y encuadra ambos. */
+    public static void capturar(Activity a, LatLng pos, LatLng fin, List<LatLng> tramo, int colorTramo, Listo cb) {
         Handler main = new Handler(Looper.getMainLooper());
         ViewGroup raiz = a != null && !a.isFinishing() ? a.findViewById(android.R.id.content) : null;
         if (raiz == null || pos == null) { cb.con(null); return; }
@@ -84,8 +92,18 @@ public final class MapaSatelital {
             try {
                 if (tramo != null && tramo.size() > 1)
                     mapa.addPolyline(new PolylineOptions().addAll(tramo).color(colorTramo).width(10f));
-                mapa.addMarker(new MarkerOptions().position(pos)
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)));
+                boolean dos = fin != null && (Math.abs(fin.latitude - pos.latitude) > 1e-6
+                        || Math.abs(fin.longitude - pos.longitude) > 1e-6);
+                mapa.addMarker(new MarkerOptions().position(pos).icon(BitmapDescriptorFactory.defaultMarker(
+                        dos ? BitmapDescriptorFactory.HUE_GREEN : BitmapDescriptorFactory.HUE_RED)));
+                if (dos) {
+                    mapa.addMarker(new MarkerOptions().position(fin)
+                            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)));
+                    LatLngBounds b = new LatLngBounds.Builder().include(pos).include(fin).build();
+                    mapa.moveCamera(CameraUpdateFactory.newLatLngBounds(b, ANCHO_PX, ALTO_PX, 140));
+                    if (mapa.getCameraPosition().zoom > ZOOM_MAX_DOS)
+                        mapa.moveCamera(CameraUpdateFactory.zoomTo(ZOOM_MAX_DOS));
+                }
                 mapa.setOnMapLoadedCallback(() -> mapa.snapshot(img -> main.post(() -> terminar.con(img))));
             } catch (Exception e) {
                 main.post(() -> terminar.con(null));

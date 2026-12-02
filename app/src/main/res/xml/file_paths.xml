@@ -5,6 +5,8 @@
     <!-- Hoja membretada en PDF generada por ReportePdf. -->
     <cache-path name="reportes_cache" path="reportes/" />
     <files-path name="evidencia_files" path="evidencia/" />
+    <!-- Foto de la identificación (verificación local; solo para que la cámara escriba ahí). -->
+    <files-path name="identificacion" path="identificacion/" />
     <external-cache-path name="evidencia_ext" path="evidencia/" />
     <external-files-path name="evidencia_ext_files" path="evidencia/" />
     <!-- Reportes de velocidad en Android 7-9 (ReportesGeoMB: Documents/reportesGeoMB propio de la app). -->

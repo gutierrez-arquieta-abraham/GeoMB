@@ -142,18 +142,30 @@ public final class ReporteIrregularidad {
                               String unidadEco, String sentido, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
                               String nombreContacto, String telContacto, String correoUsuario, Uri foto) {
+        enviar(ctx, momentoMs, linea, estacion, pos, null, unidadEco, sentido, tipo, descripcion,
+                personalNombre, personalCargo, nombreContacto, telContacto, correoUsuario, foto);
+    }
+
+    /** Igual, con el punto FINAL del hecho ({@code posFin}, p. ej. fin de un exceso de velocidad):
+     *  el mapa del PDF marca inicio (verde) y fin (rojo). */
+    public static void enviar(Context ctx, long momentoMs, int linea, String estacion, LatLng pos, LatLng posFin,
+                              String unidadEco, String sentido, String tipo, String descripcion,
+                              String personalNombre, String personalCargo,
+                              String nombreContacto, String telContacto, String correoUsuario, Uri foto) {
         // Mexibús/Mexicable: el reporte de una UNIDAD (no de estación) pide el económico antes de armar
         // el correo si no viene (la empresa no hace falta: hay una operadora por corredor).
         boolean deEstacion = tipo != null && tipo.startsWith(ctx.getString(R.string.reporte_tipo_estacion));
         if (linea >= 100 && vacio(unidadEco) && !deEstacion && ctx instanceof android.app.Activity) {
             final String fTipo = tipo, fDesc = descripcion, fPersNom = personalNombre, fPersCargo = personalCargo,
                     fNom = nombreContacto, fTel = telContacto, fCorreo = correoUsuario;
-            pedirEconomico((android.app.Activity) ctx, eco -> enviar(ctx, momentoMs, linea, estacion, pos,
+            pedirEconomico((android.app.Activity) ctx, eco -> enviar(ctx, momentoMs, linea, estacion, pos, posFin,
                     eco == null ? "N/D" : eco, sentido, fTipo, fDesc, fPersNom, fPersCargo, fNom, fTel, fCorreo, foto));
             return;
         }
         // Firma: si quien llama no la trae (p. ej. el aviso de velocidad), la cuenta con la que se
         // inició sesión -- antes el PDF quedaba con "Atentamente," y nada abajo.
+        // Nombre de la persona IDENTIFICADA (leído de su identificación); si aún no se verifica, el de la sesión.
+        if (vacio(nombreContacto) && Verificacion.verificado(ctx)) nombreContacto = Verificacion.nombre(ctx);
         if (vacio(nombreContacto)) nombreContacto = nombreSesion();
         if (vacio(correoUsuario)) correoUsuario = correoSesion();
         final String nombreFirma = nombreContacto, correoFirma = correoUsuario;
@@ -161,17 +173,17 @@ public final class ReporteIrregularidad {
         final Linea l = lineaPorNumero(ctx, linea);
         if (ctx instanceof android.app.Activity && pos != null) {
             android.widget.Toast.makeText(ctx, R.string.reporte_preparando_mapa, android.widget.Toast.LENGTH_SHORT).show();
-            MapaSatelital.capturar((android.app.Activity) ctx, pos, l != null ? l.ruta : null,
+            MapaSatelital.capturar((android.app.Activity) ctx, pos, posFin, l != null ? l.ruta : null,
                     l != null ? l.color : 0xFFCF102D,
                     img -> {
                         android.app.Activity act = (android.app.Activity) ctx;
                         Context destino = act.isFinishing() || act.isDestroyed() ? ctx.getApplicationContext() : ctx;
                         enviarCon(destino, momentoMs, linea, estacion, pos, unidadEco, sentido, tipo, descripcion,
-                                personalNombre, personalCargo, nombreFirma, telContacto, correoFirma, foto, tramo, img);
+                                personalNombre, personalCargo, nombreFirma, telContacto, correoFirma, foto, tramo, img, posFin);
                     });
         } else {
             enviarCon(ctx, momentoMs, linea, estacion, pos, unidadEco, sentido, tipo, descripcion,
-                    personalNombre, personalCargo, nombreFirma, telContacto, correoFirma, foto, tramo, null);
+                    personalNombre, personalCargo, nombreFirma, telContacto, correoFirma, foto, tramo, null, posFin);
         }
     }
 
@@ -179,7 +191,7 @@ public final class ReporteIrregularidad {
                               String unidadEco, String sentido, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
                               String nombreContacto, String telContacto, String correoUsuario, Uri foto,
-                              String tramo, android.graphics.Bitmap mapa) {
+                              String tramo, android.graphics.Bitmap mapa, LatLng posFin) {
         // La hora del hecho es la de apertura del módulo (no la del envío).
         Date cuando = momentoMs > 0 ? new Date(momentoMs) : new Date();
         String fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(cuando);
@@ -231,7 +243,7 @@ public final class ReporteIrregularidad {
 
         // Hoja membretada (PDF "Enviado mediante GeoMB") + evidencia como adjuntos.
         Uri pdf = ReportePdf.generar(ctx, momentoMs, linea, nomLinea, sentido, tramo, estacion, pos, unidadEco,
-                tipo, descripcion, personalNombre, personalCargo, nombreContacto, correoUsuario, mapa);
+                tipo, descripcion, personalNombre, personalCargo, nombreContacto, correoUsuario, mapa, posFin);
         java.util.ArrayList<Uri> adjuntos = new java.util.ArrayList<>();
         if (pdf != null) adjuntos.add(pdf);
         if (foto != null) adjuntos.add(foto);
@@ -368,8 +380,11 @@ public final class ReporteIrregularidad {
         LatLng pos = intent.hasExtra(MainActivity.EXTRA_VEL_LAT)
                 ? new LatLng(intent.getDoubleExtra(MainActivity.EXTRA_VEL_LAT, 0), intent.getDoubleExtra(MainActivity.EXTRA_VEL_LON, 0))
                 : null;
+        LatLng fin = intent.hasExtra(MainActivity.EXTRA_VEL_LAT_FIN)
+                ? new LatLng(intent.getDoubleExtra(MainActivity.EXTRA_VEL_LAT_FIN, 0), intent.getDoubleExtra(MainActivity.EXTRA_VEL_LON_FIN, 0))
+                : null;
         String desc = intent.getStringExtra(MainActivity.EXTRA_VEL_DESC);   // episodio completo (si ya terminó)
-        enviar(a, momento, linea, null, pos, null, terminal,
+        enviar(a, momento, linea, null, pos, fin, null, terminal,
                 a.getString(R.string.velocidad_tipo_reporte),
                 desc != null ? desc : a.getString(R.string.velocidad_descripcion_reporte, Math.round(kmh)),
                 null, null, null, null, null, null);

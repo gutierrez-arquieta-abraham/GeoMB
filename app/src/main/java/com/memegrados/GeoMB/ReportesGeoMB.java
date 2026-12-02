@@ -37,7 +37,8 @@ final class ReportesGeoMB {
                     ReporteIrregularidad.tramoEntre(ctx, linea, new com.google.android.gms.maps.model.LatLng(ini[0], ini[1])),
                     null, new com.google.android.gms.maps.model.LatLng(ini[0], ini[1]), null,
                     ctx.getString(R.string.velocidad_tipo_reporte), ep.descripcion(),
-                    null, null, null, null, null);
+                    null, null, Verificacion.verificado(ctx) ? Verificacion.nombre(ctx) : null, null, null,
+                    new com.google.android.gms.maps.model.LatLng(ep.fin()[0], ep.fin()[1]));
             if (pdf == null) return null;
             // La línea va en el nombre ("..._L104_...") para mandarlo después al destinatario correcto.
             String nombre = "GeoMB_exceso_velocidad_L" + linea + "_"

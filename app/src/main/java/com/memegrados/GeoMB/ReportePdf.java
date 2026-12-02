@@ -54,9 +54,9 @@ public final class ReportePdf {
                               String tramo, String estacion, LatLng pos,
                               String unidadEco, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
-                              String reportanteNombre, String reportanteCorreo, Bitmap mapa) {
+                              String reportanteNombre, String reportanteCorreo, Bitmap mapa, LatLng posFin) {
         File f = generarArchivo(ctx, momentoMs, linea, nombreLinea, sentido, tramo, estacion, pos, unidadEco,
-                tipo, descripcion, personalNombre, personalCargo, reportanteNombre, reportanteCorreo, mapa);
+                tipo, descripcion, personalNombre, personalCargo, reportanteNombre, reportanteCorreo, mapa, posFin);
         if (f == null) return null;
         try {
             // FileProvider: la app de correo es OTRA app y NO puede leer nuestro cacheDir directamente
@@ -72,7 +72,7 @@ public final class ReportePdf {
                               String tramo, String estacion, LatLng pos,
                               String unidadEco, String tipo, String descripcion,
                               String personalNombre, String personalCargo,
-                              String reportanteNombre, String reportanteCorreo, Bitmap mapa) {
+                              String reportanteNombre, String reportanteCorreo, Bitmap mapa, LatLng posFin) {
         Date cuando = momentoMs > 0 ? new Date(momentoMs) : new Date();
         String fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(cuando);
 
@@ -99,6 +99,18 @@ public final class ReportePdf {
                     ? BitmapFactory.decodeResource(ctx.getResources(), esMxb ? R.drawable.logo_mexibus_nuevo : R.drawable.logo_mexicable_nuevo)
                     : rasterizarVector(ctx, R.drawable.logo_mb_v, RENDER_H);
             lx = dibujarLogo(cv, logoSistema, lx, bandH, logoH);
+            if (esMxb || esMxc) {
+                // Nombre del sistema junto a su logo, en la tipografía de su señalética (MOVIMEX: Gotham).
+                Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                tp.setColor(Color.WHITE);
+                tp.setTypeface(Tipografia.gothamBlack(ctx));
+                tp.setTextSize(26);
+                String sistema = esMxb ? "Mexibús" : "Mexicable";
+                Paint.FontMetrics fm = tp.getFontMetrics();
+                float base = bandH / 2f - (fm.ascent + fm.descent) / 2f;
+                cv.drawText(sistema, lx - 4, base, tp);
+                lx += tp.measureText(sistema) + 10;
+            }
 
             p.setColor(Color.WHITE);
             p.setStrokeWidth(2);
@@ -112,7 +124,17 @@ public final class ReportePdf {
                     ? ctx.getResources().getIdentifier("linea_" + linea, "drawable", ctx.getPackageName()) : 0;
             Bitmap li = idLinea != 0 ? BitmapFactory.decodeResource(ctx.getResources(), idLinea)
                     : linea >= 100 ? CartaDesambiguacion.bmpLinea(ctx, linea) : null;   // logo de línea Mexibús/Mexicable
-            if (li != null) dibujarIconoLinea(cv, li, A4_W - MARGEN - 44, 14, 44);
+            // Metrobús: contorno negro alrededor de su ícono. Mexibús/Mexicable: su logo ya trae su
+            // propio contenedor -- el contorno negro asomaba por las esquinas; va tal cual.
+            if (li != null) {
+                if (linea >= 100) {
+                    float w = 44f * li.getWidth() / Math.max(1, li.getHeight());
+                    cv.drawBitmap(li, null, new android.graphics.RectF(A4_W - MARGEN - w, 14, A4_W - MARGEN, 58),
+                            new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+                } else {
+                    dibujarIconoLinea(cv, li, A4_W - MARGEN - 44, 14, 44);
+                }
+            }
 
             int y = bandH + 22;
             p.setColor(Color.DKGRAY);
@@ -147,7 +169,10 @@ public final class ReportePdf {
             }
             if (noVacio(estacion)) y = campo(cv, p, y, "Estación", estacion);
             if (pos != null)   // siempre que haya GPS, aunque no haya estación
-                y = campo(cv, p, y, "Ubicación GPS", String.format(Locale.US, "%.5f, %.5f", pos.latitude, pos.longitude));
+                y = campo(cv, p, y, posFin != null ? "Inicio (GPS)" : "Ubicación GPS",
+                        String.format(Locale.US, "%.5f, %.5f", pos.latitude, pos.longitude));
+            if (posFin != null)
+                y = campo(cv, p, y, "Fin (GPS)", String.format(Locale.US, "%.5f, %.5f", posFin.latitude, posFin.longitude));
             y = campo(cv, p, y, "Reporte generado",
                     new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date()));
             y += 8;
@@ -180,7 +205,9 @@ public final class ReportePdf {
                 y += alto + 12;
                 p.setColor(0xFF666666);
                 p.setTextSize(9);
-                cv.drawText("Vista satelital del punto del reporte (marcador rojo) · Imágenes © Google", MARGEN, y, p);
+                cv.drawText(posFin != null
+                        ? "Vista satelital: inicio (marcador verde) y fin (marcador rojo) · Imágenes © Google"
+                        : "Vista satelital del punto del reporte (marcador rojo) · Imágenes © Google", MARGEN, y, p);
                 p.setTextSize(12);
                 p.setColor(Color.BLACK);
                 y += 18;
@@ -203,7 +230,8 @@ public final class ReportePdf {
             // ---- Pie ----
             p.setColor(0xFF999999);
             p.setTextSize(9);
-            cv.drawText("Documento generado automáticamente por GeoMB · Identidad verificada",
+            cv.drawText("Documento generado automáticamente por GeoMB"
+                    + (Verificacion.verificado(ctx) ? " · Identidad verificada con identificación oficial" : ""),
                     MARGEN, A4_H - 30, p);
 
             doc.finishPage(page);

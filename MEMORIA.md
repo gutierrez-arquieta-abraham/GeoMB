@@ -253,3 +253,12 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
 - Afectaciones: `MensajesService`, `ManifestacionesService`, `AfectMexibusFeed`, `AfectacionesMexibus`, `Manifestaciones`.
 - Backend (repo `metrobus_app`): `app.py` (Flask/panel fusión), `admin_afect.py` (panel mTLS), `push_metrobus.py` (estado Metrobús + FCM),
   `mexibus_afectaciones.py` (RSS Mexibús), `didit_backend.py`, `tts_backend.py`, `deploy_backend.sh`, `requirements.txt`, `mexibus-afectaciones.service`.
+
+## Verificación de identidad LOCAL (dic 2026) — Didit retirado de la app
+- `IdentificacionActivity`: foto de la identificación (cámara) → OCR en el teléfono (ML Kit `text-recognition`, sin red)
+  → `NombreIdentificacion.extraer` (INE: renglones bajo "NOMBRE" = paterno/materno/nombres; pasaporte: APELLIDOS/NOMBRES).
+- La foto queda solo en `filesDir/identificacion/identificacion.jpg`; la app usa únicamente el nombre (`Verificacion.nombre`)
+  para firmar reportes (correo, PDF y reportes de velocidad guardados). `Verificacion.borrar` al eliminar la cuenta.
+- `DiditKYC.java` eliminado. El blueprint `didit_backend.py` del servidor ya no lo usa la app.
+- Exceso de velocidad: límite 60 km/h con tolerancia del 3 % (61.8) no sostenida más de 1 min (`EpisodioVelocidad.esExceso`);
+  dentro de la tolerancia no hay aviso ni reporte. El PDF marca inicio (verde) y fin (rojo) del episodio.
