@@ -18,6 +18,7 @@ public class GeoMBApplication extends Application {
         super.onCreate();
         instancia = this;
         Telemetria.instalarCapturaErrores(this);
+        Blindaje.instalar(this);   // excepciones en UI/hilos de fondo: se registran sin cerrar la app
         // Alertas de proximidad de unidades guardadas: pide el token FCM actual (cubre el caso
         // en que onNewToken() no se dispare en esta ejecución, p. ej. el token ya existía de
         // antes) y re-declara al backend el estado completo de alertas activas -- ver

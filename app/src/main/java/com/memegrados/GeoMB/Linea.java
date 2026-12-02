@@ -85,7 +85,10 @@ public class Linea {
                  List<Estacion> estaciones, List<LatLng> ruta) {
         this.numero = numero;
         this.nombre = nombre;
-        this.color = Color.parseColor(colorHex);
+        int col;
+        try { col = Color.parseColor(colorHex); }
+        catch (RuntimeException e) { col = 0xFF9E9E9E; }   // color mal escrito en los datos: gris, no crash
+        this.color = col;
         this.estaciones = estaciones;
         this.ruta = ruta;
 
@@ -104,7 +107,7 @@ public class Linea {
     }
 
     public double largoTotal() {
-        return acumulado[acumulado.length - 1];
+        return acumulado.length == 0 ? 0 : acumulado[acumulado.length - 1];
     }
 
     /** Punto interpolado a `metros` del inicio de la ruta. */

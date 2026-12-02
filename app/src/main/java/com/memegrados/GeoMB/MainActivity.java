@@ -258,8 +258,10 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(Intent.ACTION_VIEW,
                     android.net.Uri.parse("market://details?id=" + getPackageName())));
         } catch (android.content.ActivityNotFoundException e) {
-            startActivity(new Intent(Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+            } catch (android.content.ActivityNotFoundException ignore) {}   // sin tienda ni navegador
         }
     }
 

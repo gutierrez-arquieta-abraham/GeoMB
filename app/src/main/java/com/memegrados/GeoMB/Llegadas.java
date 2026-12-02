@@ -132,6 +132,7 @@ public final class Llegadas {
             }
         }
         // Si el destino no es una estación exacta, compara contra los extremos.
+        if (l.ruta == null || l.ruta.isEmpty()) return true;
         LatLng ini = l.ruta.get(0), fin = l.ruta.get(l.ruta.size() - 1);
         double dIni = l.distanciaEn(ini), dFin = l.distanciaEn(fin);
         // Heurística: asume que el destino está hacia el extremo final.

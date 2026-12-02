@@ -114,7 +114,7 @@ public final class Telemetria {
         Context app = c.getApplicationContext();
         Thread.UncaughtExceptionHandler previo = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((hilo, error) -> {
-            try { guardarCrashPendiente(app, hilo.getName(), String.valueOf(error)); } catch (Exception ignore) {}
+            try { guardarCrashPendiente(app, hilo.getName(), Blindaje.resumen(error)); } catch (Exception ignore) {}
             if (previo != null) previo.uncaughtException(hilo, error);
         });
         migrarCrashesPendientes(app);
@@ -131,7 +131,8 @@ public final class Telemetria {
             o.put("ts", System.currentTimeMillis());
             arr.put(o);
         } catch (Exception ignore) {}
-        p.edit().putString("lista", arr.toString()).apply();
+        // commit() y no apply(): el proceso está por morir y apply() escribe en diferido.
+        p.edit().putString("lista", arr.toString()).commit();
     }
 
     private static void migrarCrashesPendientes(Context app) {

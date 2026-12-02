@@ -373,7 +373,9 @@ public final class DescargaVoz {
                 while ((e = zin.getNextEntry()) != null) {
                     String n = e.getName();
                     if (!n.matches("\\d{4,}\\.mp3")) continue;   // manifest.json u otros: no hace falta
-                    int idx = Integer.parseInt(n.substring(0, n.length() - 4));
+                    int idx;
+                    try { idx = Integer.parseInt(n.substring(0, n.length() - 4)); }
+                    catch (NumberFormatException ex) { continue; }
                     if (idx < 0 || idx >= lote.size()) continue;
                     File out = lote.get(idx).out;
                     File tmp = new File(out.getPath() + ".tmp");

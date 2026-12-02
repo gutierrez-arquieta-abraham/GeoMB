@@ -120,7 +120,8 @@ final class ReportesGeoMB {
     /** Línea guardada en el nombre del archivo ("..._L104_..."); 0 si no trae (reportes viejos). */
     static int lineaDe(String nombre) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("_L(\\d+)_").matcher(nombre == null ? "" : nombre);
-        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+        try { return m.find() ? Integer.parseInt(m.group(1)) : 0; }
+        catch (NumberFormatException e) { return 0; }
     }
 
     static boolean borrar(Context ctx, Guardado g) {
