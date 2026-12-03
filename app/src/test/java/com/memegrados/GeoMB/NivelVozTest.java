@@ -42,9 +42,19 @@ public class NivelVozTest {
     }
 
     @Test
+    public void nadaSeAmplificaYAudifonosBajan() {
+        // Mia es el nivel objetivo: nunca se sube (ya no hay LoudnessEnhancer).
+        assertEquals(1f, NivelVoz.atenuacion(NivelVoz.LUFS_MIA), 0f);
+        assertTrue(NivelVoz.atenuacion(NivelVoz.LUFS_XIMENA) < 1f);
+        float sin = NivelVoz.volumen(NivelVoz.LUFS_MIA, 0.3f, false);
+        float con = NivelVoz.volumen(NivelVoz.LUFS_MIA, 0.3f, true);
+        assertEquals(NivelVoz.AUDIFONOS_DB, db(con / sin), 0.01);
+    }
+
+    @Test
     public void volumenFinalEnRango() {
         for (float f = 0; f <= 1.001f; f += 0.05f) {
-            float v = NivelVoz.volumen(NivelVoz.LUFS_XIMENA, f);
+            float v = NivelVoz.volumen(NivelVoz.LUFS_XIMENA, f, false);
             assertTrue(v > 0 && v <= 1);
         }
     }

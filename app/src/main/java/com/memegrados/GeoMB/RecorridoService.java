@@ -105,7 +105,34 @@ public class RecorridoService extends Service {
     /** VOLUMEN: los avisos siguen al volumen de MEDIOS del sistema, nivelados entre sí y con la parte
      *  alta de la perilla suavizada (ver {@link NivelVoz}); mientras suenan, Android baja lo demás con
      *  el foco de audio AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
-    private android.media.audiofx.LoudnessEnhancer realceActual;
+    /** ¿El audio sale por audífonos (cable, USB o Bluetooth)? Para la atenuación extra de NivelVoz. */
+    private boolean conAudifonos() {
+        if (audioManager == null) return false;
+        try {
+            for (android.media.AudioDeviceInfo d : audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                int t = d.getType();
+                if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET
+                        || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES
+                        || t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                        || t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET
+                        || t == 26 /* TYPE_BLE_HEADSET (API 31) */) return true;
+            }
+        } catch (Throwable ignore) {}
+        return false;
+    }
+
+    /** Arranque suave (~150 ms) del volumen de un reproductor: evita el golpe al iniciar el aviso. */
+    private void subirSuave(android.media.MediaPlayer mp, float destino) {
+        final int pasos = 6;
+        try { mp.setVolume(0f, 0f); } catch (IllegalStateException ignore) { return; }
+        for (int i = 1; i <= pasos; i++) {
+            final float v = destino * i / pasos;
+            handler.postDelayed(() -> {
+                if (mpActual != mp) return;   // ya terminó o lo reemplazó otro audio
+                try { mp.setVolume(v, v); } catch (IllegalStateException ignore) {}
+            }, 25L * i);
+        }
+    }
 
     /** Posición ACTUAL de la perilla de medios (0..1). MediaPlayer ya aplica el volumen del sistema;
      *  esto se usa para la curva de NivelVoz y para el TTS de respaldo de Android (su KEY_PARAM_VOLUME
@@ -1541,7 +1568,7 @@ public class RecorridoService extends Service {
             if (ttsListo && tts != null && t != null) {
                 android.os.Bundle p = new android.os.Bundle();
                 float f = volumenMedios();
-                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, f * NivelVoz.factorVolumen(f));   // medios + curva suave
+                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, f * NivelVoz.factorVolumen(f) * (conAudifonos() ? (float) Math.pow(10, NivelVoz.AUDIFONOS_DB / 20.0) : 1f));   // medios + curva suave
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "geomb");
             }
         } catch (Throwable ex) {
@@ -1612,8 +1639,7 @@ public class RecorridoService extends Service {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, id);
                 if (mp != null) {
                     mpActual = mp;
-                    float v = NivelVoz.volumen(NivelVoz.LUFS_JINGLE, volumenMedios());
-                    mp.setVolume(v, v);
+                    subirSuave(mp, NivelVoz.volumen(NivelVoz.LUFS_JINGLE, volumenMedios(), conAudifonos()));
                     mp.setOnCompletionListener(m -> {
                         try { m.release(); } catch (IllegalStateException ignore) {}
                         if (mpActual == m) mpActual = null;
@@ -1645,10 +1671,6 @@ public class RecorridoService extends Service {
 
     /** Detiene y libera el reproductor en curso (tururu o voz) para que no se encimen. */
     private void soltarActual() {
-        if (realceActual != null) {
-            try { realceActual.release(); } catch (Throwable ignore) {}
-            realceActual = null;
-        }
         if (mpActual != null) {
             try { mpActual.stop(); } catch (IllegalStateException ignore) {}
             try { mpActual.release(); } catch (IllegalStateException ignore) {}
@@ -1782,24 +1804,15 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            boolean mia = f.getPath().contains("/voz/Mia/");   // Polly llega ~2 dB bajo el nivel (ver NivelVoz)
-            float v = mia ? NivelVoz.factorVolumen(volumenMedios())
-                          : NivelVoz.volumen(NivelVoz.LUFS_XIMENA, volumenMedios());
-            mp.setVolume(v, v);
-            if (mia) {
-                try {
-                    realceActual = new android.media.audiofx.LoudnessEnhancer(mp.getAudioSessionId());
-                    realceActual.setTargetGain(NivelVoz.MIA_REALCE_MB);
-                    realceActual.setEnabled(true);
-                } catch (Throwable ignore) { realceActual = null; }   // sin el efecto: suena como antes
-            }
+            boolean mia = f.getPath().contains("/voz/Mia/");   // Mia ya está en el nivel objetivo (ver NivelVoz)
+            final float v = NivelVoz.volumen(mia ? NivelVoz.LUFS_MIA : NivelVoz.LUFS_XIMENA, volumenMedios(), conAudifonos());
             mp.setOnCompletionListener(m -> {
                 try { m.release(); } catch (IllegalStateException ignore) {}
                 if (mpActual == m) mpActual = null;
-                if (realceActual != null) { try { realceActual.release(); } catch (Throwable ignore) {} realceActual = null; }
                 alTerminar.run();   // siguiente fragmento del aviso, o vozTerminada() si era el último
             });
             mp.prepare();
+            subirSuave(mp, v);
             mp.start();
         } catch (Exception e) {
             alTerminar.run();   // si el mp3 falla, no dejar colgada la acción de fin ni la cola

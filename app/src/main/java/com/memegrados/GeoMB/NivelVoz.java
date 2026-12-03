@@ -6,7 +6,7 @@ package com.memegrados.GeoMB;
  * <p>Dos pasos, multiplicados en {@code MediaPlayer.setVolume}:
  * <ol>
  *   <li><b>Nivelación</b> ({@link #atenuacion}): Ximena, Mia y el jingle llegan a niveles distintos;
- *       se llevan todos a {@link #NIVEL_LUFS} (EBU R128).</li>
+ *       se BAJAN todos a {@link #NIVEL_LUFS} (EBU R128), nunca se amplifican.</li>
  *   <li><b>Curva de volumen</b> ({@link #factorVolumen}): el aviso SIGUE al volumen de multimedia del
  *       teléfono (Android ya lo aplica al reproducir), pero la parte alta de la perilla se suaviza como
  *       un compresor 2:1. La curva de Android para medios sube ~14 dB entre 50 % y 80 %; un aviso corto
@@ -22,10 +22,14 @@ final class NivelVoz {
 
     private NivelVoz() {}
 
-    static final float NIVEL_LUFS = -20f;
     static final float LUFS_XIMENA = -12.8f, LUFS_JINGLE = -13.4f, LUFS_MIA = -22.3f;
-    /** Realce de Mia (LoudnessEnhancer, en mB): ≈ +2.3 dB. */
-    static final int MIA_REALCE_MB = Math.round((NIVEL_LUFS - LUFS_MIA) * 100);
+    /** Nivel objetivo = el de Mia, la voz más baja: así TODO se nivela BAJANDO con setVolume (que
+     *  siempre respeta el volumen del sistema) y nada se amplifica. Ya no se usa LoudnessEnhancer: es
+     *  un compresor y en muchos teléfonos se aplica DESPUÉS del volumen del sistema, de modo que con
+     *  la perilla baja volvía a subir el aviso (lastimaba con audífonos aun a volumen bajo). */
+    static final float NIVEL_LUFS = LUFS_MIA;
+    /** Atenuación extra con audífonos (cable, Bluetooth, USB): el sonido va directo al oído. */
+    static final float AUDIFONOS_DB = -5f;
 
     /** Posición de la perilla (0..1) a partir de la cual se suaviza. */
     static final float RODILLA = 0.45f;
@@ -66,9 +70,10 @@ final class NivelVoz {
         return dbALineal(dbExtra(fraccion));
     }
 
-    /** Volumen final para MediaPlayer.setVolume: nivelación × curva. */
-    static float volumen(float lufsFuente, float fraccion) {
-        return Math.max(0f, Math.min(1f, atenuacion(lufsFuente) * factorVolumen(fraccion)));
+    /** Volumen final para MediaPlayer.setVolume: nivelación × curva × (audífonos). */
+    static float volumen(float lufsFuente, float fraccion, boolean audifonos) {
+        float v = atenuacion(lufsFuente) * factorVolumen(fraccion) * (audifonos ? dbALineal(AUDIFONOS_DB) : 1f);
+        return Math.max(0f, Math.min(1f, v));
     }
 
     private static float dbALineal(float db) {
