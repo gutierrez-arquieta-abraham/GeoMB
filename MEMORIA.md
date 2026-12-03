@@ -131,15 +131,12 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   en el tramo corto la señal de tiempo adelanta el aviso a la primera estación saltada).
 
 ### Volumen de los avisos — `RecorridoService`
-- Suenan al volumen de MEDIOS del sistema; Android baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`
-  (`pedirFocoAudio`). Todo en `NivelVoz` (puro, con pruebas):
-  - Nivelación SOLO bajando con `MediaPlayer.setVolume` al nivel de Mia (−22.3 LUFS): Ximena (−12.8) y jingles (−13.4)
-    ≈ −9.5 dB. **Nada de `LoudnessEnhancer`** (dic 2026): es un compresor y en muchos teléfonos va DESPUÉS del volumen
-    del sistema, así que con la perilla baja volvía a subir el aviso y lastimaba con audífonos.
-  - Curva suave sobre la perilla (`factorVolumen`): hasta 45 % nada; arriba, compresor 2:1 sobre la curva AOSP
-    (por POSICIÓN de la perilla; BT con volumen absoluto reporta 0 dB siempre).
-  - Audífonos (cable/USB/BT A2DP/BLE): `AUDIFONOS_DB` −5 dB extra. Arranque suave de ~150 ms (`subirSuave`).
-  - Medir con `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
+- Volumen: UN solo control, el volumen MULTIMEDIA del teléfono. Jingle, Mia y Ximena se reproducen al 100 % del
+  reproductor (`VOLUMEN_REPRODUCTOR`), sin nivelación, curva ni recorte con audífonos (dic 2026: `NivelVoz` se quitó,
+  dejaba los avisos muy bajos) y **sin `LoudnessEnhancer`** (subía el aviso aun con la perilla baja). Arranque suave de
+  ~150 ms (`subirSuave`) y espera al vaciado del búfer antes de liberar (`colaSalidaMs`, 200/450 ms con BT). Android
+  baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`. Niveles de origen (para referencia): Ximena ~−13 LUFS,
+  jingles −13.4, Mia (Polly) ~−22 (más baja). Medir con `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
 - El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
 - **Fragmentos (dic 2026):** con **Mia** (`Locuciones.avisosEnFragmentos`) los avisos de terminal/correspondencia/bajada
   también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
