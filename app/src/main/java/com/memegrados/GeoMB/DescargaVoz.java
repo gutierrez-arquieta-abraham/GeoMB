@@ -106,11 +106,32 @@ public final class DescargaVoz {
         // estación+línea de destino (RecorridoService.instruccionBajada()/nombreConexion()), así que se
         // genera aparte, una vez por cada línea de conexión real de la estación (ver más abajo).
         int[] palabras = {R.string.voz_palabra_transbordo, R.string.voz_palabra_correspondencia};
+        // Voz Mia: terminal/correspondencia en PEDAZOS (igual que RecorridoService.vozProxima/vozLlegada):
+        // conectores generales + nombre de estación (fragmentosEstacionLinea) + transferencia compartida
+        // entre estaciones. Muchos menos archivos que una frase completa por estación y variante.
+        boolean enFragmentos = Locuciones.avisosEnFragmentos(ctx, linea);
+        if (enFragmentos) {
+            for (int id : new int[]{R.string.voz_term_prox_prefijo, R.string.voz_term_lleg_prefijo, R.string.voz_camina_conexion_prefijo})
+                t.add(Fragmento.comun(ctx.getString(id)));
+            for (int pal : palabras)
+                t.add(Fragmento.comun(ctx.getString(R.string.voz_baja_realiza, ctx.getString(pal))));
+        }
         for (Estacion e : l.estaciones) {
             if (e.soloMapa) continue;
             String nom = Locuciones.nom(e.nombre);
             if (nom == null || nom.isEmpty()) continue;
             com.google.android.gms.maps.model.LatLng pos = e.posicion;
+            if (enFragmentos) {
+                java.util.TreeSet<Integer> bases = Locuciones.basesCorresp(ctx, linea, e.nombre, pos);
+                String tf = Locuciones.tfFragmento(Locuciones.transferenciaTexto(ctx, linea, bases));
+                if (!tf.isEmpty() && vistos.add("\u0000" + tf)) t.add(Fragmento.comun(tf));
+                for (int b : bases) {
+                    if (Locuciones.palabraTransferencia(linea, b) != R.string.voz_palabra_conexion) continue;
+                    String et = Locuciones.etiquetaLinea(ctx, b, e.nombre);
+                    if (vistos.add("\u0000" + et)) t.add(Fragmento.comun(et));
+                }
+                continue;
+            }
             // El caso SIMPLE ("Próxima estación:" / "Llegando a estación:" + nombre + tip o "última
             // estación") ya va en pedazos: conectores en fragmentosComunes() y el nombre en
             // fragmentosEstacionLinea(). Aquí solo los avisos completos de terminal o correspondencia,
@@ -296,6 +317,15 @@ public final class DescargaVoz {
                         return;
                     }
                 }
+                // Mia en pedazos: las frases completas viejas (una por estación y variante) ya no se
+                // usan; se borran de las carpetas de estación de las líneas recién descargadas.
+                if (!cancelar) {
+                    Set<String> vigentes = new java.util.HashSet<>();
+                    for (File f : todos) vigentes.add(f.getPath());
+                    for (int ln : lineas)
+                        if ("Mia".equals(vozReal(app, voz, ln)) && Locuciones.avisosEnFragmentos(app, ln))
+                            limpiarFrasesViejas(app, ln, vigentes);
+                }
                 ok = 0;
                 for (File f : todos) if (CacheVoz.valido(f)) ok++;
                 final int okF = ok, totF = totalF;
@@ -305,6 +335,23 @@ public final class DescargaVoz {
                 MAIN.post(() -> { if (cb != null) cb.error(app.getString(R.string.audios_sin_red)); });
             }
         });
+    }
+
+    /** Borra de voz/Mia/<sistema>/<línea>/<estación>/ los mp3 que ya no forman parte de la descarga
+     *  (las frases completas de terminal/correspondencia de antes de partirlas en pedazos). */
+    private static void limpiarFrasesViejas(Context app, int linea, Set<String> vigentes) {
+        try {
+            File dirLinea = new File(CacheVoz.raiz(app), "Mia/" + Fragmento.carpetaLinea(linea));
+            File[] estaciones = dirLinea.listFiles();
+            if (estaciones == null) return;
+            for (File est : estaciones) {
+                File[] fs = est.isDirectory() ? est.listFiles() : null;
+                if (fs == null) continue;
+                for (File f : fs)
+                    if (f.getName().endsWith(".mp3") && !vigentes.contains(f.getPath())) //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+            }
+        } catch (Throwable ignore) {}
     }
 
     /** Una frase por descargar: texto, voz REAL, archivo destino y las otras carpetas que llevan la

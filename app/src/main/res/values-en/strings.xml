@@ -376,6 +376,9 @@
     <string name="voz_ultima_est_cabina">Last station of your route. Get off the cabin to continue on your way, and have a great trip</string>
     <string name="voz_term_lleg">Arriving at terminal station, %1$s</string>
     <string name="voz_term_prox">Next station, terminal, %1$s</string>
+    <string name="voz_term_prox_prefijo">Next station, terminal:</string>
+    <string name="voz_term_lleg_prefijo">Arriving at terminal station:</string>
+    <string name="voz_camina_conexion_prefijo">Walk to the connection with</string>
     <string name="voz_lleg_base">Arriving at station, %1$s</string>
     <string name="voz_prox_base">Next station, %1$s</string>
     <string name="voz_tf_primera">, %1$s with %2$s</string>

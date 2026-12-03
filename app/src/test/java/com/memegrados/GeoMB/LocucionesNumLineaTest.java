@@ -34,4 +34,12 @@ public class LocucionesNumLineaTest {
         assertEquals("Norte", Locuciones.numHablado("Norte", ES));
         assertEquals("12", Locuciones.numHablado("12", ES));   // fuera de 0..9: se deja igual
     }
+
+    @Test
+    public void transferenciaComoFragmentoSuelto() {
+        assertEquals("Correspondencia con Línea cuatro", Locuciones.tfFragmento(", correspondencia con Línea cuatro"));
+        assertEquals("Transbordo con Líneas uno y dos. Conexión con Meksibús Línea cuatro",
+                Locuciones.tfFragmento(", transbordo con Líneas uno y dos. Conexión con Meksibús Línea cuatro"));
+        assertEquals("", Locuciones.tfFragmento(""));
+    }
 }

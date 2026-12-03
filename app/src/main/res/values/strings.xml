@@ -416,6 +416,9 @@
          El bloque de conexión solo aparece si el usuario tiene habilitada la capa Mexibús/Mexicable. -->
     <string name="voz_term_lleg">Llegando a estación terminal, %1$s</string>
     <string name="voz_term_prox">Próxima estación terminal, %1$s</string>
+    <string name="voz_term_prox_prefijo">Próxima estación terminal:</string>
+    <string name="voz_term_lleg_prefijo">Llegando a estación terminal:</string>
+    <string name="voz_camina_conexion_prefijo">Camina hasta llegar a la conexión con</string>
     <string name="voz_lleg_base">Llegando a estación, %1$s</string>
     <string name="voz_prox_base">Próxima estación, %1$s</string>
     <string name="voz_term_lleg_ximena">Llegando a… terminal %1$s</string>

@@ -141,6 +141,13 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   - Audífonos (cable/USB/BT A2DP/BLE): `AUDIFONOS_DB` −5 dB extra. Arranque suave de ~150 ms (`subirSuave`).
   - Medir con `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
 - El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
+- **Fragmentos (dic 2026):** con **Mia** (`Locuciones.avisosEnFragmentos`) los avisos de terminal/correspondencia/bajada
+  también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
+  compartida (`Locuciones.tfFragmento`: "Correspondencia con Línea cuatro") + instrucción (`instruccionBajadaFragmentos`;
+  conexión = "Camina hasta llegar a la conexión con" + estación + etiqueta) + última estación. `DescargaVoz.textosLinea`
+  genera los MISMOS pedazos y `limpiarFrasesViejas` borra las frases completas viejas de las carpetas de estación de Mia.
+  **Ximena** sigue con frase completa (`legacyUnico`) para conservar la entonación del clon.
+- Números de línea en la voz con palabras (`Locuciones.numHablado`, `R.array.voz_numeros`): Fish se comía el dígito final.
 
 ## Afectaciones + notificaciones (evitar duplicados)
 - **EC2 push** → `MensajesService.notificarAfectacion` (topic `afectaciones`), autoritativo cuando el EC2 vive.

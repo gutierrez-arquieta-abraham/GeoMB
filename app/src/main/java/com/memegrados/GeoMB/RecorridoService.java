@@ -1865,6 +1865,17 @@ public class RecorridoService extends Service {
      *  estación) para que el nombre se reuse sin importar en qué otro aviso/línea vuelva a aparecer. */
     private java.util.List<Fragmento> vozProxima(List<Planificador.Parada> seq, int idx, boolean prepararse) {
         Planificador.Parada prox = seq.get(idx);
+        if (Locuciones.avisosEnFragmentos(this, prox.linea)
+                && (esTerminal(prox) && !esAbordaje(seq, idx) || !transferenciaTexto(prox.linea, basesCorresp(prox)).isEmpty())) {
+            // Mia: conector + nombre + transferencia (+ preparación) en pedazos reutilizables.
+            boolean term = esTerminal(prox) && !esAbordaje(seq, idx);
+            java.util.List<Fragmento> frags = new java.util.ArrayList<>();
+            frags.add(Fragmento.comun(getString(term ? R.string.voz_term_prox_prefijo : R.string.voz_proxima_prefijo)));
+            frags.add(Fragmento.estacion(nom(prox)));
+            agregarTf(frags, prox);
+            if (prepararse) frags.add(Fragmento.comun(prepTransferencia(seq, idx)));
+            return frags;
+        }
         if (esTerminal(prox) && !esAbordaje(seq, idx)) {   // terminal de línea (al llegar)
             // Antes se devolvía solo el aviso de terminal y se perdía la preparación (p. ej. Metrobús L1
             // al norte llegando a Indios Verdes para la conexión con Mexibús L4).
@@ -1925,6 +1936,19 @@ public class RecorridoService extends Service {
         boolean esFinal = best == seq.size() - 1;   // última estación del recorrido
         // ¿Bajas aquí a cambiar? La parada siguiente arranca otro tramo (línea/conexión, unidad o ruta).
         int tcSig = best + 1 < seq.size() ? tipoCambio(seq, best + 1) : 0;
+        boolean bajasF = tcSig != 0 || (best + 1 < seq.size() && seq.get(best + 1).transbordo);
+        boolean termF = esTerminal(p) && !esAbordaje(seq, best);
+        if (Locuciones.avisosEnFragmentos(this, p.linea)
+                && (termF || bajasF || !transferenciaTexto(p.linea, basesCorresp(p)).isEmpty())) {
+            // Mia: conector + nombre + transferencia + instrucción + última estación, en pedazos.
+            java.util.List<Fragmento> frags = new java.util.ArrayList<>();
+            frags.add(Fragmento.comun(getString(termF ? R.string.voz_term_lleg_prefijo : R.string.voz_llegando_est_prefijo)));
+            frags.add(Fragmento.estacion(nom(p)));
+            agregarTf(frags, p);
+            if (bajasF) frags.addAll(instruccionBajadaFragmentos(seq, best, tcSig != 0 ? tcSig : 1));
+            if (esFinal) frags.add(Fragmento.comun(getString(ultimaEst(p.linea))));
+            return frags;
+        }
         if (esTerminal(p) && !esAbordaje(seq, best)) {
             String vt = vozTerminal(p, true);
             // Terminal donde bajas a cambiar (exprés → ordinario en Ecatepec, o Metrobús L1 al norte en
@@ -2075,6 +2099,30 @@ public class RecorridoService extends Service {
         if (palabra == R.string.voz_palabra_conexion)
             return getString(R.string.voz_camina_conexion, nombreConexion(seq, i));
         return getString(R.string.voz_baja_realiza, getString(palabra));   // transbordo / correspondencia
+    }
+
+    /** Fragmento de transferencia de la estación (si tiene), compartido entre estaciones (voz Mia). */
+    private void agregarTf(java.util.List<Fragmento> frags, Planificador.Parada p) {
+        String tf = Locuciones.tfFragmento(transferenciaTexto(p.linea, basesCorresp(p)));
+        if (!tf.isEmpty()) frags.add(Fragmento.comun(tf));
+    }
+
+    /** {@link #instruccionBajada} en pedazos (voz Mia): la conexión va como "Camina hasta llegar a la
+     *  conexión con" + nombre de la estación + "Meksibús Línea dos"; lo demás, un fragmento general. */
+    private java.util.List<Fragmento> instruccionBajadaFragmentos(List<Planificador.Parada> seq, int best, int tc) {
+        java.util.List<Fragmento> f = new java.util.ArrayList<>();
+        int i = best + 1;
+        if (i >= seq.size()) return f;
+        if (tc == 1 && palabraTransferencia(seq.get(best).linea, seq.get(i).linea) == R.string.voz_palabra_conexion) {
+            Planificador.Parada c = seq.get(i);
+            f.add(Fragmento.comun(getString(R.string.voz_camina_conexion_prefijo)));
+            f.add(Fragmento.estacion(nom(c)));
+            f.add(Fragmento.comun(etiquetaLinea(baseLinea(c.linea), c.nombre)));
+            return f;
+        }
+        String t = instruccionBajada(seq, best, tc);
+        if (!t.isEmpty()) f.add(Fragmento.comun(t));
+        return f;
     }
 
     /** "{estación} {etiqueta de línea}" de la parada de conexión (para "camina hasta la conexión con …"). */

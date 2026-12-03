@@ -86,6 +86,21 @@ public final class Locuciones {
     static String numHablado(Context ctx, String num) {
         return numHablado(num, ctx.getResources().getStringArray(R.array.voz_numeros));
     }
+    /** Texto de transferencia como fragmento SUELTO (voz Mia): sin la ", " o ". " inicial y con
+     *  mayúscula (", correspondencia con Línea cuatro" → "Correspondencia con Línea cuatro"). Se
+     *  comparte entre todas las estaciones con las mismas líneas: un solo audio en vez de uno por estación. */
+    static String tfFragmento(String tf) {
+        if (tf == null) return "";
+        String t = tf.trim();
+        while (!t.isEmpty() && (t.charAt(0) == ',' || t.charAt(0) == '.' || t.charAt(0) == '…')) t = t.substring(1).trim();
+        return cap(t);
+    }
+    /** ¿Los avisos de terminal/correspondencia de esta línea van en fragmentos? Solo con Mia (Polly):
+     *  su entonación es pareja y se oye bien en pedazos. Ximena (Fish, clon del anuncio real) sigue con
+     *  la frase completa para conservar sus pausas y entonación. */
+    static boolean avisosEnFragmentos(Context ctx, int linea) {
+        return !"Ximena".equals(Modos.vozActual(ctx, linea));
+    }
     static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
     static String unir(List<String> ls) {
         StringBuilder sb = new StringBuilder();
