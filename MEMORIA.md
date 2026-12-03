@@ -132,7 +132,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 
 ### Volumen de los avisos — `RecorridoService`
 - Suenan al volumen de MEDIOS del sistema; Android baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`
-  (`pedirFocoAudio`). Constantes en `NivelVoz`. Se nivelan a `NIVEL_LUFS` = −20 LUFS (EBU R128, dic 2026; antes −13, sonaban demasiado fuerte):
+  (`pedirFocoAudio`). Constantes en `NivelVoz`. Se nivelan a `NIVEL_LUFS` ≈ −19.5 LUFS (−20 + `SUBIDA` 6 %) (EBU R128, dic 2026; antes −13, sonaban demasiado fuerte):
   jingles `res/raw/tururu*.mp3` (−13.4) y Ximena (~−12.8, del servidor) se bajan con `MediaPlayer.setVolume(atenuacion())`
   (≈ −7 dB); Mia (Polly, ~−22.3) se sube ~2 dB con `LoudnessEnhancer` (`MIA_REALCE_MB`). Medir con
   `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
