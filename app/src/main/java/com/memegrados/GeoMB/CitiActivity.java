@@ -80,6 +80,9 @@ public class CitiActivity extends AppCompatActivity {
         // Siempre claro, como la app de Indra (el tema hereda el de GeoMB, que es DayNight).
         getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
         super.onCreate(savedInstanceState);
+        // Los botones de volumen mueven el volumen MULTIMEDIA (el de los avisos de voz), no el del timbre:
+        // sin esto, cuando no suena nada muchos teléfonos ajustan el timbre y el aviso sigue fuerte.
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         setContentView(R.layout.activity_citi);
         capa = findViewById(R.id.citi_capa);
         // "Servicio en pausa" (ver EstadoServicio): el aviso que daría MainActivity, con el diálogo CITI.

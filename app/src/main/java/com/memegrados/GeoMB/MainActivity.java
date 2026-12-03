@@ -89,6 +89,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Los botones de volumen mueven el volumen MULTIMEDIA (el de los avisos de voz), no el del timbre:
+        // sin esto, cuando no suena nada muchos teléfonos ajustan el timbre y el aviso sigue fuerte.
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
