@@ -49,6 +49,9 @@ public final class Locuciones {
     private static String respellVoz(String nombre) {
         if (nombre == null) return null;
         return nombre
+                // Terminal norte de Mexibús L4: se anuncia como en el sistema ("UMB Tecámac"), no con el
+                // nombre largo (que Ximena llegaba a cortar al final) ni con la sigla leída "umb".
+                .replace("Universidad Mexiquense del Bicentenario", "U eme be Tecámac")
                 .replace("ISSEMYM", "I-semim")        // "Isemim" (sin guión) sonaba "esemim": se perdía la I inicial
                 .replace("CCH", "Cecehache")
                 .replace("SCOP", "Escop")

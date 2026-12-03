@@ -42,4 +42,9 @@ public class LocucionesNumLineaTest {
                 Locuciones.tfFragmento(", transbordo con Líneas uno y dos. Conexión con Meksibús Línea cuatro"));
         assertEquals("", Locuciones.tfFragmento(""));
     }
+
+    @Test
+    public void terminalUmbSeDiceUmbTecamac() {
+        assertEquals("U eme be Tecámac", Locuciones.nom("MXB Universidad Mexiquense del Bicentenario"));
+    }
 }
