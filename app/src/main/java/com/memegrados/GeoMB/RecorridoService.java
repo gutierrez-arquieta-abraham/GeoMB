@@ -245,7 +245,13 @@ public class RecorridoService extends Service {
         if (Planificador.andenLargo(p)) return ANDEN_LARGO_M;
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
-        return (p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M;
+        return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
+    }
+
+    /** Lo que se movió la estación al centrarla entre los dos carriles de su línea (tramos separados
+     *  por sentido de L5, ver {@link CentradoSentidos}): su radio crece eso mismo. 0 en el resto. */
+    private static float extraCentrado(Planificador.Parada p) {
+        return p == null ? 0f : CentradoSentidos.coberturaExtra(p.linea, p.nombre);
     }
 
     /** Como {@link #radioCerca}, pero ampliando TAMBIÉN para Puente de Fierro L2 (ver
@@ -262,7 +268,7 @@ public class RecorridoService extends Service {
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
         if (Planificador.esCruceL2PuenteDeFierro(p)) return CRUCE_PF_L2_M;
-        return (p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M;
+        return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
     }
 
     /** Distancia en metros por la Fórmula de Haversine. */

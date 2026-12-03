@@ -64,6 +64,8 @@ public final class GtfsRepository {
     private static volatile boolean ruteablesConMxc;
     private static volatile Map<Integer, Linea> ruteablesParches;   // snapshot de 'parches' usado al armar 'ruteables'
     private static volatile Map<String, List<LatLng>> sublineas;
+    /** Líneas cuyas estaciones se centran entre sus dos carriles (sublineas "L<n>-ida"/"L<n>-vuelta"). */
+    private static final int[] LINEAS_CENTRADAS = {5};
     // Desvíos/servicios de apoyo TEMPORALES (admin /admin/trazos del backend, vía RutasTemporales):
     // numero -> Linea completa que lo reemplaza mientras esté vigente. El backend ya manda solo los
     // vigentes, así que cada refresco de RutasTemporales REEMPLAZA este mapa entero (no se acumula).
@@ -207,10 +209,33 @@ public final class GtfsRepository {
         return new JsonReader(new InputStreamReader(ctx.getAssets().open(asset), StandardCharsets.UTF_8));
     }
 
+    /** Mueve al punto medio entre los dos carriles las estaciones de los tramos separados por sentido
+     *  (ver {@link CentradoSentidos}) y guarda cuánto se movió cada una. */
+    private static void centrarEntreSentidos(Context ctx, Map<Integer, List<Estacion>> ofic) {
+        if (ofic == null) return;
+        try {
+            Map<String, List<LatLng>> sub = sublineas;
+            if (sub == null) sublineas = sub = cargarSublineas(ctx);
+            Map<String, Float> extra = new HashMap<>();
+            for (int n : LINEAS_CENTRADAS) {
+                List<Estacion> est = ofic.get(n);
+                if (est == null) continue;
+                CentradoSentidos.Resultado r =
+                        CentradoSentidos.centrar(est, sub.get("L" + n + "-ida"), sub.get("L" + n + "-vuelta"));
+                ofic.put(n, r.estaciones);
+                for (Map.Entry<String, Float> e : r.extraM.entrySet()) extra.put(n + "|" + e.getKey(), e.getValue());
+            }
+            CentradoSentidos.registrarCobertura(extra);
+        } catch (RuntimeException e) {
+            Telemetria.registrarError(ctx, Telemetria.ERR_EXCEPCION, "GtfsRepository.centrarEntreSentidos", String.valueOf(e));
+        }
+    }
+
     /** lineas.json → {"lineas":[{numero,nombre,color,estaciones:[{n,lat,lon}],ruta:[[lat,lon]]}]}. */
     private static List<Linea> cargarLineas(Context ctx) {
         List<Linea> res = new ArrayList<>();
         Map<Integer, List<Estacion>> ofic = leerEstaciones(ctx);   // estaciones oficiales (opcional)
+        centrarEntreSentidos(ctx, ofic);
         try (JsonReader jr = reader(ctx, "lineas.json")) {
             jr.beginObject();
             while (jr.hasNext()) {

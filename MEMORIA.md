@@ -81,6 +81,11 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
+- **L5 con calzadas separadas por sentido** (`CentradoSentidos`, lo aplica `GtfsRepository.cargarLineas` sobre
+  `estaciones.json` con `L5-ida`/`L5-vuelta` de `sublineas.json`): si los dos carriles quedan a ≥15 m entre sí frente a la
+  estación (y ella a ≤80 m de ambos; terminales no), la estación se mueve al PUNTO MEDIO de los dos carriles (mapa,
+  planificador y recorrido) y su radio (`radioCerca`/`radioLlegada`/`radioCruce`) crece lo que se movió. Hoy: 13 estaciones
+  (5 de Mayo +28 m, El Coyol +21, Preparatoria 3 +22, Oriente 101 +14, Metro Coyuya … Ganaderos +7–15 m).
 - **Avisos:** abordaje inicial "Aborda una unidad con destino a {terminal}, servicio {X}[, unidad rosa]. {N} estaciones";
   conexión "Camina hasta la conexión con {estación} {línea}" + "Toma el autobús con dirección {terminal}"; transbordo/
   correspondencia "Baja y realiza tu {palabra}" + dirección; unidad (ordinario↔exprés) "Baja y toma el servicio {X} con dirección a {terminal}".
