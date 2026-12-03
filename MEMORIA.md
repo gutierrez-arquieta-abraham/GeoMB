@@ -274,5 +274,5 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   45 s, 3 intentos. La selfie NUNCA va a disco (solo memoria, `recycle()`); se guarda solo `kyc_rostro=true`.
   `Verificacion.verificado()` exige `kyc_rostro`: las verificaciones anteriores (Didit / solo nombre) deben repetirse.
   Guava 32.1.3-android en compileClasspath (ListenableFuture de CameraX; en runtime ya venía por Firestore).
-- Exceso de velocidad: límite 60 km/h con tolerancia del 3 % (61.8) no sostenida más de 1 min (`EpisodioVelocidad.esExceso`);
+- Exceso de velocidad: límite 60 km/h con tolerancia del 6 % (63.6; pedido 5–7 %) no sostenida más de 1 min (`EpisodioVelocidad.esExceso`);
   dentro de la tolerancia no hay aviso ni reporte. El PDF marca inicio (verde) y fin (rojo) del episodio.

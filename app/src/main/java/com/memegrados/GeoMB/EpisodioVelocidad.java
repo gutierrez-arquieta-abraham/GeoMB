@@ -16,8 +16,8 @@ final class EpisodioVelocidad {
 
     /** Margen bajo la máxima para contar "tiempo en velocidad máxima" (km/h). */
     static final float MARGEN_MAX_KMH = 5f;
-    /** Tolerancia sobre la velocidad máxima permitida (3 %): pasarla un poco no cuenta como exceso... */
-    static final float TOLERANCIA = 0.03f;
+    /** Tolerancia sobre la velocidad máxima permitida (6 %, dentro del 5–7 % pedido): pasarla un poco no cuenta como exceso... */
+    static final float TOLERANCIA = 0.06f;
     /** ...salvo que se sostenga arriba del límite más de este tiempo. */
     static final long SOSTENIDO_MAX_MS = 60_000L;
 
@@ -68,10 +68,10 @@ final class EpisodioVelocidad {
 
     long msArribaDelUmbral() { return tiempoDesde(umbralKmh); }
 
-    /** Velocidad desde la que ya es exceso aunque dure poco (límite + 3 %). */
+    /** Velocidad desde la que ya es exceso aunque dure poco (límite + TOLERANCIA). */
     float limiteConTolerancia() { return umbralKmh * (1f + TOLERANCIA); }
 
-    /** ¿Es un exceso reportable? Rebasó el límite más la tolerancia del 3 %, o estuvo arriba del
+    /** ¿Es un exceso reportable? Rebasó el límite más la tolerancia ({@link #TOLERANCIA}), o estuvo arriba del
      *  límite (dentro de la tolerancia) por más de un minuto. Si no, se descarta sin reporte. */
     boolean esExceso() {
         return maxKmh() > limiteConTolerancia() || msArribaDelUmbral() > SOSTENIDO_MAX_MS;
@@ -94,8 +94,8 @@ final class EpisodioVelocidad {
         double[] ini = inicio(), fin = fin(), mx = maxPos();
         StringBuilder b = new StringBuilder();
         b.append("Exceso de velocidad detectado por GPS durante el recorrido.\n");
-        b.append(String.format(Locale.US, "- Límite: %d km/h (tolerancia del 3 %%: hasta %.1f km/h, no sostenida más de 1 min).\n",
-                Math.round(umbralKmh), limiteConTolerancia()));
+        b.append(String.format(Locale.US, "- Límite: %d km/h (tolerancia del %d %%: hasta %.1f km/h, no sostenida más de 1 min).\n",
+                Math.round(umbralKmh), Math.round(TOLERANCIA * 100), limiteConTolerancia()));
         b.append(String.format(Locale.US, "- Velocidad máxima: %d km/h a las %s en %.5f, %.5f.\n",
                 Math.round(maxKmh()), h.format(new Date(maxMs())), mx[0], mx[1]));
         b.append(String.format(Locale.US, "- Tiempo en velocidad máxima (%d km/h o más): %s.\n",

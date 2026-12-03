@@ -24,21 +24,21 @@ public class EpisodioVelocidadTest {
         assertTrue(d.contains("19.44000, -99.10000"));
     }
 
-    @Test public void toleranciaDelTresPorCiento() {
-        // 61 km/h (< 61.8) por 4 s: dentro de la tolerancia, no es exceso.
-        EpisodioVelocidad corto = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 61f);
+    @Test public void toleranciaDelSeisPorCiento() {
+        // 63 km/h (< 63.6) por 4 s: dentro de la tolerancia, no es exceso.
+        EpisodioVelocidad corto = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 63f);
         corto.terminar(4_000L, 19.401, -99.10, 54f);
         assertFalse(corto.esExceso());
-        // 62 km/h (> 61.8) aunque sea un instante: exceso.
-        EpisodioVelocidad pico = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 62f);
+        // 64 km/h (> 63.6) aunque sea un instante: exceso.
+        EpisodioVelocidad pico = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 64f);
         pico.terminar(2_000L, 19.401, -99.10, 54f);
         assertTrue(pico.esExceso());
-        // 61 km/h sostenidos más de 1 min: exceso.
-        EpisodioVelocidad largo = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 61f);
-        largo.agregar(40_000L, 19.41, -99.10, 61.5f);
+        // 62 km/h sostenidos más de 1 min: exceso.
+        EpisodioVelocidad largo = new EpisodioVelocidad(60f, 0L, 19.40, -99.10, 62f);
+        largo.agregar(40_000L, 19.41, -99.10, 62.5f);
         largo.terminar(61_000L, 19.42, -99.10, 54f);
         assertTrue(largo.esExceso());
-        assertTrue(largo.descripcion().contains("61.8 km/h"));
+        assertTrue(largo.descripcion().contains("tolerancia del 6 %: hasta 63.6 km/h"));
     }
 
     @Test public void formatoDeDuracion() {

@@ -2291,7 +2291,7 @@ public class RecorridoService extends Service {
             if (episodioVelocidad == null)
                 episodioVelocidad = new EpisodioVelocidad(UMBRAL_VELOCIDAD_KMH, ahora,
                         l.getLatitude(), l.getLongitude(), ultimaVelocidadKmh);
-            // Solo avisa cuando ya es exceso: pasó el límite + 3 % o lleva más de 1 min arriba del límite.
+            // Solo avisa cuando ya es exceso: pasó el límite + 6 % o lleva más de 1 min arriba del límite.
             if (!avisoVelocidad && episodioVelocidad.esExceso()) {
                 avisoVelocidad = true;
                 avisarExcesoVelocidad(episodioVelocidad.maxKmh());
@@ -2310,7 +2310,7 @@ public class RecorridoService extends Service {
     private void cerrarEpisodioVelocidad() {
         final EpisodioVelocidad ep = episodioVelocidad;
         episodioVelocidad = null;
-        if (ep == null || !ep.esExceso()) return;   // dentro de la tolerancia (≤3 % y ≤1 min): sin reporte
+        if (ep == null || !ep.esExceso()) return;   // dentro de la tolerancia (≤6 % y ≤1 min): sin reporte
         List<Planificador.Parada> seq = paradas;
         int idx = Math.max(0, Math.min(actualIdx, seq == null || seq.isEmpty() ? 0 : seq.size() - 1));
         final int linea = (seq != null && !seq.isEmpty()) ? seq.get(idx).linea : 0;
