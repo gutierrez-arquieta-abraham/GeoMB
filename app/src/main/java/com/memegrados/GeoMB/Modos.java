@@ -234,6 +234,33 @@ public final class Modos {
         p(c).edit().putInt(K_MAPA_SEG, Math.max(MAPA_SEG_MIN, Math.min(MAPA_SEG_MAX, seg))).apply();
     }
 
+    // --- Volumen PROPIO de los avisos de voz (%), encima del volumen multimedia. En algunos teléfonos
+    //     (Xiaomi/HyperOS) hasta el escalón más bajo del multimedia se oye fuerte, o el sistema maneja
+    //     un volumen por app aparte: este control no depende de eso. ---
+
+    private static final String K_VOL_AVISOS = "volumen_avisos_pct";
+    public static final int VOL_AVISOS_MIN = 5, VOL_AVISOS_MAX = 100, VOL_AVISOS_DEF = 100;
+
+    public static int volumenAvisosPct(Context c) {
+        int v = p(c).getInt(K_VOL_AVISOS, VOL_AVISOS_DEF);
+        return Math.max(VOL_AVISOS_MIN, Math.min(VOL_AVISOS_MAX, v));
+    }
+
+    public static void setVolumenAvisosPct(Context c, int pct) {
+        p(c).edit().putInt(K_VOL_AVISOS, Math.max(VOL_AVISOS_MIN, Math.min(VOL_AVISOS_MAX, pct))).apply();
+    }
+
+    /** Ganancia del reproductor (0..1) para el % elegido: curva cuadrática, así el control se siente
+     *  parejo al oído (50 % ≈ −12 dB, 25 % ≈ −24 dB) en vez de que casi todo el recorrido suene igual. */
+    public static float gananciaAvisos(int pct) {
+        float f = Math.max(0f, Math.min(1f, pct / 100f));
+        return f * f;
+    }
+
+    public static float gananciaAvisos(Context c) {
+        return gananciaAvisos(volumenAvisosPct(c));
+    }
+
     /** Intervalo del sondeo del mapa en milisegundos (según el ajuste del usuario). */
     public static long mapaRefrescoMs(Context c) {
         return mapaRefrescoSeg(c) * 1000L;

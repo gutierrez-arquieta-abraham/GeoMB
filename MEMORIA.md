@@ -137,14 +137,16 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   en el tramo corto la señal de tiempo adelanta el aviso a la primera estación saltada).
 
 ### Volumen de los avisos — `RecorridoService`
-- Volumen: UN solo control, el volumen MULTIMEDIA del teléfono. Todo se reproduce al 100 % (`VOLUMEN_REPRODUCTOR`)
-  porque TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
+- Volumen = volumen MULTIMEDIA del teléfono × **"Volumen de los avisos"** de Configuración (`Modos.volumenAvisosPct`,
+  5–100 %, def. 100; ganancia cuadrática `Modos.gananciaAvisos`, 50 % ≈ −12 dB; al soltar la barra suena el jingle de
+  prueba). Se agregó porque en Xiaomi ni el multimedia bajo dejaba el aviso suave. Los botones de volumen controlan el
+  multimedia dentro de la app (`setVolumeControlStream(STREAM_MUSIC)` en MainActivity/CitiActivity). TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
   `<clave>.n1.mp3`, hecha desde el crudo sin re-sintetizar) y los jingles `res/raw/tururu*.mp3` se normalizaron igual.
   Antes cada motor venía a su nivel (Ximena ~−13, Mia ~−22) y había que mover el volumen entre avisos. Caché del
   teléfono en `voz_n1/` (`CacheVoz.CARPETA`; `limpiarVersionesViejas` borra `voz/`). Sin `LoudnessEnhancer` ni
   atenuaciones de la app. Arranque suave ~150 ms (`subirSuave`) y espera al vaciado del búfer (`colaSalidaMs`).
   Medir: `ffmpeg -i x.mp3 -af apad=whole_dur=3,ebur128 -f null -`.
-- El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
+- El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios × ganancia de avisos (varios motores lo ignoran si no).
 - **Fragmentos (dic 2026):** en **todas las líneas y con las dos voces** (`Locuciones.avisosEnFragmentos` = true) los avisos de terminal/correspondencia/bajada
   también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
   compartida (`Locuciones.tfFragmento`: "Correspondencia con Línea cuatro") + instrucción (`instruccionBajadaFragmentos`;

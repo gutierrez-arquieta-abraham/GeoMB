@@ -194,6 +194,25 @@ public class ConfiguracionFragment extends Fragment {
             }
         });
 
+        // Volumen propio de los avisos de voz (ver Modos.gananciaAvisos); al soltar suena el jingle de prueba.
+        TextView txtVol = view.findViewById(R.id.txt_vol_avisos);
+        android.widget.SeekBar seekVol = view.findViewById(R.id.seek_vol_avisos);
+        seekVol.setMax(Modos.VOL_AVISOS_MAX - Modos.VOL_AVISOS_MIN);
+        int volAct = Modos.volumenAvisosPct(requireContext());
+        seekVol.setProgress(volAct - Modos.VOL_AVISOS_MIN);
+        txtVol.setText(getString(R.string.vol_avisos_valor, volAct));
+        seekVol.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar sb, int prog, boolean fromUser) {
+                txtVol.setText(getString(R.string.vol_avisos_valor, prog + Modos.VOL_AVISOS_MIN));
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                int pct = sb.getProgress() + Modos.VOL_AVISOS_MIN;
+                Modos.setVolumenAvisosPct(requireContext(), pct);
+                probarVolumenAvisos(Modos.gananciaAvisos(pct));
+            }
+        });
+
         // Sistemas de transporte: Mexibús y Mexicable se alternan cada uno por su cuenta (Metrobús
         // no tiene control: siempre está disponible, es el único con feed de unidades en vivo).
         SwitchMaterial swMexibus = view.findViewById(R.id.sw_mexibus);
@@ -985,5 +1004,23 @@ public class ConfiguracionFragment extends Fragment {
                 startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
             } catch (android.content.ActivityNotFoundException ignore) {}
         });
+    }
+
+    /** Jingle de los avisos al volumen elegido, por el canal multimedia (igual que en el recorrido). */
+    private void probarVolumenAvisos(float ganancia) {
+        try {
+            android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            try (android.content.res.AssetFileDescriptor fd = getResources().openRawResourceFd(R.raw.tururu_mb)) {
+                mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            }
+            mp.setVolume(ganancia, ganancia);
+            mp.setOnCompletionListener(m -> m.release());
+            mp.setOnErrorListener((m, a, b) -> { m.release(); return true; });
+            mp.prepare();
+            mp.start();
+        } catch (Exception ignore) {}
     }
 }

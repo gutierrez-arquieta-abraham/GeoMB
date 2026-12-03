@@ -109,6 +109,8 @@
     <string name="como_llegar_aqui">How to get here</string>
     <string name="mapa_estaciones_on">Station icons enabled</string>
     <string name="mapa_estaciones_off">Station icons hidden</string>
+    <string name="vol_avisos_valor">Announcement volume: %1$d %%</string>
+    <string name="vol_avisos_desc">Applied on top of the phone\'s media volume. Release the bar to hear a sample.</string>
     <string name="mapa_refresco_valor">Map refresh: %1$d s</string>
     <string name="mapa_refresco_desc">How often vehicles refresh on the map. The server (SONDA) updates every 30–60 s.</string>
     <string name="mapa_unidades">Show or hide vehicles</string>

@@ -102,15 +102,17 @@ public class RecorridoService extends Service {
     // segundos: de sobra para volver a cadencia rápida antes de necesitar precisión real.
     private static final float CADENCIA_LEJOS_M = 500f;
     private static final long INTERVALO_LEJOS_MS = 3000L;
-    /** VOLUMEN: un solo control, el volumen MULTIMEDIA del teléfono. Todos los avisos (jingle, Mia,
-     *  Ximena) vienen NORMALIZADOS al mismo nivel (−16 LUFS: el servidor lo hace con la voz y los
-     *  jingles de res/raw ya están así) y se reproducen al 100 % del reproductor, sin atenuación ni
-     *  realce propio de la app: lo
-     *  que suba o baje el usuario con los botones es exactamente lo que cambia el aviso. (Hubo antes una
+    /** VOLUMEN: el volumen MULTIMEDIA del teléfono × el "Volumen de los avisos" de Configuración
+     *  (Modos.gananciaAvisos, 100 % por defecto). Todos los avisos (jingle, Mia, Ximena) vienen
+     *  NORMALIZADOS al mismo nivel (−16 LUFS: el servidor lo hace con la voz y los jingles de res/raw
+     *  ya están así). El control propio existe porque en algunos teléfonos (Xiaomi) el multimedia
+     *  no basta para dejarlo bajo. (Hubo antes una
      *  nivelación hacia abajo + curva + recorte con audífonos que dejaba los avisos muy bajos, y antes
      *  un LoudnessEnhancer que los subía aun con la perilla baja.) Mientras suenan, Android baja lo
      *  demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
-    private static final float VOLUMEN_REPRODUCTOR = 1f;
+    private float volumenReproductor() {
+        return Modos.gananciaAvisos(this);
+    }
 
     /** Margen para que el búfer de salida termine de sonar antes de liberar el reproductor: más con
      *  audífonos Bluetooth (su latencia es de 150–300 ms). */
@@ -1578,7 +1580,7 @@ public class RecorridoService extends Service {
         try {
             if (ttsListo && tts != null && t != null) {
                 android.os.Bundle p = new android.os.Bundle();
-                float f = volumenMedios();
+                float f = volumenMedios() * volumenReproductor();
                 p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, f);   // el volumen multimedia del sistema
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "geomb");
             }
@@ -1650,7 +1652,7 @@ public class RecorridoService extends Service {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, id);
                 if (mp != null) {
                     mpActual = mp;
-                    subirSuave(mp, VOLUMEN_REPRODUCTOR);
+                    subirSuave(mp, volumenReproductor());
                     mp.setOnCompletionListener(m -> handler.postDelayed(() -> {
                         // Liberar tras vaciar el búfer de salida (ver reproducir()) y respirar antes de la voz.
                         try { m.release(); } catch (IllegalStateException ignore) {}
@@ -1826,7 +1828,7 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            final float v = VOLUMEN_REPRODUCTOR;   // todas las voces ya vienen al mismo nivel (servidor)
+            final float v = volumenReproductor();   // todas las voces ya vienen al mismo nivel (servidor)
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
                 // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en
