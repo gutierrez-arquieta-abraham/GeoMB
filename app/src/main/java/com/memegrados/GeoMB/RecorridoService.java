@@ -103,15 +103,14 @@ public class RecorridoService extends Service {
     private static final float CADENCIA_LEJOS_M = 500f;
     private static final long INTERVALO_LEJOS_MS = 3000L;
     /** VOLUMEN: un solo control, el volumen MULTIMEDIA del teléfono. Todos los avisos (jingle, Mia,
-     *  Ximena) se reproducen al 100 % del reproductor, sin atenuación ni realce propio de la app: lo
+     *  Ximena) vienen NORMALIZADOS al mismo nivel (−16 LUFS: el servidor lo hace con la voz y los
+     *  jingles de res/raw ya están así) y se reproducen al 100 % del reproductor, sin atenuación ni
+     *  realce propio de la app: lo
      *  que suba o baje el usuario con los botones es exactamente lo que cambia el aviso. (Hubo antes una
      *  nivelación hacia abajo + curva + recorte con audífonos que dejaba los avisos muy bajos, y antes
      *  un LoudnessEnhancer que los subía aun con la perilla baja.) Mientras suenan, Android baja lo
      *  demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
     private static final float VOLUMEN_REPRODUCTOR = 1f;
-    /** Ximena (Fish) llega más fuerte que lo esperado para el mismo volumen multimedia: 10 % menos en
-     *  el reproductor (pedido del usuario). Sigue ligada al volumen multimedia. */
-    private static final float VOLUMEN_XIMENA = 0.9f;
 
     /** Margen para que el búfer de salida termine de sonar antes de liberar el reproductor: más con
      *  audífonos Bluetooth (su latencia es de 150–300 ms). */
@@ -1821,7 +1820,7 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            final float v = f.getPath().contains("/voz/Ximena/") ? VOLUMEN_XIMENA : VOLUMEN_REPRODUCTOR;
+            final float v = VOLUMEN_REPRODUCTOR;   // todas las voces ya vienen al mismo nivel (servidor)
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
                 // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en

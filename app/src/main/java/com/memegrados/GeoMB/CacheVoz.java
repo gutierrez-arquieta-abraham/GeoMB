@@ -25,10 +25,40 @@ final class CacheVoz {
 
     private CacheVoz() {}
 
+    /** Carpeta del caché. Cambia con la versión del audio del servidor: "voz" = mp3 crudos (cada
+     *  motor a su volumen: Ximena fuerte, Mia baja); "voz_n1" = normalizados a −16 LUFS en el
+     *  servidor, todos al mismo nivel. Al cambiarla, el teléfono vuelve a bajar los audios (el
+     *  servidor los tiene en caché: no se vuelven a sintetizar) y {@link #limpiarVersionesViejas}
+     *  borra los anteriores. */
+    static final String CARPETA = "voz_n1";
+    private static final String[] CARPETAS_VIEJAS = {"voz"};
+
     static File raiz(Context ctx) {
+        return new File(base(ctx), CARPETA);
+    }
+
+    private static File base(Context ctx) {
         File base = ctx.getExternalFilesDir(null);
         if (base == null) base = ctx.getFilesDir();
-        return new File(base, "voz");
+        return base;
+    }
+
+    /** Borra (en segundo plano) los audios de versiones anteriores del caché. Una vez por arranque. */
+    static void limpiarVersionesViejas(Context ctx) {
+        final Context app = ctx.getApplicationContext();
+        new Thread(() -> {
+            try {
+                for (String n : CARPETAS_VIEJAS) borrarArbol(new File(base(app), n));
+            } catch (Throwable ignore) {}
+        }, "voz-limpieza").start();
+    }
+
+    private static void borrarArbol(File f) {
+        if (f == null || !f.exists()) return;
+        File[] hijos = f.listFiles();
+        if (hijos != null) for (File h : hijos) borrarArbol(h);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
     }
 
     /** Dónde VA el audio (crea la carpeta); no dice si existe. */

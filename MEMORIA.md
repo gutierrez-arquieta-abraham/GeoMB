@@ -131,12 +131,13 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   en el tramo corto la señal de tiempo adelanta el aviso a la primera estación saltada).
 
 ### Volumen de los avisos — `RecorridoService`
-- Volumen: UN solo control, el volumen MULTIMEDIA del teléfono. Jingle, Mia y Ximena se reproducen al 100 % del
-  reproductor (`VOLUMEN_REPRODUCTOR`; Ximena al 90 %, `VOLUMEN_XIMENA`), sin nivelación, curva ni recorte con audífonos (dic 2026: `NivelVoz` se quitó,
-  dejaba los avisos muy bajos) y **sin `LoudnessEnhancer`** (subía el aviso aun con la perilla baja). Arranque suave de
-  ~150 ms (`subirSuave`) y espera al vaciado del búfer antes de liberar (`colaSalidaMs`, 200/450 ms con BT). Android
-  baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`. Niveles de origen (para referencia): Ximena ~−13 LUFS,
-  jingles −13.4, Mia (Polly) ~−22 (más baja). Medir con `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
+- Volumen: UN solo control, el volumen MULTIMEDIA del teléfono. Todo se reproduce al 100 % (`VOLUMEN_REPRODUCTOR`)
+  porque TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
+  `<clave>.n1.mp3`, hecha desde el crudo sin re-sintetizar) y los jingles `res/raw/tururu*.mp3` se normalizaron igual.
+  Antes cada motor venía a su nivel (Ximena ~−13, Mia ~−22) y había que mover el volumen entre avisos. Caché del
+  teléfono en `voz_n1/` (`CacheVoz.CARPETA`; `limpiarVersionesViejas` borra `voz/`). Sin `LoudnessEnhancer` ni
+  atenuaciones de la app. Arranque suave ~150 ms (`subirSuave`) y espera al vaciado del búfer (`colaSalidaMs`).
+  Medir: `ffmpeg -i x.mp3 -af apad=whole_dur=3,ebur128 -f null -`.
 - El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
 - **Fragmentos (dic 2026):** con **Mia** (`Locuciones.avisosEnFragmentos`) los avisos de terminal/correspondencia/bajada
   también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
