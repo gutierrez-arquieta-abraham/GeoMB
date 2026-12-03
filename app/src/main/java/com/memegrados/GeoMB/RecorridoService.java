@@ -109,6 +109,9 @@ public class RecorridoService extends Service {
      *  un LoudnessEnhancer que los subía aun con la perilla baja.) Mientras suenan, Android baja lo
      *  demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
     private static final float VOLUMEN_REPRODUCTOR = 1f;
+    /** Ximena (Fish) llega más fuerte que lo esperado para el mismo volumen multimedia: 10 % menos en
+     *  el reproductor (pedido del usuario). Sigue ligada al volumen multimedia. */
+    private static final float VOLUMEN_XIMENA = 0.9f;
 
     /** Margen para que el búfer de salida termine de sonar antes de liberar el reproductor: más con
      *  audífonos Bluetooth (su latencia es de 150–300 ms). */
@@ -1818,7 +1821,7 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            final float v = VOLUMEN_REPRODUCTOR;   // solo manda el volumen multimedia del teléfono
+            final float v = f.getPath().contains("/voz/Ximena/") ? VOLUMEN_XIMENA : VOLUMEN_REPRODUCTOR;
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
                 // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en

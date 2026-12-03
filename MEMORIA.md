@@ -132,7 +132,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 
 ### Volumen de los avisos — `RecorridoService`
 - Volumen: UN solo control, el volumen MULTIMEDIA del teléfono. Jingle, Mia y Ximena se reproducen al 100 % del
-  reproductor (`VOLUMEN_REPRODUCTOR`), sin nivelación, curva ni recorte con audífonos (dic 2026: `NivelVoz` se quitó,
+  reproductor (`VOLUMEN_REPRODUCTOR`; Ximena al 90 %, `VOLUMEN_XIMENA`), sin nivelación, curva ni recorte con audífonos (dic 2026: `NivelVoz` se quitó,
   dejaba los avisos muy bajos) y **sin `LoudnessEnhancer`** (subía el aviso aun con la perilla baja). Arranque suave de
   ~150 ms (`subirSuave`) y espera al vaciado del búfer antes de liberar (`colaSalidaMs`, 200/450 ms con BT). Android
   baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`. Niveles de origen (para referencia): Ximena ~−13 LUFS,
