@@ -69,6 +69,23 @@ public final class Locuciones {
         if (base >= 111 && base <= 113) return (base - 110) + "A";
         return String.valueOf(base >= 200 ? base - 200 : (base >= 100 ? base - 100 : base));
     }
+    /** Número de línea DICHO con palabras para la voz ("4" → "cuatro", "1A" → "uno A"). Con dígitos,
+     *  Fish Audio (Ximena) se comía el número cuando quedaba al final de la frase ("…correspondencia
+     *  con… Línea" y nada más). {@code palabras}: R.array.voz_numeros (0..9) del idioma. */
+    static String numHablado(String num, String[] palabras) {
+        if (num == null || num.isEmpty() || palabras == null) return num;
+        int i = 0;
+        while (i < num.length() && Character.isDigit(num.charAt(i))) i++;
+        if (i == 0) return num;
+        int n;
+        try { n = Integer.parseInt(num.substring(0, i)); } catch (NumberFormatException e) { return num; }
+        if (n < 0 || n >= palabras.length) return num;
+        String resto = num.substring(i);
+        return palabras[n] + (resto.isEmpty() ? "" : " " + resto);
+    }
+    static String numHablado(Context ctx, String num) {
+        return numHablado(num, ctx.getResources().getStringArray(R.array.voz_numeros));
+    }
     static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
     static String unir(List<String> ls) {
         StringBuilder sb = new StringBuilder();
@@ -199,7 +216,7 @@ public final class Locuciones {
     private static String listaLineas(Context ctx, int lineaActual, TreeSet<Integer> bases) {
         int sisAct = Sistemas.sistemaDe(lineaActual);
         LinkedHashMap<Integer, List<String>> porSis = new LinkedHashMap<>();
-        for (int n : bases) porSis.computeIfAbsent(Sistemas.sistemaDe(n), k -> new ArrayList<>()).add(numLinea(n));
+        for (int n : bases) porSis.computeIfAbsent(Sistemas.sistemaDe(n), k -> new ArrayList<>()).add(numHablado(ctx, numLinea(n)));
         List<String> partes = new ArrayList<>();
         for (Map.Entry<Integer, List<String>> e : porSis.entrySet()) {
             List<String> nums = e.getValue();
@@ -248,16 +265,17 @@ public final class Locuciones {
     /** Etiqueta de línea para nombrar la conexión ("Meksibús Línea 2", "L4 Ruta Sur", "Meksicable Línea
      *  1", "Línea 1A", …); L4 añade su ruta (Norte/Sur) según la estación. */
     static String etiquetaLinea(Context ctx, int n, String estacion) {
-        if (n >= 200) return ctx.getString(R.string.voz_linea_mxc, n - 200);
-        if (n >= 111 && n <= 113) return ctx.getString(R.string.voz_linea_mxb, n - 110) + "A";
-        if (n >= 100) return ctx.getString(R.string.voz_linea_mxb, n - 100);
+        if (n >= 200) return ctx.getString(R.string.voz_linea_mxc, numHablado(ctx, String.valueOf(n - 200)));
+        if (n >= 111 && n <= 113) return ctx.getString(R.string.voz_linea_mxb, numHablado(ctx, (n - 110) + "A"));
+        if (n >= 100) return ctx.getString(R.string.voz_linea_mxb, numHablado(ctx, String.valueOf(n - 100)));
         if (n == 4) {
             int r = RutasMixtas.rutaL4(estacion);
             if (r == 1) return ctx.getString(R.string.voz_linea_l4, ctx.getString(R.string.voz_ruta_norte));
             if (r == 2) return ctx.getString(R.string.voz_linea_l4, ctx.getString(R.string.voz_ruta_sur));
         }
-        return ctx.getString(R.string.voz_linea_n, n);
+        return ctx.getString(R.string.voz_linea_n, numHablado(ctx, String.valueOf(n)));
     }
+
 
     /** "{estación} {etiqueta de línea}" para "camina hasta la conexión con …". */
     static String nombreConexion(Context ctx, int baseDestino, String nombre) {

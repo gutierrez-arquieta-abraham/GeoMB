@@ -21,4 +21,17 @@ public class LocucionesNumLineaTest {
         assertEquals("7", Locuciones.numLinea(7));
         assertEquals("2", Locuciones.numLinea(202));
     }
+
+    private static final String[] ES = {"cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+
+    @Test
+    public void numeroDichoConPalabras() {
+        // Con dígito al final, Fish Audio (Ximena) se comía el número: "…correspondencia con… Línea".
+        assertEquals("cuatro", Locuciones.numHablado("4", ES));
+        assertEquals("uno A", Locuciones.numHablado("1A", ES));
+        assertEquals("tres A", Locuciones.numHablado(Locuciones.numLinea(113), ES));
+        assertEquals("dos", Locuciones.numHablado(Locuciones.numLinea(202), ES));
+        assertEquals("Norte", Locuciones.numHablado("Norte", ES));
+        assertEquals("12", Locuciones.numHablado("12", ES));   // fuera de 0..9: se deja igual
+    }
 }

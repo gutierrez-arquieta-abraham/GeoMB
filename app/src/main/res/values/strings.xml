@@ -376,11 +376,11 @@
          SIMPLE (sin terminal ni correspondencia/bajada) de vozLlegada(), igual que voz_proxima_prefijo. -->
     <string name="voz_llegando_est_prefijo">Llegando a estación:</string>
     <string name="voz_llegando_est_ximena_prefijo">Llegando a…</string>
-    <string name="voz_linea_n">Línea %1$d</string>
-    <string name="voz_linea_l4">Línea 4 %1$s</string>
+    <string name="voz_linea_n">Línea %1$s</string>
+    <string name="voz_linea_l4">Línea cuatro %1$s</string>
     <!-- Escritura FONÉTICA para el TTS (que lee "Mexi" como "meji"): se pronuncia "meksibús"/"meksicable". -->
-    <string name="voz_linea_mxb">Meksibús Línea %1$d</string>
-    <string name="voz_linea_mxc">Meksicable Línea %1$d</string>
+    <string name="voz_linea_mxb">Meksibús Línea %1$s</string>
+    <string name="voz_linea_mxc">Meksicable Línea %1$s</string>
     <string name="voz_palabra_correspondencia">correspondencia</string>
     <string name="voz_palabra_conexion">conexión</string>
     <string name="voz_palabra_transbordo">transbordo</string>
@@ -818,5 +818,18 @@
         <item>@dante_sg_4</item>
         <item>@semov.edomex\n@semovicdmx\n@metrobusdela_cdmx</item>
         <item>@geomb_oficial</item>
+    </string-array>
+    <!-- Números 0..9 dichos con palabras en la voz (Locuciones.numHablado). -->
+    <string-array name="voz_numeros" translatable="false">
+        <item>cero</item>
+        <item>uno</item>
+        <item>dos</item>
+        <item>tres</item>
+        <item>cuatro</item>
+        <item>cinco</item>
+        <item>seis</item>
+        <item>siete</item>
+        <item>ocho</item>
+        <item>nueve</item>
     </string-array>
 </resources>

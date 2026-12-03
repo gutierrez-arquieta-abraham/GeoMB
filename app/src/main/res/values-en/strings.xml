@@ -363,10 +363,10 @@
     <string name="voz_proxima">Next station: %1$s</string>
     <string name="voz_afectacion">Attention: there are service disruptions. Check your route.</string>
     <string name="voz_llegando_est">Arriving at station: %1$s</string>
-    <string name="voz_linea_n">Line %1$d</string>
-    <string name="voz_linea_l4">Line 4 %1$s</string>
-    <string name="voz_linea_mxb">Meksibús Line %1$d</string>
-    <string name="voz_linea_mxc">Meksicable Line %1$d</string>
+    <string name="voz_linea_n">Line %1$s</string>
+    <string name="voz_linea_l4">Line four %1$s</string>
+    <string name="voz_linea_mxb">Meksibús Line %1$s</string>
+    <string name="voz_linea_mxc">Meksicable Line %1$s</string>
     <string name="voz_palabra_correspondencia">transfer</string>
     <string name="voz_palabra_conexion">connection</string>
     <string name="voz_palabra_transbordo">transfer</string>
@@ -774,5 +774,18 @@
         <item>@dante_sg_4</item>
         <item>@semov.edomex\n@semovicdmx\n@metrobusdela_cdmx</item>
         <item>@geomb_oficial</item>
+    </string-array>
+    <!-- Números 0..9 dichos con palabras en la voz (Locuciones.numHablado). -->
+    <string-array name="voz_numeros" translatable="false">
+        <item>zero</item>
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+        <item>six</item>
+        <item>seven</item>
+        <item>eight</item>
+        <item>nine</item>
     </string-array>
 </resources>
