@@ -54,4 +54,35 @@ public class NombreIdentificacionTest {
         assertNull(NombreIdentificacion.extraer(Arrays.asList(r("HOLA MUNDO", 0, 0), r("12345", 0, 30))));
         assertNull(NombreIdentificacion.extraer(Arrays.asList(r("NOMBRE", 0, 0), r("DOMICILIO", 0, 30))));
     }
+
+    @Test
+    public void credencialEscolarConEtiquetaEnElMismoRenglon() {
+        List<NombreIdentificacion.Renglon> rs = Arrays.asList(
+                r("INSTITUTO POLITECNICO NACIONAL", 100, 20),
+                r("Nombre: Abraham Gutiérrez Arquieta", 100, 120),
+                r("Boleta: 2023630123", 100, 150),
+                r("Carrera: Ingeniería en Sistemas", 100, 180));
+        assertEquals("Abraham Gutiérrez Arquieta", NombreIdentificacion.extraer(rs));
+    }
+
+    @Test
+    public void credencialDeTrabajoConEtiquetaArriba() {
+        List<NombreIdentificacion.Renglon> rs = Arrays.asList(
+                r("SECRETARIA DE MOVILIDAD", 100, 20),
+                r("NOMBRE DEL EMPLEADO", 100, 120),
+                r("LAURA MENDEZ RIOS", 100, 145),
+                r("PUESTO: ANALISTA", 100, 180));
+        assertEquals("Laura Mendez Rios", NombreIdentificacion.extraer(rs));
+    }
+
+    @Test
+    public void credencialSinEtiquetaTomaElNombreDestacado() {
+        List<NombreIdentificacion.Renglon> rs = Arrays.asList(
+                new NombreIdentificacion.Renglon("UNIVERSIDAD AUTONOMA METROPOLITANA", 50, 10, 600, 40),
+                new NombreIdentificacion.Renglon("JOSE LUIS", 300, 120, 520, 160),        // letra grande
+                new NombreIdentificacion.Renglon("HERNANDEZ CRUZ", 300, 165, 600, 205),
+                new NombreIdentificacion.Renglon("ALUMNO", 300, 230, 380, 250),
+                new NombreIdentificacion.Renglon("MATRICULA 2181234567", 300, 260, 560, 280));
+        assertEquals("Jose Luis Hernandez Cruz", NombreIdentificacion.extraer(rs));
+    }
 }

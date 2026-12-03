@@ -260,7 +260,7 @@
     <string name="verif_titulo">Identity verification</string>
     <string name="verif_continuar">Continue</string>
     <string name="verif_error">Couldn\'t start verification. Try again later.</string>
-    <string name="verif_consent_texto">To verify your identity you will take a photo of your official ID (INE, passport or driver\'s license). The text is read ON YOUR PHONE, without sending it to the internet or any third-party provider, and the photo is stored only in GeoMB\'s private storage on this device. ONLY your name is used, to sign your reports. You can erase it by deleting your account.</string>
+    <string name="verif_consent_texto">To verify your identity you will take a photo of your official ID (INE, passport, driver\'s license or an institutional ID from your school or job). The text is read ON YOUR PHONE, without sending it to the internet or any third-party provider, and the photo is stored only in GeoMB\'s private storage on this device. ONLY your name is used, to sign your reports. You can erase it by deleting your account.</string>
     <string name="verif_consent_check">I authorize scanning my ID on this phone to verify my identity.</string>
     <string name="ident_instrucciones">Place your ID (front side) on a flat surface, with good light and no glare, and take a photo that fills the screen.</string>
     <string name="ident_escanear">Scan ID</string>

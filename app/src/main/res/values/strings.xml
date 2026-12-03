@@ -261,7 +261,7 @@
     <string name="verif_titulo">Verificación de identidad</string>
     <string name="verif_continuar">Continuar</string>
     <string name="verif_error">No se pudo iniciar la verificación. Intenta más tarde.</string>
-    <string name="verif_consent_texto">Para verificar tu identidad tomarás una foto de tu identificación oficial (INE, pasaporte o licencia). El texto se lee EN TU TELÉFONO, sin enviarlo a internet ni a ningún proveedor externo, y la foto se guarda solo en el almacenamiento privado de GeoMB en este dispositivo. De ella se usa ÚNICAMENTE tu nombre, para firmar tus reportes. Puedes borrarla eliminando tu cuenta.</string>
+    <string name="verif_consent_texto">Para verificar tu identidad tomarás una foto de tu identificación oficial (INE, pasaporte, licencia o credencial institucional de tu escuela o trabajo). El texto se lee EN TU TELÉFONO, sin enviarlo a internet ni a ningún proveedor externo, y la foto se guarda solo en el almacenamiento privado de GeoMB en este dispositivo. De ella se usa ÚNICAMENTE tu nombre, para firmar tus reportes. Puedes borrarla eliminando tu cuenta.</string>
     <string name="verif_consent_check">Autorizo escanear mi identificación en este teléfono para verificar mi identidad.</string>
     <string name="ident_instrucciones">Coloca tu identificación (frente) sobre una superficie lisa, con buena luz y sin reflejos, y tómale una foto que ocupe toda la pantalla.</string>
     <string name="ident_escanear">Escanear identificación</string>
