@@ -46,5 +46,8 @@ public class LocucionesNumLineaTest {
     @Test
     public void terminalUmbSeDiceUmbTecamac() {
         assertEquals("U eme be Tecámac", Locuciones.nom("MXB Universidad Mexiquense del Bicentenario"));
+        assertEquals("U eme be Tecámac", Locuciones.nom("Universidad Mexiquense del Bicentenario"));   // horarios.json
+        assertEquals("Circuito Mejiquense", Locuciones.nom("Circuito Mexiquense"));   // x = "j"
+        assertEquals("U eme be Tecámac", Locuciones.nom(Locuciones.nom("MXB Universidad Mexiquense del Bicentenario")));
     }
 }

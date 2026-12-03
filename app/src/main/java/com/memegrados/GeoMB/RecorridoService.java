@@ -2023,7 +2023,7 @@ public class RecorridoService extends Service {
         int lineaNueva = seq.get(i).linea;
         boolean conexion = palabraTransferencia(seq.get(i - 1).linea, lineaNueva)
                 == R.string.voz_palabra_conexion;
-        String terminal = direccionTerminal(seq, i);
+        String terminal = vozDireccion(seq, i);
         int str = lineaNueva >= 200 ? R.string.voz_toma_cabina        // Mexicable: cabina, no unidad
                 : conexion ? R.string.voz_toma_autobus : R.string.voz_toma_unidad;
         StringBuilder v = new StringBuilder(getString(str, terminal));
@@ -2047,7 +2047,7 @@ public class RecorridoService extends Service {
         boolean cabina = seq.get(i).linea >= 200;   // Mexicable: cabina, no unidad
         java.util.List<Fragmento> frags = new java.util.ArrayList<>();
         frags.add(Fragmento.comun(getString(cabina ? R.string.voz_aborda_cabina_prefijo : R.string.voz_aborda_prefijo)));
-        frags.add(Fragmento.estacion(direccionTerminal(seq, i)));
+        frags.add(Fragmento.estacion(vozDireccion(seq, i)));
         StringBuilder resto = new StringBuilder();
         String svc = servicioNombre(seq, i, esRosa());
         if (!svc.isEmpty()) resto.append(getString(R.string.voz_aborda_servicio, svc));
@@ -2091,7 +2091,7 @@ public class RecorridoService extends Service {
     private String instruccionBajada(List<Planificador.Parada> seq, int best, int tc) {
         int i = best + 1;
         if (i >= seq.size()) return "";
-        String terminal = direccionTerminal(seq, i);
+        String terminal = vozDireccion(seq, i);
         if (tc == 2) return getString(R.string.voz_baja_servicio, servicioNombre(seq, i, esRosa()), terminal);
         if (tc == 3) return getString(seq.get(i).linea >= 200   // Mexicable: cabina, no unidad
                 ? R.string.voz_baja_cabina_dir : R.string.voz_baja_unidad_dir, terminal);
@@ -2136,6 +2136,14 @@ public class RecorridoService extends Service {
      *  recorrido" -- antes, en L1/L3/L5/L6 se anunciaba la terminal de la vuelta corta del horario
      *  (p. ej. "dirección Buenavista" o "Insurgentes"). L2/L4/L7 (couplets) usan la terminal canónica
      *  que ya calculó el planificador; Mexibús/Mexicable, la terminal oficial del sentido. */
+    /** {@link #direccionTerminal} lista para HABLAR (Locuciones.nom: "UMB Tecámac", "Primero de Mayo"…).
+     *  Antes se hablaba el nombre crudo: "Aborda una unidad con destino a Universidad Mexiquense del
+     *  Bicentenario" y sin las demás correcciones de pronunciación. */
+    private String vozDireccion(List<Planificador.Parada> seq, int i) {
+        String t = Locuciones.nom(direccionTerminal(seq, i));
+        return t != null ? t : "";
+    }
+
     private String direccionTerminal(List<Planificador.Parada> seq, int i) {
         Planificador.Parada p = seq.get(i);
         int base = baseLinea(p.linea);

@@ -52,6 +52,7 @@ public final class Locuciones {
                 // Terminal norte de Mexibús L4: se anuncia como en el sistema ("UMB Tecámac"), no con el
                 // nombre largo (que Ximena llegaba a cortar al final) ni con la sigla leída "umb".
                 .replace("Universidad Mexiquense del Bicentenario", "U eme be Tecámac")
+                .replace("Mexiquense", "Mejiquense")   // la "x" suena "j" (como en México), no "ks"
                 .replace("ISSEMYM", "I-semim")        // "Isemim" (sin guión) sonaba "esemim": se perdía la I inicial
                 .replace("CCH", "Cecehache")
                 .replace("SCOP", "Escop")
