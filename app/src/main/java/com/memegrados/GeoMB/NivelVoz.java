@@ -22,12 +22,9 @@ final class NivelVoz {
 
     private NivelVoz() {}
 
-    /** Subida general pedida (+6 %, dentro del 5–7 %): factor de amplitud sobre todos los avisos. */
-    static final float SUBIDA = 1.06f;
-    /** Nivel objetivo: −20 LUFS + la subida (20·log10(1.06) ≈ +0.5 dB) → ≈ −19.5 LUFS. */
-    static final float NIVEL_LUFS = -20f + (float) (20 * Math.log10(SUBIDA));
+    static final float NIVEL_LUFS = -20f;
     static final float LUFS_XIMENA = -12.8f, LUFS_JINGLE = -13.4f, LUFS_MIA = -22.3f;
-    /** Realce de Mia (LoudnessEnhancer, en mB): ≈ +2.8 dB. */
+    /** Realce de Mia (LoudnessEnhancer, en mB): ≈ +2.3 dB. */
     static final int MIA_REALCE_MB = Math.round((NIVEL_LUFS - LUFS_MIA) * 100);
 
     /** Posición de la perilla (0..1) a partir de la cual se suaviza. */

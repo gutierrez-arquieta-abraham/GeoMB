@@ -1541,7 +1541,7 @@ public class RecorridoService extends Service {
             if (ttsListo && tts != null && t != null) {
                 android.os.Bundle p = new android.os.Bundle();
                 float f = volumenMedios();
-                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.min(1f, f * NivelVoz.factorVolumen(f) * NivelVoz.SUBIDA));   // medios + curva suave
+                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, f * NivelVoz.factorVolumen(f));   // medios + curva suave
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "geomb");
             }
         } catch (Throwable ex) {

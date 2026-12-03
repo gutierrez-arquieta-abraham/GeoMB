@@ -42,14 +42,6 @@ public class NivelVozTest {
     }
 
     @Test
-    public void subidaDeSeisPorCiento() {
-        // Ximena/jingle quedan 6 % más fuertes que con el nivel anterior de −20 LUFS.
-        float antes = (float) Math.pow(10, (-20f - NivelVoz.LUFS_XIMENA) / 20.0);
-        assertEquals(1.06f, NivelVoz.atenuacion(NivelVoz.LUFS_XIMENA) / antes, 0.001f);
-        assertEquals(Math.round((-20f + 20 * Math.log10(1.06) - NivelVoz.LUFS_MIA) * 100), NivelVoz.MIA_REALCE_MB);
-    }
-
-    @Test
     public void volumenFinalEnRango() {
         for (float f = 0; f <= 1.001f; f += 0.05f) {
             float v = NivelVoz.volumen(NivelVoz.LUFS_XIMENA, f);
