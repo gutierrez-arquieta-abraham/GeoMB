@@ -121,6 +121,20 @@ public class RecorridoService extends Service {
         return false;
     }
 
+    /** Margen para que el búfer de salida termine de sonar antes de liberar el reproductor: más con
+     *  audífonos Bluetooth (su latencia es de 150–300 ms). */
+    private long colaSalidaMs() {
+        if (audioManager != null) {
+            try {
+                for (android.media.AudioDeviceInfo d : audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                    int t = d.getType();
+                    if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 26 /* BLE_HEADSET */) return 450L;
+                }
+            } catch (Throwable ignore) {}
+        }
+        return 200L;
+    }
+
     /** Arranque suave (~150 ms) del volumen de un reproductor: evita el golpe al iniciar el aviso. */
     private void subirSuave(android.media.MediaPlayer mp, float destino) {
         final int pasos = 6;
@@ -1640,11 +1654,12 @@ public class RecorridoService extends Service {
                 if (mp != null) {
                     mpActual = mp;
                     subirSuave(mp, NivelVoz.volumen(NivelVoz.LUFS_JINGLE, volumenMedios(), conAudifonos()));
-                    mp.setOnCompletionListener(m -> {
+                    mp.setOnCompletionListener(m -> handler.postDelayed(() -> {
+                        // Liberar tras vaciar el búfer de salida (ver reproducir()) y respirar antes de la voz.
                         try { m.release(); } catch (IllegalStateException ignore) {}
                         if (mpActual == m) mpActual = null;
-                        handler.postDelayed(() -> decirFragmentos(aviso, 0), 250);   // deja respirar antes de la voz
-                    });
+                        decirFragmentos(aviso, 0);
+                    }, Math.max(250, colaSalidaMs())));
                     mp.setOnErrorListener((m, a, b) -> {
                         try { m.release(); } catch (IllegalStateException ignore) {}
                         if (mpActual == m) mpActual = null;
@@ -1775,6 +1790,7 @@ public class RecorridoService extends Service {
         java.io.File out = archivoVoz(frag, linea);
         if (out == null) return null;
         java.net.HttpURLConnection c = null;
+        java.io.File tmp = null;
         try {
             String u = "https://geomb.duckdns.org/api/tts?voz=" + Modos.vozActual(this, linea)
                     + "&texto=" + android.net.Uri.encode(frag.texto);
@@ -1782,15 +1798,24 @@ public class RecorridoService extends Service {
             c.setConnectTimeout(3000);
             c.setReadTimeout(8000);
             if (c.getResponseCode() / 100 != 2) return null;
+            // A un temporal y solo al final se renombra: antes se escribía directo en el archivo final,
+            // y si la red se cortaba a la mitad quedaba un mp3 TRUNCADO que se reusaba para siempre (y
+            // otro aviso podía reproducirlo mientras aún se escribía).
+            long esperado = c.getContentLength();
+            tmp = new java.io.File(out.getPath() + ".parcial" + Thread.currentThread().getId());
             try (java.io.InputStream in = c.getInputStream();
-                 java.io.FileOutputStream fo = new java.io.FileOutputStream(out)) {
+                 java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp)) {
                 byte[] buf = new byte[8192]; int n;
                 while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
             }
-            return out.length() > 0 ? out : null;
+            if (tmp.length() == 0 || (esperado > 0 && tmp.length() != esperado) || !tmp.renameTo(out)) return null;
+            tmp = null;
+            return out;
         } catch (java.io.IOException e) {
             return null;
         } finally {
+            if (tmp != null) //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
             if (c != null) c.disconnect();
         }
     }
@@ -1807,9 +1832,24 @@ public class RecorridoService extends Service {
             boolean mia = f.getPath().contains("/voz/Mia/");   // Mia ya está en el nivel objetivo (ver NivelVoz)
             final float v = NivelVoz.volumen(mia ? NivelVoz.LUFS_MIA : NivelVoz.LUFS_XIMENA, volumenMedios(), conAudifonos());
             mp.setOnCompletionListener(m -> {
+                // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
+                // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en
+                // la última sílaba, así que liberar ya mismo la cortaba: se espera a que se vacíe.
+                handler.postDelayed(() -> {
+                    try { m.release(); } catch (IllegalStateException ignore) {}
+                    if (mpActual == m) mpActual = null;
+                    alTerminar.run();   // siguiente fragmento del aviso, o vozTerminada() si era el último
+                }, colaSalidaMs());
+            });
+            mp.setOnErrorListener((m, a, b) -> {
+                // mp3 dañado (p. ej. descarga a medias de una versión anterior): se borra para que la
+                // próxima vez se vuelva a pedir, y el aviso sigue con el TTS.
                 try { m.release(); } catch (IllegalStateException ignore) {}
                 if (mpActual == m) mpActual = null;
-                alTerminar.run();   // siguiente fragmento del aviso, o vozTerminada() si era el último
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+                alTerminar.run();
+                return true;
             });
             mp.prepare();
             subirSuave(mp, v);

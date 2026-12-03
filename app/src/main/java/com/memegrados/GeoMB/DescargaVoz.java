@@ -458,13 +458,15 @@ public final class DescargaVoz {
         c.setRequestProperty("Accept", "audio/mpeg");
         try {
             if (c.getResponseCode() / 100 != 2) return false;
+            long esperado = c.getContentLength();
             File tmp = new File(out.getPath() + ".tmp");
             try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[8192];
                 int n;
                 while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
-            }
-            if (tmp.length() == 0 || !tmp.renameTo(out)) { tmp.delete(); return false; }
+            } catch (java.io.IOException e) { tmp.delete(); throw e; }
+            // Incompleto (la red se cortó): no se guarda, se vuelve a pedir.
+            if (tmp.length() == 0 || (esperado > 0 && tmp.length() != esperado) || !tmp.renameTo(out)) { tmp.delete(); return false; }
             return true;
         } finally {
             c.disconnect();
