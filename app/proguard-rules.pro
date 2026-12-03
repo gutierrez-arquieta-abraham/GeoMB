@@ -22,3 +22,6 @@
 # Firebase, ML Kit y Play Services incluyen sus propias reglas de consumidor.
 # Se conservan las anotaciones de Firebase por si a futuro se leen objetos con toObject().
 -keepattributes *Annotation*,Signature
+# LiteRT (TensorFlow Lite): el intérprete nativo busca estas clases por JNI.
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**

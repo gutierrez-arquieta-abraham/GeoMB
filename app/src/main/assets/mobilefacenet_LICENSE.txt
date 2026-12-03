@@ -1,0 +1,6 @@
+mobilefacenet.tflite — MobileFaceNet (reconocimiento facial, huella de 128 valores).
+Modelo original: foamliu/MobileFaceNet (Apache License 2.0).
+Exportación TFLite: Qualcomm AI Hub Models, "mobile_facenet" (Apache License 2.0).
+Licencia: https://www.apache.org/licenses/LICENSE-2.0
+Uso en GeoMB: comparación local (en el teléfono) entre la foto de la identificación y el rostro
+en vivo durante la verificación de identidad. Ninguna imagen sale del dispositivo.

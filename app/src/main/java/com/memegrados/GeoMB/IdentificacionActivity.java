@@ -36,6 +36,9 @@ import java.util.List;
  * nombre. La foto queda guardada SOLO en el almacenamiento privado de la app
  * ({@link Verificacion#archivoIdentificacion}); a ningún servidor se manda nada. Lo único que usa
  * el resto de la app es el nombre (firma de los reportes).
+ *
+ * Tras confirmar el nombre sigue la confirmación facial OBLIGATORIA ({@link RostroActivity}); solo si
+ * el rostro en vivo coincide con el de la identificación se guarda la verificación.
  */
 public class IdentificacionActivity extends AppCompatActivity {
 
@@ -44,6 +47,24 @@ public class IdentificacionActivity extends AppCompatActivity {
     private Button btnEscanear, btnConfirmar;
     private File captura;          // foto recién tomada (aún sin confirmar)
     private String nombreLeido;
+
+    private final ActivityResultLauncher<android.content.Intent> rostro =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+                if (r.getResultCode() == RESULT_OK && nombreLeido != null && captura != null) {
+                    Verificacion.guardar(this, nombreLeido, captura);
+                    android.widget.Toast.makeText(this, R.string.verif_listo, android.widget.Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
+                    finish();
+                } else if (r.getResultCode() == RostroActivity.RESULT_SIN_ROSTRO_ID) {
+                    estado.setText(R.string.rostro_sin_rostro_id);
+                    btnConfirmar.setEnabled(false);
+                } else if (r.getResultCode() == RostroActivity.RESULT_NO_COINCIDE) {
+                    estado.setText(R.string.rostro_demasiados);
+                    btnConfirmar.setEnabled(false);
+                } else {
+                    estado.setText(R.string.rostro_pendiente);
+                }
+            });
 
     private final ActivityResultLauncher<String> permisoCamara =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
@@ -63,6 +84,7 @@ public class IdentificacionActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             String c = savedInstanceState.getString("captura");
             if (c != null) captura = new File(c);
+            nombreLeido = savedInstanceState.getString("nombre");
         }
         setTitle(R.string.verif_titulo);
         float d = getResources().getDisplayMetrics().density;
@@ -117,6 +139,7 @@ public class IdentificacionActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         if (captura != null) out.putString("captura", captura.getPath());   // la cámara puede rotar/recrear
+        if (nombreLeido != null) out.putString("nombre", nombreLeido);
     }
 
     private void pedirCamara() {
@@ -195,11 +218,14 @@ public class IdentificacionActivity extends AppCompatActivity {
     }
 
     private void confirmar() {
-        if (nombreLeido == null || captura == null) return;
-        Verificacion.guardar(this, nombreLeido, captura);
-        android.widget.Toast.makeText(this, R.string.verif_listo, android.widget.Toast.LENGTH_SHORT).show();
-        setResult(RESULT_OK);
-        finish();
+        if (nombreLeido == null || captura == null || !captura.exists()) return;
+        // Paso obligatorio: confirmación facial contra la foto de esta identificación.
+        try {
+            rostro.launch(new android.content.Intent(this, RostroActivity.class)
+                    .putExtra(RostroActivity.EXTRA_FOTO_ID, captura.getPath()));
+        } catch (Exception e) {
+            estado.setText(R.string.rostro_error);
+        }
     }
 
     @Override

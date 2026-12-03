@@ -260,5 +260,14 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
 - La foto queda solo en `filesDir/identificacion/identificacion.jpg`; la app usa únicamente el nombre (`Verificacion.nombre`)
   para firmar reportes (correo, PDF y reportes de velocidad guardados). `Verificacion.borrar` al eliminar la cuenta.
 - `DiditKYC.java` eliminado. El blueprint `didit_backend.py` del servidor ya no lo usa la app.
+- **Confirmación facial OBLIGATORIA** (`RostroActivity`, tras confirmar el nombre): CameraX frontal + ML Kit
+  `face-detection` (tracking, ojos/sonrisa, giro). Prueba de vida con retos al azar (parpadear + girar o sonreír) sobre
+  la MISMA cara rastreada y una sola persona en cuadro; luego, de frente, se compara con el rostro de la foto de la
+  identificación: alineación por ojos a la plantilla ArcFace 112×112 (`RostroMath.similitud`) → MobileFaceNet
+  (`assets/mobilefacenet.tflite`, LiteRT 1.4.2, entradas NCHW RGB [0,1] img1/img2 → huellas [2,128], Apache-2.0) →
+  coseno ≥ `RostroMath.UMBRAL` (0.35; misma persona ≈0.6, distintas ≈0.0–0.1). Hasta 6 comparaciones por intento,
+  45 s, 3 intentos. La selfie NUNCA va a disco (solo memoria, `recycle()`); se guarda solo `kyc_rostro=true`.
+  `Verificacion.verificado()` exige `kyc_rostro`: las verificaciones anteriores (Didit / solo nombre) deben repetirse.
+  Guava 32.1.3-android en compileClasspath (ListenableFuture de CameraX; en runtime ya venía por Firestore).
 - Exceso de velocidad: límite 60 km/h con tolerancia del 3 % (61.8) no sostenida más de 1 min (`EpisodioVelocidad.esExceso`);
   dentro de la tolerancia no hay aviso ni reporte. El PDF marca inicio (verde) y fin (rojo) del episodio.

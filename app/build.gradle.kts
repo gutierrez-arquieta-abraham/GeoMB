@@ -55,6 +55,10 @@ android {
             )
         }
     }
+    // El modelo facial se lee tal cual desde assets (sin comprimir dentro del APK).
+    androidResources {
+        noCompress += "tflite"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -82,6 +86,16 @@ dependencies {
     implementation("com.google.mlkit:translate:17.0.3")
     // Lectura de la identificación oficial EN EL TELÉFONO (modelo incluido, sin red): verificación local.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Confirmación facial LOCAL (obligatoria al verificar): cámara frontal en vivo (CameraX), detección
+    // de rostro y prueba de vida (ML Kit, sin red) y comparación selfie↔foto de la identificación con
+    // MobileFaceNet (LiteRT, modelo en assets). La imagen del rostro solo vive en memoria.
+    implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    // Tipo ListenableFuture de ProcessCameraProvider.getInstance(); Guava ya viene en tiempo de ejecución (Firestore).
+    implementation("com.google.guava:guava:32.1.3-android")
 
     // Mini base de datos LOCAL (Room): recorridos, tiempos por estación, errores, búsquedas y
     // económicos favoritos. Se sincroniza a Firestore (usuarios/{uid}/...) cuando hay sesión y red.
