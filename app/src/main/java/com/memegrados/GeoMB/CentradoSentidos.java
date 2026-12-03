@@ -12,7 +12,8 @@ import java.util.Map;
  * Estaciones en tramos donde la línea va por DOS calzadas separadas, una por sentido (L5 en Aragón y
  * en Eje 3 Oriente sur). El punto del catálogo suele estar pegado a uno de los dos carriles, así que
  * desde el otro sentido la estación quedaba lejos (hasta ~59 m) y el aviso de "llegando" se
- * retrasaba o no sonaba. Aquí la estación se mueve al PUNTO MEDIO entre los dos carriles y su radio de
+ * retrasaba o no sonaba. También las que quedaron a un lado de un trazo compartido por ambos sentidos.
+ * Aquí la estación se mueve al PUNTO MEDIO entre los dos carriles y su radio de
  * cobertura crece exactamente lo que se desplazó, para que ambos sentidos queden cubiertos igual.
  * Puro (sin Android) para probarlo con JUnit.
  */
@@ -22,6 +23,9 @@ final class CentradoSentidos {
 
     /** Separación mínima entre los dos carriles para considerar el tramo "separado por sentido". */
     static final double SEPARACION_MIN_M = 15.0;
+    /** Estación a un lado del trazo (los dos sentidos por la MISMA calle) a esta distancia o más de
+     *  ambos carriles: también se lleva al centro del trazo (L5: Talismán ~31 m, 314 Memorial ~60 m). */
+    static final double FUERA_DEL_TRAZO_M = 15.0;
     /** Si la estación está más lejos que esto de alguno de los carriles, no es de ese tramo: no se toca. */
     static final double LEJANIA_MAX_M = 80.0;
 
@@ -67,7 +71,8 @@ final class CentradoSentidos {
             LatLng qv = terminal ? null : proyectar(e.posicion, vuelta);
             if (qi == null || qv == null
                     || dist(e.posicion, qi) > LEJANIA_MAX_M || dist(e.posicion, qv) > LEJANIA_MAX_M
-                    || dist(qi, qv) < SEPARACION_MIN_M) {
+                    || (dist(qi, qv) < SEPARACION_MIN_M
+                        && Math.min(dist(e.posicion, qi), dist(e.posicion, qv)) < FUERA_DEL_TRAZO_M)) {
                 res.add(e);
                 continue;
             }

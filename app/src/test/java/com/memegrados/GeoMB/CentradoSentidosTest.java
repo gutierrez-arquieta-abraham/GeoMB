@@ -65,6 +65,19 @@ public class CentradoSentidosTest {
     }
 
     @Test
+    public void estacionAUnLadoDelTrazoCompartidoSeLlevaAlTrazo() {
+        List<LatLng> mismaCalle = Arrays.asList(new LatLng(19.42, LON_IDA), new LatLng(19.40, LON_IDA));
+        List<Estacion> est = Arrays.asList(
+                new Estacion("T1", 19.400, LON_IDA),
+                new Estacion("A un lado", 19.410, LON_IDA + 0.0003),   // ~31 m del trazo
+                new Estacion("T2", 19.420, LON_IDA));
+        CentradoSentidos.Resultado r = CentradoSentidos.centrar(est, IDA, mismaCalle);
+        Estacion m = r.estaciones.get(1);
+        assertEquals(LON_IDA, m.posicion.longitude, 1e-7);
+        assertEquals(31.5, r.extraM.get("A un lado"), 1.5);
+    }
+
+    @Test
     public void registroDeCobertura() {
         CentradoSentidos.registrarCobertura(java.util.Collections.singletonMap("5|El Coyol", 20.7f));
         assertEquals(20.7f, CentradoSentidos.coberturaExtra(5, "El Coyol"), 1e-4);

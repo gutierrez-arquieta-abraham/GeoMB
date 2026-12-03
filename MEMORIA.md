@@ -84,8 +84,9 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - **L5 con calzadas separadas por sentido** (`CentradoSentidos`, lo aplica `GtfsRepository.cargarLineas` sobre
   `estaciones.json` con `L5-ida`/`L5-vuelta` de `sublineas.json`): si los dos carriles quedan a ≥15 m entre sí frente a la
   estación (y ella a ≤80 m de ambos; terminales no), la estación se mueve al PUNTO MEDIO de los dos carriles (mapa,
-  planificador y recorrido) y su radio (`radioCerca`/`radioLlegada`/`radioCruce`) crece lo que se movió. Hoy: 13 estaciones
-  (5 de Mayo +28 m, El Coyol +21, Preparatoria 3 +22, Oriente 101 +14, Metro Coyuya … Ganaderos +7–15 m).
+  planificador y recorrido) y su radio (`radioCerca`/`radioLlegada`/`radioCruce`) crece lo que se movió. Hoy: 15 estaciones
+  (5 de Mayo +28 m, El Coyol +21, Preparatoria 3 +22, Oriente 101 +14, Metro Coyuya … Ganaderos +7–15 m). También las que
+  quedaron a ≥15 m a un lado de un trazo compartido (Talismán +31 m, 314 Memorial +60 m): se llevan al trazo.
 - **Avisos:** abordaje inicial "Aborda una unidad con destino a {terminal}, servicio {X}[, unidad rosa]. {N} estaciones";
   conexión "Camina hasta la conexión con {estación} {línea}" + "Toma el autobús con dirección {terminal}"; transbordo/
   correspondencia "Baja y realiza tu {palabra}" + dirección; unidad (ordinario↔exprés) "Baja y toma el servicio {X} con dirección a {terminal}".
