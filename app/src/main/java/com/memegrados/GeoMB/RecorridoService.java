@@ -1903,10 +1903,10 @@ public class RecorridoService extends Service {
         Planificador.Parada prox = seq.get(idx);
         if (Locuciones.avisosEnFragmentos(this, prox.linea)
                 && (esTerminal(prox) && !esAbordaje(seq, idx) || !transferenciaTexto(prox.linea, basesCorresp(prox)).isEmpty())) {
-            // Mia: conector + nombre + transferencia (+ preparación) en pedazos reutilizables.
+            // Conector + nombre + transferencia (+ preparación) en pedazos reutilizables (Mia y Ximena).
             boolean term = esTerminal(prox) && !esAbordaje(seq, idx);
             java.util.List<Fragmento> frags = new java.util.ArrayList<>();
-            frags.add(Fragmento.comun(getString(term ? R.string.voz_term_prox_prefijo : R.string.voz_proxima_prefijo)));
+            frags.add(Fragmento.comun(getString(Locuciones.prefijoProxima(this, term, prox.linea))));
             frags.add(Fragmento.estacion(nom(prox)));
             agregarTf(frags, prox);
             if (prepararse) frags.add(Fragmento.comun(prepTransferencia(seq, idx)));
@@ -1976,9 +1976,9 @@ public class RecorridoService extends Service {
         boolean termF = esTerminal(p) && !esAbordaje(seq, best);
         if (Locuciones.avisosEnFragmentos(this, p.linea)
                 && (termF || bajasF || !transferenciaTexto(p.linea, basesCorresp(p)).isEmpty())) {
-            // Mia: conector + nombre + transferencia + instrucción + última estación, en pedazos.
+            // Conector + nombre + transferencia + instrucción + última estación, en pedazos (Mia y Ximena).
             java.util.List<Fragmento> frags = new java.util.ArrayList<>();
-            frags.add(Fragmento.comun(getString(termF ? R.string.voz_term_lleg_prefijo : R.string.voz_llegando_est_prefijo)));
+            frags.add(Fragmento.comun(getString(Locuciones.prefijoLlegada(this, termF, p.linea))));
             frags.add(Fragmento.estacion(nom(p)));
             agregarTf(frags, p);
             if (bajasF) frags.addAll(instruccionBajadaFragmentos(seq, best, tcSig != 0 ? tcSig : 1));

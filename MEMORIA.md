@@ -144,12 +144,13 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   atenuaciones de la app. Arranque suave ~150 ms (`subirSuave`) y espera al vaciado del búfer (`colaSalidaMs`).
   Medir: `ffmpeg -i x.mp3 -af apad=whole_dur=3,ebur128 -f null -`.
 - El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
-- **Fragmentos (dic 2026):** con **Mia** (`Locuciones.avisosEnFragmentos`) los avisos de terminal/correspondencia/bajada
+- **Fragmentos (dic 2026):** en **todas las líneas y con las dos voces** (`Locuciones.avisosEnFragmentos` = true) los avisos de terminal/correspondencia/bajada
   también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
   compartida (`Locuciones.tfFragmento`: "Correspondencia con Línea cuatro") + instrucción (`instruccionBajadaFragmentos`;
   conexión = "Camina hasta llegar a la conexión con" + estación + etiqueta) + última estación. `DescargaVoz.textosLinea`
-  genera los MISMOS pedazos y `limpiarFrasesViejas` borra las frases completas viejas de las carpetas de estación de Mia.
-  **Ximena** sigue con frase completa (`legacyUnico`) para conservar la entonación del clon.
+  genera los MISMOS pedazos y `limpiarFrasesViejas` borra las frases completas viejas de las carpetas de estación de la voz
+  descargada. **Ximena** usa sus conectores propios (`Locuciones.prefijoProxima/prefijoLlegada`: "Próxima estación…
+  terminal", "Llegando a…") y su transferencia "… transbordo con…" (sin los "…" iniciales vía `tfFragmento`).
 - Números de línea en la voz con palabras (`Locuciones.numHablado`, `R.array.voz_numeros`): Fish se comía el dígito final.
 
 ## Afectaciones + notificaciones (evitar duplicados)

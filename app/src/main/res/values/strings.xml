@@ -423,6 +423,9 @@
     <string name="voz_prox_base">Próxima estación, %1$s</string>
     <string name="voz_term_lleg_ximena">Llegando a… terminal %1$s</string>
     <string name="voz_term_prox_ximena">Próxima estación… terminal %1$s</string>
+    <!-- Igual que voz_term_lleg_ximena/voz_term_prox_ximena pero SIN el nombre: avisos en fragmentos con Ximena. -->
+    <string name="voz_term_lleg_ximena_prefijo">Llegando a… terminal</string>
+    <string name="voz_term_prox_ximena_prefijo">Próxima estación… terminal</string>
     <string name="voz_lleg_base_ximena">Llegando a… %1$s</string>
     <string name="voz_prox_base_ximena">Próxima estación… %1$s</string>
     <!-- Cláusulas de transferencia: %1$s = lista de líneas/sistemas -->

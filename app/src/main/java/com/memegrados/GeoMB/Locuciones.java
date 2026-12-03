@@ -99,11 +99,24 @@ public final class Locuciones {
         while (!t.isEmpty() && (t.charAt(0) == ',' || t.charAt(0) == '.' || t.charAt(0) == '…')) t = t.substring(1).trim();
         return cap(t);
     }
-    /** ¿Los avisos de terminal/correspondencia de esta línea van en fragmentos? Solo con Mia (Polly):
-     *  su entonación es pareja y se oye bien en pedazos. Ximena (Fish, clon del anuncio real) sigue con
-     *  la frase completa para conservar sus pausas y entonación. */
+    /** ¿Los avisos de terminal/correspondencia de esta línea van en fragmentos? Sí, en TODAS las
+     *  líneas y con las dos voces (antes Ximena se quedaba con la frase completa por estación y
+     *  variante: cientos de archivos por línea). Ximena usa sus propios conectores ("Próxima
+     *  estación… terminal"), ver {@link #prefijoProxima}/{@link #prefijoLlegada}. */
     static boolean avisosEnFragmentos(Context ctx, int linea) {
-        return !"Ximena".equals(Modos.vozActual(ctx, linea));
+        return true;
+    }
+
+    /** Conector inicial de "próxima estación" (terminal o normal) en la redacción de la voz de la línea. */
+    static int prefijoProxima(Context ctx, boolean terminal, int linea) {
+        return terminal ? vozTxt(ctx, R.string.voz_term_prox_prefijo, R.string.voz_term_prox_ximena_prefijo, linea)
+                        : vozTxt(ctx, R.string.voz_proxima_prefijo, R.string.voz_proxima_ximena_prefijo, linea);
+    }
+
+    /** Conector inicial de "llegando a" (terminal o normal) en la redacción de la voz de la línea. */
+    static int prefijoLlegada(Context ctx, boolean terminal, int linea) {
+        return terminal ? vozTxt(ctx, R.string.voz_term_lleg_prefijo, R.string.voz_term_lleg_ximena_prefijo, linea)
+                        : vozTxt(ctx, R.string.voz_llegando_est_prefijo, R.string.voz_llegando_est_ximena_prefijo, linea);
     }
     static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
     static String unir(List<String> ls) {
