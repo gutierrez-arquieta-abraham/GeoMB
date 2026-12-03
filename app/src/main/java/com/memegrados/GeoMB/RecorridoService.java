@@ -102,13 +102,23 @@ public class RecorridoService extends Service {
     // segundos: de sobra para volver a cadencia rápida antes de necesitar precisión real.
     private static final float CADENCIA_LEJOS_M = 500f;
     private static final long INTERVALO_LEJOS_MS = 3000L;
-    /** VOLUMEN: los avisos suenan al volumen de MEDIOS del sistema, sin atenuación propia de la app
-     *  (pedido del usuario); mientras suenan, Android baja lo demás con el foco de audio
-     *  AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). Solo se NIVELAN los audios entre sí
-     *  (EBU R128): Ximena llega del servidor a ~−13 LUFS, Mia (Polly) a ~−23 LUFS y los jingles
-     *  (res/raw/tururu*.mp3) se normalizaron a −13 LUFS. A Mia se le suben MIA_REALCE_MB (+10 dB) con
-     *  LoudnessEnhancer, cuyo limitador evita que recorte; así los tres quedan al mismo nivel. */
-    private static final int MIA_REALCE_MB = 1000;
+    /** VOLUMEN: los avisos suenan al volumen de MEDIOS del sistema; mientras suenan, Android baja lo
+     *  demás con el foco de audio AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). Los audios
+     *  se NIVELAN entre sí y a un nivel cómodo para avisos (EBU R128, {@link #NIVEL_LUFS}). Medido:
+     *  Ximena llega del servidor a ~−13 LUFS (pico −1 dBFS), los jingles (res/raw/tururu*.mp3) están a
+     *  −13.4 LUFS y Mia (Polly) a ~−22 LUFS. Antes TODO se igualaba hacia arriba a −13 LUFS (Mia +10 dB
+     *  con LoudnessEnhancer), nivel de música masterizada: los avisos descargados sonaban demasiado
+     *  fuertes, sobre todo con audífonos. Ahora Ximena y el jingle se bajan con MediaPlayer.setVolume y
+     *  a Mia solo se le suben ~2 dB. */
+    static final float NIVEL_LUFS = -20f;
+    static final float LUFS_XIMENA = -12.8f, LUFS_JINGLE = -13.4f, LUFS_MIA = -22.3f;
+    private static final int MIA_REALCE_MB = Math.round((NIVEL_LUFS - LUFS_MIA) * 100);   // ≈ +2.3 dB
+
+    /** Factor lineal (0..1, para MediaPlayer.setVolume) que lleva un audio de `lufsFuente` a NIVEL_LUFS. */
+    static float atenuacion(float lufsFuente) {
+        float db = NIVEL_LUFS - lufsFuente;
+        return db >= 0 ? 1f : (float) Math.pow(10, db / 20.0);
+    }
     private android.media.audiofx.LoudnessEnhancer realceActual;
 
     /** Volumen ACTUAL del stream de medios (0..1). SOLO para el TTS de respaldo de Android: su
@@ -1616,6 +1626,8 @@ public class RecorridoService extends Service {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, id);
                 if (mp != null) {
                     mpActual = mp;
+                    float v = atenuacion(LUFS_JINGLE);
+                    mp.setVolume(v, v);
                     mp.setOnCompletionListener(m -> {
                         try { m.release(); } catch (IllegalStateException ignore) {}
                         if (mpActual == m) mpActual = null;
@@ -1784,8 +1796,11 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            boolean mia = f.getPath().contains("/voz/Mia/");   // Polly llega ~10 dB más baja (ver MIA_REALCE_MB)
-            if (mia) {
+            boolean mia = f.getPath().contains("/voz/Mia/");   // Polly llega ~2 dB bajo el nivel (ver MIA_REALCE_MB)
+            if (!mia) {   // Ximena: ~7 dB por encima del nivel de los avisos
+                float v = atenuacion(LUFS_XIMENA);
+                mp.setVolume(v, v);
+            } else {
                 try {
                     realceActual = new android.media.audiofx.LoudnessEnhancer(mp.getAudioSessionId());
                     realceActual.setTargetGain(MIA_REALCE_MB);

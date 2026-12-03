@@ -131,9 +131,11 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   en el tramo corto la señal de tiempo adelanta el aviso a la primera estación saltada).
 
 ### Volumen de los avisos — `RecorridoService`
-- Suenan al volumen de MEDIOS del sistema, sin atenuación propia (ni por altavoz); Android baja lo demás con
-  `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` (`pedirFocoAudio`). Solo se nivelan entre sí (EBU R128): jingles `res/raw/tururu*.mp3`
-  a −13 LUFS, Ximena llega a ~−13 y Mia (Polly, ~−23) se sube +10 dB con `LoudnessEnhancer` (`MIA_REALCE_MB`).
+- Suenan al volumen de MEDIOS del sistema; Android baja lo demás con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`
+  (`pedirFocoAudio`). Se nivelan a `NIVEL_LUFS` = −20 LUFS (EBU R128, dic 2026; antes −13, sonaban demasiado fuerte):
+  jingles `res/raw/tururu*.mp3` (−13.4) y Ximena (~−12.8, del servidor) se bajan con `MediaPlayer.setVolume(atenuacion())`
+  (≈ −7 dB); Mia (Polly, ~−22.3) se sube ~2 dB con `LoudnessEnhancer` (`MIA_REALCE_MB`). Medir con
+  `ffmpeg -i x.mp3 -af ebur128=peak=true -f null -`.
 - El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios (varios motores lo ignoran si no).
 
 ## Afectaciones + notificaciones (evitar duplicados)
