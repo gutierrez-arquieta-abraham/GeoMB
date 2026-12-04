@@ -843,4 +843,15 @@
         <item>ocho</item>
         <item>nueve</item>
     </string-array>
+    <string name="mapa_toast_sin_servidor">Sin conexión con el servidor de unidades</string>
+    <string name="mapa_toast_permiso_ubicacion">Se necesita el permiso de ubicación</string>
+    <string name="sim_sin_vecina">No hay estación vecina en ese sentido</string>
+    <string name="sim_quitada">Simulación / corte quitado</string>
+    <string name="sim_activa">Simulación activa (ver pestaña de Estado del servicio)</string>
+    <string name="sim_inactiva">Sin simulación activa</string>
+    <string name="sim_titulo">Simular afectación (prueba)</string>
+    <string name="sim_btn_simular">Simular afectación (estación · sentido)</string>
+    <string name="sim_btn_sin_servicio">Sin servicio (tramo: desde → hasta)</string>
+    <string name="sim_btn_cortar">Cortar línea aquí (parte en 2)</string>
+    <string name="sim_btn_quitar">Quitar simulación / corte</string>
 </resources>

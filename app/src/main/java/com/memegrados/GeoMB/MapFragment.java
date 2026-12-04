@@ -351,7 +351,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     if (!avisoError) {
                         avisoError = true;
                         Toast.makeText(requireContext(),
-                                "Sin conexión con el servidor de unidades", Toast.LENGTH_SHORT).show();
+                                getString(R.string.mapa_toast_sin_servidor), Toast.LENGTH_SHORT).show();
                         // El servidor (EC2/SONDA) falló: activa el sondeo de respaldo automáticamente
                         // (si el usuario no lo tenía en manual). Se apagará solo cuando el servidor vuelva.
                         if (!Modos.sincronizacionFondo(requireContext()) && !SincronizacionService.activo)
@@ -379,7 +379,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     irAMiUbicacion();
                 } else {
                     Toast.makeText(requireContext(),
-                            "Se necesita el permiso de ubicación", Toast.LENGTH_SHORT).show();
+                            getString(R.string.mapa_toast_permiso_ubicacion), Toast.LENGTH_SHORT).show();
                 }
             });
 

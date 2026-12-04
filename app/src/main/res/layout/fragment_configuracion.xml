@@ -712,7 +712,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Simular afectación (prueba)"
+                android:text="@string/sim_titulo"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -746,7 +746,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Simular afectación (estación · sentido)" />
+                android:text="@string/sim_btn_simular" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_sin_servicio"
@@ -754,7 +754,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Sin servicio (tramo: desde → hasta)" />
+                android:text="@string/sim_btn_sin_servicio" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cortar"
@@ -762,14 +762,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Cortar línea aquí (parte en 2)" />
+                android:text="@string/sim_btn_cortar" />
 
             <TextView
                 android:id="@+id/tv_sim_estado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Sin simulación activa"
+                android:text="@string/sim_inactiva"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="13sp" />
 
@@ -778,7 +778,7 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Quitar simulación / corte" />
+                android:text="@string/sim_btn_quitar" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_salir_personalizado"

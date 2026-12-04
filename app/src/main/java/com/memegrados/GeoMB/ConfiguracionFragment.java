@@ -708,7 +708,7 @@ public class ConfiguracionFragment extends Fragment {
             // Vecino del corte: hacia la 1ª terminal = ep-1; hacia la 2ª (o "ambos") = ep+1.
             int vecino = (spS.getSelectedItemPosition() == 1) ? ep - 1 : ep + 1;
             if (vecino < 0 || vecino >= l.estaciones.size()) {
-                Toast.makeText(requireContext(), "No hay estación vecina en ese sentido", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.sim_sin_vecina), Toast.LENGTH_SHORT).show();
                 return;
             }
             Estacion a = l.estaciones.get(ep), b = l.estaciones.get(vecino);
@@ -720,7 +720,7 @@ public class ConfiguracionFragment extends Fragment {
         v.findViewById(R.id.btn_quitar_sim).setOnClickListener(x -> {
             Manifestaciones.limpiarSimulado();
             actualizarEstadoSim(tvEstado, btnQuitarSim);
-            Toast.makeText(requireContext(), "Simulación / corte quitado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), getString(R.string.sim_quitada), Toast.LENGTH_SHORT).show();
         });
         actualizarEstadoSim(tvEstado, btnQuitarSim);   // estado inicial (por si ya había una simulación activa)
     }
@@ -747,8 +747,8 @@ public class ConfiguracionFragment extends Fragment {
         btnQuitarSim.setEnabled(activo);
         if (tvEstado != null) {
             tvEstado.setText(activo
-                    ? "Simulación activa (ver pestaña de Estado del servicio)"
-                    : "Sin simulación activa");
+                    ? getString(R.string.sim_activa)
+                    : getString(R.string.sim_inactiva));
         }
     }
 
