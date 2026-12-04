@@ -78,6 +78,9 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   `getFilesDir()/voz/` si no hay externo disponible; carpetas: ver "Caché de voz" abajo), endpoint
   `/api/tts?voz=Mia&texto=`, timeout ~4 s → respaldo TTS Android (connect 3 s/read 8 s). **Tururu 70%**; jingle `tururu_mxb`(≥100)
   /`tururu_mb`, elegido por la **línea que VAS VIAJANDO** (`seq.get(best).linea`), no la de la próxima parada.
+  `tururu_mxb.mp3` = el aviso REAL de una unidad de Mexibús (arpegio Sol–Si–Re–Sol,
+  784/988/1175/1568 Hz, 3.3 s), sacado de una grabación del usuario (dic 2026): recortado justo antes de la voz,
+  pasa-altas 500 Hz (quita el motor), reducción de ruido, estéreo 44.1 kHz, −16 LUFS como la voz. `tururu.mp3` es de Metrobús: NO tocarlo.
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
