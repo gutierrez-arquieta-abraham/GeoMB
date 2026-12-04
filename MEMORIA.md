@@ -143,8 +143,9 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   multimedia dentro de la app (`setVolumeControlStream(STREAM_MUSIC)` en MainActivity/CitiActivity). **Ximena** va además
   a −4 dB (`RecorridoService.RECORTE_XIMENA` = 0.63): mide igual (−16 LUFS) pero se percibe más fuerte.
   **Atributos de audio:** la voz se reproduce SIN `setAudioAttributes` (igual que el jingle de `MediaPlayer.create`) y el
-  foco se pide como `USAGE_MEDIA`: con `CONTENT_TYPE_SPEECH`/`USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` en Xiaomi la voz no seguía
-  el volumen multimedia y el jingle sí.
+  **foco de audio** se pide como `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` + `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` (como Maps).
+  Se probó pedirlo como `USAGE_MEDIA` y Spotify/el sistema dejaron de bajar la música durante el aviso: NO volver a eso.
+  Los atributos del foco no cambian el volumen de la voz (eso lo resuelve VozPcm, abajo).
   **Voz → WAV estéreo 44.1 kHz con el volumen YA APLICADO en las muestras** (`VozPcm.wav(ctx, fuente, ganancia)`,
   `RecorridoService.reproducirDescargado`, caché `cacheDir/voz_pcm`, reproductor al 100 %). Diagnóstico en Xiaomi
   (diagnóstico temporal en Configuración, ya retirado): solo el jingle (estéreo 44.1 kHz) respetaba `MediaPlayer.setVolume`; toda la voz

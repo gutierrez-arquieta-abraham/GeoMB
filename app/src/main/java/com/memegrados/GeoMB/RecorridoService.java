@@ -1752,20 +1752,21 @@ public class RecorridoService extends Service {
     /**
      * Pide foco de audio de tipo "transitorio, puede bajar el volumen de lo demás" (ducking): mientras
      * dura el aviso, Android le baja el volumen a lo que ya estuviera sonando (música, podcast, etc.)
-     * en vez de dejarlo mezclado a todo volumen encima del aviso. Se pide como MULTIMEDIA (igual que
-     * el reproductor), no como guía de navegación: en Xiaomi eso movía el aviso a otro volumen. No cambia el volumen del dispositivo: el aviso
-     * sigue sonando al volumen de multimedia que tenga puesto el usuario, solo dejando de competir con
-     * lo que ya sonaba.
+     * en vez de dejarlo mezclado a todo volumen encima del aviso. El FOCO se pide como guía de navegación
+     * (USAGE_ASSISTANCE_NAVIGATION_GUIDANCE, como Maps/Waze): pedido como multimedia (dic 2026) Spotify y
+     * el sistema dejaron de bajar la música y el aviso no se oía encima. Esto solo describe el foco: el
+     * reproductor de la voz sigue en el canal multimedia sin atributos propios (ver reproducir()) y su
+     * volumen ya va metido en las muestras (VozPcm), así que no cambia el control de volumen.
      */
     private void pedirFocoAudio() {
         if (audioManager == null) return;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
-                        // Multimedia como todo el audio de la app (antes "guía de navegación", que en
-                        // algunos teléfonos tiene su propio volumen y arrastraba el aviso a ese control).
-                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                        // Guía de navegación: el tipo que las apps de música saben "agachar" (duck).
+                        // NO tocar a USAGE_MEDIA: con ese, Spotify y el sistema ya no bajaban la música.
+                        .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build();
                 focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                         .setAudioAttributes(attrs)
