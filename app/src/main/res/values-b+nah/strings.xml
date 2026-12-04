@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Náhuatl (nah) — TRADUCCIÓN SEMILLA / PROVISIONAL.
+  Náhuatl (nah) — TRADUCCIÓN SEMILLA / PROVISIONAL (solo lo más visible: ~70 textos).
   ================================================
   Estas cadenas son un punto de partida y DEBEN validarse con hablantes nativos o con
   el INALI (Instituto Nacional de Lenguas Indígenas) antes de publicar. El náhuatl tiene
@@ -18,5 +18,72 @@
     <!-- Idioma -->
     <string name="idioma_boton">Tlahtolli</string>
     <string name="idioma_dialogo">Xikpehpena motlahtol</string>
+
+
+    <!-- Lo más visible (menús, pestañas, botones y títulos), dic 2026. PROVISIONAL: validar. -->
+    <string name="nav_servicio">Tlatequipanoliztli</string>
+    <string name="nav_llegadas">Ahsiliztli</string>
+    <string name="nav_reporte">Xitlapohua</string>
+    <string name="nav_mis_reportes">Notlapohual</string>
+    <string name="nav_acerca">Ipampa</string>
+    <string name="buscar_boton">Xitlatemo</string>
+    <string name="buscar_hint">Xiktemo autobús noso estación…</string>
+    <string name="rutas_titulo">Ohtin</string>
+    <string name="lineas_titulo">Ohtin in Metrobús</string>
+    <string name="llegadas_titulo">Ahsiliztli</string>
+    <string name="planificador_titulo">Xikyocoya mohuic</string>
+    <string name="estado_servicio_titulo">Quenin cah in tlatequipanoliztli</string>
+    <string name="estado_regular">Mochi cualli</string>
+    <string name="estado_fuera_servicio">Ahmo tequiti</string>
+    <string name="estado_fuera_horario_simple">Ahmo ipan cahuitl</string>
+    <string name="estado_en_ruta">Ohtlipan</string>
+    <string name="estado_ver_afectacion">Xikmatoca ic tikittaz tlen panoc</string>
+    <string name="estado_ver_servicios">Xikmatoca ic tikittaz cahuitl</string>
+    <string name="servicio_no_circula_hoy">Axcan ahmo nehnemi</string>
+    <string name="servicio_ordinario">Nochipa</string>
+    <string name="info_adicional_titulo">Occe tlamachiliztli</string>
+    <string name="afect_elevadores_titulo">Elevadores ihuan occequi tlen panoc</string>
+    <string name="llegadas_linea">Ohtli</string>
+    <string name="llegadas_estacion">Estación</string>
+    <string name="llegadas_sentido">Campa yauh</string>
+    <string name="llegadas_elige">Xikpehpena ohtli, estación ihuan campa yauh</string>
+    <string name="llegadas_sin">Ahmo aca autobús hualla ic inin ohtli</string>
+    <string name="llegadas_aviso_titulo">Xinechnotza ihcuac ahsi</string>
+    <string name="llegada_notif_titulo">¡Ye ahsi in autobús!</string>
+    <string name="cerca_titulo">¡Ye ahsitiuh moautobús!</string>
+    <string name="viene_titulo">Moautobús ye hualla</string>
+    <string name="mapa_capas">Capas</string>
+    <string name="mapa_tipo">Quenin neci in mapa</string>
+    <string name="mapa_tipo_normal">Mapa</string>
+    <string name="mapa_tipo_satelite">Satélite</string>
+    <string name="mapa_norte">Mictlampa</string>
+    <string name="mapa_3d">Mapa 3D</string>
+    <string name="mapa_trafico">Quezqui tepozmalacatl</string>
+    <string name="mapa_toast_permiso_ubicacion">Monequi ticchihuaz permiso ic tlen campa ticah</string>
+    <string name="mis_unidades_titulo">⭐ Noautobusmeh</string>
+    <string name="config_mis_unidades_titulo">Noautobusmeh tlen niquinpiya</string>
+    <string name="config_mis_unidades_boton">⭐ Xiquinitta noautobusmeh</string>
+    <string name="reporte_titulo">Xiktlapohua tlen ahmo cualli</string>
+    <string name="reporte_app_titulo">Xiktlapohua ce tlahtlacolli</string>
+    <string name="config_reportar_app">Xiktlapohua ce tlahtlacolli ipan app</string>
+    <string name="reportes_guardados_titulo">Tlapohualli ic iciuhcayotl</string>
+    <string name="notif_titulo">Tlamachiltiliztli</string>
+    <string name="config_personalizacion_titulo">Xikchihua quenin ticnequi</string>
+    <string name="perfil_titulo">Xikchihua quenin ticnequi</string>
+    <string name="config_perfil_sin_nombre">Tlacatl ipan GeoMB</string>
+    <string name="audios_titulo">Xiquinhualcui in tlahtolli ic mohuic</string>
+    <string name="audios_elegir_voz_titulo">¿Catlehuatl tlahtolli ticnequi?</string>
+    <string name="agradecimientos_titulo">Tlazohcamati</string>
+    <string name="creditos_titulo">Tequitqueh ihuan redes</string>
+    <string name="config_donar">Xikpalehui in tequitl</string>
+    <string name="donativo_titulo">¿Mitzpaccayotia GeoMB?</string>
+    <string name="config_politica_privacidad">Quenin ticpiya motlamachiliz</string>
+    <string name="config_eliminar_cuenta">Xikpolo nocuenta</string>
+    <string name="eliminar_cuenta_confirmar_titulo">¿Ticnequi ticpoloz mocuenta?</string>
+    <string name="pausa_titulo">Tlatequipanoliztli mocehuia</string>
+    <string name="actualizacion_oblig_titulo">Monequi tikyancuiliz</string>
+    <string name="push_actualizar_titulo">Oncah yancuic</string>
+    <string name="sistemas_titulo">Tlen tech huica</string>
+    <string name="sincro_titulo">GeoMB tlatzintlan</string>
 
 </resources>
