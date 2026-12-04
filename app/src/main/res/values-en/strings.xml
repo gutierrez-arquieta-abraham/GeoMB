@@ -115,7 +115,7 @@
     <string name="diag_audio_titulo">Audio diagnostics</string>
     <string name="diag_audio_info">Tap each option and note which one is loud. All use the same volume.\n\nMedia: %1$d of %2$d · Output: %3$s\nAnnouncement volume: %4$d %% (gain %5$s)\nDownloaded voice: %6$s</string>
     <string name="diag_audio_jingle">1. App chime</string>
-    <string name="diag_audio_wav">2. Downloaded voice (converted to WAV)</string>
+    <string name="diag_audio_wav">2. Downloaded voice (volume applied to audio)</string>
     <string name="diag_audio_mp3">3. Downloaded voice (original MP3)</string>
     <string name="diag_audio_tts">4. Phone voice (fallback)</string>
     <string name="diag_audio_sin_voz">none downloaded</string>

@@ -1633,7 +1633,7 @@ public class RecorridoService extends Service {
             try { if (fin != null) fin.run(); } catch (Exception ignore) {}
             return;
         }
-        reproducir(f, () -> {
+        reproducirDescargado(f, () -> {
             //noinspection ResultOfMethodCallIgnored
             f.delete();
             if (fin != null) fin.run();
@@ -1874,26 +1874,31 @@ public class RecorridoService extends Service {
     private static final java.util.concurrent.ExecutorService DECODIFICADOR =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
-    /** Voz descargada (mp3): se pasa a WAV (ver {@link VozPcm}) y se reproduce como la voz de respaldo,
-     *  que en Xiaomi sí sigue el volumen; si la conversión falla, se reproduce el mp3 tal cual. */
-    private void reproducirDescargado(java.io.File mp3, Runnable alTerminar) {
-        final boolean ximena = mp3.getPath().contains("/Ximena/");
+    /** Voz (mp3 descargado o WAV de la voz del teléfono): se convierte a WAV estéreo 44.1 kHz con el
+     *  volumen YA APLICADO en las muestras (ver {@link VozPcm}) y se reproduce al 100 %: en Xiaomi el
+     *  reproductor ignoraba la ganancia con la voz (mono) y solo la respetaba con el jingle. Si la
+     *  conversión falla, se reproduce el archivo original con la ganancia en el reproductor. */
+    private void reproducirDescargado(java.io.File fuente, Runnable alTerminar) {
+        final float g = volumenReproductor() * (fuente.getPath().contains("/Ximena/") ? RECORTE_XIMENA : 1f);
+        // La voz del teléfono es un archivo temporal: su WAV tampoco se guarda.
+        final boolean temporal = fuente.getPath().startsWith(getCacheDir().getPath());
         DECODIFICADOR.execute(() -> {
             java.io.File wav = null;
-            try { wav = VozPcm.wav(this, mp3); } catch (Throwable ignore) {}
-            final java.io.File f = wav != null ? wav : mp3;
+            try { wav = VozPcm.wav(this, fuente, g); } catch (Throwable ignore) {}
+            final java.io.File w = wav;
             handler.post(() -> {
                 if (destruido) { alTerminar.run(); return; }
-                reproducir(f, ximena, alTerminar);
+                if (w == null) { reproducir(fuente, g, alTerminar); return; }
+                reproducir(w, 1f, () -> {
+                    //noinspection ResultOfMethodCallIgnored
+                    if (temporal) w.delete();
+                    alTerminar.run();
+                });
             });
         });
     }
 
-    private void reproducir(java.io.File f, Runnable alTerminar) {
-        reproducir(f, f.getPath().contains("/Ximena/"), alTerminar);
-    }
-
-    private void reproducir(java.io.File f, boolean ximena, Runnable alTerminar) {
+    private void reproducir(java.io.File f, float v, Runnable alTerminar) {
         try {
             soltarActual();   // no encimar con audio previo
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
@@ -1902,9 +1907,6 @@ public class RecorridoService extends Service {
             // defecto), que es el que sí sigue el volumen multimedia en Xiaomi. Marcarla como "voz"
             // (CONTENT_TYPE_SPEECH) la dejaba fuera de ese control en esos teléfonos.
             mp.setDataSource(f.getAbsolutePath());
-            // Todas las voces llegan al mismo nivel medido (−16 LUFS), pero Ximena (grabación del anuncio
-            // real: muy comprimida y brillante) se percibe más fuerte que Mia y el jingle: va más baja.
-            final float v = volumenReproductor() * (ximena ? RECORTE_XIMENA : 1f);
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
                 // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en

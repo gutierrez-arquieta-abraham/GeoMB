@@ -1025,10 +1025,11 @@ public class ConfiguracionFragment extends Fragment {
             if (vozMp3 == null) return;
             // Como en el recorrido: la voz se pasa a WAV antes de sonar (ver VozPcm).
             new Thread(() -> {
-                java.io.File w = VozPcm.wav(app, vozMp3);
-                java.io.File f = w != null ? w : vozMp3;
+                java.io.File w = VozPcm.wav(app, vozMp3, gVoz);   // volumen ya aplicado en las muestras
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                    if (isAdded()) reproducirPrueba(gVoz, f, null);
+                    if (!isAdded()) return;
+                    if (w != null) reproducirPrueba(1f, w, null);
+                    else reproducirPrueba(gVoz, vozMp3, null);
                 });
             }, "prueba-voz").start();
         });
@@ -1111,11 +1112,11 @@ public class ConfiguracionFragment extends Fragment {
         boton.accept(R.string.diag_audio_wav, () -> {
             if (mp3 == null) return;
             new Thread(() -> {
-                java.io.File w = VozPcm.wav(app, mp3);
+                java.io.File w = VozPcm.wav(app, mp3, gVoz);   // volumen ya aplicado en las muestras
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                     if (!isAdded()) return;
                     if (w == null) Toast.makeText(requireContext(), "WAV: error", Toast.LENGTH_SHORT).show();
-                    else reproducirPrueba(gVoz, w, null);
+                    else reproducirPrueba(1f, w, null);
                 });
             }, "diag-wav").start();
         });
@@ -1140,7 +1141,12 @@ public class ConfiguracionFragment extends Fragment {
             ttsDiag.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
                 @Override public void onStart(String id) {}
                 @Override public void onDone(String id) {
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (isAdded()) reproducirPrueba(g, f, null); });
+                    // Como en el recorrido: a WAV estéreo con el volumen ya aplicado.
+                    java.io.File w = VozPcm.wav(app, f, g);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        if (!isAdded()) return;
+                        if (w != null) reproducirPrueba(1f, w, null); else reproducirPrueba(g, f, null);
+                    });
                 }
                 @Override public void onError(String id) {}
             });

@@ -116,7 +116,7 @@
     <string name="diag_audio_titulo">Diagnóstico de audio</string>
     <string name="diag_audio_info">Toca cada opción y fíjate cuál suena fuerte. Todas usan el mismo volumen.\n\nMultimedia: %1$d de %2$d · Salida: %3$s\nVolumen de los avisos: %4$d %% (ganancia %5$s)\nVoz descargada: %6$s</string>
     <string name="diag_audio_jingle">1. Jingle de la app</string>
-    <string name="diag_audio_wav">2. Voz descargada (convertida a WAV)</string>
+    <string name="diag_audio_wav">2. Voz descargada (volumen aplicado al audio)</string>
     <string name="diag_audio_mp3">3. Voz descargada (MP3 original)</string>
     <string name="diag_audio_tts">4. Voz del teléfono (respaldo)</string>
     <string name="diag_audio_sin_voz">no hay ninguna descargada</string>
