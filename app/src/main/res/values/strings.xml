@@ -111,7 +111,7 @@
     <string name="mapa_estaciones_on">Iconos de estaciones activados</string>
     <string name="mapa_estaciones_off">Iconos de estaciones ocultos</string>
     <string name="vol_avisos_valor">Volumen de los avisos: %1$d %%</string>
-    <string name="vol_avisos_desc">Se aplica encima del volumen multimedia del teléfono. Al soltar la barra suena una prueba.</string>
+    <string name="vol_avisos_desc">Se aplica encima del volumen multimedia del teléfono. Al soltar la barra suena una prueba (el jingle y, si ya descargaste los audios, la voz).</string>
     <string name="mapa_refresco_valor">Actualización del mapa: %1$d s</string>
     <string name="mapa_refresco_desc">Cada cuánto se refrescan las unidades en el mapa. El servidor (SONDA) actualiza cada 30–60 s.</string>
     <string name="mapa_unidades">Mostrar u ocultar unidades</string>

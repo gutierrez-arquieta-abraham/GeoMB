@@ -146,7 +146,8 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   teléfono en `voz_n1/` (`CacheVoz.CARPETA`; `limpiarVersionesViejas` borra `voz/`). Sin `LoudnessEnhancer` ni
   atenuaciones de la app. Arranque suave ~150 ms (`subirSuave`) y espera al vaciado del búfer (`colaSalidaMs`).
   Medir: `ffmpeg -i x.mp3 -af apad=whole_dur=3,ebur128 -f null -`.
-- El TTS de respaldo recibe `KEY_PARAM_VOLUME` = volumen de medios × ganancia de avisos (varios motores lo ignoran si no).
+- El TTS de respaldo se GRABA a wav (`synthesizeToFile`, `hablar`/`ttsGrabado`) y se reproduce con `reproducir()` para que
+  le aplique la ganancia: el motor de Xiaomi ignora `KEY_PARAM_VOLUME` (si la grabación falla, cae a `speak()` directo).
 - **Fragmentos (dic 2026):** en **todas las líneas y con las dos voces** (`Locuciones.avisosEnFragmentos` = true) los avisos de terminal/correspondencia/bajada
   también van en pedazos: conector (`voz_term_prox_prefijo`/`voz_proxima_prefijo`/…) + nombre de estación + transferencia
   compartida (`Locuciones.tfFragmento`: "Correspondencia con Línea cuatro") + instrucción (`instruccionBajadaFragmentos`;

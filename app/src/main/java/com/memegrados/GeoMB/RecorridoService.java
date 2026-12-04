@@ -634,8 +634,14 @@ public class RecorridoService extends Service {
                     tts.setPitch(1.05f);          // timbre ligeramente más agudo (femenino)
                     tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
                         @Override public void onStart(String id) {}
-                        @Override public void onDone(String id) { handler.post(() -> { try { alTerminarVoz.run(); } catch (Exception ignore) {} }); }
-                        @Override public void onError(String id) { handler.post(() -> { try { alTerminarVoz.run(); } catch (Exception ignore) {} }); }
+                        @Override public void onDone(String id) {
+                            if (id != null && id.startsWith(TTS_ARCHIVO_ID)) { handler.post(() -> ttsGrabado(id, true)); return; }
+                            handler.post(() -> { try { alTerminarVoz.run(); } catch (Exception ignore) {} });
+                        }
+                        @Override public void onError(String id) {
+                            if (id != null && id.startsWith(TTS_ARCHIVO_ID)) { handler.post(() -> ttsGrabado(id, false)); return; }
+                            handler.post(() -> { try { alTerminarVoz.run(); } catch (Exception ignore) {} });
+                        }
                     });
                     ttsListo = true;
                 }
@@ -1579,14 +1585,56 @@ public class RecorridoService extends Service {
         alTerminarVoz = alTerminar;
         try {
             if (ttsListo && tts != null && t != null) {
+                // La voz de Android se GRABA a un archivo y se reproduce con el mismo reproductor que el
+                // jingle y Mia/Ximena: así le aplica el "Volumen de los avisos". Hablarla directo con
+                // speak() dependía de que el motor respetara KEY_PARAM_VOLUME, y varios (el de Xiaomi
+                // entre ellos) lo ignoran y la dejaban siempre fuerte.
+                java.io.File f = new java.io.File(getCacheDir(), "tts_aviso_" + (++ttsArchivoN) + ".wav");
+                ttsArchivo = f;
+                ttsTexto = t;
                 android.os.Bundle p = new android.os.Bundle();
-                float f = volumenMedios() * volumenReproductor();
-                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, f);   // el volumen multimedia del sistema
+                if (tts.synthesizeToFile(t, p, f, TTS_ARCHIVO_ID + f.getName()) == TextToSpeech.SUCCESS) return;
+                ttsArchivo = null;
+                // No se pudo grabar: se habla directo (el volumen depende del motor).
+                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios() * volumenReproductor());
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "geomb");
             }
         } catch (Throwable ex) {
             Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "RecorridoService.hablar", String.valueOf(ex));
         }
+    }
+
+    private static final String TTS_ARCHIVO_ID = "geomb_f:";
+    private int ttsArchivoN = 0;
+    private java.io.File ttsArchivo;   // grabación en curso de la voz de Android (ver hablar())
+    private String ttsTexto;
+
+    /** Terminó de grabarse (o falló) la voz de Android: se reproduce y se borra al acabar. */
+    private void ttsGrabado(String id, boolean ok) {
+        java.io.File f = ttsArchivo;
+        Runnable fin = alTerminarVoz;
+        if (f == null || id == null || !id.equals(TTS_ARCHIVO_ID + f.getName())) return;   // otra grabación ya la reemplazó
+        ttsArchivo = null;
+        if (destruido || !ok || !f.exists() || f.length() == 0) {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            if (!destruido && ttsTexto != null && tts != null) {
+                // No se pudo grabar: se habla directo (el volumen depende del motor) en vez de callar.
+                try {
+                    android.os.Bundle p = new android.os.Bundle();
+                    p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios() * volumenReproductor());
+                    tts.speak(ttsTexto, TextToSpeech.QUEUE_FLUSH, p, "geomb");
+                    return;
+                } catch (Throwable ignore) {}
+            }
+            try { if (fin != null) fin.run(); } catch (Exception ignore) {}
+            return;
+        }
+        reproducir(f, () -> {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            if (fin != null) fin.run();
+        });
     }
 
     /**

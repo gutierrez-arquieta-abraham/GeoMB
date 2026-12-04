@@ -1006,18 +1006,33 @@ public class ConfiguracionFragment extends Fragment {
         });
     }
 
-    /** Jingle de los avisos al volumen elegido, por el canal multimedia (igual que en el recorrido). */
+    /** Jingle de los avisos al volumen elegido y, si ya está descargada, una frase de la voz
+     *  ("Próxima estación"), por el canal multimedia igual que en el recorrido. */
     private void probarVolumenAvisos(float ganancia) {
+        android.content.Context app = requireContext().getApplicationContext();
+        java.io.File voz = null;
+        try {
+            String v = Modos.vozActual(app, 1);
+            int id = "Ximena".equals(v) ? R.string.voz_proxima_ximena_prefijo : R.string.voz_proxima_prefijo;
+            voz = CacheVoz.existente(app, v, Fragmento.comun(app.getString(id)), 1);
+        } catch (Exception ignore) {}
+        final java.io.File vozF = voz;
+        reproducirPrueba(ganancia, null, () -> { if (vozF != null) reproducirPrueba(ganancia, vozF, null); });
+    }
+
+    /** Un audio de prueba: el jingle (archivo null) o un mp3 de voz; 'luego' corre al terminar. */
+    private void reproducirPrueba(float ganancia, java.io.File archivo, Runnable luego) {
         try {
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
             mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
-            try (android.content.res.AssetFileDescriptor fd = getResources().openRawResourceFd(R.raw.tururu_mb)) {
+            if (archivo != null) mp.setDataSource(archivo.getAbsolutePath());
+            else try (android.content.res.AssetFileDescriptor fd = getResources().openRawResourceFd(R.raw.tururu_mb)) {
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             }
             mp.setVolume(ganancia, ganancia);
-            mp.setOnCompletionListener(m -> m.release());
+            mp.setOnCompletionListener(m -> { m.release(); if (luego != null) luego.run(); });
             mp.setOnErrorListener((m, a, b) -> { m.release(); return true; });
             mp.prepare();
             mp.start();
