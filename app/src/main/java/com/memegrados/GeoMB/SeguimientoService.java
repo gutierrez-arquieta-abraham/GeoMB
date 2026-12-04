@@ -243,10 +243,7 @@ public class SeguimientoService extends Service {
     }
 
     private PendingIntent piAbrir() {
-        Intent i = new Intent(this, MainActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(this, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return DestinoNotif.misUnidades(this);
     }
 
     /** "Dejar de seguir" de UNA unidad (código de solicitud único por económico). */
@@ -269,7 +266,7 @@ public class SeguimientoService extends Service {
                 .setContentText(texto)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setContentIntent(piAbrir())
+                .setContentIntent(DestinoNotif.unidad(this, eco))
                 .addAction(0, getString(R.string.dejar_de_seguir), piDetener(eco))
                 .setPriority(NotificationCompat.PRIORITY_LOW);
         if (progreso >= 0) b.setProgress(100, progreso, false);
@@ -334,7 +331,7 @@ public class SeguimientoService extends Service {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setAutoCancel(true)
-                .setContentIntent(piAbrir())
+                .setContentIntent(DestinoNotif.unidad(this, eco))
                 .build();
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) nm.notify(idAlerta(eco), n);

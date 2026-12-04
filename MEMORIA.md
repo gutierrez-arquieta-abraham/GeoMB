@@ -179,6 +179,17 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   **Nota:** `AfectacionesMexibus` NO filtra por rango de línea → el mismo JSON (`/data/afectaciones_mexibus.json`, ahora fusión de Mexibús + Metrobús +
   manuales, ver Backend) alimenta el panel de **ambos** sistemas y **persiste** (ya no depende de cachar el push FCM).
 
+### Tocar una notificación abre su módulo — `DestinoNotif.java` (dic 2026)
+Todas las notificaciones arman su PendingIntent con `DestinoNotif` (extra `destino_notif`); `MainActivity.irADestino()` y
+`CitiActivity.irADestino()` lo leen (y lo consumen) en `onCreate`/`onNewIntent`:
+- Afectación (FCM, monitor Metrobús, feed Mexibús) → Servicio › Llegadas con la tarjeta de ESA línea desplegada y la vista en la tabla de estado.
+- Elevadores/mantenimiento/otras → Llegadas con la vista en el panel inferior.
+- Aviso de llegada (`LlegadaService`) → Llegadas con línea y estación ya elegidas (Metrobús 1–7); en CITI, `CitiTiemposFragment` de esa estación.
+- Seguimiento de unidad / alerta de distancia → mapa siguiendo esa unidad; resumen y `AlertasUnidadesService` → Mis unidades.
+- Descarga de audios → Configuración. Sincronización → mapa. Recorrido y velocidad: igual que antes (`EXTRA_ABRIR_RUTA`, reporte).
+**Gotcha:** el requestCode sale del destino + datos. Antes todas usaban 0 hacia MainActivity y, con `FLAG_UPDATE_CURRENT`,
+eran el MISMO PendingIntent: los extras de la última notificación pisaban los de las demás.
+
 ## Backend / servidor (EC2 Ubuntu, `https://geomb.duckdns.org`, IP 78.14.99.249)
 Repo backend: **github.com/gutierrez-arquieta-abraham/metrobus_app** (rama `master`). nginx (Certbot/Let's Encrypt) al frente;
 gunicorn en `127.0.0.1:8000`. Firebase service-account (`/home/ubuntu/firebase.json`) y llaves solo en EC2 (nunca al repo/chat).

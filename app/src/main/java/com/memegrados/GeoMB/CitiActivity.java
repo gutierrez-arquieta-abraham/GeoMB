@@ -118,7 +118,7 @@ public class CitiActivity extends AppCompatActivity {
         // Aviso de exceso de velocidad del recorrido (llega reenviado desde MainActivity) y
         // notificación "unidad cerca" (abre el mapa siguiendo esa unidad).
         ReporteIrregularidad.desdeAvisoVelocidad(this, getIntent());
-        focoDeUnidad(getIntent());
+        if (!irADestino(getIntent())) focoDeUnidad(getIntent());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (capaVisible()) { cerrarMenu(); return; }
@@ -134,7 +134,44 @@ public class CitiActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         ReporteIrregularidad.desdeAvisoVelocidad(this, intent);
-        focoDeUnidad(intent);
+        if (!irADestino(intent)) focoDeUnidad(intent);
+    }
+
+    /** Módulo que pide una notificación tocada (ver DestinoNotif). Con la actividad ya guardada
+     *  (llega de segundo plano), se abre al volver, en onPostResume. */
+    private DestinoNotif.Pedido destinoPendiente;
+
+    private boolean irADestino(Intent intent) {
+        DestinoNotif.Pedido p = DestinoNotif.destino(intent);
+        if (p == null) return false;
+        if (DestinoNotif.MAPA.equals(p.destino)) {
+            String eco = intent.getStringExtra(MainActivity.EXTRA_ECONOMICO_FOCO);
+            if (eco != null && !eco.isEmpty()) focoDeUnidad(intent);   // el mapa siguiendo esa unidad
+            else abrirMapa();
+            return true;
+        }
+        if (getSupportFragmentManager().isStateSaved()) { destinoPendiente = p; return true; }
+        abrirDestino(p);
+        return true;
+    }
+
+    private void abrirDestino(DestinoNotif.Pedido p) {
+        irInicio();
+        getSupportFragmentManager().executePendingTransactions();
+        switch (p.destino) {
+            case DestinoNotif.MIS_UNIDADES:  abrirGeoMB(CitiContenedorFragment.MIS_UNIDADES); break;
+            case DestinoNotif.CONFIGURACION: abrirGeoMB(CitiContenedorFragment.CONFIGURACION); break;
+            default:
+                // Aviso de llegada: las estimaciones de esa estación, como cuando se pidió el aviso.
+                CitiDatos.Est est = p.estacion != null ? estacionDe(p.linea, p.estacion) : null;
+                if (est != null) abrir(CitiTiemposFragment.de(est));
+                else abrir(CitiContenedorFragment.de(CitiContenedorFragment.SERVICIO, p.argsLlegadas()));
+        }
+    }
+
+    private CitiDatos.Est estacionDe(int linea, String nombre) {
+        for (CitiDatos.Est e : CitiDatos.todas(this)) if (e.linea == linea && nombre.equals(e.nombre)) return e;
+        return null;
     }
 
     @Override
@@ -152,6 +189,11 @@ public class CitiActivity extends AppCompatActivity {
     protected void onPostResume() {
         super.onPostResume();
         if (mapaPendiente) { mapaPendiente = false; abrirMapa(); }
+        if (destinoPendiente != null) {
+            DestinoNotif.Pedido p = destinoPendiente;
+            destinoPendiente = null;
+            abrirDestino(p);
+        }
     }
 
     /** EXTRA_ECONOMICO_FOCO (notificación de unidad cerca): el mapa siguiendo esa unidad. */

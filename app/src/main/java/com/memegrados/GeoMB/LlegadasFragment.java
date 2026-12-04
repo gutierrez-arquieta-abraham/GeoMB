@@ -51,6 +51,19 @@ import java.util.Set;
 // ============================================================
 public class LlegadasFragment extends Fragment {
 
+    // Al venir de una notificación (ver DestinoNotif): qué mostrar al abrir.
+    static final String ARG_LINEA_AFECT = "linea_afect", ARG_OTRAS = "otras_afect",
+            ARG_LINEA = "linea", ARG_ESTACION = "estacion";
+
+    static LlegadasFragment nueva(Bundle args) {
+        LlegadasFragment f = new LlegadasFragment();
+        f.setArguments(args);
+        return f;
+    }
+
+    /** Estación a elegir en cuanto se llene el spinner de la línea (aviso de llegada). */
+    private String estacionPendiente;
+
     private Spinner spLinea, spEstacion, spSentido;
     private MaterialButton btnAvisar;
     private TextView vacio;
@@ -128,6 +141,9 @@ public class LlegadasFragment extends Fragment {
         rvAfect.setLayoutManager(new LinearLayoutManager(requireContext(),
                 RecyclerView.HORIZONTAL, false));
         rvAfect.setAdapter(afectAdapter);
+        Bundle args = savedInstanceState == null ? getArguments() : null;
+        int lineaAfect = args != null ? args.getInt(ARG_LINEA_AFECT, 0) : 0;
+        if (lineaAfect > 0) lineasAbiertas.add(lineaAfect);   // su tarjeta de afectación ya desplegada
         refrescarAfectaciones();
 
         // Spinner de líneas 1..7
@@ -169,6 +185,34 @@ public class LlegadasFragment extends Fragment {
         spSentido.setAdapter(simpleSel(new ArrayList<>()));
         handler.removeCallbacks(poll);
         handler.post(poll);
+        if (args != null) aplicarDestino(view, args, lineaAfect);
+    }
+
+    /** Notificación tocada: elige la estación del aviso de llegada, o lleva la vista a la
+     *  afectación (fila de la línea en la tabla de estado, o el panel de elevadores/otras). */
+    private void aplicarDestino(View raiz, Bundle args, int lineaAfect) {
+        int linea = args.getInt(ARG_LINEA, 0);
+        String est = args.getString(ARG_ESTACION);
+        // Esta lista solo trae Metrobús (1..7); de otra línea queda en "Seleccionar".
+        if (linea >= 1 && linea <= 7 && est != null) {
+            estacionPendiente = est;
+            spLinea.setSelection(linea);   // posición = línea (la 0 es "Seleccionar"); su listener llena las estaciones
+            return;
+        }
+        final View objetivo;
+        if (args.getBoolean(ARG_OTRAS, false)) objetivo = afectTitulo;
+        else if (lineaAfect > 0) objetivo = lineaAfect >= 100 ? txtMexibusTitulo : llEstadoMetrobus;
+        else objetivo = null;
+        if (objetivo == null || !(raiz instanceof androidx.core.widget.NestedScrollView)) return;
+        raiz.post(() -> {
+            if (!isAdded() || objetivo.getVisibility() != View.VISIBLE) return;
+            int y = 0;
+            for (View v = objetivo; v != null && v != raiz; v = (View) v.getParent()) {
+                y += v.getTop();
+                if (!(v.getParent() instanceof View)) break;
+            }
+            ((androidx.core.widget.NestedScrollView) raiz).smoothScrollTo(0, y);
+        });
     }
 
     private void limpiarSeleccion() {
@@ -193,6 +237,11 @@ public class LlegadasFragment extends Fragment {
         spEstacion.setAdapter(simpleSel(nombres));
 
         filtrarSentidos(null);   // hasta elegir estación, sentido en "Seleccionar"
+        if (estacionPendiente != null) {
+            int idx = nombres.indexOf(estacionPendiente);
+            estacionPendiente = null;
+            if (idx >= 0) spEstacion.setSelection(idx + 1);   // +1: la 0 es "Seleccionar"
+        }
         actualizarBoton();
     }
 

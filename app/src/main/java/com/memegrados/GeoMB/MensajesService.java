@@ -164,7 +164,7 @@ public class MensajesService extends FirebaseMessagingService {
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(cuerpo))
                     .setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_STATUS)
-                    .setContentIntent(piApp())
+                    .setContentIntent(DestinoNotif.afectacion(this, lineaNum))
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT);
             if (lineaNum > 0) {
                 Linea l = GtfsRepository.porNumero(this, lineaNum);
@@ -278,12 +278,6 @@ public class MensajesService extends FirebaseMessagingService {
                 .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_ECONOMICO_FOCO, economico);
         return PendingIntent.getActivity(this, idUnidadCerca(economico), i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-    }
-
-    private PendingIntent piApp() {
-        Intent i = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(this, 0, i,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 

@@ -21,6 +21,13 @@ import com.google.android.material.tabs.TabLayout;
 // ============================================================
 public class ServicioFragment extends Fragment {
 
+    /** Servicio con la pestaña Llegadas preparada por una notificación (ver DestinoNotif). */
+    static ServicioFragment nueva(Bundle llegadas) {
+        ServicioFragment f = new ServicioFragment();
+        f.setArguments(llegadas);
+        return f;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -33,7 +40,10 @@ public class ServicioFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         TabLayout tabs = view.findViewById(R.id.tabs_servicio);
-        if (savedInstanceState == null) mostrar(new LlegadasFragment());
+        if (savedInstanceState == null) {
+            Bundle a = getArguments();
+            mostrar(a != null ? LlegadasFragment.nueva(a) : new LlegadasFragment());
+        }
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {
                 int pos = tab.getPosition();

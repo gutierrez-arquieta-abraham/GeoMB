@@ -153,7 +153,7 @@ public final class AfectMexibusFeed {
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(cuerpo))
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setContentIntent(piApp(app))
+                .setContentIntent(DestinoNotif.afectacion(app, a.linea))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
         Linea l = GtfsRepository.porNumero(app, a.linea);
         int color = l != null ? l.color : 0xFFD40D0D;
@@ -169,12 +169,6 @@ public final class AfectMexibusFeed {
         if (n < 100) return c.getString(R.string.manifest_linea_fmt, String.valueOf(n));
         if (n < 200) return "Mexibús L" + Planificador.etiquetaLineaCortaPub(n);
         return "Mexicable L" + (n - 200);
-    }
-
-    private static PendingIntent piApp(Context c) {
-        Intent i = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(c, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     // ------------------------------------------------------------------ panel + bloqueo

@@ -17,7 +17,14 @@ import androidx.fragment.app.Fragment;
 public class CitiContenedorFragment extends CitiPantalla {
 
     public static final int SERVICIO = 0, REPORTE = 1, CONFIGURACION = 2, MIS_UNIDADES = 3;
-    private static final String A_TIPO = "tipo";
+    private static final String A_TIPO = "tipo", A_LLEGADAS = "llegadas";
+
+    /** SERVICIO con la pestaña Llegadas preparada por una notificación (ver DestinoNotif). */
+    static CitiContenedorFragment de(int tipo, Bundle llegadas) {
+        CitiContenedorFragment f = de(tipo);
+        f.requireArguments().putBundle(A_LLEGADAS, llegadas);
+        return f;
+    }
 
     public static CitiContenedorFragment de(int tipo) {
         Bundle b = new Bundle();
@@ -47,7 +54,10 @@ public class CitiContenedorFragment extends CitiPantalla {
                 case REPORTE:       f = new ReporteFragment(); break;
                 case CONFIGURACION: f = new ConfiguracionFragment(); break;
                 case MIS_UNIDADES:  f = new UnidadesGuardadasFragment(); break;
-                default:            f = new ServicioFragment();
+                default: {
+                    Bundle ll = requireArguments().getBundle(A_LLEGADAS);
+                    f = ll != null ? ServicioFragment.nueva(ll) : new ServicioFragment();
+                }
             }
             getChildFragmentManager().beginTransaction().replace(R.id.citi_contenedor, f).commit();
         }

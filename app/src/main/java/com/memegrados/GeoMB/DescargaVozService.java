@@ -184,10 +184,7 @@ public class DescargaVozService extends Service {
     }
 
     private PendingIntent piAbrir() {
-        Intent i = new Intent(this, MainActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(this, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return DestinoNotif.configuracion(this);
     }
 
     private PendingIntent piCancelar() {

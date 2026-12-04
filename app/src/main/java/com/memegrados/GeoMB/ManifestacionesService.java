@@ -1780,9 +1780,7 @@ public class ManifestacionesService extends Service {
     }
 
     private static PendingIntent piAbrir(android.content.Context ctx) {
-        Intent i = new Intent(ctx, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(ctx, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return DestinoNotif.afectacion(ctx, 0);   // estado del servicio
     }
 
     private void arrancarPrimerPlano() {
@@ -1969,7 +1967,7 @@ public class ManifestacionesService extends Service {
                                 .setContentText(texto.toString().replace('\n', ' '))
                                 .setStyle(new NotificationCompat.BigTextStyle().bigText(texto.toString()))
                                 .setAutoCancel(true)
-                                .setContentIntent(piAbrir(ctx))
+                                .setContentIntent(DestinoNotif.afectacion(ctx, lineaNum))
                                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
                         if (lineaNum > 0) {
@@ -2035,7 +2033,7 @@ public class ManifestacionesService extends Service {
                                     .setContentTitle(prefijoLinea + estadoT)
                                     .setContentText(txt)
                                     .setStyle(new NotificationCompat.BigTextStyle().bigText(txt))
-                                    .setGroup(GRUPO_OTROS).setAutoCancel(true).setContentIntent(piAbrir(this))
+                                    .setGroup(GRUPO_OTROS).setAutoCancel(true).setContentIntent(DestinoNotif.otrasAfectaciones(this))
                                     .setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
                             nm.notify(ID_OTROS_BASE + idx, card);
                         } catch (Throwable t) {
@@ -2052,7 +2050,7 @@ public class ManifestacionesService extends Service {
                 .setContentTitle(getString(R.string.manifest_alerta_titulo))
                 .setContentText(recortar(join(resumen), 120))
                 .setStyle(inbox).setGroup(GRUPO_OTROS).setGroupSummary(true)
-                .setNumber(i).setAutoCancel(true).setContentIntent(piAbrir(this))
+                .setNumber(i).setAutoCancel(true).setContentIntent(DestinoNotif.otrasAfectaciones(this))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT).build());
     }
 

@@ -137,9 +137,7 @@ public class AlertasUnidadesService extends Service {
     }
 
     private PendingIntent piAbrir() {
-        Intent i = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(this, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return DestinoNotif.misUnidades(this);
     }
 
     private Notification construirNotificacion() {

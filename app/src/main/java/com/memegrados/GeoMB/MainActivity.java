@@ -217,6 +217,7 @@ public class MainActivity extends AppCompatActivity {
             // defecto (el primero del menú): seleccionar() de todos modos es idempotente.
             bottomNav.setSelectedItemId(inicial);
             seleccionar(inicial);
+            irADestino(getIntent());   // notificación tocada con la app cerrada: su módulo
         }
         gestionarConsentimientoAds();
     }
@@ -346,6 +347,7 @@ public class MainActivity extends AppCompatActivity {
             seleccionar(R.id.nav_mapa);
             return;
         }
+        if (irADestino(intent)) return;
         String ecoFoco = intent.getStringExtra(EXTRA_ECONOMICO_FOCO);
         if (ecoFoco != null && !ecoFoco.isEmpty()) {
             RealtimeRepository.unidadSeleccionada = ecoFoco;
@@ -359,6 +361,37 @@ public class MainActivity extends AppCompatActivity {
             bottomNav.setSelectedItemId(R.id.nav_mapa);
             seleccionar(R.id.nav_mapa);
         }
+    }
+
+    /** Abre el módulo que pide una notificación (ver DestinoNotif). False si el Intent no trae destino. */
+    private boolean irADestino(Intent intent) {
+        DestinoNotif.Pedido p = DestinoNotif.destino(intent);
+        if (p == null || bottomNav == null) return false;
+        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+        // Cierra pantallas apiladas (rutas, estaciones, Mis unidades...) para no abrir debajo de ellas.
+        if (!fm.isStateSaved()) fm.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        String eco = intent.getStringExtra(EXTRA_ECONOMICO_FOCO);
+        if (eco != null && !eco.isEmpty()) RealtimeRepository.unidadSeleccionada = eco;
+        switch (p.destino) {
+            case DestinoNotif.SERVICIO:
+                // Se reemplaza aunque Servicio ya estuviera abierto: trae lo que hay que mostrar.
+                seleccionadoId = R.id.nav_llegadas;   // el listener de la barra no vuelve a cargarla
+                bottomNav.setSelectedItemId(R.id.nav_llegadas);
+                fm.beginTransaction()
+                        .replace(R.id.fragment_container, ServicioFragment.nueva(p.argsLlegadas()))
+                        .commitAllowingStateLoss();
+                break;
+            case DestinoNotif.MIS_UNIDADES:
+                navegarA(R.id.nav_mapa);
+                mostrarUnidadesGuardadas();
+                break;
+            case DestinoNotif.CONFIGURACION:
+                navegarA(R.id.nav_acerca);
+                break;
+            default:
+                navegarA(R.id.nav_mapa);
+        }
+        return true;
     }
 
     /** Carga el fragmento de la pestaña. El resaltado del ítem activo/inactivo ya lo maneja

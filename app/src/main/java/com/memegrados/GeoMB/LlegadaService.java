@@ -167,10 +167,7 @@ public class LlegadaService extends Service {
     }
 
     private PendingIntent piAbrir() {
-        Intent i = new Intent(this, MainActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(this, 0, i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return DestinoNotif.llegada(this, linea, estacion);   // Llegadas con esta estación elegida
     }
 
     private PendingIntent piDetener() {
