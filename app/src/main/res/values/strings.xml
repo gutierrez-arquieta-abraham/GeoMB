@@ -457,6 +457,7 @@
     <string name="audios_preparando">Preparando descarga…</string>
     <string name="audios_descargando">Descargando %1$d/%2$d…</string>
     <string name="audios_listo">Audios listos (%1$d)</string>
+    <string name="audios_listo_parcial">Audios listos: %1$d de %2$d. El servidor no pudo generar %3$d; esos avisos usarán la voz del teléfono hasta que vuelvas a descargar.</string>
     <string name="audios_todas">⬇ Descargar TODAS las líneas</string>
     <string name="audios_borrar">🗑 Borrar audios descargados</string>
     <string name="audios_exportar">📤 Exportar audios (.zip)</string>

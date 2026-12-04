@@ -307,12 +307,17 @@ public final class DescargaVoz {
                 int fallosSeguidos = 0;
                 for (Item it : resto) {
                     if (cancelar) break;
-                    boolean bien = false;
-                    try { bien = descargarUno(it); } catch (Exception ignore) {}
-                    if (bien) {
+                    int r;
+                    try { r = descargarUno(it); } catch (Exception sinRed) { r = UNO_SIN_RED; }
+                    if (r == UNO_OK) {
                         fallosSeguidos = 0;
                         hechos[0] += it.repartir();
                         MAIN.post(() -> { if (cb != null) cb.avance(hechos[0], totalF); });
+                    } else if (r == UNO_ERROR_SERVIDOR) {
+                        // El servidor SÍ respondió (p. ej. 502 porque Fish/Polly no pudo generar esa frase):
+                        // hay internet, solo esa frase falta. Antes contaba como "sin red" y a los 6
+                        // seguidos cancelaba todo con "Sin conexión a internet real".
+                        fallosSeguidos = 0;
                     } else if (++fallosSeguidos >= FALLOS_SEGUIDOS_ABORTAR) {
                         MAIN.post(() -> { if (cb != null) cb.error(app.getString(R.string.audios_sin_red)); });
                         return;
@@ -413,7 +418,9 @@ public final class DescargaVoz {
             try (java.io.OutputStream os = c.getOutputStream()) { os.write(datos); }
             int code = c.getResponseCode();
             if (code == 404 || code == 405) throw new PaqueteNoDisponible();
-            if (code / 100 != 2) throw new java.io.IOException("HTTP " + code);
+            // Otro error del servidor (hay internet, pero el paquete falló): se sigue de a una frase
+            // en vez de cancelar con "sin conexión".
+            if (code / 100 != 2) throw new PaqueteNoDisponible();
             try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(
                     new java.io.BufferedInputStream(c.getInputStream()))) {
                 java.util.zip.ZipEntry e;
@@ -447,10 +454,14 @@ public final class DescargaVoz {
         return faltan;
     }
 
-    /** Baja UNA frase con GET /api/tts (respaldo del paquete). Devuelve true si quedó el archivo. */
-    private static boolean descargarUno(Item it) throws java.io.IOException {
+    static final int UNO_OK = 1, UNO_ERROR_SERVIDOR = 0, UNO_SIN_RED = -1;
+
+    /** Baja UNA frase con GET /api/tts (respaldo del paquete): {@link #UNO_OK} si quedó el archivo,
+     *  {@link #UNO_ERROR_SERVIDOR} si el servidor respondió con error, {@link #UNO_SIN_RED} si se cortó
+     *  la red a media descarga. Lanza IOException si ni siquiera hubo conexión. */
+    private static int descargarUno(Item it) throws java.io.IOException {
         File out = it.out;
-        if (CacheVoz.valido(out)) return true;   // ya cacheado
+        if (CacheVoz.valido(out)) return UNO_OK;   // ya cacheado
         URL url = new URL("https://geomb.duckdns.org/api/tts?voz=" + it.voz + "&texto="
                 + android.net.Uri.encode(it.texto));
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
@@ -458,7 +469,7 @@ public final class DescargaVoz {
         c.setReadTimeout(15000);
         c.setRequestProperty("Accept", "audio/mpeg");
         try {
-            if (c.getResponseCode() / 100 != 2) return false;
+            if (c.getResponseCode() / 100 != 2) return UNO_ERROR_SERVIDOR;
             long esperado = c.getContentLength();
             File tmp = new File(out.getPath() + ".tmp");
             try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(tmp)) {
@@ -467,8 +478,8 @@ public final class DescargaVoz {
                 while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
             } catch (java.io.IOException e) { tmp.delete(); throw e; }
             // Incompleto (la red se cortó): no se guarda, se vuelve a pedir.
-            if (tmp.length() == 0 || (esperado > 0 && tmp.length() != esperado) || !tmp.renameTo(out)) { tmp.delete(); return false; }
-            return true;
+            if (tmp.length() == 0 || (esperado > 0 && tmp.length() != esperado) || !tmp.renameTo(out)) { tmp.delete(); return UNO_SIN_RED; }
+            return UNO_OK;
         } finally {
             c.disconnect();
         }

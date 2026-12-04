@@ -985,8 +985,9 @@ public class ConfiguracionFragment extends Fragment {
             }
             @Override public void fin(int ok, int t) {
                 if (dlg.isShowing()) dlg.dismiss();
-                if (isAdded()) Toast.makeText(requireContext(),
-                        getString(R.string.audios_listo, ok), Toast.LENGTH_SHORT).show();
+                if (isAdded()) Toast.makeText(requireContext(), ok < t
+                        ? getString(R.string.audios_listo_parcial, ok, t, t - ok)
+                        : getString(R.string.audios_listo, ok), ok < t ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
             }
             @Override public void error(String msg) {
                 if (dlg.isShowing()) dlg.dismiss();

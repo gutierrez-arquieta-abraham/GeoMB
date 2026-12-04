@@ -230,10 +230,13 @@ public class DescargaVozService extends Service {
     private void terminar(int ok, int t) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) {
+            String texto = ok < t ? getString(R.string.audios_listo_parcial, ok, t, t - ok)
+                    : getString(R.string.audios_listo, ok);
             Notification fin = new NotificationCompat.Builder(this, CANAL)
                     .setSmallIcon(R.drawable.ic_bus)
                     .setContentTitle(nombre)
-                    .setContentText(getString(R.string.audios_listo, ok))
+                    .setContentText(texto)
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
                     .setAutoCancel(true)
                     .setContentIntent(piAbrir())
                     .setPriority(NotificationCompat.PRIORITY_LOW)
