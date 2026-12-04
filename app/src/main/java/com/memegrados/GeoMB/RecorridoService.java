@@ -1661,7 +1661,7 @@ public class RecorridoService extends Service {
      *  de abajo con su nombre. */
     private void sonarYHablar(String texto, int linea) { sonarYHablar(texto, linea, null); }
 
-    /** Jingle según el sistema de la estación (Mexibús/Mexicable = tururu_mxb; Metrobús = tururu_mb) + voz.
+    /** Jingle según el sistema de la estación (Mexibús = tururu_mxb; Mexicable = tururu_mxc; Metrobús = tururu_mb) + voz.
      *  'estacion' es el nombre de LA estación a la que pertenece este aviso (ver Locuciones.nom()/
      *  carpetaEstacion()) -- organiza el caché de voz en voz/<voz>/<sistema>/L<línea>/<estación>/, o
      *  null para avisos que no son de una estación específica. Esquema de SIEMPRE: un solo fragmento
@@ -1701,7 +1701,8 @@ public class RecorridoService extends Service {
         vozOcupada = true;
         int linea = aviso.linea;
         soltarActual();                       // corta cualquier audio en curso (evita el "agudo" por traslape)
-        String raw = linea >= 100 ? "tururu_mxb" : "tururu_mb";
+        // Mexibús: el aviso real de sus unidades; Mexicable conserva el jingle anterior.
+        String raw = linea >= 200 ? "tururu_mxc" : linea >= 100 ? "tururu_mxb" : "tururu_mb";
         int id = getResources().getIdentifier(raw, "raw", getPackageName());
         if (id == 0) id = getResources().getIdentifier("tururu", "raw", getPackageName());   // respaldo
         if (id != 0) {

@@ -81,6 +81,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   `tururu_mxb.mp3` = el aviso REAL de una unidad de Mexibús (arpegio Sol–Si–Re–Sol,
   784/988/1175/1568 Hz, 3.3 s), sacado de una grabación del usuario (dic 2026): recortado justo antes de la voz,
   pasa-altas 500 Hz (quita el motor), reducción de ruido, estéreo 44.1 kHz, −16 LUFS como la voz. `tururu.mp3` es de Metrobús: NO tocarlo.
+  **Mexicable (≥200) conserva el jingle anterior** en `tururu_mxc.mp3` (`RecorridoService`: ≥200 mxc, ≥100 mxb, resto mb).
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
