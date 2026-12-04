@@ -110,6 +110,9 @@ public class RecorridoService extends Service {
      *  nivelación hacia abajo + curva + recorte con audífonos que dejaba los avisos muy bajos, y antes
      *  un LoudnessEnhancer que los subía aun con la perilla baja.) Mientras suenan, Android baja lo
      *  demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
+    /** Ximena a −4 dB respecto a Mia y el jingle (ver reproducir()). */
+    static final float RECORTE_XIMENA = 0.63f;
+
     private float volumenReproductor() {
         return Modos.gananciaAvisos(this);
     }
@@ -1876,7 +1879,10 @@ public class RecorridoService extends Service {
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(f.getAbsolutePath());
-            final float v = volumenReproductor();   // todas las voces ya vienen al mismo nivel (servidor)
+            // Todas las voces llegan al mismo nivel medido (−16 LUFS), pero Ximena (grabación del anuncio
+            // real: muy comprimida y brillante) se percibe más fuerte que Mia y el jingle: va más baja.
+            boolean ximena = f.getPath().contains("/Ximena/");
+            final float v = volumenReproductor() * (ximena ? RECORTE_XIMENA : 1f);
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de
                 // salida (≈100 ms en altavoz, más por Bluetooth). Los mp3 de la voz terminan justo en

@@ -1017,7 +1017,8 @@ public class ConfiguracionFragment extends Fragment {
             voz = CacheVoz.existente(app, v, Fragmento.comun(app.getString(id)), 1);
         } catch (Exception ignore) {}
         final java.io.File vozF = voz;
-        reproducirPrueba(ganancia, null, () -> { if (vozF != null) reproducirPrueba(ganancia, vozF, null); });
+        final float gVoz = ganancia * (vozF != null && vozF.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
+        reproducirPrueba(ganancia, null, () -> { if (vozF != null) reproducirPrueba(gVoz, vozF, null); });
     }
 
     /** Un audio de prueba: el jingle (archivo null) o un mp3 de voz; 'luego' corre al terminar. */

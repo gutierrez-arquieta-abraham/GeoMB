@@ -140,7 +140,8 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - Volumen = volumen MULTIMEDIA del teléfono × **"Volumen de los avisos"** de Configuración (`Modos.volumenAvisosPct`,
   5–100 %, def. 100; ganancia cuadrática `Modos.gananciaAvisos`, 50 % ≈ −12 dB; al soltar la barra suena el jingle de
   prueba). Se agregó porque en Xiaomi ni el multimedia bajo dejaba el aviso suave. Los botones de volumen controlan el
-  multimedia dentro de la app (`setVolumeControlStream(STREAM_MUSIC)` en MainActivity/CitiActivity). TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
+  multimedia dentro de la app (`setVolumeControlStream(STREAM_MUSIC)` en MainActivity/CitiActivity). **Ximena** va además
+  a −4 dB (`RecorridoService.RECORTE_XIMENA` = 0.63): mide igual (−16 LUFS) pero se percibe más fuerte. TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
   `<clave>.n1.mp3`, hecha desde el crudo sin re-sintetizar) y los jingles `res/raw/tururu*.mp3` se normalizaron igual.
   Antes cada motor venía a su nivel (Ximena ~−13, Mia ~−22) y había que mover el volumen entre avisos. Caché del
   teléfono en `voz_n1/` (`CacheVoz.CARPETA`; `limpiarVersionesViejas` borra `voz/`). Sin `LoudnessEnhancer` ni
