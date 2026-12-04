@@ -1008,7 +1008,7 @@ public class ConfiguracionFragment extends Fragment {
     }
 
     /** Jingle de los avisos al volumen elegido y, si ya está descargada, una frase de la voz
-     *  ("Próxima estación"), por el canal multimedia igual que en el recorrido. */
+     *  ("Próxima estación"), por el canal multimedia por defecto, igual que en el recorrido. */
     private void probarVolumenAvisos(float ganancia) {
         android.content.Context app = requireContext().getApplicationContext();
         java.io.File voz = null;
@@ -1026,9 +1026,6 @@ public class ConfiguracionFragment extends Fragment {
     private void reproducirPrueba(float ganancia, java.io.File archivo, Runnable luego) {
         try {
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
-            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
             if (archivo != null) mp.setDataSource(archivo.getAbsolutePath());
             else try (android.content.res.AssetFileDescriptor fd = getResources().openRawResourceFd(R.raw.tururu_mb)) {
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());

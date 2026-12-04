@@ -630,7 +630,7 @@ public class RecorridoService extends Service {
                     tts.setLanguage(new Locale("es", "MX"));
                     tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
                             .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                             .build());               // mismo canal que el tururu, voz audible
                     seleccionarVozFemenina();     // mejor aproximación a "Ximena" con el motor instalado
                     tts.setSpeechRate(0.98f);
@@ -1746,9 +1746,8 @@ public class RecorridoService extends Service {
     /**
      * Pide foco de audio de tipo "transitorio, puede bajar el volumen de lo demás" (ducking): mientras
      * dura el aviso, Android le baja el volumen a lo que ya estuviera sonando (música, podcast, etc.)
-     * en vez de dejarlo mezclado a todo volumen encima del aviso. Se usa USAGE_ASSISTANCE_NAVIGATION_
-     * GUIDANCE, el tipo estándar para avisos de navegación por voz (el mismo que usan Maps/Waze), que
-     * el resto de las apps de audio ya saben manejar. No cambia el volumen del dispositivo: el aviso
+     * en vez de dejarlo mezclado a todo volumen encima del aviso. Se pide como MULTIMEDIA (igual que
+     * el reproductor), no como guía de navegación: en Xiaomi eso movía el aviso a otro volumen. No cambia el volumen del dispositivo: el aviso
      * sigue sonando al volumen de multimedia que tenga puesto el usuario, solo dejando de competir con
      * lo que ya sonaba.
      */
@@ -1757,8 +1756,10 @@ public class RecorridoService extends Service {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                        // Multimedia como todo el audio de la app (antes "guía de navegación", que en
+                        // algunos teléfonos tiene su propio volumen y arrastraba el aviso a ese control).
+                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build();
                 focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                         .setAudioAttributes(attrs)
@@ -1875,9 +1876,9 @@ public class RecorridoService extends Service {
             soltarActual();   // no encimar con audio previo
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
             mpActual = mp;
-            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            // SIN atributos propios: exactamente como el jingle (MediaPlayer.create, canal multimedia por
+            // defecto), que es el que sí sigue el volumen multimedia en Xiaomi. Marcarla como "voz"
+            // (CONTENT_TYPE_SPEECH) la dejaba fuera de ese control en esos teléfonos.
             mp.setDataSource(f.getAbsolutePath());
             // Todas las voces llegan al mismo nivel medido (−16 LUFS), pero Ximena (grabación del anuncio
             // real: muy comprimida y brillante) se percibe más fuerte que Mia y el jingle: va más baja.
