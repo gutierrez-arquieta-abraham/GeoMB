@@ -1798,7 +1798,7 @@ public class RecorridoService extends Service {
         String texto = frag.texto;
         // Ya en el teléfono (también si quedó en otra carpeta o en otra línea, ver CacheVoz): no gasta datos.
         java.io.File cache = CacheVoz.existente(this, Modos.vozActual(this, linea), frag, linea);
-        if (cache != null) { reproducir(cache, alTerminar); return; }
+        if (cache != null) { reproducirDescargado(cache, alTerminar); return; }
         // Modo ahorro de datos (activo por defecto en datos móviles, desactivable en "Acerca de"):
         // si esta frase no está ya cacheada, no se descarga la voz del backend -se habla directo con
         // la voz local del teléfono (TTS, sin conexión, cero datos).
@@ -1823,7 +1823,7 @@ public class RecorridoService extends Service {
                 handler.post(() -> {
                     if (destruido || resuelto[0]) return;   // ya habló el TTS por timeout
                     resuelto[0] = true;
-                    if (out != null && out.exists() && out.length() > 0) reproducir(out, alTerminar);
+                    if (out != null && out.exists() && out.length() > 0) reproducirDescargado(out, alTerminar);
                     else hablar(texto, alTerminar);   // respaldo: TTS de Android (offline o error)
                 });
             } catch (Throwable t) {   // un error en este hilo cerraría la app
@@ -1871,7 +1871,29 @@ public class RecorridoService extends Service {
         }
     }
 
+    private static final java.util.concurrent.ExecutorService DECODIFICADOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /** Voz descargada (mp3): se pasa a WAV (ver {@link VozPcm}) y se reproduce como la voz de respaldo,
+     *  que en Xiaomi sí sigue el volumen; si la conversión falla, se reproduce el mp3 tal cual. */
+    private void reproducirDescargado(java.io.File mp3, Runnable alTerminar) {
+        final boolean ximena = mp3.getPath().contains("/Ximena/");
+        DECODIFICADOR.execute(() -> {
+            java.io.File wav = null;
+            try { wav = VozPcm.wav(this, mp3); } catch (Throwable ignore) {}
+            final java.io.File f = wav != null ? wav : mp3;
+            handler.post(() -> {
+                if (destruido) { alTerminar.run(); return; }
+                reproducir(f, ximena, alTerminar);
+            });
+        });
+    }
+
     private void reproducir(java.io.File f, Runnable alTerminar) {
+        reproducir(f, f.getPath().contains("/Ximena/"), alTerminar);
+    }
+
+    private void reproducir(java.io.File f, boolean ximena, Runnable alTerminar) {
         try {
             soltarActual();   // no encimar con audio previo
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
@@ -1882,7 +1904,6 @@ public class RecorridoService extends Service {
             mp.setDataSource(f.getAbsolutePath());
             // Todas las voces llegan al mismo nivel medido (−16 LUFS), pero Ximena (grabación del anuncio
             // real: muy comprimida y brillante) se percibe más fuerte que Mia y el jingle: va más baja.
-            boolean ximena = f.getPath().contains("/Ximena/");
             final float v = volumenReproductor() * (ximena ? RECORTE_XIMENA : 1f);
             mp.setOnCompletionListener(m -> {
                 // "Terminó" llega cuando el DECODIFICADOR acaba, pero lo último sigue en el búfer de

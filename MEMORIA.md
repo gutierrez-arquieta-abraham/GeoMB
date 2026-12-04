@@ -144,7 +144,10 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   a −4 dB (`RecorridoService.RECORTE_XIMENA` = 0.63): mide igual (−16 LUFS) pero se percibe más fuerte.
   **Atributos de audio:** la voz se reproduce SIN `setAudioAttributes` (igual que el jingle de `MediaPlayer.create`) y el
   foco se pide como `USAGE_MEDIA`: con `CONTENT_TYPE_SPEECH`/`USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` en Xiaomi la voz no seguía
-  el volumen multimedia y el jingle sí. TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
+  el volumen multimedia y el jingle sí.
+  **Voz descargada → WAV antes de sonar** (`VozPcm`, `RecorridoService.reproducirDescargado`, caché `cacheDir/voz_pcm`):
+  en Xiaomi los mp3 descargados ignoraban el volumen y la voz de respaldo (WAV) no; probable offload del decodificador de
+  mp3. Si la conversión falla (o tarda >5 s) se reproduce el mp3. TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
   `<clave>.n1.mp3`, hecha desde el crudo sin re-sintetizar) y los jingles `res/raw/tururu*.mp3` se normalizaron igual.
   Antes cada motor venía a su nivel (Ximena ~−13, Mia ~−22) y había que mover el volumen entre avisos. Caché del
   teléfono en `voz_n1/` (`CacheVoz.CARPETA`; `limpiarVersionesViejas` borra `voz/`). Sin `LoudnessEnhancer` ni

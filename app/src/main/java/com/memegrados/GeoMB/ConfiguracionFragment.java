@@ -1017,9 +1017,19 @@ public class ConfiguracionFragment extends Fragment {
             int id = "Ximena".equals(v) ? R.string.voz_proxima_ximena_prefijo : R.string.voz_proxima_prefijo;
             voz = CacheVoz.existente(app, v, Fragmento.comun(app.getString(id)), 1);
         } catch (Exception ignore) {}
-        final java.io.File vozF = voz;
-        final float gVoz = ganancia * (vozF != null && vozF.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
-        reproducirPrueba(ganancia, null, () -> { if (vozF != null) reproducirPrueba(gVoz, vozF, null); });
+        final java.io.File vozMp3 = voz;
+        final float gVoz = ganancia * (vozMp3 != null && vozMp3.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
+        reproducirPrueba(ganancia, null, () -> {
+            if (vozMp3 == null) return;
+            // Como en el recorrido: la voz se pasa a WAV antes de sonar (ver VozPcm).
+            new Thread(() -> {
+                java.io.File w = VozPcm.wav(app, vozMp3);
+                java.io.File f = w != null ? w : vozMp3;
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (isAdded()) reproducirPrueba(gVoz, f, null);
+                });
+            }, "prueba-voz").start();
+        });
     }
 
     /** Un audio de prueba: el jingle (archivo null) o un mp3 de voz; 'luego' corre al terminar. */

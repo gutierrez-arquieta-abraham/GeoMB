@@ -504,6 +504,7 @@ public final class DescargaVoz {
 
     /** Borra TODOS los audios descargados (toda la carpeta voz/). Devuelve cuántos archivos borró. */
     public static int borrarTodo(Context ctx) {
+        VozPcm.borrar(ctx);   // y sus WAV de reproducción
         return CacheVoz.borrarTodo(ctx);
     }
 }
