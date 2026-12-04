@@ -1,0 +1,18 @@
+<es-419>
+• Voz: control de volumen propio de los avisos, mismo nivel para todas las voces y descarga de audios más rápida y confiable.
+• Mexibús: colores oficiales de cada servicio, rosa ordinario y exprés, horarios de L4.
+• Estaciones: servicios, correspondencias y conexiones en la carta. L5 con estaciones centradas.
+• Afectaciones más claras y sin tarjetas repetidas.
+• Reportes de velocidad con más datos y la pestaña Mis reportes.
+• El recorrido se retoma si Android cierra la app.
+• Más estabilidad.
+</es-419>
+<en-US>
+• Voice: its own volume control for announcements, the same level for every voice, and faster, more reliable audio downloads.
+• Mexibús: official colors for each service, pink regular and express, L4 schedules.
+• Stations: services, transfers and connections in the station card. L5 stations centered.
+• Clearer service alerts with no duplicate cards.
+• Speed reports with more details and a My reports tab.
+• Your trip resumes if Android closes the app.
+• Improved stability.
+</en-US>
