@@ -759,13 +759,19 @@ public class RecorridoService extends Service {
 
     @SuppressLint("MissingPermission")
     private void ciclo() {
-        if (!ciclando && paradas != null && tienePermiso()) {
-            ciclando = true;
-            loc.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-                    .addOnSuccessListener(this::procesar)
-                    .addOnFailureListener(e -> ciclando = false);
+        try {
+            if (!ciclando && paradas != null && tienePermiso()) {
+                ciclando = true;
+                loc.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                        .addOnSuccessListener(this::procesar)
+                        .addOnFailureListener(e -> ciclando = false);
+            }
+        } catch (RuntimeException e) {   // p. ej. permiso revocado justo entre tienePermiso() y la llamada
+            ciclando = false;
+            Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "RecorridoService.ciclo", String.valueOf(e));
+        } finally {
+            handler.postDelayed(tick, INTERVALO_MS);
         }
-        handler.postDelayed(tick, INTERVALO_MS);
     }
 
     private java.util.List<com.google.android.gms.maps.model.LatLng> ivPlataformas;

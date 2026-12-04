@@ -120,9 +120,16 @@ public class DescargaVozService extends Service {
         if (nombre == null) nombre = getString(R.string.audios_titulo);
         String voz = intent.getStringExtra(EXTRA_VOZ);
         if (voz == null) voz = "Mia";
-        corriendo = true;
         hechos = 0; total = 0;
-        arrancarPrimerPlano();
+        // Si Android niega el primer plano el servicio ya se detuvo: no arrancar una descarga huérfana.
+        if (!arrancarPrimerPlano()) {
+            Escucha e = escucha;
+            if (e != null) {
+                try { e.error(getString(R.string.audios_sistema_nego)); } catch (Throwable ignore) {}
+            }
+            return START_NOT_STICKY;
+        }
+        corriendo = true;
 
         List<Integer> ls = new ArrayList<>();
         for (int ln : lineas) ls.add(ln);
@@ -203,7 +210,7 @@ public class DescargaVozService extends Service {
         return b.build();
     }
 
-    private void arrancarPrimerPlano() {
+    private boolean arrancarPrimerPlano() {
         Notification n = construir(0, 0);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -211,11 +218,13 @@ public class DescargaVozService extends Service {
             } else {
                 startForeground(ID_ONGOING, n);
             }
+            return true;
         } catch (Exception e) {
             // El SO puede negar el inicio en primer plano -- nunca debe tumbar la app, solo se
             // detiene limpio (la descarga de voz queda indisponible por ahora).
             Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "DescargaVozService.arrancarPrimerPlano", String.valueOf(e));
             stopSelf();
+            return false;
         }
     }
 

@@ -80,13 +80,17 @@ public class LlegadasFragment extends Fragment {
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            RealtimeRepository.get().fetch(new RealtimeRepository.Callback() {
-                @Override public void onData(List<UnidadReal> u) { if (isAdded()) refrescar(); }
-                @Override public void onError(String m) { }
-            });
-            AfectacionesMexibus.refrescar(requireContext(), () -> { if (isAdded()) refrescarAfectaciones(); });   // estado Mexibús del backend
-            refrescarAfectaciones();
-            handler.postDelayed(this, Red.intervalo(getContext(), Config.LLEGADA_POLL_MS));
+            if (!isAdded()) return;   // requireContext() de abajo lanzaba si la pantalla ya se cerró
+            try {
+                RealtimeRepository.get().fetch(new RealtimeRepository.Callback() {
+                    @Override public void onData(List<UnidadReal> u) { if (isAdded()) refrescar(); }
+                    @Override public void onError(String m) { }
+                });
+                AfectacionesMexibus.refrescar(requireContext(), () -> { if (isAdded()) refrescarAfectaciones(); });   // estado Mexibús del backend
+                refrescarAfectaciones();
+            } finally {
+                handler.postDelayed(this, Red.intervalo(getContext(), Config.LLEGADA_POLL_MS));
+            }
         }
     };
 

@@ -158,27 +158,34 @@ public class SeguimientoService extends Service {
             reprogramar();
             return;
         }
-        locationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-                .addOnSuccessListener(loc -> {
-                    // Una unidad con datos corruptos/inesperados en el feed en vivo no debe tumbar
-                    // este servicio en primer plano (el usuario lo inició para seguir su unidad);
-                    // se registra y se sigue con el siguiente ciclo (finally -> reprogramar()).
-                    try {
-                        if (loc != null) {
-                            for (String e : ecosSeguidos) {
-                                UnidadReal u = RealtimeRepository.get().buscar(e);
-                                if (u == null) actualizarOngoing(e, getString(R.string.siguiendo_fuera, e), -1);
-                                else manejarDistancia(e, u, loc);
+        try {
+            locationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                    .addOnSuccessListener(loc -> {
+                        // Una unidad con datos corruptos/inesperados en el feed en vivo no debe tumbar
+                        // este servicio en primer plano (el usuario lo inició para seguir su unidad);
+                        // se registra y se sigue con el siguiente ciclo (finally -> reprogramar()).
+                        try {
+                            if (loc != null) {
+                                for (String e : ecosSeguidos) {
+                                    UnidadReal u = RealtimeRepository.get().buscar(e);
+                                    if (u == null) actualizarOngoing(e, getString(R.string.siguiendo_fuera, e), -1);
+                                    else manejarDistancia(e, u, loc);
+                                }
+                                actualizarResumen();
                             }
-                            actualizarResumen();
+                        } catch (Throwable t) {
+                            Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "SeguimientoService.procesarTodas", String.valueOf(t));
+                        } finally {
+                            reprogramar();
                         }
-                    } catch (Throwable t) {
-                        Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "SeguimientoService.procesarTodas", String.valueOf(t));
-                    } finally {
-                        reprogramar();
-                    }
-                })
-                .addOnFailureListener(e -> reprogramar());
+                    })
+                    .addOnFailureListener(e -> reprogramar());
+        } catch (RuntimeException e) {
+            // Permiso revocado entre la revisión y la llamada: sin esto, ciclando quedaba en true
+            // y el seguimiento dejaba de actualizarse para siempre.
+            Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "SeguimientoService.procesarTodas", String.valueOf(e));
+            reprogramar();
+        }
     }
 
     private void manejarDistancia(String eco, UnidadReal u, Location loc) {

@@ -282,6 +282,19 @@ public class ManifestacionesService extends Service {
     }
 
     private void revisar() {
+        // Siempre se reprograma (finally): una excepción del WebView aquí apagaba el monitoreo para siempre.
+        try {
+            revisarInterno();
+        } catch (RuntimeException e) {
+            cargando = false;
+            Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "ManifestacionesService.revisar", String.valueOf(e));
+        } finally {
+            handler.removeCallbacks(tick);
+            handler.postDelayed(tick, INTERVALO_MS);
+        }
+    }
+
+    private void revisarInterno() {
         refrescarEc2();   // actualiza en segundo plano la liveness del EC2 (para el gate de notificar())
         if (!cargando && web != null) {
             cargando = true;
@@ -307,7 +320,6 @@ public class ManifestacionesService extends Service {
             // No hace falta (ni se presupone) un stopLoading() defensivo aquí.
             web.loadUrl(URL_SERVICIOMB);   // primero las tablas (funciona seguro); luego el iframe de estado
         }
-        handler.postDelayed(tick, INTERVALO_MS);
     }
 
     /** Fase 0 listo: elevadores + mantenimiento. Actualiza el estado (para la app) y va por el Estado del Servicio.

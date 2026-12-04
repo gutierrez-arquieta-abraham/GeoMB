@@ -168,7 +168,14 @@ public final class UnidadAnimador {
         while (it.hasNext()) {
             Map.Entry<String, Estado> entry = it.next();
             Estado e = entry.getValue();
-            boolean seguir = e.recta ? tickRecta(e, ahora) : tickGrafo(entry.getKey(), e, ahora);
+            boolean seguir;
+            // Una unidad con datos raros no debe congelar a TODAS: antes la excepción dejaba
+            // tickerActivo=true sin reprogramar, y ninguna unidad volvía a moverse en el mapa.
+            try {
+                seguir = e.recta ? tickRecta(e, ahora) : tickGrafo(entry.getKey(), e, ahora);
+            } catch (RuntimeException ex) {
+                seguir = false;
+            }
             if (!seguir) it.remove();
         }
         if (animaciones.isEmpty()) tickerActivo = false;
