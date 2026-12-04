@@ -193,9 +193,12 @@ public class CitiListaFragment extends CitiPantalla {
         if (tramo != null) {
             Linea l = GtfsRepository.porNumero(requireContext(), linea);
             List<CitiDatos.Est> enTramo = new ArrayList<>();
+            int[] ex = Horarios.paradasExactas(requireContext(), linea, r);
             for (CitiDatos.Est e : ests) {
                 int k = l != null ? Horarios.idxEnLinea(l, e.canon) : -1;
-                if (k < 0 || (k >= tramo[0] && k <= tramo[1])) enTramo.add(e);
+                boolean dentro = ex != null ? java.util.Arrays.binarySearch(ex, k) >= 0
+                        : k >= tramo[0] && k <= tramo[1];
+                if (k < 0 || dentro) enTramo.add(e);
             }
             ests.clear();
             ests.addAll(enTramo);

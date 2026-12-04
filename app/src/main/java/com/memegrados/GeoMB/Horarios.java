@@ -65,6 +65,8 @@ public final class Horarios {
         public final String variante, nota;   // pueden ser null
         // horarios[dia] = {ida, vuelta}; vuelta puede ser null.
         private final java.util.Map<String, Ventana[]> horarios = new java.util.HashMap<>();
+        /** Paradas exactas por línea (ver {@link Horarios#paradasExactas}); vacío = sin secuencia. */
+        final java.util.Map<Integer, int[]> paradasCache = new java.util.concurrent.ConcurrentHashMap<>();
 
         Ruta(int linea, int[] lineas, String origen, String destino, boolean mixta, String variante, String nota) {
             this.linea = linea; this.lineas = lineas; this.origen = origen; this.destino = destino;
@@ -185,6 +187,11 @@ public final class Horarios {
         if (l == null || l.estaciones.isEmpty()) return res;
         int k = idxEnLinea(l, nombreEstacion);
         for (Ruta r : deLinea(ctx, linea)) {
+            int[] ex = k < 0 ? null : paradasExactas(l, r);
+            if (ex != null) {   // secuencia exacta (mixtas): solo donde de verdad para
+                if (java.util.Arrays.binarySearch(ex, k) >= 0) res.add(r);
+                continue;
+            }
             int[] rg = k < 0 ? null : tramoEnLinea(ctx, linea, r);
             if (k < 0 || rg == null || (k >= rg[0] && k <= rg[1])) res.add(r);
         }
@@ -197,6 +204,8 @@ public final class Horarios {
         Linea l = GtfsRepository.porNumero(ctx, linea);
         if (l == null || l.estaciones.isEmpty()) return null;
         int oi = idxEnLinea(l, r.origen), di = idxEnLinea(l, r.destino);
+        int[] ex = paradasExactas(l, r);
+        if (ex != null) return new int[]{ex[0], ex[ex.length - 1]};
         if (r.mixta && (oi < 0) != (di < 0)) {
             // Mixta: el extremo que está en la OTRA línea entra a esta por el cruce entre ambas, no
             // por la punta contraria (lo que supone rangoDe para el planificador). P. ej. Tepalcates-
@@ -208,6 +217,47 @@ public final class Horarios {
             }
         }
         return rangoDe(l, r, l.ultimaReal());
+    }
+
+    private static final int[] SIN_SECUENCIA = new int[0];
+
+    /** Índices (ordenados) de las estaciones de {@code l} donde para {@code r} según su secuencia exacta
+     *  de {@link RutasMixtas#SECUENCIAS} (mixtas, L4 Ruta Norte/Sur, L7 por sentido, H72, L3
+     *  Tenayuca–Buenavista), más sus extremos que estén en esta línea. Null si ninguna secuencia lo
+     *  describe: entonces vale el rango entre extremos. Sin esto, en líneas cuyo catálogo no es una
+     *  lista lineal (L4 es lazo, L7 lista sus 2 sentidos) el rango metía paradas de otro servicio, y
+     *  las mixtas entraban por el cruce más cercano (A31 omitía San Simón y Manuel González). Solo
+     *  Metrobús; se calcula una vez por ruta y línea. */
+    static int[] paradasExactas(Linea l, Ruta r) {
+        if (l == null || l.numero >= 100) return null;
+        int[] c = r.paradasCache.get(l.numero);
+        if (c == null) {
+            c = SIN_SECUENCIA;
+            List<Object[]> seq = RutasMixtas.paradasDe(r.origen, r.destino, r.variante, r.lineas);
+            if (seq != null) {
+                java.util.TreeSet<Integer> ks = new java.util.TreeSet<>();
+                for (Object[] p : seq) {
+                    if ((Integer) p[0] != l.numero) continue;
+                    int k = idxEnLinea(l, (String) p[1]);
+                    if (k >= 0) ks.add(k);
+                }
+                if (!ks.isEmpty()) {
+                    int oi = idxEnLinea(l, r.origen), di = idxEnLinea(l, r.destino);
+                    if (oi >= 0) ks.add(oi);
+                    if (di >= 0) ks.add(di);
+                    c = new int[ks.size()];
+                    int i = 0;
+                    for (int k : ks) c[i++] = k;
+                }
+            }
+            r.paradasCache.put(l.numero, c);
+        }
+        return c.length == 0 ? null : c;
+    }
+
+    /** {@link #paradasExactas(Linea, Ruta)} por número de línea (para el mapa y las listas). */
+    public static int[] paradasExactas(Context ctx, int linea, Ruta r) {
+        return r == null ? null : paradasExactas(GtfsRepository.porNumero(ctx, linea), r);
     }
 
     /** Índice de la estación de {@code l} más cercana a alguna estación de las OTRAS líneas que
@@ -311,7 +361,9 @@ public final class Horarios {
     private static String aliasEst(String q) {
         if (q.equals("ipn") || q.equals("i p n") || q.contains("politecnico")) return "instituto politecnico nacional";
         if (q.contains("18 de marzo") || q.contains("18 mzo") || q.contains("18 mar")) return "dep 18 mzo";
-        return q;
+        // Abreviaturas ("Dr. Márquez" = "Doctor Márquez", "Pueblo Sta. Cruz Atoyac" = "... Santa ...").
+        return (" " + q + " ").replace(" dr ", " doctor ").replace(" sta ", " santa ")
+                .replace(" gral ", " general ").trim();
     }
 
     /** Índice en la línea de la estación cuyo nombre (normalizado, sin MXB, con alias) coincide con el de

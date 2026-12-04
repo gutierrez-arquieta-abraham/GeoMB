@@ -221,15 +221,18 @@ public final class RutasLinea {
 
     /** Secuencia de RutasMixtas cuyo inicio y fin son el origen y destino del servicio. */
     private static RutasMixtas.SeqMixta secuencia(Horarios.Ruta r) {
-        for (RutasMixtas.SeqMixta sm : RutasMixtas.SECUENCIAS) {
+        // Con variante ("Ruta Norte") solo las secuencias que la nombran: Ruta Norte y Ruta Sur de L4
+        // comparten terminales y antes Ruta Norte se armaba con las paradas de Ruta Sur.
+        List<RutasMixtas.SeqMixta> cands = RutasMixtas.candidatas(r.variante, r.lineas);
+        for (RutasMixtas.SeqMixta sm : cands) {
             if (sm.estaciones.length < 2) continue;
             String a = sm.estaciones[0], b = sm.estaciones[sm.estaciones.length - 1];
-            if (mismo(a, r.origen) && mismo(b, r.destino)) return sm;
+            if (RutasMixtas.mismoNombre(a, r.origen) && RutasMixtas.mismoNombre(b, r.destino)) return sm;
         }
-        for (RutasMixtas.SeqMixta sm : RutasMixtas.SECUENCIAS) {   // en sentido contrario, si es de doble vía
+        for (RutasMixtas.SeqMixta sm : cands) {   // en sentido contrario, si es de doble vía
             if (sm.estaciones.length < 2 || sm.unaVia) continue;
             String a = sm.estaciones[0], b = sm.estaciones[sm.estaciones.length - 1];
-            if (mismo(b, r.origen) && mismo(a, r.destino)) return sm;
+            if (RutasMixtas.mismoNombre(b, r.origen) && RutasMixtas.mismoNombre(a, r.destino)) return sm;
         }
         return null;
     }

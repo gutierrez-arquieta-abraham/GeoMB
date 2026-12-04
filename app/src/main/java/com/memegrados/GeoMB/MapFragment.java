@@ -606,8 +606,14 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             Linea l = GtfsRepository.porNumero(requireContext(), ln);
             int[] rg = Horarios.tramoEnLinea(requireContext(), ln, r);
             if (l == null || rg == null || l.estaciones.isEmpty()) continue;
-            for (int k = rg[0]; k <= rg[1] && k < l.estaciones.size(); k++)
-                estServicioCiti.add(ln + "|" + Planificador.norm(l.estaciones.get(k).nombre));
+            int[] ex = Horarios.paradasExactas(requireContext(), ln, r);
+            if (ex != null) {   // secuencia real (L4, L7, mixtas): solo sus paradas
+                for (int k : ex)
+                    if (k < l.estaciones.size()) estServicioCiti.add(ln + "|" + Planificador.norm(l.estaciones.get(k).nombre));
+            } else {
+                for (int k = rg[0]; k <= rg[1] && k < l.estaciones.size(); k++)
+                    estServicioCiti.add(ln + "|" + Planificador.norm(l.estaciones.get(k).nombre));
+            }
             List<LatLng> pts = Planificador.subRuta(l.ruta,
                     l.estaciones.get(rg[0]).posicion, l.estaciones.get(Math.min(rg[1], l.estaciones.size() - 1)).posicion);
             if (mapa != null && pts.size() > 1) {

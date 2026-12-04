@@ -82,6 +82,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   784/988/1175/1568 Hz, 3.3 s), sacado de una grabación del usuario (dic 2026): recortado justo antes de la voz,
   pasa-altas 500 Hz (quita el motor), reducción de ruido, estéreo 44.1 kHz, −16 LUFS como la voz. `tururu.mp3` es de Metrobús: NO tocarlo.
   **Mexicable (≥200) conserva el jingle anterior** en `tururu_mxc.mp3` (`RecorridoService`: ≥200 mxc, ≥100 mxb, resto mb).
+- **Rutas por estación (Metrobús):** `Horarios.quePasanPor`/`tramoEnLinea` usan primero `Horarios.paradasExactas` = la secuencia real de `RutasMixtas.SECUENCIAS` (`RutasMixtas.paradasDe`, filtra por variante: Ruta Norte ≠ Ruta Sur) y solo sin secuencia el rango entre extremos. El rango fallaba en L4 (lazo), L7 (catálogo con 2 sentidos) y mixtas (A31 entraba por el "cruce más cercano": sin San Simón/Manuel González, con Tolnáhuac/Circuito de L3). A31 para en **Manuel González** (L1) y entra a L3 en Tlatelolco. `aliasEst` expande Dr./Sta./Gral. Mapa (`seleccionarServicioCiti`) y `CitiListaFragment` también usan las paradas exactas.
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)

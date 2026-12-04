@@ -143,7 +143,8 @@ public final class RutasMixtas {
     public static final List<SeqMixta> SECUENCIAS = new ArrayList<>();
     static {
         SECUENCIAS.add(new Seq("A31")
-                .linea(1, "Indios Verdes", "Deportivo 18 de Marzo", "Euzkaro", "Potrero", "La Raza", "Circuito", "San Simón")
+                .linea(1, "Indios Verdes", "Deportivo 18 de Marzo", "Euzkaro", "Potrero", "La Raza", "Circuito", "San Simón",
+                        "Manuel González")   // da vuelta en Av. Manuel González hacia Tlatelolco (L3)
                 .linea(3, "Tlatelolco", "Ricardo Flores Magón", "Guerrero", "Mina", "Hidalgo", "Juárez", "Balderas",
                         "Cuauhtémoc", "Jardín Pushkin", "Hospital General", "Dr. Márquez", "Centro Médico", "Obrero Mundial",
                         "Etiopía", "Luz Saviñón", "Eugenia", "División del Norte", "Miguel Laurent", "Pueblo Santa Cruz Atoyac")
@@ -334,6 +335,89 @@ public final class RutasMixtas {
             if (oB && dA) return new Tramo(m.lineaB, m.lineaA);  // origen=B, destino=A
         }
         return null;
+    }
+
+    /**
+     * Paradas EXACTAS de un servicio origen→destino según {@link #SECUENCIAS}: el tramo de cada secuencia
+     * que contiene ambos extremos (se prefieren las que empiezan y terminan justo ahí; si el servicio
+     * tiene una secuencia por sentido salen las dos). Cada parada es {línea, nombre}. Null si ninguna
+     * secuencia lo describe. Lo usa {@link Horarios} para saber en qué estaciones para una mixta (A31
+     * para en Manuel González y entra a L3 por Tlatelolco, no por el cruce más cercano entre líneas).
+     */
+    public static List<Object[]> paradasDe(String origen, String destino, String variante, int[] lineasRuta) {
+        if (origen == null || destino == null) return null;
+        String o = normRuta(origen), d = normRuta(destino);
+        if (o.isEmpty() || d.isEmpty()) return null;
+        List<Object[]> exactas = new ArrayList<>(), internas = new ArrayList<>();
+        boolean hayExacta = false;
+        List<SeqMixta> cands = candidatas(variante, lineasRuta);
+        for (SeqMixta s : cands) {
+            int a = -1, b = -1;
+            for (int i = 0; i < s.estaciones.length; i++) {
+                String n = normRuta(s.estaciones[i]);
+                if (a < 0 && parecido(n, o)) a = i;
+                if (parecido(n, d)) b = i;
+            }
+            if (a < 0 || b < 0) continue;
+            if (a > b) {   // el servicio va en el sentido contrario de la secuencia
+                int a2 = -1, b2 = -1;
+                for (int i = 0; i < s.estaciones.length; i++) {
+                    String n = normRuta(s.estaciones[i]);
+                    if (a2 < 0 && parecido(n, d)) a2 = i;
+                    if (parecido(n, o)) b2 = i;
+                }
+                a = a2; b = b2;
+            }
+            if (a < 0 || b <= a) continue;
+            boolean exacta = a == 0 && b == s.estaciones.length - 1;
+            List<Object[]> destinoLista = exacta ? exactas : internas;
+            hayExacta |= exacta;
+            for (int i = a; i <= b; i++) destinoLista.add(new Object[]{s.lineas[i], s.estaciones[i]});
+        }
+        List<Object[]> res = hayExacta ? exactas : internas;
+        return res.isEmpty() ? null : res;
+    }
+
+    /** Secuencias que tocan alguna de las líneas de la ruta; si la ruta trae variante ("Ruta Norte") y
+     *  alguna secuencia la nombra ("L4 Ruta Norte"), solo esas: Ruta Norte y Ruta Sur de L4 tienen las
+     *  MISMAS terminales (Buenavista–San Lázaro) y paradas distintas. */
+    static List<SeqMixta> candidatas(String variante, int[] lineasRuta) {
+        List<SeqMixta> todas = new ArrayList<>();
+        for (SeqMixta s : SECUENCIAS) if (tocaAlguna(s, lineasRuta)) todas.add(s);
+        String v = variante != null ? norm(variante) : "";
+        if (v.isEmpty()) return todas;
+        List<SeqMixta> conVar = new ArrayList<>();
+        for (SeqMixta s : todas)
+            if (s.nombreVisible != null && norm(s.nombreVisible).contains(v)) conVar.add(s);
+        return conVar.isEmpty() ? todas : conVar;
+    }
+
+    private static boolean tocaAlguna(SeqMixta s, int[] lineasRuta) {
+        if (lineasRuta == null || lineasRuta.length == 0) return true;
+        for (int l : s.lineas) for (int x : lineasRuta) if (l == x) return true;
+        return false;
+    }
+
+    /** ¿Mismo nombre de terminal/estación? (tolerante: abreviaturas y uno contenido en el otro). */
+    public static boolean mismoNombre(String a, String b) {
+        if (a == null || b == null) return false;
+        return parecido(normRuta(a), normRuta(b));
+    }
+
+    /** Nombre comparable de servicio/estación: abreviaturas expandidas ("Sta."→santa, "Dr."→doctor,
+     *  "Col."→colonia) y sin la línea agregada ("Etiopía L3"). */
+    private static String normRuta(String s) {
+        String n = " " + norm(s) + " ";
+        n = n.replace(" col ", " colonia ").replace(" sta ", " santa ").replace(" dr ", " doctor ")
+                .replace(" gral ", " general ").replace(" ote ", " oriente ").replace(" pte ", " poniente ")
+                .replaceAll(" l\\d+ ", " ");
+        // horarios.json llama "Aeropuerto T1 y T2" al extremo cuya última parada es Terminal 2.
+        if (n.contains(" aeropuerto ")) n = " terminal 2 ";
+        return n.trim();
+    }
+
+    private static boolean parecido(String x, String y) {
+        return !x.isEmpty() && !y.isEmpty() && (x.equals(y) || x.contains(y) || y.contains(x));
     }
 
     /** ¿La ruta mixta (origen,destino) toca la línea {@code linea} (salida o término)? */
