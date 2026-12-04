@@ -414,6 +414,7 @@ public final class DescargaVoz {
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         c.setRequestProperty("Accept", "application/zip");
         boolean[] escrito = new boolean[lote.size()];
+        boolean[] rechazado = new boolean[lote.size()];
         try {
             try (java.io.OutputStream os = c.getOutputStream()) { os.write(datos); }
             int code = c.getResponseCode();
@@ -427,7 +428,20 @@ public final class DescargaVoz {
                 byte[] buf = new byte[8192];
                 while ((e = zin.getNextEntry()) != null) {
                     String n = e.getName();
-                    if (!n.matches("\\d{4,}\\.mp3")) continue;   // manifest.json u otros: no hace falta
+                    if ("manifest.json".equals(n)) {   // "fallidos": el motor (Fish/Polly) rechazó esas frases
+                        java.io.ByteArrayOutputStream mb = new java.io.ByteArrayOutputStream();
+                        int r;
+                        while ((r = zin.read(buf)) > 0) mb.write(buf, 0, r);
+                        try {
+                            org.json.JSONArray fa = new org.json.JSONObject(mb.toString("UTF-8")).optJSONArray("fallidos");
+                            if (fa != null) for (int k = 0; k < fa.length(); k++) {
+                                int ix = fa.optInt(k, -1);
+                                if (ix >= 0 && ix < lote.size()) rechazado[ix] = true;
+                            }
+                        } catch (org.json.JSONException ignore) {}
+                        continue;
+                    }
+                    if (!n.matches("\\d{4,}\\.mp3")) continue;
                     int idx;
                     try { idx = Integer.parseInt(n.substring(0, n.length() - 4)); }
                     catch (NumberFormatException ex) { continue; }
@@ -449,8 +463,11 @@ public final class DescargaVoz {
         } finally {
             c.disconnect();
         }
+        // Las que el servidor dijo que su motor RECHAZÓ (p. ej. Fish sin saldo) no se vuelven a pedir en esta
+        // descarga: reintentarlas solo alargaba todo y terminaba en "sin conexión". Quedan contadas como
+        // faltantes en el aviso final y se piden de nuevo la próxima vez que se descargue.
         List<Item> faltan = new ArrayList<>();
-        for (int i = 0; i < lote.size(); i++) if (!escrito[i]) faltan.add(lote.get(i));
+        for (int i = 0; i < lote.size(); i++) if (!escrito[i] && !rechazado[i]) faltan.add(lote.get(i));
         return faltan;
     }
 
