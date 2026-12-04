@@ -213,6 +213,8 @@ public class ConfiguracionFragment extends Fragment {
             }
         });
 
+        view.findViewById(R.id.btn_diag_audio).setOnClickListener(x -> diagnosticoAudio());
+
         // Sistemas de transporte: Mexibús y Mexicable se alternan cada uno por su cuenta (Metrobús
         // no tiene control: siempre está disponible, es el único con feed de unidades en vivo).
         SwitchMaterial swMexibus = view.findViewById(R.id.sw_mexibus);
@@ -1032,19 +1034,124 @@ public class ConfiguracionFragment extends Fragment {
         });
     }
 
+    /** Reproductor de prueba vigente (referencia fuerte: si no, el recolector puede cortarlo). */
+    private android.media.MediaPlayer mpPrueba;
+
     /** Un audio de prueba: el jingle (archivo null) o un mp3 de voz; 'luego' corre al terminar. */
     private void reproducirPrueba(float ganancia, java.io.File archivo, Runnable luego) {
         try {
+            if (mpPrueba != null) { try { mpPrueba.release(); } catch (Exception ignore) {} }
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mpPrueba = mp;
             if (archivo != null) mp.setDataSource(archivo.getAbsolutePath());
             else try (android.content.res.AssetFileDescriptor fd = getResources().openRawResourceFd(R.raw.tururu_mb)) {
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             }
             mp.setVolume(ganancia, ganancia);
-            mp.setOnCompletionListener(m -> { m.release(); if (luego != null) luego.run(); });
-            mp.setOnErrorListener((m, a, b) -> { m.release(); return true; });
+            mp.setOnCompletionListener(m -> {
+                m.release();
+                if (mpPrueba == m) mpPrueba = null;
+                if (luego != null) luego.run();
+            });
+            mp.setOnErrorListener((m, a, b) -> { m.release(); if (mpPrueba == m) mpPrueba = null; return true; });
             mp.prepare();
             mp.start();
         } catch (Exception ignore) {}
+    }
+
+    private android.speech.tts.TextToSpeech ttsDiag;
+
+    /** Toca por separado jingle, voz descargada (WAV y MP3) y voz del teléfono con el MISMO volumen,
+     *  y muestra el volumen multimedia y la salida, para ubicar cuál no respeta el volumen. */
+    private void diagnosticoAudio() {
+        android.content.Context app = requireContext().getApplicationContext();
+        android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int cur = 0, max = 0;
+        String salida = getString(R.string.diag_audio_bocina);
+        if (am != null) {
+            cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+            max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+            try {
+                for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
+                    int t = d.getType();
+                    if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 26) { salida = getString(R.string.diag_audio_bt); break; }
+                    if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET
+                            || t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET) salida = getString(R.string.diag_audio_cable);
+                }
+            } catch (Exception ignore) {}
+        }
+        int pct = Modos.volumenAvisosPct(app);
+        float g = Modos.gananciaAvisos(pct);
+        java.io.File voz = null;
+        String vozNombre = Modos.vozActual(app, 1);
+        try {
+            int id = "Ximena".equals(vozNombre) ? R.string.voz_proxima_ximena_prefijo : R.string.voz_proxima_prefijo;
+            voz = CacheVoz.existente(app, vozNombre, Fragmento.comun(app.getString(id)), 1);
+        } catch (Exception ignore) {}
+        final java.io.File mp3 = voz;
+        final float gVoz = g * (mp3 != null && mp3.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
+
+        android.widget.LinearLayout caja = new android.widget.LinearLayout(requireContext());
+        caja.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        caja.setPadding(pad, pad / 2, pad, 0);
+        TextView info = new TextView(requireContext());
+        info.setText(getString(R.string.diag_audio_info, cur, max, salida, pct,
+                String.format(java.util.Locale.US, "%.4f", g),
+                mp3 != null ? vozNombre + " · " + mp3.getName() : getString(R.string.diag_audio_sin_voz)));
+        caja.addView(info);
+        java.util.function.BiConsumer<Integer, Runnable> boton = (txt, accion) -> {
+            com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(
+                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            b.setText(txt);
+            b.setOnClickListener(v -> accion.run());
+            caja.addView(b);
+        };
+        boton.accept(R.string.diag_audio_jingle, () -> reproducirPrueba(g, null, null));
+        boton.accept(R.string.diag_audio_wav, () -> {
+            if (mp3 == null) return;
+            new Thread(() -> {
+                java.io.File w = VozPcm.wav(app, mp3);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (!isAdded()) return;
+                    if (w == null) Toast.makeText(requireContext(), "WAV: error", Toast.LENGTH_SHORT).show();
+                    else reproducirPrueba(gVoz, w, null);
+                });
+            }, "diag-wav").start();
+        });
+        boton.accept(R.string.diag_audio_mp3, () -> { if (mp3 != null) reproducirPrueba(gVoz, mp3, null); });
+        boton.accept(R.string.diag_audio_tts, () -> probarTtsDiag(app, g));
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.diag_audio_titulo)
+                .setView(caja)
+                .setPositiveButton(R.string.diag_audio_cerrar, null)
+                .setOnDismissListener(d -> {
+                    if (ttsDiag != null) { try { ttsDiag.shutdown(); } catch (Exception ignore) {} ttsDiag = null; }
+                    if (mpPrueba != null) { try { mpPrueba.release(); } catch (Exception ignore) {} mpPrueba = null; }
+                })
+                .show();
+    }
+
+    /** Voz del teléfono grabada a archivo y reproducida igual que en el recorrido. */
+    private void probarTtsDiag(android.content.Context app, float g) {
+        final java.io.File f = new java.io.File(app.getCacheDir(), "tts_diag.wav");
+        Runnable grabar = () -> {
+            ttsDiag.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                @Override public void onStart(String id) {}
+                @Override public void onDone(String id) {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (isAdded()) reproducirPrueba(g, f, null); });
+                }
+                @Override public void onError(String id) {}
+            });
+            ttsDiag.synthesizeToFile(getString(R.string.voz_proxima_prefijo) + " Insurgentes", new android.os.Bundle(), f, "diag");
+        };
+        if (ttsDiag != null) { grabar.run(); return; }
+        ttsDiag = new android.speech.tts.TextToSpeech(app, st -> {
+            if (st == android.speech.tts.TextToSpeech.SUCCESS && ttsDiag != null) {
+                ttsDiag.setLanguage(new java.util.Locale("es", "MX"));
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(grabar);
+            }
+        });
     }
 }
