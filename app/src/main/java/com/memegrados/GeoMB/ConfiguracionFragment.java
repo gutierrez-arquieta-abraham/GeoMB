@@ -213,8 +213,6 @@ public class ConfiguracionFragment extends Fragment {
             }
         });
 
-        view.findViewById(R.id.btn_diag_audio).setOnClickListener(x -> diagnosticoAudio());
-
         // Sistemas de transporte: Mexibús y Mexicable se alternan cada uno por su cuenta (Metrobús
         // no tiene control: siempre está disponible, es el único con feed de unidades en vivo).
         SwitchMaterial swMexibus = view.findViewById(R.id.sw_mexibus);
@@ -1058,106 +1056,5 @@ public class ConfiguracionFragment extends Fragment {
             mp.prepare();
             mp.start();
         } catch (Exception ignore) {}
-    }
-
-    private android.speech.tts.TextToSpeech ttsDiag;
-
-    /** Toca por separado jingle, voz descargada (WAV y MP3) y voz del teléfono con el MISMO volumen,
-     *  y muestra el volumen multimedia y la salida, para ubicar cuál no respeta el volumen. */
-    private void diagnosticoAudio() {
-        android.content.Context app = requireContext().getApplicationContext();
-        android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(android.content.Context.AUDIO_SERVICE);
-        int cur = 0, max = 0;
-        String salida = getString(R.string.diag_audio_bocina);
-        if (am != null) {
-            cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
-            max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
-            try {
-                for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
-                    int t = d.getType();
-                    if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 26) { salida = getString(R.string.diag_audio_bt); break; }
-                    if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET
-                            || t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET) salida = getString(R.string.diag_audio_cable);
-                }
-            } catch (Exception ignore) {}
-        }
-        int pct = Modos.volumenAvisosPct(app);
-        float g = Modos.gananciaAvisos(pct);
-        java.io.File voz = null;
-        String vozNombre = Modos.vozActual(app, 1);
-        try {
-            int id = "Ximena".equals(vozNombre) ? R.string.voz_proxima_ximena_prefijo : R.string.voz_proxima_prefijo;
-            voz = CacheVoz.existente(app, vozNombre, Fragmento.comun(app.getString(id)), 1);
-        } catch (Exception ignore) {}
-        final java.io.File mp3 = voz;
-        final float gVoz = g * (mp3 != null && mp3.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
-
-        android.widget.LinearLayout caja = new android.widget.LinearLayout(requireContext());
-        caja.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        caja.setPadding(pad, pad / 2, pad, 0);
-        TextView info = new TextView(requireContext());
-        info.setText(getString(R.string.diag_audio_info, cur, max, salida, pct,
-                String.format(java.util.Locale.US, "%.4f", g),
-                mp3 != null ? vozNombre + " · " + mp3.getName() : getString(R.string.diag_audio_sin_voz)));
-        caja.addView(info);
-        java.util.function.BiConsumer<Integer, Runnable> boton = (txt, accion) -> {
-            com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(
-                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            b.setText(txt);
-            b.setOnClickListener(v -> accion.run());
-            caja.addView(b);
-        };
-        boton.accept(R.string.diag_audio_jingle, () -> reproducirPrueba(g, null, null));
-        boton.accept(R.string.diag_audio_wav, () -> {
-            if (mp3 == null) return;
-            new Thread(() -> {
-                java.io.File w = VozPcm.wav(app, mp3, gVoz);   // volumen ya aplicado en las muestras
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                    if (!isAdded()) return;
-                    if (w == null) Toast.makeText(requireContext(), "WAV: error", Toast.LENGTH_SHORT).show();
-                    else reproducirPrueba(1f, w, null);
-                });
-            }, "diag-wav").start();
-        });
-        boton.accept(R.string.diag_audio_mp3, () -> { if (mp3 != null) reproducirPrueba(gVoz, mp3, null); });
-        boton.accept(R.string.diag_audio_tts, () -> probarTtsDiag(app, g));
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.diag_audio_titulo)
-                .setView(caja)
-                .setPositiveButton(R.string.diag_audio_cerrar, null)
-                .setOnDismissListener(d -> {
-                    if (ttsDiag != null) { try { ttsDiag.shutdown(); } catch (Exception ignore) {} ttsDiag = null; }
-                    if (mpPrueba != null) { try { mpPrueba.release(); } catch (Exception ignore) {} mpPrueba = null; }
-                })
-                .show();
-    }
-
-    /** Voz del teléfono grabada a archivo y reproducida igual que en el recorrido. */
-    private void probarTtsDiag(android.content.Context app, float g) {
-        final java.io.File f = new java.io.File(app.getCacheDir(), "tts_diag.wav");
-        Runnable grabar = () -> {
-            ttsDiag.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
-                @Override public void onStart(String id) {}
-                @Override public void onDone(String id) {
-                    // Como en el recorrido: a WAV estéreo con el volumen ya aplicado.
-                    java.io.File w = VozPcm.wav(app, f, g);
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                        if (!isAdded()) return;
-                        if (w != null) reproducirPrueba(1f, w, null); else reproducirPrueba(g, f, null);
-                    });
-                }
-                @Override public void onError(String id) {}
-            });
-            ttsDiag.synthesizeToFile(getString(R.string.voz_proxima_prefijo) + " Insurgentes", new android.os.Bundle(), f, "diag");
-        };
-        if (ttsDiag != null) { grabar.run(); return; }
-        ttsDiag = new android.speech.tts.TextToSpeech(app, st -> {
-            if (st == android.speech.tts.TextToSpeech.SUCCESS && ttsDiag != null) {
-                ttsDiag.setLanguage(new java.util.Locale("es", "MX"));
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(grabar);
-            }
-        });
     }
 }

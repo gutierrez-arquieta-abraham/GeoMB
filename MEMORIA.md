@@ -147,7 +147,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   el volumen multimedia y el jingle sí.
   **Voz → WAV estéreo 44.1 kHz con el volumen YA APLICADO en las muestras** (`VozPcm.wav(ctx, fuente, ganancia)`,
   `RecorridoService.reproducirDescargado`, caché `cacheDir/voz_pcm`, reproductor al 100 %). Diagnóstico en Xiaomi
-  (Configuración → "Diagnóstico de audio"): solo el jingle (estéreo 44.1 kHz) respetaba `MediaPlayer.setVolume`; toda la voz
+  (diagnóstico temporal en Configuración, ya retirado): solo el jingle (estéreo 44.1 kHz) respetaba `MediaPlayer.setVolume`; toda la voz
   (mono 22–24 kHz: mp3, su WAV y la voz del teléfono) sonaba fuerte aun con ganancia 0.0025. Aplica también a la voz del
   teléfono (TTS → archivo → VozPcm). Si la conversión falla (o tarda >5 s) se reproduce el original con ganancia en el reproductor. TODO viene al MISMO nivel, −16 LUFS: el servidor sirve la voz normalizada (`tts_backend._normalizar`,
   `<clave>.n1.mp3`, hecha desde el crudo sin re-sintetizar) y los jingles `res/raw/tururu*.mp3` se normalizaron igual.
