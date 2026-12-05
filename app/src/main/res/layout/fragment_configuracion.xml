@@ -535,6 +535,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_semovi_cdmx"
+                    android:src="@drawable/logo_semovi_cdmx" />
+
+                <ImageView
+                    android:layout_marginTop="12dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
                     android:contentDescription="@string/creditos_semov_edomex"
                     android:src="@drawable/logo_semov_edomex" />
 
