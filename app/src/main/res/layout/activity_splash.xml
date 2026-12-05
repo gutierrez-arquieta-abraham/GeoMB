@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Pantalla de carga (SplashActivity): créditos como al inicio de una película, en 3 partes que
-     aparecen y desaparecen (fundido): 1) la app, 2) colaboradores con logo, 3) nombres en texto.
+     aparecen y desaparecen (fundido): 1) la app, 2) colaboradores con logo, 3) información oficial (logos de
+     las dependencias), 4) nombres en texto.
      Tocar la pantalla la salta. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/splash_root"
@@ -115,7 +116,71 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 3) Nombres en puro texto, uno tras otro (SplashActivity.CREDITOS_TEXTO) -->
+    <!-- 3) Información oficial: logos de las dependencias de movilidad (fuente de los datos, NO
+         colaboradores: GeoMB no es una app oficial y así se aclara). -->
+    <LinearLayout
+        android:id="@+id/splash_oficial"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:alpha="0"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/creditos_oficial_titulo"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:alpha="0.85" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/caja_logos_oficiales"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/creditos_semov_edomex"
+                android:src="@drawable/logo_semov_edomex" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="22dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/creditos_metrobus"
+            android:src="@drawable/logo_mb_blanco" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="@string/creditos_oficial_cuentas"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="@string/creditos_no_oficial"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:alpha="0.8" />
+    </LinearLayout>
+
+    <!-- 4) Nombres en puro texto, uno tras otro (SplashActivity.CREDITOS_TEXTO) -->
     <LinearLayout
         android:id="@+id/splash_texto"
         android:layout_width="match_parent"

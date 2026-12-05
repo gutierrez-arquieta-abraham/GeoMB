@@ -521,6 +521,41 @@
                     android:src="@drawable/ringocat_logo" />
             </LinearLayout>
 
+            <!-- Información oficial (mismos logos que la pantalla de carga). -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/caja_logos_oficiales"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_semov_edomex"
+                    android:src="@drawable/logo_semov_edomex" />
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="12dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_metrobus"
+                    android:src="@drawable/logo_mb" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/creditos_no_oficial"
+                    android:textColor="#FF424242"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/txt_creditos_links"
                 android:layout_width="match_parent"

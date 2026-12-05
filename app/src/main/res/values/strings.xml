@@ -816,18 +816,21 @@
     <string name="creditos_ringocat">Logo de RingoCat</string>
     <string name="creditos_ringocat_nombre">RingoCat (@ringocatgd)</string>
     <string name="creditos_abt_nombre">Augusto Neri (@augusto_byt)</string>
+    <string name="creditos_oficial_titulo">Información oficial de</string>
+    <string name="creditos_semov_edomex">Logo de la Secretaría de Movilidad del Estado de México</string>
+    <string name="creditos_metrobus">Logo de Metrobús</string>
+    <string name="creditos_oficial_cuentas">SEMOVI CDMX (@semovicdmx) · Metrobús (@metrobusdela_cdmx)\nSEMOV Edomex (@semov.edomex)</string>
+    <string name="creditos_no_oficial">GeoMB es una app independiente; no es oficial ni está afiliada a estas dependencias.</string>
     <string-array name="creditos_texto_roles">
         <item>Desarrollo</item>
         <item>Coautor</item>
         <item>Colaboradores</item>
-        <item>Información oficial</item>
         <item>Síguenos</item>
     </string-array>
     <string-array name="creditos_texto_nombres">
         <item>Abraham Gutiérrez</item>
         <item>Joshua Martinez</item>
         <item>@dante_sg_4</item>
-        <item>@semov.edomex\n@semovicdmx\n@metrobusdela_cdmx</item>
         <item>@geomb_oficial</item>
     </string-array>
     <!-- Números 0..9 dichos con palabras en la voz (Locuciones.numHablado). -->
