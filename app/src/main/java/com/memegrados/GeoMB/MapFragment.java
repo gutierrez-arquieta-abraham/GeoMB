@@ -668,7 +668,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // Las flechas de rumbo solo van con ruta elegida: se repintan los íconos de estación.
         for (EstMapa em : estaciones) if (em.marker != null) em.marker.setIcon(iconoEstacionOTransbordo(em, fueraDeServicio(em)));
         for (EstMapa em : mexibusEst) if (em.marker != null) em.marker.setIcon(iconoMexibus(em));
-        if (linea != 0) crearEstacionesVisibles();
+        if (linea != 0) programarCarga(0);   // estaciones del servicio, por lotes
         aplicarVisibilidadEstaciones();
         aplicarMexibus();
         onFiltrosCambiados();
@@ -1056,23 +1056,24 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // El trazado se hace cuando la red ya está en memoria, observando el LiveData del ViewModel.
         // getViewLifecycleOwner() garantiza que estos callbacks NO se ejecutan tras destruir la vista
         // (sin fugas). getLineas()/getMexibus() dentro de dibujar* son lecturas lock-free ya publicadas.
+        // CARGA PROGRESIVA: trazos primero; estaciones y Mexibús en los cuadros siguientes y los
+        // marcadores por lotes (ver cargaPendiente), no todo en el mismo cuadro: crear cientos de
+        // marcadores con su bitmap de golpe congelaba el hilo principal (ANR / cierre en gama baja).
         red.getMetrobus().observe(getViewLifecycleOwner(), lineas -> {
             if (mapa == null) return;
             try {
                 dibujarRed();
                 aplicarSeleccionLinea();
-                crearEstacionesVisibles();
-                aplicarVisibilidadEstaciones();
             } catch (Exception ignore) {}
+            programarCarga(PASO_CARGA_MS);
         });
-        red.getMexibus().observe(getViewLifecycleOwner(), lineas -> {
-            if (mapa == null) return;
+        red.getMexibus().observe(getViewLifecycleOwner(), lineas -> handler.postDelayed(() -> {
+            if (mapa == null || !isAdded() || getView() == null) return;
             try {
                 dibujarMexibus();
-                crearMexibusVisibles();
-                aplicarVisibilidadEstaciones();
             } catch (Exception ignore) {}
-        });
+            programarCarga(PASO_CARGA_MS);
+        }, 3 * PASO_CARGA_MS));
         if (RealtimeRepository.unidadSeleccionada != null) {
             // Viene una unidad del buscador: se centra en ELLA, NO en la estación cercana. Así el
             // callback asíncrono de ubicación de centrarEnCercana no sobrescribe la cámara dejándote
@@ -1107,12 +1108,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 ajustarEscalaUnidades();                   // iconos de unidad conforme al zoom
                 ajustarEscalaEstaciones();                 // y los de estación
                 resaltarTrazoRuta();                       // trazos creados después de elegir la ruta
-                crearEstacionesVisibles();                 // carga estaciones al explorar
-                aplicarVisibilidadEstaciones();
-                crearMexibusVisibles();                    // crea marcadores Mexibús por demanda (no todos al inicio)
-                aplicarMexibus();                          // oculta/mostrar estaciones Mexibús por zoom
-                List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
-                if (ultimo != null) actualizarUnidades(ultimo);   // carga unidades del rango visible
+                // Estaciones (Metrobús, Mexibús) y unidades del rango visible, por lotes.
+                cargarLote();
             } catch (Exception ignore) {}
         });
 
@@ -1219,18 +1216,66 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 new LatLng(b.northeast.latitude + dLat, b.northeast.longitude + dLon));
     }
 
+    // ---- Carga progresiva de marcadores ----
+    /** Marcadores nuevos (estaciones o unidades) que se crean como máximo por cuadro. */
+    private static final int LOTE_MARCADORES = 18;
+    /** Pausa entre lotes / pasos de la carga inicial: deja dibujar y responder al toque entre uno y otro. */
+    private static final long PASO_CARGA_MS = 48;
+    private final Runnable cargaPendiente = this::cargarLote;
+
+    /** Programa (una sola vez, sin acumular) el siguiente lote de la carga. */
+    private void programarCarga(long ms) {
+        handler.removeCallbacks(cargaPendiente);
+        handler.postDelayed(cargaPendiente, ms);
+    }
+
+    /** Un lote: estaciones del Metrobús, luego Mexibús/Mexicable, luego unidades; si quedó algo
+     *  por crear, se vuelve a programar. Lo primero que se crea es lo más cercano al centro. */
+    private void cargarLote() {
+        if (mapa == null || !isAdded() || getView() == null) return;
+        boolean faltan = false;
+        try {
+            faltan = crearEstacionesVisibles();
+            aplicarVisibilidadEstaciones();
+            if (!faltan) {
+                faltan = crearMexibusVisibles();
+                aplicarMexibus();
+            }
+            if (!faltan) {
+                List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
+                if (ultimo != null) faltan = actualizarUnidadesLote(ultimo);
+            }
+        } catch (Exception ignore) {}
+        if (faltan) programarCarga(PASO_CARGA_MS);
+    }
+
+    /** Las {@code max} entradas sin marcador más cercanas a {@code centro} (que pasen {@code filtro}). */
+    private static List<EstMapa> masCercanasSinMarcador(List<EstMapa> lista, LatLng centro, int max,
+                                                        java.util.function.Predicate<EstMapa> filtro, boolean[] hayMas) {
+        List<EstMapa> cand = new ArrayList<>();
+        for (EstMapa em : lista) if (em.marker == null && em.pos != null && filtro.test(em)) cand.add(em);
+        hayMas[0] = cand.size() > max;
+        if (cand.size() > max) {
+            java.util.Collections.sort(cand, (a, b) -> Double.compare(
+                    Linea.distancia(a.pos, centro), Linea.distancia(b.pos, centro)));
+            return new ArrayList<>(cand.subList(0, max));
+        }
+        return cand;
+    }
+
     /**
-     * Crea los marcadores de estación visibles en pantalla (por demanda). Solo cuando
-     * el zoom ya las muestra, para no generar cientos de marcadores al alejar.
+     * Crea los marcadores de estación visibles en pantalla (por demanda y por lotes: como mucho
+     * {@link #LOTE_MARCADORES}, primero las más cercanas al centro). Solo cuando el zoom ya las
+     * muestra, para no generar cientos de marcadores al alejar. Devuelve true si quedaron pendientes.
      */
-    private void crearEstacionesVisibles() {
+    private boolean crearEstacionesVisibles() {
         // Estilo CITI: todas las estaciones a cualquier zoom, como creaParadas() de la app original.
-        if (mapa == null || (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES)) return;
-        LatLngBounds vista = rangoVisible();
+        if (mapa == null || (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES)) return false;
+        final LatLngBounds vista = rangoVisible();
         boolean visibles = mostrarEstaciones;
-        for (EstMapa em : estaciones) {
-            if (em.marker != null) continue;
-            if (!citi && !vista.contains(em.pos)) continue;
+        boolean[] hayMas = {false};
+        for (EstMapa em : masCercanasSinMarcador(estaciones, mapa.getCameraPosition().target, LOTE_MARCADORES,
+                x -> citi || vista.contains(x.pos), hayMas)) {
             Marker m = mapa.addMarker(new MarkerOptions()
                     .position(em.pos)   // andén real (Indios Verdes L1 tiene 2), no el punto del catálogo
                     .title(em.e.nombre)
@@ -1240,6 +1285,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     .visible(visibles && estacionVisibleCiti(em)));
             if (m != null) { em.marker = m; marcadoresEstacion.add(m); }
         }
+        return hayMas[0];
     }
 
     /** Estación más cercana a un punto (para centrar el mapa al iniciar). */
@@ -1300,10 +1346,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 new LatLng(centro.latitude + dLat, centro.longitude + dLon));
         try { mapa.moveCamera(CameraUpdateFactory.newLatLngBounds(caja, 0)); }
         catch (Exception e) { mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(centro, ZOOM_CERCANO)); }
-        crearEstacionesVisibles();
-        aplicarVisibilidadEstaciones();
-        List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
-        if (ultimo != null) actualizarUnidades(ultimo);
+        programarCarga(0);   // estaciones y unidades del radio, por lotes (cargarLote)
     }
 
     /** Trazos de rutas mixtas (A31: L1↔L3; H72: L7↔L2) con su shape REAL del GTFS, punteado bicolor. */
@@ -1491,18 +1534,20 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     /** Crea los marcadores Mexibús/Mexicable visibles por demanda (zoom + región), como el Metrobús.
      *  Crea mientras CUALQUIERA de los dos esté activo; {@link #aplicarMexibus()} oculta después los
      *  del sistema que siga apagado. */
-    private void crearMexibusVisibles() {
-        if (mapa == null || (!Modos.mostrarMexibus(requireContext()) && !Modos.mostrarMexicable(requireContext()))) return;
+    private boolean crearMexibusVisibles() {
+        if (mapa == null || (!Modos.mostrarMexibus(requireContext()) && !Modos.mostrarMexicable(requireContext()))) return false;
         // Estilo CITI: a cualquier zoom, igual que sus estaciones del Metrobús (creaParadas del original).
-        if (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES) return;
-        LatLngBounds vista = rangoVisible();
-        for (EstMapa em : mexibusEst) {
-            if (em.marker != null || (!citi && !vista.contains(em.pos))) continue;
+        if (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES) return false;
+        final LatLngBounds vista = rangoVisible();
+        boolean[] hayMas = {false};
+        for (EstMapa em : masCercanasSinMarcador(mexibusEst, mapa.getCameraPosition().target, LOTE_MARCADORES,
+                x -> citi || vista.contains(x.pos), hayMas)) {
             Marker m = mapa.addMarker(new MarkerOptions()
                     .position(em.pos).title(em.titulo).snippet(citi ? null : "Mexibús")
                     .icon(iconoMexibus(em)).anchor(0.5f, citi ? 0.5f : ANCLA_Y_SERVICIOS).zIndex(4f));
             if (m != null) em.marker = m;
         }
+        return hayMas[0];
     }
 
     /**
@@ -1749,8 +1794,25 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     }
 
     private void actualizarUnidades(List<UnidadReal> unidades) {
-        actualizarUnidades(unidades, null);
+        if (actualizarUnidadesLote(unidades)) programarCarga(PASO_CARGA_MS);
     }
+
+    /** Como {@link #actualizarUnidades(List, LatLng)} pero crea como mucho {@link #LOTE_MARCADORES}
+     *  marcadores NUEVOS (las ya dibujadas siempre se mueven). True si quedaron por crear. */
+    private boolean actualizarUnidadesLote(List<UnidadReal> unidades) {
+        limiteNuevasUnidades = LOTE_MARCADORES;
+        unidadesPendientes = false;
+        try {
+            actualizarUnidades(unidades, null);
+        } finally {
+            limiteNuevasUnidades = Integer.MAX_VALUE;
+        }
+        return unidadesPendientes;
+    }
+
+    /** Cupo de marcadores de unidad nuevos en esta pasada (ver actualizarUnidadesLote). */
+    private int limiteNuevasUnidades = Integer.MAX_VALUE;
+    private boolean unidadesPendientes = false;
 
     /**
      * Crea/mueve/elimina los marcadores de unidades según el feed, limitando a las que
@@ -1790,6 +1852,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             boolean enRango = vista != null ? vista.contains(u.posicion)
                     : (centroForzado == null || Linea.distancia(u.posicion, centroForzado) <= RADIO_MAPA_M);
             if (!enRango) continue;   // fuera de la vista: no se crea marcador
+            if (!marcadoresUnidad.containsKey(u.numero)) {
+                if (limiteNuevasUnidades <= 0) { unidadesPendientes = true; continue; }   // siguiente lote
+                limiteNuevasUnidades--;
+            }
             vistos.add(u.numero);
             // En estilo CITI todos los autobuses iguales y opacos (sin halo ni atenuación de seguimiento).
             boolean siguiendoAhora = !citi && SeguimientoService.sigue(u.numero);

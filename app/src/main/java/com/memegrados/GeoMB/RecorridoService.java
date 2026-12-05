@@ -102,20 +102,15 @@ public class RecorridoService extends Service {
     // segundos: de sobra para volver a cadencia rápida antes de necesitar precisión real.
     private static final float CADENCIA_LEJOS_M = 500f;
     private static final long INTERVALO_LEJOS_MS = 3000L;
-    /** VOLUMEN: el volumen MULTIMEDIA del teléfono × el "Volumen de los avisos" de Configuración
-     *  (Modos.gananciaAvisos, 100 % por defecto). Todos los avisos (jingle, Mia, Ximena) vienen
-     *  NORMALIZADOS al mismo nivel (−16 LUFS: el servidor lo hace con la voz y los jingles de res/raw
-     *  ya están así). El control propio existe porque en algunos teléfonos (Xiaomi) el multimedia
-     *  no basta para dejarlo bajo. (Hubo antes una
-     *  nivelación hacia abajo + curva + recorte con audífonos que dejaba los avisos muy bajos, y antes
-     *  un LoudnessEnhancer que los subía aun con la perilla baja.) Mientras suenan, Android baja lo
-     *  demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
     /** Ximena a −4 dB respecto a Mia y el jingle (ver reproducir()). */
     static final float RECORTE_XIMENA = 0.63f;
 
-    private float volumenReproductor() {
-        return Modos.gananciaAvisos(this);
-    }
+    /** VOLUMEN: un solo control, el volumen MULTIMEDIA del teléfono. Todos los avisos (jingle, Mia,
+     *  Ximena) vienen NORMALIZADOS (−16 LUFS) y se reproducen al 100 % del reproductor (Ximena con su
+     *  recorte): lo que suba o baje el usuario con los botones es lo que cambia el aviso. (Hubo un
+     *  control de volumen propio en Configuración solo para diagnosticar; se quitó.) Mientras suenan,
+     *  Android baja lo demás con AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (ver pedirFocoAudio()). */
+    private static final float VOLUMEN_REPRODUCTOR = 1f;
 
     /** Margen para que el búfer de salida termine de sonar antes de liberar el reproductor: más con
      *  audífonos Bluetooth (su latencia es de 150–300 ms). */
@@ -1605,7 +1600,7 @@ public class RecorridoService extends Service {
                 if (tts.synthesizeToFile(t, p, f, TTS_ARCHIVO_ID + f.getName()) == TextToSpeech.SUCCESS) return;
                 ttsArchivo = null;
                 // No se pudo grabar: se habla directo (el volumen depende del motor).
-                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios() * volumenReproductor());
+                p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios());
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, "geomb");
             }
         } catch (Throwable ex) {
@@ -1631,7 +1626,7 @@ public class RecorridoService extends Service {
                 // No se pudo grabar: se habla directo (el volumen depende del motor) en vez de callar.
                 try {
                     android.os.Bundle p = new android.os.Bundle();
-                    p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios() * volumenReproductor());
+                    p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumenMedios());
                     tts.speak(ttsTexto, TextToSpeech.QUEUE_FLUSH, p, "geomb");
                     return;
                 } catch (Throwable ignore) {}
@@ -1710,7 +1705,7 @@ public class RecorridoService extends Service {
                 android.media.MediaPlayer mp = android.media.MediaPlayer.create(this, id);
                 if (mp != null) {
                     mpActual = mp;
-                    subirSuave(mp, volumenReproductor());
+                    subirSuave(mp, VOLUMEN_REPRODUCTOR);
                     mp.setOnCompletionListener(m -> handler.postDelayed(() -> {
                         // Liberar tras vaciar el búfer de salida (ver reproducir()) y respirar antes de la voz.
                         try { m.release(); } catch (IllegalStateException ignore) {}
@@ -1887,7 +1882,7 @@ public class RecorridoService extends Service {
      *  reproductor ignoraba la ganancia con la voz (mono) y solo la respetaba con el jingle. Si la
      *  conversión falla, se reproduce el archivo original con la ganancia en el reproductor. */
     private void reproducirDescargado(java.io.File fuente, Runnable alTerminar) {
-        final float g = volumenReproductor() * (fuente.getPath().contains("/Ximena/") ? RECORTE_XIMENA : 1f);
+        final float g = VOLUMEN_REPRODUCTOR * (fuente.getPath().contains("/Ximena/") ? RECORTE_XIMENA : 1f);
         // La voz del teléfono es un archivo temporal: su WAV tampoco se guarda.
         final boolean temporal = fuente.getPath().startsWith(getCacheDir().getPath());
         DECODIFICADOR.execute(() -> {

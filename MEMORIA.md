@@ -83,6 +83,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   pasa-altas 500 Hz (quita el motor), reducción de ruido, estéreo 44.1 kHz, −16 LUFS como la voz. `tururu.mp3` es de Metrobús: NO tocarlo.
   **Mexicable (≥200) conserva el jingle anterior** en `tururu_mxc.mp3` (`RecorridoService`: ≥200 mxc, ≥100 mxb, resto mb).
 - **Rutas por estación (Metrobús):** `Horarios.quePasanPor`/`tramoEnLinea` usan primero `Horarios.paradasExactas` = la secuencia real de `RutasMixtas.SECUENCIAS` (`RutasMixtas.paradasDe`, filtra por variante: Ruta Norte ≠ Ruta Sur) y solo sin secuencia el rango entre extremos. El rango fallaba en L4 (lazo), L7 (catálogo con 2 sentidos) y mixtas (A31 entraba por el "cruce más cercano": sin San Simón/Manuel González, con Tolnáhuac/Circuito de L3). A31 para en **Manuel González** (L1) y entra a L3 en Tlatelolco. `aliasEst` expande Dr./Sta./Gral. Mapa (`seleccionarServicioCiti`) y `CitiListaFragment` también usan las paradas exactas.
+- **Mapa: carga progresiva** (`MapFragment.cargarLote`/`programarCarga`): al llegar la red se dibujan solo los trazos; estaciones Metrobús, luego Mexibús/Mexicable y luego unidades se crean por lotes de `LOTE_MARCADORES` (18) cada `PASO_CARGA_MS` (48 ms), primero las más cercanas al centro de la cámara. Mexibús se dibuja 3 pasos después que Metrobús. `onCameraIdle`, el refresco de unidades y centrar-en-cercana pasan por ahí. No volver a crear todos los marcadores en un mismo cuadro (congelaba/ANR).
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
@@ -142,9 +143,8 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   en el tramo corto la señal de tiempo adelanta el aviso a la primera estación saltada).
 
 ### Volumen de los avisos — `RecorridoService`
-- Volumen = volumen MULTIMEDIA del teléfono × **"Volumen de los avisos"** de Configuración (`Modos.volumenAvisosPct`,
-  5–100 %, def. 100; ganancia cuadrática `Modos.gananciaAvisos`, 50 % ≈ −12 dB; al soltar la barra suena el jingle de
-  prueba). Se agregó porque en Xiaomi ni el multimedia bajo dejaba el aviso suave. Los botones de volumen controlan el
+- Volumen = solo el volumen MULTIMEDIA del teléfono (reproductor al 100 %). Hubo un control "Volumen de los avisos" en
+  Configuración solo para diagnosticar (Xiaomi); se QUITÓ a pedido del usuario. Los botones de volumen controlan el
   multimedia dentro de la app (`setVolumeControlStream(STREAM_MUSIC)` en MainActivity/CitiActivity). **Ximena** va además
   a −4 dB (`RecorridoService.RECORTE_XIMENA` = 0.63): mide igual (−16 LUFS) pero se percibe más fuerte.
   **Atributos de audio:** la voz se reproduce SIN `setAudioAttributes` (igual que el jingle de `MediaPlayer.create`) y el

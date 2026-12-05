@@ -194,25 +194,6 @@ public class ConfiguracionFragment extends Fragment {
             }
         });
 
-        // Volumen propio de los avisos de voz (ver Modos.gananciaAvisos); al soltar suena el jingle de prueba.
-        TextView txtVol = view.findViewById(R.id.txt_vol_avisos);
-        android.widget.SeekBar seekVol = view.findViewById(R.id.seek_vol_avisos);
-        seekVol.setMax(Modos.VOL_AVISOS_MAX - Modos.VOL_AVISOS_MIN);
-        int volAct = Modos.volumenAvisosPct(requireContext());
-        seekVol.setProgress(volAct - Modos.VOL_AVISOS_MIN);
-        txtVol.setText(getString(R.string.vol_avisos_valor, volAct));
-        seekVol.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(android.widget.SeekBar sb, int prog, boolean fromUser) {
-                txtVol.setText(getString(R.string.vol_avisos_valor, prog + Modos.VOL_AVISOS_MIN));
-            }
-            @Override public void onStartTrackingTouch(android.widget.SeekBar sb) {}
-            @Override public void onStopTrackingTouch(android.widget.SeekBar sb) {
-                int pct = sb.getProgress() + Modos.VOL_AVISOS_MIN;
-                Modos.setVolumenAvisosPct(requireContext(), pct);
-                probarVolumenAvisos(Modos.gananciaAvisos(pct));
-            }
-        });
-
         // Sistemas de transporte: Mexibús y Mexicable se alternan cada uno por su cuenta (Metrobús
         // no tiene control: siempre está disponible, es el único con feed de unidades en vivo).
         SwitchMaterial swMexibus = view.findViewById(R.id.sw_mexibus);
@@ -1007,31 +988,6 @@ public class ConfiguracionFragment extends Fragment {
         });
     }
 
-    /** Jingle de los avisos al volumen elegido y, si ya está descargada, una frase de la voz
-     *  ("Próxima estación"), por el canal multimedia por defecto, igual que en el recorrido. */
-    private void probarVolumenAvisos(float ganancia) {
-        android.content.Context app = requireContext().getApplicationContext();
-        java.io.File voz = null;
-        try {
-            String v = Modos.vozActual(app, 1);
-            int id = "Ximena".equals(v) ? R.string.voz_proxima_ximena_prefijo : R.string.voz_proxima_prefijo;
-            voz = CacheVoz.existente(app, v, Fragmento.comun(app.getString(id)), 1);
-        } catch (Exception ignore) {}
-        final java.io.File vozMp3 = voz;
-        final float gVoz = ganancia * (vozMp3 != null && vozMp3.getPath().contains("/Ximena/") ? RecorridoService.RECORTE_XIMENA : 1f);
-        reproducirPrueba(ganancia, null, () -> {
-            if (vozMp3 == null) return;
-            // Como en el recorrido: la voz se pasa a WAV antes de sonar (ver VozPcm).
-            new Thread(() -> {
-                java.io.File w = VozPcm.wav(app, vozMp3, gVoz);   // volumen ya aplicado en las muestras
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                    if (!isAdded()) return;
-                    if (w != null) reproducirPrueba(1f, w, null);
-                    else reproducirPrueba(gVoz, vozMp3, null);
-                });
-            }, "prueba-voz").start();
-        });
-    }
 
     /** Reproductor de prueba vigente (referencia fuerte: si no, el recolector puede cortarlo). */
     private android.media.MediaPlayer mpPrueba;
