@@ -510,7 +510,7 @@
                     android:id="@+id/img_transpoarte"
                     android:layout_width="wrap_content"
                     android:layout_height="56dp"
-                    android:layout_marginStart="24dp"
+                    android:layout_marginStart="20dp"
                     android:adjustViewBounds="true"
                     android:contentDescription="@string/creditos_transpoarte"
                     android:src="@drawable/transpoarte_logo" />
@@ -519,9 +519,18 @@
                     android:id="@+id/img_ringocat"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:layout_marginStart="24dp"
+                    android:layout_marginStart="20dp"
                     android:contentDescription="@string/creditos_ringocat"
                     android:src="@drawable/ringocat_logo" />
+
+                <ImageView
+                    android:id="@+id/img_aldo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="20dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_aldo"
+                    android:src="@drawable/aldo_logo" />
             </LinearLayout>
 
             <!-- Información oficial (mismos logos que la pantalla de carga). -->
