@@ -538,7 +538,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/caja_logos_oficiales"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -547,8 +546,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_semovi_cdmx"
-                    android:src="@drawable/logo_semovi_cdmx" />
+                    android:contentDescription="@string/creditos_semovi_cdmx_mb"
+                    android:src="@drawable/logo_gob_cdmx_mb" />
 
                 <ImageView
                     android:layout_marginTop="12dp"
@@ -558,21 +557,13 @@
                     android:contentDescription="@string/creditos_semov_edomex"
                     android:src="@drawable/logo_semov_edomex" />
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="12dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_metrobus"
-                    android:src="@drawable/logo_mb" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="@string/creditos_no_oficial"
-                    android:textColor="#FF424242"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="12sp" />
             </LinearLayout>
 

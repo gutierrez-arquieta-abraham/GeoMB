@@ -224,37 +224,23 @@
             android:textSize="14sp"
             android:alpha="0.85" />
 
-        <LinearLayout
+        <!-- Logos en blanco directo sobre el rojo, como pide el Manual MI 2025 para fondos
+             monocromáticos (firma CDMX | SEMOVI | MI + MB; el mapa-corazón va a color). -->
+        <ImageView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/caja_logos_oficiales"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
-                android:contentDescription="@string/creditos_semovi_cdmx"
-                android:src="@drawable/logo_semovi_cdmx" />
-
-            <ImageView
-                android:layout_marginTop="14dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
-                android:contentDescription="@string/creditos_semov_edomex"
-                android:src="@drawable/logo_semov_edomex" />
-        </LinearLayout>
+            android:layout_marginTop="18dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/creditos_semovi_cdmx_mb"
+            android:src="@drawable/logo_gob_cdmx_mb_blanco" />
 
         <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/creditos_metrobus"
-            android:src="@drawable/logo_mb_blanco" />
+            android:contentDescription="@string/creditos_semov_edomex"
+            android:src="@drawable/logo_semov_edomex_blanco" />
 
         <TextView
             android:layout_width="wrap_content"
