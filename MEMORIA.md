@@ -318,3 +318,9 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   Guava 32.1.3-android en compileClasspath (ListenableFuture de CameraX; en runtime ya venía por Firestore).
 - Exceso de velocidad: límite 60 km/h con tolerancia del 6 % (63.6; pedido 5–7 %) no sostenida más de 1 min (`EpisodioVelocidad.esExceso`);
   dentro de la tolerancia no hay aviso ni reporte. El PDF marca inicio (verde) y fin (rojo) del episodio.
+
+## Pantalla de carga: perfil del desarrollador (dic 2026)
+`SplashActivity` muestra, después del logo de GeoMB, el paso `splash_dev` ("Desarrollado por" + logo **AG Developments**
+en tarjeta blanca, `QUEDA_DEV_MS=2200`). El logo es `drawable/logo_ag_developments.xml` (vector generado desde el SVG: navy
+`#14213D` + flecha naranja `#F59E0B`). En la web del EC2 los SVG viven en `metrobus_app/icons/dev/` (versión `_oscuro` en
+el pie de `templates/base.html` y del mapa `index.html`); `deploy_backend.sh` ya sube plantillas, `index.html` e `icons/dev`.

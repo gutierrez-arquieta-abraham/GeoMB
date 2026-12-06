@@ -833,4 +833,6 @@
     <string name="sim_btn_sin_servicio">No service (section: from → to)</string>
     <string name="sim_btn_cortar">Split the line here (in 2)</string>
     <string name="sim_btn_quitar">Remove simulation / split</string>
+    <string name="creditos_desarrollado_por">Developed by</string>
+    <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
 </resources>

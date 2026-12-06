@@ -856,4 +856,6 @@
     <string name="sim_btn_sin_servicio">Sin servicio (tramo: desde → hasta)</string>
     <string name="sim_btn_cortar">Cortar línea aquí (parte en 2)</string>
     <string name="sim_btn_quitar">Quitar simulación / corte</string>
+    <string name="creditos_desarrollado_por">Desarrollado por</string>
+    <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
 </resources>

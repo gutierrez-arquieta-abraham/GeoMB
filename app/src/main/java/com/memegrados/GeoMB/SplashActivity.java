@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity;
 // Pantalla de CARGA (sustituye al video de antes): créditos como al inicio
 // de una película, cada parte aparece y desaparece con un fundido:
 //   1) la aplicación (logo de GeoMB);
+//   1b) el perfil del desarrollador (logo AG Developments);
 //   2) colaboradores/patrocinadores con imagen (ABT, TranspoArte, RingoCat);
 //   3) información oficial: logos de las dependencias (SEMOV Edomex, Metrobús)
 //      con la aclaración de que GeoMB no es oficial;
@@ -45,7 +46,7 @@ public class SplashActivity extends AppCompatActivity {
     private static final long TOLERANCIA_MS = 4000;
     // Tiempos de los créditos (ms): fundido de entrada/salida y cuánto se queda cada parte.
     private static final long FUNDIDO_MS = 600;
-    private static final long QUEDA_APP_MS = 1800, QUEDA_LOGOS_MS = 3500, QUEDA_OFICIAL_MS = 3500,
+    private static final long QUEDA_APP_MS = 1800, QUEDA_DEV_MS = 2200, QUEDA_LOGOS_MS = 3500, QUEDA_OFICIAL_MS = 3500,
             QUEDA_TEXTO_MS = 1400;
 
     private SharedPreferences prefs;
@@ -87,7 +88,7 @@ public class SplashActivity extends AppCompatActivity {
 
     private void reproducirCarga() {
         findViewById(R.id.splash_root).setOnClickListener(x -> continuar());   // tocar = saltar
-        View app = findViewById(R.id.splash_app), logos = findViewById(R.id.splash_logos),
+        View app = findViewById(R.id.splash_app), dev = findViewById(R.id.splash_dev), logos = findViewById(R.id.splash_logos),
                 texto = findViewById(R.id.splash_texto),
                 oficial = findViewById(R.id.splash_oficial);
         TextView rol = findViewById(R.id.splash_texto_rol), nombres = findViewById(R.id.splash_texto_nombres);
@@ -96,6 +97,7 @@ public class SplashActivity extends AppCompatActivity {
         java.util.List<Runnable> pasos = new java.util.ArrayList<>();
         java.util.List<Long> quedas = new java.util.ArrayList<>();
         pasos.add(() -> fundido(app, QUEDA_APP_MS)); quedas.add(QUEDA_APP_MS);
+        pasos.add(() -> fundido(dev, QUEDA_DEV_MS)); quedas.add(QUEDA_DEV_MS);
         pasos.add(() -> fundido(logos, QUEDA_LOGOS_MS)); quedas.add(QUEDA_LOGOS_MS);
         pasos.add(() -> fundido(oficial, QUEDA_OFICIAL_MS)); quedas.add(QUEDA_OFICIAL_MS);
         for (int k = 0; k < Math.min(roles.length, personas.length); k++) {
