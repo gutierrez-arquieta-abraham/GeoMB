@@ -2707,8 +2707,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     }
 
     /** Bus del color de la línea (con halo blanco) y el económico en el parabrisas; si
-     *  {@code siguiendo}, ~1.25x más grande, con halo más marcado y una cápsula con el económico
-     *  debajo del bus (ver dibujarBadgeEconomico). La pulsación es un overlay aparte (Circle, ver
+     *  {@code siguiendo}, ~1.25x más grande, con halo más marcado y una recuadro con el económico
+     *  debajo del bus (ver dibujarRecuadroEconomico). La pulsación es un overlay aparte (Circle, ver
      *  iniciarPulso) -- este bitmap es siempre estático, nunca se anima ni se regenera por eso. */
     private BitmapDescriptor iconoUnidad(int color, String numero, boolean siguiendo) {
         String clave = numero + "|" + siguiendo + "|" + color + "|" + escalaUnidades;
@@ -2716,8 +2716,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (cacheado != null) return cacheado;
 
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * getResources().getDisplayMetrics().density);
-        Bitmap bmp = Bitmap.createBitmap(d, d, Bitmap.Config.ARGB_8888);
+        // En rastreo el lienzo crece ARRIBA y ABAJO por igual (extra): el bus queda en el centro y
+        // el ancla 0.5/0.5 no cambia, y abajo cabe el recuadro con el económico.
+        int extra = siguiendo ? Math.round(d * RECUADRO_ALTO) + Math.round(d * 0.04f) : 0;
+        Bitmap bmp = Bitmap.createBitmap(d, d + 2 * extra, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+        c.translate(0, extra);
         Drawable bus = ContextCompat.getDrawable(requireContext(), R.drawable.ic_bus);
         if (bus != null) {
             dibujarHalo(c, d, bus, siguiendo);
@@ -2727,7 +2731,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             bus.draw(c);
         }
         dibujarNumeroParabrisas(c, d, numero);
-        if (siguiendo) dibujarBadgeEconomico(c, d, numero);
+        if (siguiendo) dibujarRecuadroEconomico(c, d, numero);
         BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
         cacheIconoUnidad.put(clave, bd);
         return bd;
@@ -2744,8 +2748,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (cacheado != null) return cacheado;
 
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * getResources().getDisplayMetrics().density);
-        Bitmap bmp = Bitmap.createBitmap(d, d, Bitmap.Config.ARGB_8888);
+        // En rastreo el lienzo crece ARRIBA y ABAJO por igual (extra): el bus queda en el centro y
+        // el ancla 0.5/0.5 no cambia, y abajo cabe el recuadro con el económico.
+        int extra = siguiendo ? Math.round(d * RECUADRO_ALTO) + Math.round(d * 0.04f) : 0;
+        Bitmap bmp = Bitmap.createBitmap(d, d + 2 * extra, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+        c.translate(0, extra);
         Drawable bus = ContextCompat.getDrawable(requireContext(), R.drawable.ic_bus);
         if (bus != null) {
             dibujarHalo(c, d, bus, siguiendo);
@@ -2769,7 +2777,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             c.drawBitmap(capa, 0, 0, null);
         }
         dibujarNumeroParabrisas(c, d, numero);
-        if (siguiendo) dibujarBadgeEconomico(c, d, numero);
+        if (siguiendo) dibujarRecuadroEconomico(c, d, numero);
         BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
         cacheIconoUnidad.put(clave, bd);
         return bd;
@@ -2805,7 +2813,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
 
     /** Económico centrado en el parabrisas del bus: blanco con contorno oscuro. Mismo tratamiento
      *  para unidades normales y seguidas -- al ser {@code d} ~1.25x mayor cuando se sigue, el
-     *  número ya sale proporcionalmente más grande solo por eso (ver dibujarBadgeEconomico para el
+     *  número ya sale proporcionalmente más grande solo por eso (ver dibujarRecuadroEconomico para el
      *  refuerzo adicional, exclusivo de "Siguiendo"). */
     private void dibujarNumeroParabrisas(Canvas c, int d, String numero) {
         if (numero == null || numero.isEmpty()) return;
@@ -2832,40 +2840,17 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         c.drawText(numero, cx, y, tp);
     }
 
-    /** Cápsula con el económico COMPLETO, centrada en la parte inferior del icono (sobre el halo) --
-     *  solo para la unidad SIGUIENDO (nunca por estar guardada ni por tener alerta activa: ver
-     *  actualizarUnidades()/iconoParaUnidad(), que solo pasan siguiendo=true cuando
-     *  SeguimientoService.sigue() lo es). El número del parabrisas (dibujarNumeroParabrisas) ya
-     *  crece con el icono más grande, pero esta cápsula da una segunda referencia, de mayor
-     *  contraste, que no depende de distinguir un número pequeño dentro del bus. Centrada (no en
-     *  una esquina) para que un económico de 4-5 dígitos nunca se corte contra el borde del bitmap. */
-    private void dibujarBadgeEconomico(Canvas c, int d, String numero) {
+    /** Alto del recuadro del económico bajo la unidad en rastreo, como fracción del icono. */
+    private static final float RECUADRO_ALTO = 0.30f;
+
+    /** Recuadro chico con el económico en NEGATIVO justo DEBAJO del bus -- solo para la unidad en
+     *  RASTREO (SeguimientoService.sigue), nunca por estar guardada o tener alerta. Es el mismo
+     *  recuadro que va bajo la ilustración frontal de la tarjeta (Frontales.recuadroNegativo). El
+     *  canvas llega trasladado: y=d es el borde inferior del bus y hay sitio hasta d+extra. */
+    private void dibujarRecuadroEconomico(Canvas c, int d, String numero) {
         if (numero == null || numero.isEmpty()) return;
-        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTypeface(Tipografia.metro(requireContext()));
-        tp.setFakeBoldText(true);
-        float ts = d * 0.22f;
-        tp.setTextSize(ts);
-        float textW = tp.measureText(numero);
-
-        float padH = d * 0.06f, padV = d * 0.03f;
-        float capW = textW + padH * 2f, capH = ts + padV * 2f;
-        float cx = d * 0.5f, cy = d * 0.84f;   // centrada, parte inferior, dentro de los límites del bitmap
-        android.graphics.RectF rect = new android.graphics.RectF(cx - capW / 2f, cy - capH / 2f, cx + capW / 2f, cy + capH / 2f);
-
-        Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fondo.setColor(0xFF10233A);   // mismo tono oscuro que el contorno del número del parabrisas
-        c.drawRoundRect(rect, capH / 2f, capH / 2f, fondo);
-        Paint borde = new Paint(Paint.ANTI_ALIAS_FLAG);
-        borde.setStyle(Paint.Style.STROKE);
-        borde.setStrokeWidth(d * 0.015f);
-        borde.setColor(Color.WHITE);
-        c.drawRoundRect(rect, capH / 2f, capH / 2f, borde);
-
-        tp.setColor(Color.WHITE);
-        float y = cy - (tp.descent() + tp.ascent()) / 2f;
-        c.drawText(numero, cx, y, tp);
+        Frontales.recuadroNegativo(c, d / 2f, d + d * 0.02f, d * RECUADRO_ALTO, numero,
+                Tipografia.metro(requireContext()));
     }
 
     /**

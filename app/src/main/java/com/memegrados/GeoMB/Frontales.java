@@ -1,0 +1,211 @@
+package com.memegrados.GeoMB;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+
+import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Ilustraciones FRONTALES de cada modelo de unidad (res/drawable-nodpi/frontal_*.webp) con el
+ * número económico pintado en el cuadro blanco del parabrisas, en tipografía Tipo Metro.
+ *
+ * {@link #clave(String, String)} compara la marca/modelo del catálogo (modelos.csv, que se
+ * captura a mano y trae variantes y erratas: "CIAO" por "CAIO", "Zhongthong", "BYB", "7367
+ * UpGrade"...) contra los modelos que tienen ilustración. Si no hay ilustración para ese modelo
+ * devuelve null y la tarjeta se queda como antes (solo la foto, si la hay).
+ *
+ * Las cajas están en FRACCIONES del tamaño de la imagen (medidas sobre los originales), así que no
+ * dependen de la resolución del webp. {@code sintetica}: la ilustración no trae cuadro blanco y se
+ * dibuja uno en el lugar habitual (abajo a la derecha del parabrisas).
+ */
+// ============================================================
+// CLASE    : Frontales
+// PROYECTO : GeoMB
+// ============================================================
+public final class Frontales {
+
+    private Frontales() {}
+
+    static final class Frontal {
+        final int res;
+        final float x0, y0, x1, y1;
+        final boolean sintetica;
+        Frontal(int res, float x0, float y0, float x1, float y1, boolean sintetica) {
+            this.res = res; this.x0 = x0; this.y0 = y0; this.x1 = x1; this.y1 = y1; this.sintetica = sintetica;
+        }
+    }
+
+    private static final Map<String, Frontal> TABLA = new HashMap<>();
+
+    private static void put(String k, int res, float x0, float y0, float x1, float y1, boolean sint) {
+        TABLA.put(k, new Frontal(res, x0, y0, x1, y1, sint));
+    }
+
+    static {
+        put("busscar_urbanuss", R.drawable.frontal_busscar_urbanuss, 0.6181f, 0.4869f, 0.7721f, 0.5595f, false);
+        put("byd_b12s01", R.drawable.frontal_byd_b12s01, 0.7139f, 0.1862f, 0.8775f, 0.2677f, false);
+        put("byd_b15e01", R.drawable.frontal_byd_b15e01, 0.6596f, 0.2571f, 0.8100f, 0.3266f, false);
+        put("byd_b27s01", R.drawable.frontal_byd_b27s01, 0.6306f, 0.5123f, 0.7945f, 0.5665f, false);
+        put("caio_access", R.drawable.frontal_caio_access, 0.1850f, 0.4716f, 0.3231f, 0.5432f, false);
+        put("caio_luminus", R.drawable.frontal_caio_luminus, 0.6831f, 0.2362f, 0.8476f, 0.3049f, false);
+        put("caio_mondego", R.drawable.frontal_caio_mondego, 0.7011f, 0.4819f, 0.8210f, 0.5363f, true);
+        put("dina_brighter", R.drawable.frontal_dina_brighter, 0.6806f, 0.4712f, 0.8185f, 0.5298f, false);
+        put("enviro500", R.drawable.frontal_enviro500, 0.4364f, 0.6994f, 0.5819f, 0.7476f, false);
+        put("gran_viale", R.drawable.frontal_gran_viale, 0.5129f, 0.5192f, 0.6559f, 0.5907f, false);
+        put("mp60_express", R.drawable.frontal_mp60_express, 0.5710f, 0.5393f, 0.7417f, 0.6089f, false);
+        put("scania_neobus", R.drawable.frontal_scania_neobus, 0.5037f, 0.5161f, 0.6144f, 0.5706f, false);
+        put("sunwin_iev18_27", R.drawable.frontal_sunwin_iev18_27, 0.7105f, 0.2437f, 0.8706f, 0.3130f, false);
+        put("sunwin_swb6107", R.drawable.frontal_sunwin_swb6107, 0.6953f, 0.2366f, 0.8594f, 0.2794f, false);
+        put("volvo_7300_g1", R.drawable.frontal_volvo_7300_g1, 0.7067f, 0.5479f, 0.8185f, 0.5926f, false);
+        put("volvo_7300_upgrade", R.drawable.frontal_volvo_7300_upgrade, 0.6793f, 0.5513f, 0.8739f, 0.6107f, false);
+        put("volvo_7700", R.drawable.frontal_volvo_7700, 0.6974f, 0.1935f, 0.8173f, 0.2550f, false);
+        put("volvo_7800", R.drawable.frontal_volvo_7800, 0.6679f, 0.1986f, 0.8266f, 0.2742f, false);
+        put("yutong_zk6180", R.drawable.frontal_yutong_zk6180, 0.6042f, 0.5037f, 0.7379f, 0.5707f, false);
+        put("yutong_zk6180_le", R.drawable.frontal_yutong_zk6180_le, 0.6328f, 0.3044f, 0.7832f, 0.3649f, false);
+        put("zhongtong_lck6180", R.drawable.frontal_zhongtong_lck6180, 0.6402f, 0.2067f, 0.7897f, 0.2762f, false);
+        put("zhongtong_lck6270", R.drawable.frontal_zhongtong_lck6270, 0.6836f, 0.4879f, 0.8054f, 0.5363f, false);
+    }
+
+    /** Claves con ilustración (para pruebas). */
+    static boolean existe(String clave) { return clave != null && TABLA.containsKey(clave); }
+
+    /** "Marca Modelo" del catálogo -> clave de la ilustración, o null si no hay. */
+    public static String clave(String marca, String modelo) {
+        String s = norm((marca == null ? "" : marca) + " " + (modelo == null ? "" : modelo));
+        if (s.isEmpty()) return null;
+        if (s.contains("mp60") || s.contains("torino")) return "mp60_express";
+        if (s.contains("enviro")) return "enviro500";
+        if (s.contains("upgrade") || (s.contains("7300") && s.contains("ventura"))) return "volvo_7300_upgrade";
+        if (s.contains("7300")) return "volvo_7300_g1";   // "7300 G1 Articulado/Biarticulado"
+        if (s.contains("granviale")) return "gran_viale";
+        if (s.contains("7700")) return "volvo_7700";
+        if (s.contains("7800")) return "volvo_7800";
+        if (s.contains("b15")) return "byd_b15e01";        // "eBus B15 6x2", "B15E01"
+        if (s.contains("b12s")) return "byd_b12s01";
+        if (s.contains("b27s")) return "byd_b27s01";
+        if (s.contains("caioaccess") || s.contains("access")) return "caio_access";
+        if (s.contains("mondego")) return "caio_mondego";
+        if (s.contains("luminus")) return "caio_luminus";
+        if (s.contains("neobus") || s.contains("megabrt")) return "scania_neobus";
+        if (s.contains("busscar") && s.contains("urban")) return "busscar_urbanuss";
+        if (s.contains("lck6180")) return "zhongtong_lck6180";
+        if (s.contains("lck6270")) return "zhongtong_lck6270";
+        if (s.contains("brighter") || s.contains("brigther")) return "dina_brighter";
+        if (s.contains("zk6180bevgle")) return "yutong_zk6180_le";
+        if (s.contains("zk6180") || s.contains("zk6260")) return "yutong_zk6180";   // mismo frente
+        if (s.contains("iev18") || s.contains("iev27")) return "sunwin_iev18_27";
+        if (s.contains("swb6107")) return "sunwin_swb6107";
+        return null;
+    }
+
+    /** Minúsculas, sin acentos ni espacios/símbolos y con las erratas conocidas del catálogo. */
+    static String norm(String s) {
+        String t = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return t.replace("ciao", "caio").replace("zhongthong", "zhongtong").replace("byb", "byd")
+                .replace("brigther", "brighter");
+    }
+
+    /**
+     * Ilustración del modelo con el económico pintado, o null si el modelo no tiene ilustración.
+     * Decodifica y dibuja: llamar fuera del hilo principal si se puede (son ~720 px).
+     */
+    public static Bitmap conNumero(Context ctx, String marca, String modelo, String numero) {
+        String k = clave(marca, modelo);
+        Frontal f = k == null ? null : TABLA.get(k);
+        if (f == null) return null;
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inMutable = true;
+            Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), f.res, o);
+            if (bmp == null) return null;
+            if (!bmp.isMutable()) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true);
+            pintarNumero(ctx, bmp, f, numero);
+            if (numero == null || numero.isEmpty()) return bmp;
+            // Franja inferior con el número en NEGATIVO (recuadro oscuro, cifra blanca), legible
+            // a simple vista aunque el cuadro del parabrisas salga chico.
+            int franja = Math.round(bmp.getHeight() * 0.14f);
+            Bitmap conFranja = Bitmap.createBitmap(bmp.getWidth(), bmp.getHeight() + franja, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(conFranja);
+            c.drawBitmap(bmp, 0, 0, null);
+            bmp.recycle();
+            recuadroNegativo(c, conFranja.getWidth() / 2f, conFranja.getHeight() - franja * 0.92f,
+                    franja * 0.80f, numero, Tipografia.metro(ctx));
+            return conFranja;
+        } catch (Throwable t) {   // OOM o recurso dañado: sin ilustración, nunca cerrar la app
+            android.util.Log.w("GeoMB", "Frontales: no se pudo dibujar " + k, t);
+            return null;
+        }
+    }
+
+    /** Fondo del recuadro en negativo (mismo tono oscuro que el contorno del número del mapa). */
+    public static final int NEGATIVO_FONDO = 0xFF10233A;
+
+    /**
+     * Recuadro chico con el económico en NEGATIVO (fondo oscuro, cifra blanca en Tipo Metro, borde
+     * blanco fino), centrado en {@code cx} a partir de {@code arriba}, de {@code alto} px. Lo usan
+     * la ilustración frontal (debajo de la unidad) y el marcador de la unidad en rastreo del mapa,
+     * para que se vean iguales. Devuelve el rectángulo dibujado.
+     */
+    public static RectF recuadroNegativo(Canvas c, float cx, float arriba, float alto, String numero,
+                                         android.graphics.Typeface tf) {
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTextAlign(Paint.Align.CENTER);
+        if (tf != null) tp.setTypeface(tf);
+        tp.setTextSize(alto * 0.70f);
+        float ancho = tp.measureText(numero) + alto * 0.70f;
+        RectF r = new RectF(cx - ancho / 2f, arriba, cx + ancho / 2f, arriba + alto);
+        float radio = alto * 0.20f;
+        Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fondo.setColor(NEGATIVO_FONDO);
+        c.drawRoundRect(r, radio, radio, fondo);
+        fondo.setStyle(Paint.Style.STROKE);
+        fondo.setStrokeWidth(Math.max(1f, alto * 0.06f));
+        fondo.setColor(Color.WHITE);
+        c.drawRoundRect(r, radio, radio, fondo);
+        tp.setColor(Color.WHITE);
+        c.drawText(numero, cx, r.centerY() - (tp.descent() + tp.ascent()) / 2f, tp);
+        return r;
+    }
+
+    private static void pintarNumero(Context ctx, Bitmap bmp, Frontal f, String numero) {
+        Canvas c = new Canvas(bmp);
+        RectF caja = new RectF(f.x0 * bmp.getWidth(), f.y0 * bmp.getHeight(),
+                f.x1 * bmp.getWidth(), f.y1 * bmp.getHeight());
+        if (f.sintetica) {
+            Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fondo.setColor(Color.rgb(250, 250, 250));
+            c.drawRect(caja, fondo);
+            fondo.setStyle(Paint.Style.STROKE);
+            fondo.setStrokeWidth(Math.max(1f, bmp.getWidth() / 540f));
+            fondo.setColor(Color.rgb(200, 200, 200));
+            c.drawRect(caja, fondo);
+        }
+        if (numero == null || numero.isEmpty()) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(Color.rgb(20, 20, 20));
+        p.setTypeface(Tipografia.metro(ctx));
+        // El número ocupa a lo más el 86 % del ancho y el 72 % del alto del cuadro.
+        Rect b = new Rect();
+        float size = caja.height();
+        while (size > 4f) {
+            p.setTextSize(size);
+            p.getTextBounds(numero, 0, numero.length(), b);
+            if (b.width() <= caja.width() * 0.86f && b.height() <= caja.height() * 0.72f) break;
+            size -= 1f;
+        }
+        p.getTextBounds(numero, 0, numero.length(), b);
+        float x = caja.centerX() - b.exactCenterX();
+        float y = caja.centerY() - b.exactCenterY();
+        c.drawText(numero, x, y, p);
+    }
+}

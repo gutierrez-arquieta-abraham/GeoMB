@@ -174,10 +174,33 @@ public final class CartaUnidad {
                 + (nombre.isEmpty() ? "" : " · " + nombre);
     }
 
-    /** Muestra la foto de la unidad (si el CSV trae URL) y sus créditos; descarga en hilo aparte. */
+    /** Alto máximo de la ilustración frontal (es casi cuadrada; la foto usa el del layout). */
+    private static final int FRONTAL_MAX_DP = 220;
+
+    /**
+     * Muestra la ILUSTRACIÓN FRONTAL del modelo con el económico pintado (Frontales) y, si el CSV
+     * trae URL, la foto real con sus créditos, que la sustituye al terminar de bajar. Todo en hilo
+     * aparte; si para entonces el usuario ya buscó otra unidad, no se aplica nada.
+     */
     private static void mostrarImagen(Vistas v, Modelos.Ficha ficha, String eco, Supplier<String> ecoVigente) {
         v.imgUnidad.setVisibility(View.GONE);
         v.txtCredito.setVisibility(View.GONE);
+        Context ctx = v.imgUnidad.getContext().getApplicationContext();
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        if (Frontales.clave(ficha.marca, ficha.modelo) != null) {
+            new Thread(() -> {
+                Bitmap frontal = Frontales.conNumero(ctx, ficha.marca, ficha.modelo, eco);
+                if (frontal == null) return;
+                v.imgUnidad.post(() -> {
+                    if (ecoVigente != null && !eco.equals(ecoVigente.get())) return;   // resultado viejo
+                    if (v.imgUnidad.getTag() == FOTO_REAL) return;   // ya llegó la foto, que manda
+                    v.imgUnidad.setMaxHeight((int) (FRONTAL_MAX_DP * dp));
+                    v.imgUnidad.setImageBitmap(frontal);
+                    v.imgUnidad.setVisibility(View.VISIBLE);
+                });
+            }, "frontal-unidad").start();
+        }
+        v.imgUnidad.setTag(null);
         String url = ficha.imagen;
         if (url == null || url.isEmpty()) return;
 
@@ -193,6 +216,8 @@ public final class CartaUnidad {
                 v.imgUnidad.post(() -> {
                     try {
                         if (ecoVigente != null && !eco.equals(ecoVigente.get())) return;   // resultado viejo
+                        v.imgUnidad.setTag(FOTO_REAL);
+                        v.imgUnidad.setMaxHeight((int) (140 * dp));   // alto original del layout
                         v.imgUnidad.setImageBitmap(bmp);
                         v.imgUnidad.setVisibility(View.VISIBLE);
                     } catch (Exception ignore) {}
@@ -202,6 +227,9 @@ public final class CartaUnidad {
             }
         }, "img-unidad").start();
     }
+
+    /** Marca (tag de img_unidad) de que ya se muestra la foto real y no la ilustración. */
+    private static final Object FOTO_REAL = new Object();
 
     /** Tamaño máximo (px) al que se reduce la foto para no gastar memoria de más. */
     private static final int IMG_MAX_PX = 1080;
