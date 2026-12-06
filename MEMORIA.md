@@ -332,10 +332,11 @@ del desarrollador `templates/desarrollador.html` (`/desarrollador`, alias `/deve
 en `account_deletion.py`. En la app: botón "Términos y condiciones" en Configuración (`Config.TERMS_URL`).
 
 ## Ilustraciones frontales con número económico (dic 2026)
-`Frontales.java`: 27 frentes (`res/drawable-nodpi/frontal_*.webp`, 720 px) con el económico pintado en el cuadro blanco del
+`Frontales.java`: 28 frentes (el Sunwin iEV8 lo dibujamos desde una foto) (`res/drawable-nodpi/frontal_*.webp`, 720 px) con el económico pintado en el cuadro blanco del
 parabrisas (Tipo Metro) + franja inferior con el número en **negativo** (`recuadroNegativo`, fondo `#10233A`). Cajas en
 fracciones del original (medidas a mano; `sintetica=true` = el dibujo no trae cuadro: CAIO Mondego, Yutong ZK6120). `clave(marca, modelo)`
 compara contra modelos.csv tolerando erratas (CIAO→CAIO, Zhongthong, BYB, "7367 UpGrade"…); ZK6260BEVG usa el frente del
 ZK6180BEVG. `CartaUnidad` muestra el frontal y, si hay foto (URL del CSV), la foto lo sustituye al bajar. Sin frente aún:
-Sunwin iEV8, Scania Comil Doppio y modelos sueltos (Volvo B12M, 7900, Karsan, ZK6120 y San Marino ya tienen). El mismo recuadro negativo va DEBAJO del marcador de la
+Scania Comil Doppio, Volvo CISA 1123–1146 sin modelo capturado y modelos sueltos. San Marino: cuadro original
+muy chico, se dibuja uno más grande encima (`sintetica`). El mismo recuadro negativo va DEBAJO del marcador de la
 unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/abajo por igual para no mover el ancla).

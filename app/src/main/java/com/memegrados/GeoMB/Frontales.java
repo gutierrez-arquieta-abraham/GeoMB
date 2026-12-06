@@ -25,7 +25,8 @@ import java.util.Map;
  *
  * Las cajas están en FRACCIONES del tamaño de la imagen (medidas sobre los originales), así que no
  * dependen de la resolución del webp. {@code sintetica}: la ilustración no trae cuadro blanco y se
- * dibuja uno en el lugar habitual (abajo a la derecha del parabrisas).
+ * dibuja uno en el lugar habitual, o uno más grande encima del original cuando este es muy chico
+ * (Scania San Marino).
  */
 // ============================================================
 // CLASE    : Frontales
@@ -64,8 +65,9 @@ public final class Frontales {
         put("karsan_jest", R.drawable.frontal_karsan_jest, 0.1734f, 0.1855f, 0.3137f, 0.2419f, false);
         put("mp60_express", R.drawable.frontal_mp60_express, 0.5710f, 0.5393f, 0.7417f, 0.6089f, false);
         put("scania_neobus", R.drawable.frontal_scania_neobus, 0.5037f, 0.5161f, 0.6144f, 0.5706f, false);
-        put("scania_san_marino", R.drawable.frontal_scania_san_marino, 0.8042f, 0.2077f, 0.8532f, 0.2679f, false);
+        put("scania_san_marino", R.drawable.frontal_scania_san_marino, 0.7409f, 0.2035f, 0.8560f, 0.2721f, true);
         put("sunwin_iev18_27", R.drawable.frontal_sunwin_iev18_27, 0.7105f, 0.2437f, 0.8706f, 0.3130f, false);
+        put("sunwin_iev8", R.drawable.frontal_sunwin_iev8, 0.6199f, 0.2843f, 0.7675f, 0.3649f, false);
         put("sunwin_swb6107", R.drawable.frontal_sunwin_swb6107, 0.6953f, 0.2366f, 0.8594f, 0.2794f, false);
         put("volvo_7300_g1", R.drawable.frontal_volvo_7300_g1, 0.7067f, 0.5479f, 0.8185f, 0.5926f, false);
         put("volvo_7300_upgrade", R.drawable.frontal_volvo_7300_upgrade, 0.6793f, 0.5513f, 0.8739f, 0.6107f, false);
@@ -108,6 +110,7 @@ public final class Frontales {
         if (s.contains("zk6180bevgle")) return "yutong_zk6180_le";
         if (s.contains("zk6180") || s.contains("zk6260")) return "yutong_zk6180";   // mismo frente
         if (s.contains("iev18") || s.contains("iev27")) return "sunwin_iev18_27";
+        if (s.contains("iev8")) return "sunwin_iev8";
         if (s.contains("swb6107")) return "sunwin_swb6107";
         if (s.contains("b12m")) return "volvo_b12m";
         if (s.contains("7900")) return "volvo_7900";
