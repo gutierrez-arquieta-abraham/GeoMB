@@ -1,0 +1,18 @@
+<es-419>
+• Al tocar una notificación se abre su sección: afectación de la línea, llegada a tu estación, tus unidades o el mapa.
+• Los avisos de voz bajan la música (Spotify y otras) mientras suenan.
+• Mexibús con el sonido real de "próxima estación".
+• Rutas correctas en cada estación: A31 en Manuel González, L4 Ruta Norte/Sur y L7.
+• El mapa carga por partes: más fluido y sin cierres.
+• Créditos con las dependencias de movilidad.
+• Más traducciones y estabilidad.
+</es-419>
+<en-US>
+• Tapping a notification opens its section: line alert, arrival at your station, your units or the map.
+• Voice announcements lower your music (Spotify and others) while they play.
+• Mexibús uses the real "next station" chime.
+• Correct routes at every station: A31 at Manuel González, L4 North/South routes and L7.
+• The map loads in stages: smoother and no crashes.
+• Credits now include the mobility agencies.
+• More translations and stability.
+</en-US>
