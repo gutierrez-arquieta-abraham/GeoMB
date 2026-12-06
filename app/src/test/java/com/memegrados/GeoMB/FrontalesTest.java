@@ -43,13 +43,16 @@ public class FrontalesTest {
         es("volvo_7800", "Volvo", "7800 Electric Biarticulado");
         es("sunwin_iev18_27", "Sunwin", "iEV18HF");
         es("sunwin_iev18_27", "Sunwin", "iEV27HF");
+        es("volvo_b12m", "Volvo", "B12M");
+        es("volvo_7900", "Volvo", "7900 Electric");
+        es("karsan_jest", "Karsan", "Jest Electric");
+        es("yutong_zk6120", "Yutong", "ZK6120BEVG");
+        es("scania_san_marino", "Scania", "Mega San Marino");
     }
 
     @Test public void sinIlustracion() {
-        assertNull(Frontales.clave("Volvo", "B12M"));
         assertNull(Frontales.clave("Scania", "Comil Doppio"));
         assertNull(Frontales.clave("Sunwin", "iEV8"));
-        assertNull(Frontales.clave("Scania", "Mega San Marino"));
         assertNull(Frontales.clave("Busscar", "Electric/Optimuss E-Pluss"));
         assertNull(Frontales.clave("Desconocido", "Desconocido"));
         assertNull(Frontales.clave("", ""));

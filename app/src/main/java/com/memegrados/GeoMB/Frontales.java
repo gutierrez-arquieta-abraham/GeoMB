@@ -61,14 +61,19 @@ public final class Frontales {
         put("dina_brighter", R.drawable.frontal_dina_brighter, 0.6806f, 0.4712f, 0.8185f, 0.5298f, false);
         put("enviro500", R.drawable.frontal_enviro500, 0.4364f, 0.6994f, 0.5819f, 0.7476f, false);
         put("gran_viale", R.drawable.frontal_gran_viale, 0.5129f, 0.5192f, 0.6559f, 0.5907f, false);
+        put("karsan_jest", R.drawable.frontal_karsan_jest, 0.1734f, 0.1855f, 0.3137f, 0.2419f, false);
         put("mp60_express", R.drawable.frontal_mp60_express, 0.5710f, 0.5393f, 0.7417f, 0.6089f, false);
         put("scania_neobus", R.drawable.frontal_scania_neobus, 0.5037f, 0.5161f, 0.6144f, 0.5706f, false);
+        put("scania_san_marino", R.drawable.frontal_scania_san_marino, 0.8042f, 0.2077f, 0.8532f, 0.2679f, false);
         put("sunwin_iev18_27", R.drawable.frontal_sunwin_iev18_27, 0.7105f, 0.2437f, 0.8706f, 0.3130f, false);
         put("sunwin_swb6107", R.drawable.frontal_sunwin_swb6107, 0.6953f, 0.2366f, 0.8594f, 0.2794f, false);
         put("volvo_7300_g1", R.drawable.frontal_volvo_7300_g1, 0.7067f, 0.5479f, 0.8185f, 0.5926f, false);
         put("volvo_7300_upgrade", R.drawable.frontal_volvo_7300_upgrade, 0.6793f, 0.5513f, 0.8739f, 0.6107f, false);
         put("volvo_7700", R.drawable.frontal_volvo_7700, 0.6974f, 0.1935f, 0.8173f, 0.2550f, false);
         put("volvo_7800", R.drawable.frontal_volvo_7800, 0.6679f, 0.1986f, 0.8266f, 0.2742f, false);
+        put("volvo_7900", R.drawable.frontal_volvo_7900, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
+        put("volvo_b12m", R.drawable.frontal_volvo_b12m, 0.1713f, 0.4660f, 0.2936f, 0.5330f, false);
+        put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6873f, 0.1966f, 0.8164f, 0.2470f, true);
         put("yutong_zk6180", R.drawable.frontal_yutong_zk6180, 0.6042f, 0.5037f, 0.7379f, 0.5707f, false);
         put("yutong_zk6180_le", R.drawable.frontal_yutong_zk6180_le, 0.6328f, 0.3044f, 0.7832f, 0.3649f, false);
         put("zhongtong_lck6180", R.drawable.frontal_zhongtong_lck6180, 0.6402f, 0.2067f, 0.7897f, 0.2762f, false);
@@ -104,6 +109,11 @@ public final class Frontales {
         if (s.contains("zk6180") || s.contains("zk6260")) return "yutong_zk6180";   // mismo frente
         if (s.contains("iev18") || s.contains("iev27")) return "sunwin_iev18_27";
         if (s.contains("swb6107")) return "sunwin_swb6107";
+        if (s.contains("b12m")) return "volvo_b12m";
+        if (s.contains("7900")) return "volvo_7900";
+        if (s.contains("karsan") || s.contains("jest")) return "karsan_jest";
+        if (s.contains("zk6120")) return "yutong_zk6120";
+        if (s.contains("sanmarino")) return "scania_san_marino";
         return null;
     }
 
