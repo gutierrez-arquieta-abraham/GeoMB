@@ -8,9 +8,10 @@ App destacada: GeoMB
 Imágenes (en esta carpeta):
 - Ícono del desarrollador: geomb_dev_icono_512.png  (512 x 512, PNG 32 bits con alfa)
 - Imagen de encabezado:   geomb_dev_encabezado_4096x2304.png  (4096 x 2304, PNG 24 bits sin alfa)
+  Alternativa general:    geomb_dev_encabezado_general_4096x2304.png  ("Desarrollo de aplicaciones móviles")
 
 --- Descripción, español (es-419) — máx. 140 caracteres ---
-Apps independientes de movilidad para CDMX y Edomex: Metrobús, Mexibús y Mexicable en tiempo real, rutas y avisos.
+Desarrollo independiente de apps útiles para el día a día en México. Empezamos por la movilidad con GeoMB: Metrobús, Mexibús y Mexicable.
 
 --- Description, English (en-US) — max. 140 characters ---
-Independent mobility apps for Mexico City and State of Mexico: Metrobús, Mexibús and Mexicable live, with routes and alerts.
+Independent developer of everyday apps for Mexico. We started with mobility: GeoMB for Metrobús, Mexibús and Mexicable in real time.
