@@ -67,7 +67,7 @@ public final class Frontales {
         put("scania_neobus", R.drawable.frontal_scania_neobus, 0.5037f, 0.5161f, 0.6144f, 0.5706f, false);
         put("scania_san_marino", R.drawable.frontal_scania_san_marino, 0.7409f, 0.2035f, 0.8560f, 0.2721f, true);
         put("sunwin_iev18_27", R.drawable.frontal_sunwin_iev18_27, 0.7105f, 0.2437f, 0.8706f, 0.3130f, false);
-        put("sunwin_iev8", R.drawable.frontal_sunwin_iev8, 0.6199f, 0.2843f, 0.7675f, 0.3649f, false);
+        put("sunwin_iev8", R.drawable.frontal_sunwin_iev8, 0.6199f, 0.2846f, 0.7675f, 0.3652f, false);
         put("sunwin_swb6107", R.drawable.frontal_sunwin_swb6107, 0.6953f, 0.2366f, 0.8594f, 0.2794f, false);
         put("volvo_7300_g1", R.drawable.frontal_volvo_7300_g1, 0.7067f, 0.5479f, 0.8185f, 0.5926f, false);
         put("volvo_7300_upgrade", R.drawable.frontal_volvo_7300_upgrade, 0.6793f, 0.5513f, 0.8739f, 0.6107f, false);

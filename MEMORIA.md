@@ -337,6 +337,6 @@ parabrisas (Tipo Metro) + franja inferior con el número en **negativo** (`recua
 fracciones del original (medidas a mano; `sintetica=true` = el dibujo no trae cuadro: CAIO Mondego, Yutong ZK6120). `clave(marca, modelo)`
 compara contra modelos.csv tolerando erratas (CIAO→CAIO, Zhongthong, BYB, "7367 UpGrade"…); ZK6260BEVG usa el frente del
 ZK6180BEVG. `CartaUnidad` muestra el frontal y, si hay foto (URL del CSV), la foto lo sustituye al bajar. Sin frente aún:
-Scania Comil Doppio, Volvo CISA 1123–1146 sin modelo capturado y modelos sueltos. San Marino: cuadro original
+Scania Comil Doppio y modelos sueltos (los Volvo CISA 1123–1146 ya traen modelo en el Drive: 7300 UpGrade Ventura). San Marino: cuadro original
 muy chico, se dibuja uno más grande encima (`sintetica`). El mismo recuadro negativo va DEBAJO del marcador de la
 unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/abajo por igual para no mover el ancla).
