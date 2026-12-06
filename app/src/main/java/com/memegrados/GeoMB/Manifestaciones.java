@@ -342,7 +342,33 @@ public final class Manifestaciones {
         for (List<Afectacion> fuente : java.util.Arrays.asList(lista, mexibus))
             for (Afectacion a : fuente)
                 if (vistas.add(claveDedup(a))) todo.add(a);
-        return Collections.unmodifiableList(todo);
+        // El panel del servidor junta las afectaciones de una línea en UNA fila ("A / B", "x · y").
+        // Si las individuales ya están, esa fila combinada salía como carta extra con todo junto.
+        List<Afectacion> sinCombinadas = new ArrayList<>(todo.size());
+        for (Afectacion a : todo) if (!esCombinadaRepetida(a, todo)) sinCombinadas.add(a);
+        return Collections.unmodifiableList(sinCombinadas);
+    }
+
+    /** ¿Es una fila combinada del panel ("estado1 / estado2") cuyas partes ya llegaron por separado
+     *  (misma línea, categoría ESTADO)? Cada parte del estado debe coincidir con otra afectación. */
+    static boolean esCombinadaRepetida(Afectacion a, List<Afectacion> todas) {
+        if (a.categoria != C_ESTADO) return false;
+        boolean combinada = a.estado.contains(" / ") || a.lugar.contains(" / ") || a.info.contains(" · ");
+        if (!combinada) return false;
+        Set<String> estados = new HashSet<>(), lugares = new HashSet<>();
+        int otras = 0;
+        for (Afectacion b : todas) {
+            if (b == a || b.categoria != C_ESTADO || b.lineaNum != a.lineaNum) continue;
+            otras++;
+            estados.add(Planificador.norm(b.estado));
+            lugares.add(Planificador.norm(b.lugar));
+        }
+        if (otras == 0) return false;
+        for (String p : a.estado.split(" / "))
+            if (!p.trim().isEmpty() && !estados.contains(Planificador.norm(p))) return false;
+        for (String p : a.lugar.split(" / "))
+            if (!p.trim().isEmpty() && !lugares.contains(Planificador.norm(p))) return false;
+        return true;
     }
 
     static String claveDedup(Afectacion a) {

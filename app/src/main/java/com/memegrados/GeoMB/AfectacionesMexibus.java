@@ -70,8 +70,23 @@ public final class AfectacionesMexibus {
                             String lugar  = TextoAfectacion.limpiarLugar(a.isNull("lugar") ? "" : a.optString("lugar", ""));
                             String info   = TextoAfectacion.limpiarInfo(a.isNull("info") ? "" : a.optString("info", ""));
                             // categoría ESTADO → aparece en la tabla de estado por línea (no en el panel de elevadores).
-                            lista.add(new Manifestaciones.Afectacion("", linea, lugar, estado, "", info,
-                                    false, Manifestaciones.C_ESTADO));
+                            // Si el servidor combinó varias afectaciones de la línea, trae "partes": una
+                            // tarjeta por cada una (la fila combinada solo se usa para el bloqueo de ruteo).
+                            JSONArray partes = a.optJSONArray("partes");
+                            if (partes != null && partes.length() > 0) {
+                                for (int k = 0; k < partes.length(); k++) {
+                                    JSONObject p = partes.optJSONObject(k);
+                                    if (p == null) continue;
+                                    lista.add(new Manifestaciones.Afectacion("", linea,
+                                            TextoAfectacion.limpiarLugar(p.isNull("lugar") ? "" : p.optString("lugar", "")),
+                                            p.isNull("estado") ? "" : p.optString("estado", ""), "",
+                                            TextoAfectacion.limpiarInfo(p.isNull("info") ? "" : p.optString("info", "")),
+                                            false, Manifestaciones.C_ESTADO));
+                                }
+                            } else {
+                                lista.add(new Manifestaciones.Afectacion("", linea, lugar, estado, "", info,
+                                        false, Manifestaciones.C_ESTADO));
+                            }
                             // Bloqueo de ruteo según el caso (suspensión total / circuito / paso de largo).
                             Linea l = GtfsRepository.porNumero(app, linea);
                             // Solo Mexibús/Mexicable: las filas de Metrobús que también trae el panel ya las
