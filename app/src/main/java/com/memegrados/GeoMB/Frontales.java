@@ -160,6 +160,58 @@ public final class Frontales {
         }
     }
 
+    /** Bases para el MAPA ya escaladas y con halo blanco, por (modelo, lado): solo hay ~28 modelos,
+     *  así que cientos de unidades reusan las mismas pocas bases (no se decodifica una por unidad). */
+    private static final Map<String, Bitmap> BASE_MAPA = new HashMap<>();
+
+    /**
+     * Ilustración del modelo para usarse COMO MARCADOR del mapa: cuadrada de {@code lado} px, el
+     * frente centrado y con un contorno blanco (para que resalte sobre el mapa claro u oscuro). Sin
+     * número (en el mapa el parabrisas queda diminuto; el económico va en la cápsula de abajo).
+     * Devuelve null si el modelo no tiene ilustración.
+     */
+    public static synchronized Bitmap baseMapa(Context ctx, String marca, String modelo, int lado) {
+        String k = clave(marca, modelo);
+        Frontal f = k == null ? null : TABLA.get(k);
+        if (f == null || lado <= 0) return null;
+        String ck = k + "|" + lado;
+        Bitmap hecho = BASE_MAPA.get(ck);
+        if (hecho != null) return hecho;
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeResource(ctx.getResources(), f.res, o);
+            int muestra = 1;
+            while (Math.max(o.outWidth, o.outHeight) / (muestra * 2) >= lado * 2) muestra *= 2;
+            o = new BitmapFactory.Options();
+            o.inSampleSize = muestra;
+            Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), f.res, o);
+            if (src == null) return null;
+            float halo = Math.max(1.5f, lado * 0.035f);
+            float caja = lado - 2 * halo;
+            float esc = Math.min(caja / src.getWidth(), caja / src.getHeight());
+            int w = Math.max(1, Math.round(src.getWidth() * esc)), h = Math.max(1, Math.round(src.getHeight() * esc));
+            Bitmap chico = Bitmap.createScaledBitmap(src, w, h, true);
+            if (chico != src) src.recycle();
+            Bitmap out = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            float x = (lado - w) / 2f, y = (lado - h) / 2f;
+            android.graphics.Paint blanco = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            blanco.setColorFilter(new android.graphics.PorterDuffColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN));
+            for (int i = 0; i < 12; i++) {   // silueta blanca alrededor = contorno
+                double a = i * Math.PI / 6;
+                c.drawBitmap(chico, x + (float) (Math.cos(a) * halo), y + (float) (Math.sin(a) * halo), blanco);
+            }
+            c.drawBitmap(chico, x, y, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            chico.recycle();
+            BASE_MAPA.put(ck, out);
+            return out;
+        } catch (Throwable t) {
+            android.util.Log.w("GeoMB", "Frontales: base de mapa " + k, t);
+            return null;
+        }
+    }
+
     /** Fondo del recuadro en negativo (mismo tono oscuro que el contorno del número del mapa). */
     public static final int NEGATIVO_FONDO = 0xFF10233A;
 

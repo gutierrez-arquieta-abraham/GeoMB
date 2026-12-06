@@ -2699,11 +2699,80 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (citi) return EstiloCiti.iconoBus(requireContext(), escalaUnidades, u.numero);
         boolean siguiendo = SeguimientoService.sigue(u.numero);
         RutasMixtas.Tramo t = RutasMixtas.tramo(u.origen, u.destino);
+        int colorA = t != null ? colorDeLinea(t.salida) : colorDeLinea(u.linea);
+        int colorB = t != null ? colorDeLinea(t.termino) : colorA;
+        // Si el catálogo sabe el modelo y hay ilustración, el marcador ES el frente de la unidad.
+        Modelos.Ficha ficha = Modelos.paraEconomico(u.numero);
+        BitmapDescriptor frontal = iconoFrontal(ficha, colorA, colorB, u.numero, siguiendo);
+        if (frontal != null) return frontal;
         if (t != null) {
             // arriba color de la línea de salida (origen), abajo la de término (destino)
-            return iconoUnidadMixta(colorDeLinea(t.salida), colorDeLinea(t.termino), u.numero, siguiendo);
+            return iconoUnidadMixta(colorA, colorB, u.numero, siguiendo);
         }
-        return iconoUnidad(colorDeLinea(u.linea), u.numero, siguiendo);
+        return iconoUnidad(colorA, u.numero, siguiendo);
+    }
+
+    /** Marcador con la ILUSTRACIÓN FRONTAL del modelo (Frontales.baseMapa, con contorno blanco) y
+     *  debajo una cápsula del color de la línea con el económico (partida en diagonal si va en ruta
+     *  mixta). En rastreo: más grande y con la cápsula enmarcada en verde (mb_exito). Null si el
+     *  modelo no tiene ilustración (entonces se usa el bus genérico). */
+    private BitmapDescriptor iconoFrontal(Modelos.Ficha ficha, int colorA, int colorB, String numero, boolean siguiendo) {
+        String modelo = Frontales.clave(ficha.marca, ficha.modelo);
+        if (modelo == null) return null;
+        String clave = numero + "|F|" + modelo + "|" + siguiendo + "|" + colorA + "," + colorB + "|" + escalaUnidades;
+        BitmapDescriptor cacheado = cacheIconoUnidad.get(clave);
+        if (cacheado != null) return cacheado;
+        float dens = getResources().getDisplayMetrics().density;
+        int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * dens);
+        int lado = Math.round(d * 1.25f);
+        Bitmap base = Frontales.baseMapa(requireContext(), ficha.marca, ficha.modelo, lado);
+        if (base == null) return null;
+        float altoCap = d * 0.36f;
+        int alto = Math.round(lado + altoCap * 0.80f);
+        Bitmap bmp = Bitmap.createBitmap(lado, alto, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawBitmap(base, 0, 0, null);
+        if (numero != null && !numero.isEmpty()) {
+            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tp.setTypeface(Tipografia.metro(requireContext()));
+            tp.setFakeBoldText(true);
+            tp.setTextAlign(Paint.Align.CENTER);
+            tp.setTextSize(altoCap * 0.70f);
+            float anchoCap = Math.min(lado - 2f, tp.measureText(numero) + altoCap * 0.9f);
+            float borde = Math.max(1.5f, altoCap * (siguiendo ? 0.16f : 0.09f));
+            android.graphics.RectF r = new android.graphics.RectF((lado - anchoCap) / 2f, alto - altoCap - borde / 2f,
+                    (lado + anchoCap) / 2f, alto - borde / 2f);
+            float rad = altoCap / 2f;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            c.save();
+            Path forma = new Path();
+            forma.addRoundRect(r, rad, rad, Path.Direction.CW);
+            c.clipPath(forma);
+            p.setColor(colorA);
+            c.drawRect(r, p);
+            if (colorB != colorA) {   // ruta mixta: mitad inferior-derecha con el color de término
+                Path abajo = new Path();
+                abajo.moveTo(r.right, r.top); abajo.lineTo(r.right, r.bottom); abajo.lineTo(r.left, r.bottom); abajo.close();
+                p.setColor(colorB);
+                c.drawPath(abajo, p);
+            }
+            c.restore();
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(borde);
+            p.setColor(siguiendo ? ContextCompat.getColor(requireContext(), R.color.mb_exito) : Color.WHITE);
+            c.drawRoundRect(r, rad, rad, p);
+            float y = r.centerY() - (tp.descent() + tp.ascent()) / 2f;
+            tp.setStyle(Paint.Style.STROKE);
+            tp.setStrokeWidth(Math.max(1f, tp.getTextSize() * 0.14f));
+            tp.setColor(0x99000000);
+            c.drawText(numero, r.centerX(), y, tp);
+            tp.setStyle(Paint.Style.FILL);
+            tp.setColor(Color.WHITE);
+            c.drawText(numero, r.centerX(), y, tp);
+        }
+        BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
+        cacheIconoUnidad.put(clave, bd);
+        return bd;
     }
 
     /** Bus del color de la línea (con halo blanco) y el económico en el parabrisas; si
