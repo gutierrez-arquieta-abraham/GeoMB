@@ -195,17 +195,7 @@ public class ConfiguracionFragment extends Fragment {
             }
         });
 
-        // Sistemas de transporte: Mexibús y Mexicable se alternan cada uno por su cuenta (Metrobús
-        // no tiene control: siempre está disponible, es el único con feed de unidades en vivo).
-        SwitchMaterial swMexibus = view.findViewById(R.id.sw_mexibus);
-        swMexibus.setChecked(Modos.mostrarMexibus(requireContext()));
-        swMexibus.setOnCheckedChangeListener((btn, activar) ->
-                Modos.setMostrarMexibus(requireContext(), activar));
-
-        SwitchMaterial swMexicable = view.findViewById(R.id.sw_mexicable);
-        swMexicable.setChecked(Modos.mostrarMexicable(requireContext()));
-        swMexicable.setOnCheckedChangeListener((btn, activar) ->
-                Modos.setMostrarMexicable(requireContext(), activar));
+        // Sistemas de transporte: Metrobús, Mexibús y Mexicable siempre activos (sin interruptores).
 
         // "Ahorro de datos": activo por defecto; espacia el refresco de unidades en vivo y evita
         // descargar la voz Mia mientras se está en datos móviles (ver Red.java).

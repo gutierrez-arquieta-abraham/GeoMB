@@ -340,3 +340,19 @@ ZK6180BEVG. `CartaUnidad` muestra el frontal y, si hay foto (URL del CSV), la fo
 Scania Comil Doppio y modelos sueltos (los Volvo CISA 1123–1146 ya traen modelo en el Drive: 7300 UpGrade Ventura). San Marino: cuadro original
 muy chico, se dibuja uno más grande encima (`sintetica`). El mismo recuadro negativo va DEBAJO del marcador de la
 unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/abajo por igual para no mover el ancla).
+
+## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
+- **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos
+  monocromáticos los logos van en blanco). Splash: firma apilada `logo_gob_cdmx_mb_blanco`
+  (CDMX | SEMOVI | MI + MB, el mapa-corazón a color), `logo_semov_edomex_blanco` y
+  `logo_movimex_sistemas_blanco` (MOVIMEX → Mexibús → Mexicable, jerarquía del manual). Configuración:
+  mismas firmas a color en claro y en blanco en `-night`. Logo AG Developments: versión blanca en el
+  splash y `drawable-night/logo_ag_developments` (sin tarjeta).
+- **Mexibús y Mexicable siempre activos**: `Modos.mostrarMexibus/mostrarMexicable` devuelven true; se
+  quitaron los interruptores de Configuración (las preferencias viejas se ignoran).
+- **Estado del servicio**: el panel del EC2 manda `partes` en las filas combinadas; la app pinta una
+  tarjeta por parte y, si no vienen, oculta la fila combinada cuyas partes ya llegaron
+  (`Manifestaciones.esCombinadaRepetida`).
+- **Renders** de módulos en `docs/play_store/renders/` (Robolectric NATIVE graphics, es-MX, 411×891dp
+  xxhdpi). El arnés NO está en el repo (añadía robolectric 4.16 + mavenLocal); el mapa de Google no
+  dibuja fuera de un dispositivo, por eso no hay render del mapa.

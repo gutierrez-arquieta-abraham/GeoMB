@@ -556,7 +556,7 @@
     <string name="sincro_switch">Sync in background</string>
     <string name="sincro_switch_desc">Keeps unit data updated even when the app is closed. Shows a permanent notice and may use a bit more battery.</string>
     <string name="sistemas_titulo">Transport systems</string>
-    <string name="sistemas_desc">Choose which systems show on the map and are considered when planning a route. Metrobús is always available.</string>
+    <string name="sistemas_desc">Metrobús, Mexibús and Mexicable show on the map and are considered when planning a route.</string>
     <string name="sistema_metrobus">Metrobús</string>
     <string name="sistema_mexibus">Mexibús</string>
     <string name="sistema_mexicable">Mexicable</string>
@@ -796,6 +796,7 @@
     <string name="creditos_oficial_titulo">Official information from</string>
     <string name="creditos_semovi_cdmx">Logo of the Mexico City Ministry of Mobility</string>
     <string name="creditos_semovi_cdmx_mb">Logos of the Mexico City Government, its Ministry of Mobility (SEMOVI), Movilidad Integrada and Metrobús</string>
+    <string name="creditos_movimex">Logos of MOVIMEX (State of Mexico Mobility System), Mexibús and Mexicable</string>
     <string name="creditos_semov_edomex">Logo of the State of Mexico Ministry of Mobility</string>
     <string name="creditos_metrobus">Metrobús logo</string>
     <string name="creditos_oficial_cuentas">SEMOVI CDMX (@semovicdmx) · Metrobús (@metrobusdela_cdmx)\nSEMOV Edomex (@semov.edomex)</string>
