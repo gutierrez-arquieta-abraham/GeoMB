@@ -71,6 +71,8 @@ public final class Config {
      * endpoints de {@code metrobus_app} (repo aparte), mismo EC2 y dominio que {@link #BASE_URL}.
      */
     public static final String PRIVACY_URL = BASE_URL + "/privacy";
+    /** Términos y condiciones públicos (generales del desarrollador + sección de GeoMB). */
+    public static final String TERMS_URL = BASE_URL + "/terms#geomb";
     public static final String DELETE_ACCOUNT_URL = BASE_URL + "/delete-account";
     public static final String ACCOUNT_DELETE_API_URL = BASE_URL + "/api/account/delete";
 

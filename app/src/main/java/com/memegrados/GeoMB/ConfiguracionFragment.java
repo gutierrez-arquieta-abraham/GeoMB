@@ -396,6 +396,14 @@ public class ConfiguracionFragment extends Fragment {
                 Toast.makeText(requireContext(), R.string.eliminar_cuenta_error_token, Toast.LENGTH_SHORT).show();
             }
         });
+        view.findViewById(R.id.btn_terminos).setOnClickListener(x -> {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        Uri.parse(Config.TERMS_URL)));
+            } catch (Exception e) {
+                Toast.makeText(requireContext(), R.string.eliminar_cuenta_error_token, Toast.LENGTH_SHORT).show();
+            }
+        });
         view.findViewById(R.id.btn_eliminar_cuenta).setOnClickListener(x -> confirmarEliminarCuenta());
     }
 

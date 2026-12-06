@@ -327,3 +327,6 @@ el pie de `templates/base.html` y del mapa `index.html`); `deploy_backend.sh` ya
 La política de privacidad (`metrobus_app/templates/privacy.html`, `/privacy`) es ahora **general del desarrollador**
 (Abraham Gutierrez Developments): parte general (responsable, principios, transferencias, seguridad, menores, ARCO,
 cambios) + parte **por aplicación** (`#geomb`). Una app nueva = agregar su bloque `app-head` + tarjetas en "Por aplicación".
+Términos y condiciones web: `templates/terms.html` (`/terms`, alias `/terminos`), mismo esquema general + por app; página
+del desarrollador `templates/desarrollador.html` (`/desarrollador`, alias `/developer`) = "Sitio web" de Play Console. Rutas
+en `account_deletion.py`. En la app: botón "Términos y condiciones" en Configuración (`Config.TERMS_URL`).

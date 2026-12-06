@@ -622,6 +622,14 @@
                 android:text="@string/config_politica_privacidad" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_terminos"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/config_terminos" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_eliminar_cuenta"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"

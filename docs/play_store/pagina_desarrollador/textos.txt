@@ -2,7 +2,12 @@ PÁGINA DEL DESARROLLADOR — Google Play Console
 (Play Console → Crecimiento del usuario → Presencia en Play Store → Página del desarrollador)
 
 Nombre visible del desarrollador: Abraham Gutierrez Developments
-Sitio web: https://geomb.duckdns.org
+Sitio web: https://geomb.duckdns.org/desarrollador
+
+Ligas para la ficha de cada app (Contenido de la app / Ficha de Play Store):
+- Política de privacidad: https://geomb.duckdns.org/privacy   (sección GeoMB: /privacy#geomb)
+- Términos y condiciones: https://geomb.duckdns.org/terms     (sección GeoMB: /terms#geomb)
+- Eliminar cuenta:        https://geomb.duckdns.org/delete-account
 App destacada: GeoMB
 
 Imágenes (en esta carpeta):

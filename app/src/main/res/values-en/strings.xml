@@ -835,4 +835,5 @@
     <string name="sim_btn_quitar">Remove simulation / split</string>
     <string name="creditos_desarrollado_por">Developed by</string>
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
+    <string name="config_terminos">Terms and conditions</string>
 </resources>
