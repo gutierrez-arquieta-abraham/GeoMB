@@ -163,6 +163,8 @@ public final class Frontales {
     /** Bases para el MAPA ya escaladas y con halo blanco, por (modelo, lado): solo hay ~28 modelos,
      *  así que cientos de unidades reusan las mismas pocas bases (no se decodifica una por unidad). */
     private static final Map<String, Bitmap> BASE_MAPA = new HashMap<>();
+    /** Dónde quedó la ilustración dentro de cada base (para ubicar el cuadro del parabrisas). */
+    private static final Map<String, RectF> RECT_MAPA = new HashMap<>();
 
     /**
      * Ilustración del modelo para usarse COMO MARCADOR del mapa: cuadrada de {@code lado} px, el
@@ -205,6 +207,7 @@ public final class Frontales {
             c.drawBitmap(chico, x, y, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
             chico.recycle();
             BASE_MAPA.put(ck, out);
+            RECT_MAPA.put(ck, new RectF(x, y, x + w, y + h));
             return out;
         } catch (Throwable t) {
             android.util.Log.w("GeoMB", "Frontales: base de mapa " + k, t);
@@ -243,34 +246,51 @@ public final class Frontales {
     }
 
     private static void pintarNumero(Context ctx, Bitmap bmp, Frontal f, String numero) {
-        Canvas c = new Canvas(bmp);
         RectF caja = new RectF(f.x0 * bmp.getWidth(), f.y0 * bmp.getHeight(),
                 f.x1 * bmp.getWidth(), f.y1 * bmp.getHeight());
-        if (f.sintetica) {
+        pintarEnCaja(ctx, new Canvas(bmp), caja, f.sintetica, numero, Math.max(1f, bmp.getWidth() / 540f));
+    }
+
+    /** Económico en el cuadro blanco del parabrisas ({@code caja}); si la ilustración no lo trae
+     *  ({@code sintetica}) primero dibuja el cuadro. Tipo Metro, a lo más 86 % de ancho y 72 % de alto. */
+    private static void pintarEnCaja(Context ctx, Canvas c, RectF caja, boolean sintetica, String numero, float trazo) {
+        if (sintetica) {
             Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
             fondo.setColor(Color.rgb(250, 250, 250));
             c.drawRect(caja, fondo);
             fondo.setStyle(Paint.Style.STROKE);
-            fondo.setStrokeWidth(Math.max(1f, bmp.getWidth() / 540f));
+            fondo.setStrokeWidth(trazo);
             fondo.setColor(Color.rgb(200, 200, 200));
             c.drawRect(caja, fondo);
         }
         if (numero == null || numero.isEmpty()) return;
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setColor(Color.rgb(20, 20, 20));
         p.setTypeface(Tipografia.metro(ctx));
-        // El número ocupa a lo más el 86 % del ancho y el 72 % del alto del cuadro.
         Rect b = new Rect();
         float size = caja.height();
-        while (size > 4f) {
+        float paso = Math.max(0.25f, caja.height() / 40f);
+        while (size > 2f) {
             p.setTextSize(size);
             p.getTextBounds(numero, 0, numero.length(), b);
             if (b.width() <= caja.width() * 0.86f && b.height() <= caja.height() * 0.72f) break;
-            size -= 1f;
+            size -= paso;
         }
         p.getTextBounds(numero, 0, numero.length(), b);
         float x = caja.centerX() - b.exactCenterX();
         float y = caja.centerY() - b.exactCenterY();
         c.drawText(numero, x, y, p);
+    }
+
+    /** Económico en el parabrisas de un marcador del mapa hecho con {@link #baseMapa} (mismo
+     *  modelo y {@code lado}); se dibuja sobre el canvas del marcador, no sobre la base compartida. */
+    public static synchronized void numeroEnMapa(Context ctx, Canvas c, String marca, String modelo, int lado, String numero) {
+        String k = clave(marca, modelo);
+        Frontal f = k == null ? null : TABLA.get(k);
+        RectF img = k == null ? null : RECT_MAPA.get(k + "|" + lado);
+        if (f == null || img == null) return;
+        RectF caja = new RectF(img.left + f.x0 * img.width(), img.top + f.y0 * img.height(),
+                img.left + f.x1 * img.width(), img.top + f.y1 * img.height());
+        pintarEnCaja(ctx, c, caja, f.sintetica, numero, Math.max(0.6f, lado / 300f));
     }
 }
