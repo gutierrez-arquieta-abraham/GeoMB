@@ -420,6 +420,33 @@
                 android:textColor="@color/mb_gray"
                 android:textSize="13sp" />
 
+            <!-- Perfil del desarrollador (mismo logo que la pantalla de carga). Tarjeta blanca: el logo
+                 navy no se vería en tema oscuro. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/creditos_desarrollado_por"
+                android:textColor="@color/mb_gray"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/caja_logos_oficiales"
+                android:padding="12dp">
+
+                <ImageView
+                    android:layout_width="150dp"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_ag_developments"
+                    android:src="@drawable/logo_ag_developments" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

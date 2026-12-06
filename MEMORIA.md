@@ -321,6 +321,9 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
 
 ## Pantalla de carga: perfil del desarrollador (dic 2026)
 `SplashActivity` muestra, después del logo de GeoMB, el paso `splash_dev` ("Desarrollado por" + logo **AG Developments**
-en tarjeta blanca, `QUEDA_DEV_MS=2200`). El logo es `drawable/logo_ag_developments.xml` (vector generado desde el SVG: navy
+en tarjeta blanca, `QUEDA_DEV_MS=2200`); el mismo logo va en Configuración → Acerca, bajo la versión. El logo es `drawable/logo_ag_developments.xml` (vector generado desde el SVG: navy
 `#14213D` + flecha naranja `#F59E0B`). En la web del EC2 los SVG viven en `metrobus_app/icons/dev/` (versión `_oscuro` en
 el pie de `templates/base.html` y del mapa `index.html`); `deploy_backend.sh` ya sube plantillas, `index.html` e `icons/dev`.
+La política de privacidad (`metrobus_app/templates/privacy.html`, `/privacy`) es ahora **general del desarrollador**
+(Abraham Gutierrez Developments): parte general (responsable, principios, transferencias, seguridad, menores, ARCO,
+cambios) + parte **por aplicación** (`#geomb`). Una app nueva = agregar su bloque `app-head` + tarjetas en "Por aplicación".
