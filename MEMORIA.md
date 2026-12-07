@@ -374,6 +374,10 @@ Verificado con fotos: las 97xx llegaron SIN el logo (entrega ene-2025: 9751/9752
 La calcomanía real es compacta (escudo + corazón del alto del cuadro «mi» y el texto debajo, proporción ~1.13:1), así que
 el recurso se armó así (`scratchpad/oficial/cdmx_2024_calca.png`) y va pegado a la izquierda del grupo «mi MB Soy eléctrico».
 9507 y 9516 lo traen en el COSTADO (tras la puerta delantera); su frente no se confirmó.
+Tamaño/posición (dic-2026, a pedido): alto ≈ 0.9 × alto del cuadro «mi» medido en cada frente, centrado en él y pegado
+a su izquierda con un hueco de ~0.12 × ese alto. Excepciones: IUSA Balam (0.62×, el faro izquierdo está pegado al «mi») y
+King Long (0.8×, alineado arriba para librar la moldura blanca). Los frentes SIN «mi» (Yutong ZK6120, CAIO Luminus,
+BYD B27S) y los que ya lo traen horneado (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos
