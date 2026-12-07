@@ -96,6 +96,23 @@ public class FrontalesTest {
         assertFalse(Frontales.llevaLogoCdmx("9505"));
     }
 
+    @Test public void bandaSinLogoGobierno() {
+        // frentes negros: sin logo de gobierno -> «mi | MB | Soy eléctrico» en tono rojo (variante _banda)
+        assertEquals("volvo_7900_banda", Frontales.claveUnidad("Volvo", "7900 Electric", "9501"));
+        assertEquals("yutong_zk6180_banda", Frontales.claveUnidad("Yutong", "ZK6180BEVG", "9401"));
+        assertEquals("yutong_zk6180", Frontales.claveUnidad("Yutong", "ZK6180BEVG", "9781"));
+        assertEquals("yutong_zk6180", Frontales.claveUnidad("Yutong", "ZK6180BEVG", "9304"));
+        assertEquals("yutong_zk6180_le", Frontales.claveUnidad("Yutong", "ZK6180BEVG", "9505"));
+        assertEquals("zhongtong_n12", Frontales.claveUnidad("Zhongtong", "N12", "9521"));
+        assertEquals("zhongtong_n12_banda", Frontales.claveUnidad("Zhongtong", "N12", "9502"));
+        assertEquals("byd_b12s01", Frontales.claveUnidad("BYD", "B12S01", "9520"));   // frente rojo: sin variante
+        for (String k : new String[]{"volvo_7900", "zhongtong_n12", "karsan_jest", "scania_citywide",
+                "sunwin_swb6808", "yutong_zk6180"}) {
+            assertTrue(k, Frontales.existe(k + "_banda"));
+            assertTrue(k, Frontales.tieneLetrero(k + "_banda"));
+        }
+    }
+
     @Test public void logoCdmxPorSerie() {
         assertFalse(Frontales.llevaLogoCdmx("9301"));   // 93xx: solo por unidad confirmada
         assertTrue(Frontales.llevaLogoCdmx("9304"));

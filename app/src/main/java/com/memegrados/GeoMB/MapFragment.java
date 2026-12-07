@@ -2975,8 +2975,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  mixta). En rastreo: más grande y con la cápsula enmarcada en verde (mb_exito). Null si el
      *  modelo no tiene ilustración (entonces se usa el bus genérico). */
     private IconoU iconoFrontal(Modelos.Ficha ficha, int colorA, int colorB, String numero, boolean siguiendo, String letrero) {
-        String modeloFrente = Frontales.modeloFrente(numero, ficha.modelo);
-        String modelo = Frontales.clave(ficha.marca, modeloFrente);
+        String modelo = Frontales.claveUnidad(ficha.marca, ficha.modelo, numero);
         if (modelo == null) return null;
         String clave = numero + "|F|" + modelo + "|" + siguiendo + "|" + colorA + "," + colorB + "|" + escalaUnidades + "|" + letrero;
         IconoU cacheado = cacheIconoUnidad.get(clave);
@@ -2984,7 +2983,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         float dens = getResources().getDisplayMetrics().density;
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * dens);
         int lado = Math.round(d * 1.25f);
-        Bitmap base = Frontales.baseMapa(requireContext(), ficha.marca, modeloFrente, lado);
+        Bitmap base = Frontales.baseMapaClave(requireContext(), modelo, lado);
         if (base == null) return null;
         float altoCap = d * 0.36f;
         int alto = Math.round(lado + altoCap * 0.80f);
@@ -2992,9 +2991,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         Canvas c = new Canvas(bmp);
         c.drawBitmap(base, 0, 0, null);
         // económico en el cuadro blanco del parabrisas (como en la tarjeta) y además en la cápsula
-        Frontales.numeroEnMapa(requireContext(), c, ficha.marca, modeloFrente, lado, numero);
+        Frontales.numeroEnMapaClave(requireContext(), c, modelo, lado, numero);
         // y el destino en su letrero (además de la etiqueta de arriba, ver cerrarIcono)
-        Frontales.destinoEnMapa(c, ficha.marca, modeloFrente, lado, letrero);
+        Frontales.destinoEnMapaClave(c, modelo, lado, letrero);
         if (numero != null && !numero.isEmpty()) {
             Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
             tp.setTypeface(Tipografia.metro(requireContext()));

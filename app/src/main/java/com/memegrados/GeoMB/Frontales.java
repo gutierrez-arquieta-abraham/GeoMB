@@ -133,6 +133,20 @@ public final class Frontales {
         letrero("zhongtong_lck6180", 0.2986f, 0.0850f, 0.7000f, 0.1563f);
         letrero("zhongtong_lck6270", 0.2458f, 0.1563f, 0.7417f, 0.2200f);
         letrero("zhongtong_n12", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
+        // Variantes «_banda» de los frentes NEGROS: misma ilustración con la banda roja oficial
+        // «mi | MB | Soy eléctrico» (fondo de color Metrobús). Las usan las unidades SIN logo de gobierno.
+        put("volvo_7900_banda", R.drawable.frontal_volvo_7900_banda, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
+        letrero("volvo_7900_banda", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
+        put("zhongtong_n12_banda", R.drawable.frontal_zhongtong_n12_banda, 0.6461f, 0.2446f, 0.8326f, 0.3220f, false);
+        letrero("zhongtong_n12_banda", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
+        put("karsan_jest_banda", R.drawable.frontal_karsan_jest_banda, 0.1734f, 0.1855f, 0.3137f, 0.2419f, false);
+        letrero("karsan_jest_banda", 0.2764f, 0.0865f, 0.7167f, 0.1396f);
+        put("scania_citywide_banda", R.drawable.frontal_scania_citywide_banda, 0.7360f, 0.2018f, 0.9015f, 0.2918f, false);
+        letrero("scania_citywide_banda", 0.2640f, 0.0450f, 0.8114f, 0.1511f);
+        put("sunwin_swb6808_banda", R.drawable.frontal_sunwin_swb6808_banda, 0.6909f, 0.4510f, 0.8890f, 0.5405f, false);
+        letrero("sunwin_swb6808_banda", 0.2876f, 0.1028f, 0.7220f, 0.1778f);
+        put("yutong_zk6180_banda", R.drawable.frontal_yutong_zk6180_banda, 0.6042f, 0.5037f, 0.7379f, 0.5707f, false);
+        letrero("yutong_zk6180_banda", 0.1750f, 0.0842f, 0.8125f, 0.1515f);
     }
 
     /**
@@ -249,6 +263,14 @@ public final class Frontales {
         return o != null ? o : modelo;
     }
 
+    /** Clave de la ilustración para la unidad {@code numero}: aplica {@link #modeloFrente} y, si la
+     *  unidad no lleva logo de gobierno y su frente es negro, la variante con banda roja. */
+    public static String claveUnidad(String marca, String modelo, String numero) {
+        String k = clave(marca, modeloFrente(numero, modelo));
+        if (k != null && !llevaLogoCdmx(numero) && TABLA.containsKey(k + "_banda")) return k + "_banda";
+        return k;
+    }
+
     /** "Marca Modelo" del catálogo -> clave de la ilustración, o null si no hay. */
     public static String clave(String marca, String modelo) {
         String s = norm((marca == null ? "" : marca) + " " + (modelo == null ? "" : modelo));
@@ -316,7 +338,7 @@ public final class Frontales {
      * destino null o vacío el letrero se queda apagado.
      */
     public static Bitmap conNumero(Context ctx, String marca, String modelo, String numero, String destino) {
-        String k = clave(marca, modelo);
+        String k = claveUnidad(marca, modelo, numero);
         Frontal f = k == null ? null : TABLA.get(k);
         if (f == null) return null;
         try {
@@ -361,8 +383,12 @@ public final class Frontales {
      * número (en el mapa el parabrisas queda diminuto; el económico va en la cápsula de abajo).
      * Devuelve null si el modelo no tiene ilustración.
      */
-    public static synchronized Bitmap baseMapa(Context ctx, String marca, String modelo, int lado) {
-        String k = clave(marca, modelo);
+    public static Bitmap baseMapa(Context ctx, String marca, String modelo, int lado) {
+        return baseMapaClave(ctx, clave(marca, modelo), lado);
+    }
+
+    /** Como {@link #baseMapa} pero con la clave ya resuelta (p. ej. {@link #claveUnidad}). */
+    public static synchronized Bitmap baseMapaClave(Context ctx, String k, int lado) {
         Frontal f = k == null ? null : TABLA.get(k);
         if (f == null || lado <= 0) return null;
         String ck = k + "|" + lado;
@@ -591,9 +617,12 @@ public final class Frontales {
     /** Económico en el parabrisas de un marcador del mapa hecho con {@link #baseMapa} (mismo
      *  modelo y {@code lado}); se dibuja sobre el canvas del marcador, no sobre la base compartida. */
     /** Destino en el letrero de la ilustración de un marcador del mapa (como {@link #numeroEnMapa}). */
-    public static synchronized void destinoEnMapa(Canvas c, String marca, String modelo, int lado, String destino) {
+    public static void destinoEnMapa(Canvas c, String marca, String modelo, int lado, String destino) {
+        destinoEnMapaClave(c, clave(marca, modelo), lado, destino);
+    }
+
+    public static synchronized void destinoEnMapaClave(Canvas c, String k, int lado, String destino) {
         if (destino == null || destino.trim().isEmpty()) return;
-        String k = clave(marca, modelo);
         RectF l = k == null ? null : LETRERO.get(k);
         RectF img = k == null ? null : RECT_MAPA.get(k + "|" + lado);
         if (l == null || img == null) return;
@@ -601,8 +630,11 @@ public final class Frontales {
                 img.left + l.right * img.width(), img.top + l.bottom * img.height()), destino);
     }
 
-    public static synchronized void numeroEnMapa(Context ctx, Canvas c, String marca, String modelo, int lado, String numero) {
-        String k = clave(marca, modelo);
+    public static void numeroEnMapa(Context ctx, Canvas c, String marca, String modelo, int lado, String numero) {
+        numeroEnMapaClave(ctx, c, clave(marca, modelo), lado, numero);
+    }
+
+    public static synchronized void numeroEnMapaClave(Context ctx, Canvas c, String k, int lado, String numero) {
         Frontal f = k == null ? null : TABLA.get(k);
         RectF img = k == null ? null : RECT_MAPA.get(k + "|" + lado);
         if (f == null || img == null) return;

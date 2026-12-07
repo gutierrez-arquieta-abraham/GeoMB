@@ -388,6 +388,14 @@ las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).
 Yutong LE (frente ROJO) = la 9505: «mi»/MB oficiales en tono rojo (`mi_ext`/`mb_ext`) + «Soy eléctrico» (rehace.py, variante
 ext). El catálogo dice ZK6180BEVG a secas, así que `Frontales.FRENTE_POR_UNIDAD` / `modeloFrente(numero, modelo)` la manda
 a la ilustración LE (tarjeta y marcador del mapa) sin cambiar el texto del modelo.
+Frentes NEGROS sin logo de gobierno (dic-2026, referencia del usuario): variante `<clave>_banda` de volvo_7900, zhongtong_n12,
+karsan_jest, scania_citywide, sunwin_swb6808 y yutong_zk6180 con «mi | MB | Soy eléctrico» en TONO ROJO: piezas exteriores
+`mi_ext`/`mb_ext` con su cuadro relleno de rojo Metrobús (206,16,44) y el texto blanco directo sobre el negro (SIN contenedor
+rojo; el usuario lo pidió quitar). Mismo acomodo oficial (1.22X / 2.74X), «mi» en el mismo lugar que antes; el grupo blanco se
+borra con inpaint y en N12 se tapa el logo viejo. `Frontales.claveUnidad(marca, modelo, numero)` elige la variante cuando
+`!llevaLogoCdmx(numero)` (tarjeta y mapa: `baseMapaClave`/`numeroEnMapaClave`/`destinoEnMapaClave`). Las unidades CON logo
+siguen con su frente normal. Scripts: `scratchpad/banda/banda.py` + `aplica.py`. 9505: se restauró el emblema Yutong (el
+inpaint de rehace le había corrido rojo encima).
 Grupo «mi | MB | Soy eléctrico» OFICIAL (dic-2026): en los 13 frentes con «mi» se borró el grupo dibujado (inpaint) y se
 pegaron las piezas oficiales que mandó el usuario (`oficial/mi|mb|tx.png` blancas y `mi_ext|mb_ext` exteriores, recortes del
 archivo oficial 4096×2160) con el acomodo de ese archivo: mi |1.22X| MB |2.74X| texto (29.4X×10X); emblema de marca
