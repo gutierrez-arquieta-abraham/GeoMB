@@ -65,6 +65,7 @@ public final class Frontales {
         put("karsan_jest", R.drawable.frontal_karsan_jest, 0.1734f, 0.1855f, 0.3137f, 0.2419f, false);
         put("mp60_express", R.drawable.frontal_mp60_express, 0.5710f, 0.5393f, 0.7417f, 0.6089f, false);
         put("scania_neobus", R.drawable.frontal_scania_neobus, 0.5037f, 0.5161f, 0.6144f, 0.5706f, false);
+        put("scania_comil_doppio", R.drawable.frontal_scania_comil_doppio, 0.5143f, 0.4566f, 0.6480f, 0.5378f, false);
         put("scania_san_marino", R.drawable.frontal_scania_san_marino, 0.7409f, 0.2035f, 0.8560f, 0.2721f, true);
         put("sunwin_iev18_27", R.drawable.frontal_sunwin_iev18_27, 0.7105f, 0.2437f, 0.8706f, 0.3130f, false);
         put("sunwin_iev8", R.drawable.frontal_sunwin_iev8, 0.6199f, 0.2846f, 0.7675f, 0.3652f, false);
@@ -102,6 +103,7 @@ public final class Frontales {
         if (s.contains("caioaccess") || s.contains("access")) return "caio_access";
         if (s.contains("mondego")) return "caio_mondego";
         if (s.contains("luminus")) return "caio_luminus";
+        if (s.contains("doppio")) return "scania_comil_doppio";   // RTP 61–80
         if (s.contains("neobus") || s.contains("megabrt")) return "scania_neobus";
         if (s.contains("busscar") && s.contains("urban")) return "busscar_urbanuss";
         if (s.contains("lck6180")) return "zhongtong_lck6180";

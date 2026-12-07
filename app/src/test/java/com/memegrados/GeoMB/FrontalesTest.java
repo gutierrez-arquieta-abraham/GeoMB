@@ -49,10 +49,10 @@ public class FrontalesTest {
         es("karsan_jest", "Karsan", "Jest Electric");
         es("yutong_zk6120", "Yutong", "ZK6120BEVG");
         es("scania_san_marino", "Scania", "Mega San Marino");
+        es("scania_comil_doppio", "Scania", "Comil Doppio");
     }
 
     @Test public void sinIlustracion() {
-        assertNull(Frontales.clave("Scania", "Comil Doppio"));
         assertNull(Frontales.clave("Busscar", "Electric/Optimuss E-Pluss"));
         assertNull(Frontales.clave("Desconocido", "Desconocido"));
         assertNull(Frontales.clave("", ""));
