@@ -59,13 +59,13 @@ public final class Frontales {
     }
 
     static {
-        put("busscar_optimuss_epluss", R.drawable.frontal_busscar_optimuss_epluss, 0.6942f, 0.1185f, 0.8616f, 0.1983f, false);
+        put("busscar_optimuss_epluss", R.drawable.frontal_busscar_optimuss_epluss, 0.6942f, 0.1933f, 0.8616f, 0.2731f, false);
         put("iusa_balam", R.drawable.frontal_iusa_balam, 0.6966f, 0.5041f, 0.8741f, 0.5716f, false);
         put("scania_citywide", R.drawable.frontal_scania_citywide, 0.7360f, 0.2018f, 0.9015f, 0.2918f, false);
         put("sunwin_swb6808", R.drawable.frontal_sunwin_swb6808, 0.6909f, 0.4510f, 0.8890f, 0.5405f, false);
         put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6259f, 0.3186f, 0.8183f, 0.3826f, false);
         put("byd_b87s01", R.drawable.frontal_byd_b87s01, 0.6911f, 0.2165f, 0.8666f, 0.2967f, false);
-        put("kinglong_xmq6601", R.drawable.frontal_kinglong_xmq6601, 0.6741f, 0.0717f, 0.8329f, 0.1331f, false);
+        put("kinglong_xmq6601", R.drawable.frontal_kinglong_xmq6601, 0.6741f, 0.1695f, 0.8329f, 0.2309f, false);
         put("zhongtong_n12", R.drawable.frontal_zhongtong_n12, 0.6461f, 0.2446f, 0.8326f, 0.3220f, false);
         put("busscar_urbanuss", R.drawable.frontal_busscar_urbanuss, 0.6181f, 0.4869f, 0.7721f, 0.5595f, false);
         put("byd_b12s01", R.drawable.frontal_byd_b12s01, 0.7139f, 0.1862f, 0.8775f, 0.2677f, false);
