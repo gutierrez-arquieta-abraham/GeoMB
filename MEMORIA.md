@@ -393,6 +393,9 @@ Zhongtong N12: el panel del emblema era un trapecio GRIS (58,57,64) de esquinas 
 fotos de 9521/9502 (`scratchpad/n12/ovalo.py`): arriba ancho y recto, esquinas superiores muy redondeadas, lados curvos que
 bajan a un borde inferior más angosto (efecto de óvalo), negro (38,38,42) con filo claro, barra cromada con degradado en el
 tercio superior, emblema oficial al centro y 4 luces diurnas en diagonal SOBRE el panel.
+Faros N12 (`scratchpad/n12/faros.py`): carcasa plateada en CUÑA (lado exterior vertical, borde superior que baja hacia el
+centro siguiendo el rojo, punta interior), 3 focos en diagonal (direccional chica ámbar + 2 grandes) y luz de niebla
+rectangular aparte abajo en la defensa, como en las fotos.
 Yutong ZK6180 (frente negro, 94xx/97xx): por indicación del usuario lleva SOLO el lockup oficial «mi MB» (sin «Soy
 eléctrico»), centrado ARRIBA del emblema Yutong (`scratchpad/yut/pon3.py`); la firma de gobierno y la línea divisoria de
 las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).
