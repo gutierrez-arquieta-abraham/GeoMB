@@ -340,7 +340,7 @@ ZK6180BEVG. `CartaUnidad` muestra el frontal y, si hay foto (URL del CSV), la fo
 foto de la unidad 76 (cuadro abajo junto al poste central). Dic 2026 (desde fotos del usuario, script en scratchpad `fr2/modelos.py`):
 Zhongtong N12 (9502 y 9521 — el catálogo dice "N10" pero en MB solo hay N12), Sunwin SWB6808 (9512), Busscar Optimuss
 E-Pluss (9508), Scania Citywide (9504), IUSA Balam (9509) y Yutong ZK6120/ZK6126 rehecho (9506 y L4 4001–40xx).
-SWB6188 (L2 9301) usa el frente del iEV18/27. Sin frente aún: BYD B87S01 (9527) y King Long XMQ6601 (9511) (los Volvo CISA 1123–1146 ya traen modelo en el Drive: 7300 UpGrade Ventura). San Marino: cuadro original
+SWB6188 (L2 9301) usa el frente del iEV18/27. BYD B87S01 (9527) y King Long XMQ6601 (9511) ya tienen frente; todos los modelos del catálogo tienen ilustración. Logos de parabrisas y emblemas (MI+MB+SOY ELÉCTRICO, escudo CDMX, Zhongtong, Yutong, BYD) salen del arte oficial que pasó el usuario (los Volvo CISA 1123–1146 ya traen modelo en el Drive: 7300 UpGrade Ventura). San Marino: cuadro original
 muy chico, se dibuja uno más grande encima (`sintetica`). El mismo recuadro negativo va DEBAJO del marcador de la
 unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/abajo por igual para no mover el ancla).
 

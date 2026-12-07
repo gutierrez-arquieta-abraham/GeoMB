@@ -50,6 +50,9 @@ public class FrontalesTest {
         es("yutong_zk6120", "Yutong", "ZK6120BEVG");
         es("scania_san_marino", "Scania", "Mega San Marino");
         es("scania_comil_doppio", "Scania", "Comil Doppio");
+        es("byd_b87s01", "BYD", "B87S01");
+        es("kinglong_xmq6601", "King Long", "XMQ6601");
+        es("kinglong_xmq6601", "KingLong", "XMQ6601GEV");
         es("zhongtong_n12", "Zhongtong ", "N12 Electric");
         es("zhongtong_n12", "Zhongtong ", "N10");
         es("sunwin_swb6808", "Sunwin ", "SWB6808BEV27 ");

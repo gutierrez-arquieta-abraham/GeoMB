@@ -57,6 +57,8 @@ public final class Frontales {
         put("scania_citywide", R.drawable.frontal_scania_citywide, 0.7360f, 0.2018f, 0.9015f, 0.2918f, false);
         put("sunwin_swb6808", R.drawable.frontal_sunwin_swb6808, 0.6909f, 0.4510f, 0.8890f, 0.5405f, false);
         put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6259f, 0.3186f, 0.8183f, 0.3826f, false);
+        put("byd_b87s01", R.drawable.frontal_byd_b87s01, 0.6911f, 0.2165f, 0.8666f, 0.2967f, false);
+        put("kinglong_xmq6601", R.drawable.frontal_kinglong_xmq6601, 0.6741f, 0.0717f, 0.8329f, 0.1331f, false);
         put("zhongtong_n12", R.drawable.frontal_zhongtong_n12, 0.6461f, 0.2446f, 0.8326f, 0.3220f, false);
         put("busscar_urbanuss", R.drawable.frontal_busscar_urbanuss, 0.6181f, 0.4869f, 0.7721f, 0.5595f, false);
         put("byd_b12s01", R.drawable.frontal_byd_b12s01, 0.7139f, 0.1862f, 0.8775f, 0.2677f, false);
@@ -108,6 +110,8 @@ public final class Frontales {
         if (s.contains("caioaccess") || s.contains("access")) return "caio_access";
         if (s.contains("mondego")) return "caio_mondego";
         if (s.contains("luminus")) return "caio_luminus";
+        if (s.contains("b87")) return "byd_b87s01";                // 9527
+        if (s.contains("xmq6601") || s.contains("kinglong")) return "kinglong_xmq6601";   // 9511
         if (s.contains("zhongtong") && (s.contains("n12") || s.contains("n10"))) return "zhongtong_n12"; // en MB solo hay N12
         if (s.contains("swb6808")) return "sunwin_swb6808";
         if (s.contains("swb6188")) return "sunwin_iev18_27";   // L2 9301: mismo frente que el iEV18/27
