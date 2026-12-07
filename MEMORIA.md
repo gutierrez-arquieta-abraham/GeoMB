@@ -384,6 +384,11 @@ no trae filas 93xx). En el GTFS-RT (dic-2026) también circulan 9303, 9305, 9306
 No existe ninguna 9700; «volvo_7900» es la clave del dibujo que usa la 9501 (el catálogo dice Volvo 7900 Electric, sin logo de
 gobierno). CONFIRMADO con fotos del usuario: la 9501 SÍ es Volvo 7900 Electric (emblema Volvo, frente negro «mi MB Soy
 eléctrico», sin logo de gobierno). Un cambio a emblema Yutong se revirtió.
+Dic-2026 (pedido del usuario): `volvo_7900` se REHIZO a partir del dibujo del CAIO Luminus (`scratchpad/r3/v7900.py`) con las
+fotos de la 9501/9505 de referencia: parabrisas de una pieza (sin poste), limpiadores en reposo, espejos negros, faros LED
+blancos con punta ámbar, «mi MB Soy eléctrico» en la franja negra bajo el vidrio; cuadro del número y letrero = los del Luminus.
+El dibujo ANTERIOR del 7900 (caja cuadrada) con el emblema Yutong pasó a ser `yutong_zk6120` (+ `_banda`), por indicación
+del usuario (9506 y L4 ZK6126).
 Yutong ZK6180 (frente negro, 94xx/97xx): por indicación del usuario lleva SOLO el lockup oficial «mi MB» (sin «Soy
 eléctrico»), centrado ARRIBA del emblema Yutong (`scratchpad/yut/pon3.py`); la firma de gobierno y la línea divisoria de
 las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).

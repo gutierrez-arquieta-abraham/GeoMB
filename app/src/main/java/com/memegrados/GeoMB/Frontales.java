@@ -63,7 +63,7 @@ public final class Frontales {
         put("iusa_balam", R.drawable.frontal_iusa_balam, 0.6966f, 0.5041f, 0.8741f, 0.5716f, false);
         put("scania_citywide", R.drawable.frontal_scania_citywide, 0.7360f, 0.2018f, 0.9015f, 0.2918f, false);
         put("sunwin_swb6808", R.drawable.frontal_sunwin_swb6808, 0.6909f, 0.4510f, 0.8890f, 0.5405f, false);
-        put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6259f, 0.3186f, 0.8183f, 0.3826f, false);
+        put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
         put("byd_b87s01", R.drawable.frontal_byd_b87s01, 0.6911f, 0.2165f, 0.8666f, 0.2967f, false);
         put("kinglong_xmq6601", R.drawable.frontal_kinglong_xmq6601, 0.6741f, 0.1695f, 0.8329f, 0.2309f, false);
         put("zhongtong_n12", R.drawable.frontal_zhongtong_n12, 0.6461f, 0.2446f, 0.8326f, 0.3220f, false);
@@ -89,7 +89,7 @@ public final class Frontales {
         put("volvo_7300_upgrade", R.drawable.frontal_volvo_7300_upgrade, 0.6793f, 0.5513f, 0.8739f, 0.6107f, false);
         put("volvo_7700", R.drawable.frontal_volvo_7700, 0.6974f, 0.1935f, 0.8173f, 0.2550f, false);
         put("volvo_7800", R.drawable.frontal_volvo_7800, 0.6679f, 0.1986f, 0.8266f, 0.2742f, false);
-        put("volvo_7900", R.drawable.frontal_volvo_7900, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
+        put("volvo_7900", R.drawable.frontal_volvo_7900, 0.6831f, 0.2362f, 0.8476f, 0.3049f, false);
         put("volvo_b12m", R.drawable.frontal_volvo_b12m, 0.1713f, 0.4660f, 0.2936f, 0.5330f, false);
         put("yutong_zk6180", R.drawable.frontal_yutong_zk6180, 0.6042f, 0.5037f, 0.7379f, 0.5707f, false);
         put("yutong_zk6180_le", R.drawable.frontal_yutong_zk6180_le, 0.6328f, 0.3044f, 0.7832f, 0.3649f, false);
@@ -125,9 +125,9 @@ public final class Frontales {
         letrero("volvo_7300_upgrade", 0.1953f, 0.2083f, 0.8016f, 0.2583f);
         letrero("volvo_7700", 0.2389f, 0.0971f, 0.7264f, 0.1608f);
         letrero("volvo_7800", 0.3208f, 0.0895f, 0.6681f, 0.1533f);
-        letrero("volvo_7900", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
+        letrero("volvo_7900", 0.2000f, 0.1017f, 0.7931f, 0.1862f);
         letrero("volvo_b12m", 0.2236f, 0.0682f, 0.7569f, 0.1437f);
-        letrero("yutong_zk6120", 0.2245f, 0.1929f, 0.7518f, 0.2547f);
+        letrero("yutong_zk6120", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
         letrero("yutong_zk6180", 0.1750f, 0.0842f, 0.8125f, 0.1515f);
         letrero("yutong_zk6180_le", 0.2833f, 0.1593f, 0.7222f, 0.2443f);
         letrero("zhongtong_lck6180", 0.2986f, 0.0850f, 0.7000f, 0.1563f);
@@ -135,8 +135,10 @@ public final class Frontales {
         letrero("zhongtong_n12", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
         // Variantes «_banda» de los frentes NEGROS: misma ilustración con la banda roja oficial
         // «mi | MB | Soy eléctrico» (fondo de color Metrobús). Las usan las unidades SIN logo de gobierno.
-        put("volvo_7900_banda", R.drawable.frontal_volvo_7900_banda, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
-        letrero("volvo_7900_banda", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
+        put("volvo_7900_banda", R.drawable.frontal_volvo_7900_banda, 0.6831f, 0.2362f, 0.8476f, 0.3049f, false);
+        letrero("volvo_7900_banda", 0.2000f, 0.1017f, 0.7931f, 0.1862f);
+        put("yutong_zk6120_banda", R.drawable.frontal_yutong_zk6120_banda, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
+        letrero("yutong_zk6120_banda", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
         put("zhongtong_n12_banda", R.drawable.frontal_zhongtong_n12_banda, 0.6461f, 0.2446f, 0.8326f, 0.3220f, false);
         letrero("zhongtong_n12_banda", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
         put("karsan_jest_banda", R.drawable.frontal_karsan_jest_banda, 0.1734f, 0.1855f, 0.3137f, 0.2419f, false);
@@ -168,12 +170,12 @@ public final class Frontales {
 
     static {
         logoCdmx("sunwin_iev18_27", 0.2759f, 0.7295f, 0.061f);
-        logoCdmx("volvo_7900", 0.3906f, 0.636f, 0.042f);
+        logoCdmx("volvo_7900", 0.366f, 0.6046f, 0.0401f);
         logoCdmx("zhongtong_n12", 0.3815f, 0.6655f, 0.055f, 0.3f, 0.625f, 0.41f, 0.705f);
         logoCdmx("karsan_jest", 0.2973f, 0.6235f, 0.071f);
         logoCdmx("scania_citywide", 0.3461f, 0.695f, 0.052f);
         logoCdmx("yutong_zk6180", 0.3929f, 0.6676f, 0.0645f);
-        logoCdmx("yutong_zk6120", 0.3684f, 0.695f, 0.09f);
+        logoCdmx("yutong_zk6120", 0.3906f, 0.636f, 0.042f);
         logoCdmx("busscar_optimuss_epluss", 0.4648f, 0.7125f, 0.055f);
         logoCdmx("iusa_balam", 0.302f, 0.8409f, 0.067f);
         logoCdmx("caio_luminus", 0.4895f, 0.864f, 0.07f);
