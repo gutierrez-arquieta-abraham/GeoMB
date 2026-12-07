@@ -1025,6 +1025,8 @@ public class ConfiguracionFragment extends Fragment {
             if (k.logo != 0) {
                 ImageView iv = new ImageView(c);
                 iv.setImageResource(k.logo); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                // El logo de GeoMB es blanco puro: se tiñe con el color del tema para que se vea en modo claro.
+                if (k.logo == R.drawable.logo_geomb) iv.setColorFilter(cPrim, android.graphics.PorterDuff.Mode.SRC_IN);
                 iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 fila.addView(iv, lpLogo);
             } else {
