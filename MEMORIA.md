@@ -381,7 +381,8 @@ izquierda con una LÍNEA DIVISORIA vertical antes del «mi», distinta a las 97x
 solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo del SERVIDOR; las confirmadas por
 foto van en `assets/modelos.csv` (9301/9339/9341 Sunwin SWB6188, 9304/9380 Yutong ZK6180BEVG; el remoto no las pisa porque
 no trae filas 93xx). En el GTFS-RT (dic-2026) también circulan 9303, 9305, 9306, 9379, 9382 — el feed NO da modelo → pendientes.
-No existe ninguna 9700; «volvo_7900» es la clave del dibujo del Volvo 7900 Electric (solo la 9501, sin logo de gobierno).
+No existe ninguna 9700; «volvo_7900» es la clave del dibujo que usa la 9501 (el catálogo dice Volvo 7900 Electric, sin logo de
+gobierno). Según el usuario esa unidad es Yutong: en el dibujo (y su _banda) se cambió el emblema Volvo por el óvalo Yutong.
 Yutong ZK6180 (frente negro, 94xx/97xx): por indicación del usuario lleva SOLO el lockup oficial «mi MB» (sin «Soy
 eléctrico»), centrado ARRIBA del emblema Yutong (`scratchpad/yut/pon3.py`); la firma de gobierno y la línea divisoria de
 las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).
