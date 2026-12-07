@@ -153,22 +153,22 @@ public final class Frontales {
     }
 
     static {
-        logoCdmx("sunwin_iev18_27", 0.2319f, 0.718f, 0.108f);
+        logoCdmx("sunwin_iev18_27", 0.2647f, 0.7107f, 0.0855f);
         logoCdmx("volvo_7900", 0.3201f, 0.65f, 0.09f);
         logoCdmx("zhongtong_n12", 0.3333f, 0.6815f, 0.099f, 0.3f, 0.625f, 0.41f, 0.705f);
-        logoCdmx("karsan_jest", 0.2541f, 0.6465f, 0.099f);
+        logoCdmx("karsan_jest", 0.2653f, 0.6236f, 0.0772f);
         logoCdmx("scania_citywide", 0.2586f, 0.695f, 0.09f);
         logoCdmx("yutong_zk6180", 0.253f, 0.678f, 0.111f);
         logoCdmx("yutong_zk6120", 0.3684f, 0.695f, 0.09f);
         logoCdmx("busscar_optimuss_epluss", 0.4109f, 0.7285f, 0.081f);
         logoCdmx("iusa_balam", 0.4889f, 0.855f, 0.09f);
-        logoCdmx("caio_luminus", 0.4895f, 0.84f, 0.09f);
+        logoCdmx("caio_luminus", 0.4895f, 0.864f, 0.07f);
         logoCdmx("kinglong_xmq6601", 0.36f, 0.7585f, 0.081f);
         logoCdmx("sunwin_swb6808", 0.3193f, 0.675f, 0.09f);
-        logoCdmx("sunwin_iev8", 0.2505f, 0.708f, 0.108f);
+        logoCdmx("sunwin_iev8", 0.279f, 0.7113f, 0.0826f);
         logoCdmx("byd_b12s01", 0.3357f, 0.6615f, 0.099f, 0.29f, 0.62f, 0.405f, 0.7f);
-        logoCdmx("byd_b15e01", 0.2301f, 0.665f, 0.09f);
-        logoCdmx("byd_b27s01", 0.3886f, 0.7155f, 0.081f, 0.344f, 0.669f, 0.453f, 0.733f);
+        logoCdmx("byd_b15e01", 0.2301f, 0.673f, 0.09f);
+        logoCdmx("byd_b27s01", 0.3886f, 0.7035f, 0.0729f, 0.344f, 0.669f, 0.453f, 0.733f);
     }
 
     /** true para los económicos que ya rotulan el logo CDMX 2024: series 93xx, 95xx y 97xx. */
