@@ -194,7 +194,7 @@ public final class Frontales {
     /** true si el frente tiene medido el lugar del logo CDMX (para pruebas). */
     static boolean tieneLogoCdmx(String clave) { return clave != null && LOGO_CDMX.containsKey(clave); }
 
-    private static void pintarLogoCdmx(Context ctx, Bitmap bmp, String k) {
+    private static void pintarLogoCdmx(Context ctx, Bitmap bmp, String k, boolean divisor) {
         float[] p = LOGO_CDMX.get(k);
         if (p == null) return;
         Bitmap logo = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.logo_cdmx_2024);
@@ -211,8 +211,23 @@ public final class Frontales {
         }
         float alto = p[2] * H, ancho = alto * logo.getWidth() / logo.getHeight();
         RectF r = new RectF(p[0] * W - ancho / 2f, p[1] * H - alto / 2f, p[0] * W + ancho / 2f, p[1] * H + alto / 2f);
-        new Canvas(bmp).drawBitmap(logo, null, r, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+        Canvas c = new Canvas(bmp);
+        c.drawBitmap(logo, null, r, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
         logo.recycle();
+        if (divisor) {   // línea vertical entre la firma y el «mi», a la mitad del hueco de 2X (X = alto / 10)
+            float x = alto / 10f, cx = r.right + x;
+            Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            lp.setColor(0xFFE6E6E6);
+            lp.setStrokeWidth(Math.max(1f, x * 0.22f));
+            c.drawLine(cx, r.top, cx, r.bottom, lp);
+        }
+    }
+
+    /** Unidades cuya calcomanía separa la firma de gobierno del «mi» con una línea vertical (foto de la 9304). */
+    static boolean llevaDivisorCdmx(String numero) {
+        if (numero == null) return false;
+        String d = numero.replaceAll("[^0-9]", "");
+        return d.length() == 4 && (d.startsWith("97") || d.equals("9304"));
     }
 
     /** Claves con ilustración (para pruebas). */
@@ -297,7 +312,7 @@ public final class Frontales {
             Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), f.res, o);
             if (bmp == null) return null;
             if (!bmp.isMutable()) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true);
-            if (llevaLogoCdmx(numero)) pintarLogoCdmx(ctx, bmp, k);
+            if (llevaLogoCdmx(numero)) pintarLogoCdmx(ctx, bmp, k, llevaDivisorCdmx(numero));
             pintarNumero(ctx, bmp, f, numero);
             RectF l = LETRERO.get(k);
             if (l != null && destino != null && !destino.trim().isEmpty()) {

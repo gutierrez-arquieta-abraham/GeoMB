@@ -93,6 +93,9 @@ public class FrontalesTest {
         assertFalse(Frontales.llevaLogoCdmx("9301"));   // 93xx: solo por unidad confirmada
         assertTrue(Frontales.llevaLogoCdmx("9304"));
         assertFalse(Frontales.llevaLogoCdmx("9380"));
+        assertTrue(Frontales.llevaDivisorCdmx("9781"));
+        assertTrue(Frontales.llevaDivisorCdmx("9304"));
+        assertFalse(Frontales.llevaDivisorCdmx("9519"));
         assertTrue(Frontales.llevaLogoCdmx("9541"));
         assertTrue(Frontales.llevaLogoCdmx("9519"));
         assertFalse(Frontales.llevaLogoCdmx("9501"));   // 95xx: lista por unidad, no toda la serie
