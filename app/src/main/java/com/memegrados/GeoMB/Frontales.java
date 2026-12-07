@@ -166,7 +166,7 @@ public final class Frontales {
         logoCdmx("kinglong_xmq6601", 0.4113f, 0.7825f, 0.039f);
         logoCdmx("sunwin_swb6808", 0.3877f, 0.652f, 0.056f);
         logoCdmx("sunwin_iev8", 0.3159f, 0.7425f, 0.061f);
-        logoCdmx("byd_b12s01", 0.3529f, 0.6555f, 0.065f, 0.29f, 0.62f, 0.393f, 0.7f);
+        logoCdmx("byd_b12s01", 0.3648f, 0.6474f, 0.0488f, 0.29f, 0.62f, 0.393f, 0.7f);
         logoCdmx("byd_b15e01", 0.2751f, 0.7055f, 0.057f);
         logoCdmx("byd_b27s01", 0.3886f, 0.7035f, 0.0729f, 0.344f, 0.669f, 0.453f, 0.733f);
     }

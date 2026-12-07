@@ -379,6 +379,11 @@ rotula después, agregarla a la lista). 9514 y 9542 sin foto (la foto del iEV8 c
 97xx: toda la serie (confirmado). 93xx: lista por unidad `CON_LOGO_93` — SÍ 9304 (Yutong articulado; ahí la firma va a la
 izquierda con una LÍNEA DIVISORIA vertical antes del «mi», distinta a las 97xx); NO 9339, 9341 (Sunwin articulados, frente
 solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo de modelos → aún sin frente en la app.
+Grupo «mi | MB | Soy eléctrico» OFICIAL (dic-2026): en los 13 frentes con «mi» se borró el grupo dibujado (inpaint) y se
+pegaron las piezas oficiales que mandó el usuario (`oficial/mi|mb|tx.png` blancas y `mi_ext|mb_ext` exteriores, recortes del
+archivo oficial 4096×2160) con el acomodo de ese archivo: mi |1.22X| MB |2.74X| texto (29.4X×10X); emblema de marca
+(Sunwin Ø, IUSA, BYD) conservado entre piezas a 2.74X. Esquina superior izquierda del «mi» sin cambio (la tabla del logo
+de gobierno sigue valiendo), salvo BYD B12S, que se redujo para no llegar a los faros. Script: `scratchpad/lock/rehace.py`.
 Línea divisoria (`llevaDivisorCdmx`): 97xx y 9304 llevan una línea vertical clara a la mitad del hueco de 2X entre la
 firma y el «mi» (alto = el del logo, grosor 0.22X), como la calca de la 9304.
 Tamaño/posición según la retícula del **Manual MI 2025** (tomo 1, pp. 15–17: «mi» = 10X, módulos a 1X, área de protección
