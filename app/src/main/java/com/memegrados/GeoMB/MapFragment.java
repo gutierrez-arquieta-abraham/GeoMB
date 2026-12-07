@@ -118,7 +118,22 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     /** Caché de BitmapDescriptor por (económico, color, siguiendo) -- evita regenerar el bitmap del
      *  icono cuando no hace falta (solo se recalcula si no está en caché: una unidad nueva, o su
      *  color/siguiendo cambió). Se purga por económico cuando su marcador se quita del mapa. */
-    private final Map<String, BitmapDescriptor> cacheIconoUnidad = new HashMap<>();
+    private final Map<String, IconoU> cacheIconoUnidad = new HashMap<>();
+
+    /** Icono de unidad ya hecho + su tamaño en px y el ancla vertical que pone el bus (no el
+     *  letrero de destino) sobre su posición. w/h = 0: tamaño desconocido (estilo CITI), no se
+     *  desencima. */
+    private static final class IconoU {
+        final BitmapDescriptor bd; final int w, h; final float ay;
+        IconoU(BitmapDescriptor bd, int w, int h, float ay) { this.bd = bd; this.w = w; this.h = h; this.ay = ay; }
+    }
+    /** Icono vigente de cada marcador de unidad (para el ancla al desencimar). */
+    private final Map<String, IconoU> iconoVigente = new HashMap<>();
+    /** Desplazamiento en px (x, y) que el desencimado le dio a cada unidad (se conserva al cambiar
+     *  de icono hasta el siguiente cálculo). */
+    private final Map<String, float[]> desplazamiento = new HashMap<>();
+    /** Línea/destino con los que se dibujó el icono vigente (si cambian, se redibuja). */
+    private final Map<String, String> firmaIcono = new HashMap<>();
     // Tamaño de los iconos de unidad según el zoom (ver escalaPorZoom): al alejar el mapa —p. ej. al
     // ver una ruta completa— los buses se encogen para no tapar el trazo ni encimarse.
     private float escalaUnidades = 1f;
@@ -126,7 +141,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     /** Escala del icono de unidad para un nivel de zoom, en pasos fijos (cada paso es un bitmap
      *  cacheado distinto, así que no se regenera en cada movimiento de cámara). */
     static float escalaPorZoom(float zoom) {
-        if (zoom >= 18f) return 1.3f;    // zoom máximo: un poco más grandes, ya no se enciman
+        if (zoom >= 19.5f) return 1.5f;  // acercamiento extra (hasta ZOOM_MAXIMO_MAPA)
+        if (zoom >= 18f) return 1.3f;    // un poco más grandes, ya no se enciman
         if (zoom >= 17f) return 1.15f;
         if (zoom >= 16f) return 1f;
         if (zoom >= 15f) return 0.85f;
@@ -140,6 +156,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     // hasta el zoom máximo del mapa (ZOOM_MAXIMO, donde la estación mide exactamente esos 25 m).
     private float escalaEstaciones = 1f;
     static final float ZOOM_MAXIMO = 18f;
+    /** Zoom máximo del MAPA (Google llega a 21 en la CDMX). Desde ZOOM_MAXIMO las estaciones ya no
+     *  crecen (escalaEstacionPorZoom topa ahí), solo las unidades un poco (escalaPorZoom). */
+    static final float ZOOM_MAXIMO_MAPA = 21f;
     static final double TAMANO_ESTACION_M = 25.0;   // era 50 m: se veían demasiado grandes
 
     /** Escala del icono de estación de tamaño base {@code baseDp} a un zoom y latitud dados. Por
@@ -188,8 +207,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         escalaUnidades = e;
         for (Map.Entry<String, Marker> en : marcadoresUnidad.entrySet()) {
             UnidadReal u = RealtimeRepository.get().buscar(en.getKey());
-            if (u != null) en.getValue().setIcon(iconoParaUnidad(u));
+            if (u != null) ponerIcono(en.getKey(), en.getValue(), u);
         }
+        desencimarUnidades();
     }
     /** Anillo animado (Circle, no bitmap) alrededor de cada unidad SIGUIENDO: pulsación continua y
      *  suave sin recrear icono ni bitmap -- solo cambia radio/alfa de un overlay vectorial. */
@@ -967,7 +987,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         mapa.getUiSettings().setZoomControlsEnabled(false);   // usamos botones propios
         mapa.getUiSettings().setCompassEnabled(false);        // reemplazada por btn_norte (brújula propia)
         mapa.getUiSettings().setMapToolbarEnabled(false);
-        mapa.setMaxZoomPreference(ZOOM_MAXIMO);                // ahí una estación mide 25 m (escalaEstacionPorZoom)
+        mapa.setMaxZoomPreference(ZOOM_MAXIMO_MAPA);           // las estaciones dejan de crecer en ZOOM_MAXIMO
         // El botón de norte actúa como brújula: rota según el bearing de la cámara.
         final View btnNorte = getView() != null ? getView().findViewById(R.id.btn_norte) : null;
         if (btnNorte != null) mapa.setOnCameraMoveListener(() ->
@@ -1106,6 +1126,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             // marcadores, no debe poder tumbar la app.
             try {
                 ajustarEscalaUnidades();                   // iconos de unidad conforme al zoom
+                desencimarUnidades();                      // separa las que quedaron encimadas
                 ajustarEscalaEstaciones();                 // y los de estación
                 resaltarTrazoRuta();                       // trazos creados después de elegir la ruta
                 // Estaciones (Metrobús, Mexibús) y unidades del rango visible, por lotes.
@@ -1862,15 +1883,18 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             boolean haySeguidaGlobal = !citi && !SeguimientoService.ecosSeguidos.isEmpty();
             Marker m = marcadoresUnidad.get(u.numero);
             if (m == null) {
+                IconoU ic = iconoParaUnidad(u);   // ya refleja siguiendoAhora
                 m = mapa.addMarker(new MarkerOptions()
                         .position(animUnidades.inicial(u))
                         .title(citi ? getString(R.string.citi_autobus, u.numero) : "Unidad " + u.numero)
                         .snippet(snippet(u))
-                        .icon(iconoParaUnidad(u))   // ya refleja siguiendoAhora
-                        .anchor(0.5f, 0.5f)
+                        .icon(ic.bd)
+                        .anchor(0.5f, ic.ay)
                         .zIndex(siguiendoAhora ? 20f : 10f));
                 if (m != null) {
                     marcadoresUnidad.put(u.numero, m);
+                    iconoVigente.put(u.numero, ic);
+                    firmaIcono.put(u.numero, firma(u));
                     m.setAlpha(siguiendoAhora ? 1f : (haySeguidaGlobal ? ALFA_UNIDAD_NO_SEGUIDA : 1f));
                     if (siguiendoAhora) {
                         halosSeguimiento.add(u.numero);
@@ -1885,8 +1909,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 // misma carta como uno hecho desde la notificación de SeguimientoService o desde
                 // "Detener todo", sin que MapFragment necesite enterarse de dónde vino el cambio.
                 boolean teniaHalo = halosSeguimiento.contains(u.numero);
+                if (siguiendoAhora != teniaHalo || !firma(u).equals(firmaIcono.get(u.numero))) {
+                    ponerIcono(u.numero, m, u);   // cambió el seguimiento, la línea o el destino
+                }
                 if (siguiendoAhora != teniaHalo) {
-                    m.setIcon(iconoParaUnidad(u));
                     m.setZIndex(siguiendoAhora ? 20f : 10f);
                     if (siguiendoAhora) {
                         halosSeguimiento.add(u.numero);
@@ -1913,9 +1939,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 halosSeguimiento.remove(e.getKey());
                 detenerPulso(e.getKey());
                 limpiarCacheIconoUnidad(e.getKey());
+                iconoVigente.remove(e.getKey());
+                desplazamiento.remove(e.getKey());
+                firmaIcono.remove(e.getKey());
                 it.remove();
             }
         }
+        desencimarUnidades();
 
         avisoError = false;
         actualizarConteo(total);
@@ -2327,7 +2357,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             boolean teniaHalo = halosSeguimiento.contains(eco);
             if (siguiendoAhora != teniaHalo) {
                 UnidadReal u = RealtimeRepository.get().buscar(eco);
-                if (u != null) m.setIcon(iconoParaUnidad(u));
+                if (u != null) ponerIcono(eco, m, u);
                 m.setZIndex(siguiendoAhora ? 20f : 10f);
                 if (siguiendoAhora) { halosSeguimiento.add(eco); iniciarPulso(eco, m.getPosition()); }
                 else { halosSeguimiento.remove(eco); detenerPulso(eco); }
@@ -2695,32 +2725,217 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  CACHEADO (cacheIconoUnidad): el bitmap solo se regenera la primera vez que se ve esa
      *  combinación de (número, color[es], siguiendo); las llamadas repetidas (p. ej. al volver a
      *  evaluar en cada poll si hace falta repintar) reusan el BitmapDescriptor ya construido. */
-    private BitmapDescriptor iconoParaUnidad(UnidadReal u) {
-        if (citi) return EstiloCiti.iconoBus(requireContext(), escalaUnidades, u.numero);
+    private IconoU iconoParaUnidad(UnidadReal u) {
+        if (citi) return new IconoU(EstiloCiti.iconoBus(requireContext(), escalaUnidades, u.numero), 0, 0, 0.5f);
         boolean siguiendo = SeguimientoService.sigue(u.numero);
         RutasMixtas.Tramo t = RutasMixtas.tramo(u.origen, u.destino);
         int colorA = t != null ? colorDeLinea(t.salida) : colorDeLinea(u.linea);
         int colorB = t != null ? colorDeLinea(t.termino) : colorA;
         // Si el catálogo sabe el modelo y hay ilustración, el marcador ES el frente de la unidad.
         Modelos.Ficha ficha = Modelos.paraEconomico(u.numero);
-        BitmapDescriptor frontal = iconoFrontal(ficha, colorA, colorB, u.numero, siguiendo);
+        String letrero = letreroMapa(u.destino, siguiendo);
+        IconoU frontal = iconoFrontal(ficha, colorA, colorB, u.numero, siguiendo, letrero);
         if (frontal != null) return frontal;
         if (t != null) {
             // arriba color de la línea de salida (origen), abajo la de término (destino)
-            return iconoUnidadMixta(colorA, colorB, u.numero, siguiendo);
+            return iconoUnidadMixta(colorA, colorB, u.numero, siguiendo, letrero);
         }
-        return iconoUnidad(colorA, u.numero, siguiendo);
+        return iconoUnidad(colorA, u.numero, siguiendo, letrero);
+    }
+
+    /** Lo que define el dibujo de la unidad aparte del zoom/seguimiento (línea y destino). */
+    private static String firma(UnidadReal u) {
+        return u.linea + "|" + u.origen + "|" + u.destino;
+    }
+
+    /** Cambia el icono del marcador y le reaplica el ancla (con su desplazamiento de desencimado). */
+    private void ponerIcono(String eco, Marker m, UnidadReal u) {
+        IconoU ic = iconoParaUnidad(u);
+        m.setIcon(ic.bd);
+        iconoVigente.put(eco, ic);
+        firmaIcono.put(eco, firma(u));
+        aplicarAncla(m, ic, desplazamiento.get(eco));
+    }
+
+    private static void aplicarAncla(Marker m, IconoU ic, float[] d) {
+        if (ic.w <= 0 || ic.h <= 0 || d == null) { m.setAnchor(0.5f, ic.ay); return; }
+        m.setAnchor(0.5f - d[0] / ic.w, ic.ay - d[1] / ic.h);
+    }
+
+    /** Texto del letrero de destino sobre la unidad en el mapa, o "" si no se muestra: solo con
+     *  zoom de calle (escala ≥ 0.85, z ≥ 15) o si la unidad está en rastreo; de lejos serían
+     *  puras etiquetas encimadas. */
+    private String letreroMapa(String destino, boolean siguiendo) {
+        if (citi || (!siguiendo && escalaUnidades < 0.85f)) return "";
+        return Frontales.textoLetrero(destino);
+    }
+
+    /**
+     * Pone arriba del icono {@code bmp} el LETRERO DE DESTINO (como el de la unidad: fondo negro y
+     * LED blanco, con una franja del color de la línea), para leer a dónde va sin abrir su
+     * tarjeta. Si el destino no cabe en ~100 dp lo parte en dos renglones y, si aún no cabe, lo
+     * recorta con "…". Guarda en caché y devuelve el icono con su ancla (el centro del bus).
+     */
+    private IconoU cerrarIcono(String clave, Bitmap bmp, String letrero, int colorLinea) {
+        float ay = 0.5f;
+        Bitmap out = bmp;
+        if (letrero != null && !letrero.isEmpty()) {
+            float dens = getResources().getDisplayMetrics().density;
+            float esc = Math.max(0.85f, Math.min(1.2f, escalaUnidades));
+            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tp.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
+            tp.setTextSize(11f * dens * esc);
+            tp.setColor(Frontales.LED_COLOR);
+            float maxAncho = Math.max(bmp.getWidth() * 1.5f, 96f * dens * esc);
+            String[] renglones = {letrero};
+            if (tp.measureText(letrero) > maxAncho) {
+                int corte = Frontales.espacioCentral(letrero);
+                if (corte > 0) renglones = new String[]{letrero.substring(0, corte), letrero.substring(corte + 1)};
+            }
+            float ancho = 0;
+            for (int i = 0; i < renglones.length; i++) {
+                if (tp.measureText(renglones[i]) > maxAncho)
+                    renglones[i] = android.text.TextUtils.ellipsize(renglones[i], new android.text.TextPaint(tp),
+                            maxAncho, android.text.TextUtils.TruncateAt.END).toString();
+                ancho = Math.max(ancho, tp.measureText(renglones[i]));
+            }
+            Paint.FontMetrics fm = tp.getFontMetrics();
+            float altoRenglon = (fm.descent - fm.ascent) * 0.92f;
+            float franja = 3.5f * dens * esc, padX = 5f * dens * esc, padY = 2.5f * dens * esc;
+            float wL = franja + padX * 2 + ancho, hL = padY * 2 + altoRenglon * renglones.length;
+            float hueco = 2f * dens;
+            int w = Math.round(Math.max(bmp.getWidth(), wL + 2)), h = Math.round(hL + hueco + bmp.getHeight() + 1);
+            out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            android.graphics.RectF r = new android.graphics.RectF((w - wL) / 2f, 0.5f, (w + wL) / 2f, hL + 0.5f);
+            float rad = 4f * dens * esc;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0xF0141418);
+            c.drawRoundRect(r, rad, rad, p);
+            c.save();
+            Path forma = new Path();
+            forma.addRoundRect(r, rad, rad, Path.Direction.CW);
+            c.clipPath(forma);
+            p.setColor(colorLinea);
+            c.drawRect(r.left, r.top, r.left + franja, r.bottom, p);
+            c.restore();
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, dens * 0.8f));
+            p.setColor(0xCCFFFFFF);
+            c.drawRoundRect(r, rad, rad, p);
+            float x0 = r.left + franja + padX;
+            for (int i = 0; i < renglones.length; i++) {
+                float xi = x0 + (ancho - tp.measureText(renglones[i])) / 2f;
+                float yi = r.top + padY + altoRenglon * i - fm.ascent * 0.96f;
+                c.drawText(renglones[i], xi, yi, tp);
+            }
+            c.drawBitmap(bmp, (w - bmp.getWidth()) / 2f, hL + hueco, null);
+            ay = (hL + hueco + bmp.getHeight() * 0.5f) / h;
+            bmp.recycle();
+        }
+        IconoU ic = new IconoU(BitmapDescriptorFactory.fromBitmap(out), out.getWidth(), out.getHeight(), ay);
+        cacheIconoUnidad.put(clave, ic);
+        return ic;
+    }
+
+    /**
+     * Desencima las unidades: en pantalla, las que se tapan (sus iconos se traslapan) se reparten
+     * en anillos alrededor del grupo (1 al centro, 6 en el primer anillo, 12 en el segundo…). Solo
+     * se mueve el ANCLA del icono, no la posición: la animación de la unidad, el toque y el anillo
+     * de rastreo siguen en su lugar real. Al acercar el mapa los grupos se deshacen solos. Si hay
+     * una unidad en rastreo en el grupo, ella se queda en su sitio y las demás la rodean.
+     */
+    private void desencimarUnidades() {
+        if (mapa == null || citi || marcadoresUnidad.isEmpty()) return;
+        com.google.android.gms.maps.Projection pr = mapa.getProjection();
+        List<String> ecos = new ArrayList<>(marcadoresUnidad.keySet());
+        java.util.Collections.sort(ecos);
+        int n = ecos.size();
+        float[] cx = new float[n], cy = new float[n], px = new float[n], py = new float[n], w = new float[n], h = new float[n];
+        IconoU[] ics = new IconoU[n];
+        int[] padre = new int[n];
+        for (int i = 0; i < n; i++) {
+            padre[i] = i;
+            Marker m = marcadoresUnidad.get(ecos.get(i));
+            IconoU ic = iconoVigente.get(ecos.get(i));
+            ics[i] = ic;
+            android.graphics.Point p = pr.toScreenLocation(m.getPosition());
+            px[i] = p.x; py[i] = p.y;
+            if (ic == null || ic.w <= 0) { w[i] = 0; continue; }
+            w[i] = ic.w; h[i] = ic.h;
+            cx[i] = px[i];                          // centro del dibujo sin desplazar
+            cy[i] = py[i] + (0.5f - ic.ay) * ic.h;
+        }
+        for (int i = 0; i < n; i++) {
+            if (w[i] <= 0) continue;
+            for (int j = i + 1; j < n; j++) {
+                if (w[j] <= 0) continue;
+                if (Math.abs(cx[i] - cx[j]) < (w[i] + w[j]) * 0.42f && Math.abs(cy[i] - cy[j]) < (h[i] + h[j]) * 0.42f) {
+                    int a = raiz(padre, i), b = raiz(padre, j);
+                    if (a != b) padre[Math.max(a, b)] = Math.min(a, b);
+                }
+            }
+        }
+        Map<Integer, List<Integer>> grupos = new HashMap<>();
+        for (int i = 0; i < n; i++) if (w[i] > 0) grupos.computeIfAbsent(raiz(padre, i), k -> new ArrayList<>()).add(i);
+        for (List<Integer> g : grupos.values()) {
+            if (g.size() == 1) { fijarDesplazamiento(ecos.get(g.get(0)), ics[g.get(0)], null); continue; }
+            // centro: la unidad en rastreo si la hay; si no, el centroide del grupo
+            float gx = 0, gy = 0, cw = 0, ch = 0;
+            int fija = -1;
+            for (int i : g) {
+                gx += cx[i]; gy += cy[i]; cw = Math.max(cw, w[i]); ch = Math.max(ch, h[i]);
+                if (fija < 0 && SeguimientoService.sigue(ecos.get(i))) fija = i;
+            }
+            if (fija >= 0) { gx = cx[fija]; gy = cy[fija]; } else { gx /= g.size(); gy /= g.size(); }
+            final float fx = gx, fy = gy; final int ff = fija;
+            List<Integer> orden = new ArrayList<>(g);
+            orden.sort((a, b) -> {
+                if (a == ff) return -1;
+                if (b == ff) return 1;
+                float da = (cx[a] - fx) * (cx[a] - fx) + (cy[a] - fy) * (cy[a] - fy);
+                float db = (cx[b] - fx) * (cx[b] - fx) + (cy[b] - fy) * (cy[b] - fy);
+                return da != db ? Float.compare(da, db) : ecos.get(a).compareTo(ecos.get(b));
+            });
+            cw *= 1.04f; ch *= 0.98f;
+            int anillo = 0, enAnillo = 0, cupo = 1;
+            for (int i : orden) {
+                float ox = 0, oy = 0;
+                if (anillo > 0) {
+                    double ang = -Math.PI / 2 + 2 * Math.PI * enAnillo / cupo + (anillo % 2 == 0 ? Math.PI / cupo : 0);
+                    ox = (float) (Math.cos(ang) * cw * anillo);
+                    oy = (float) (Math.sin(ang) * ch * anillo);
+                }
+                fijarDesplazamiento(ecos.get(i), ics[i], new float[]{fx + ox - cx[i], fy + oy - cy[i]});
+                if (++enAnillo >= cupo) { anillo++; enAnillo = 0; cupo = 6 * anillo; }
+            }
+        }
+    }
+
+    private static int raiz(int[] padre, int i) {
+        while (padre[i] != i) { padre[i] = padre[padre[i]]; i = padre[i]; }
+        return i;
+    }
+
+    private void fijarDesplazamiento(String eco, IconoU ic, float[] d) {
+        float[] antes = desplazamiento.get(eco);
+        boolean igual = (antes == null && d == null) || (antes != null && d != null
+                && Math.abs(antes[0] - d[0]) < 1f && Math.abs(antes[1] - d[1]) < 1f);
+        if (igual) return;
+        if (d == null) desplazamiento.remove(eco); else desplazamiento.put(eco, d);
+        Marker m = marcadoresUnidad.get(eco);
+        if (m != null && ic != null) aplicarAncla(m, ic, d);
     }
 
     /** Marcador con la ILUSTRACIÓN FRONTAL del modelo (Frontales.baseMapa, con contorno blanco) y
      *  debajo una cápsula del color de la línea con el económico (partida en diagonal si va en ruta
      *  mixta). En rastreo: más grande y con la cápsula enmarcada en verde (mb_exito). Null si el
      *  modelo no tiene ilustración (entonces se usa el bus genérico). */
-    private BitmapDescriptor iconoFrontal(Modelos.Ficha ficha, int colorA, int colorB, String numero, boolean siguiendo) {
+    private IconoU iconoFrontal(Modelos.Ficha ficha, int colorA, int colorB, String numero, boolean siguiendo, String letrero) {
         String modelo = Frontales.clave(ficha.marca, ficha.modelo);
         if (modelo == null) return null;
-        String clave = numero + "|F|" + modelo + "|" + siguiendo + "|" + colorA + "," + colorB + "|" + escalaUnidades;
-        BitmapDescriptor cacheado = cacheIconoUnidad.get(clave);
+        String clave = numero + "|F|" + modelo + "|" + siguiendo + "|" + colorA + "," + colorB + "|" + escalaUnidades + "|" + letrero;
+        IconoU cacheado = cacheIconoUnidad.get(clave);
         if (cacheado != null) return cacheado;
         float dens = getResources().getDisplayMetrics().density;
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * dens);
@@ -2772,18 +2987,16 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             tp.setColor(Color.WHITE);
             c.drawText(numero, r.centerX(), y, tp);
         }
-        BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
-        cacheIconoUnidad.put(clave, bd);
-        return bd;
+        return cerrarIcono(clave, bmp, letrero, colorA);
     }
 
     /** Bus del color de la línea (con halo blanco) y el económico en el parabrisas; si
      *  {@code siguiendo}, ~1.25x más grande, con halo más marcado y una recuadro con el económico
      *  debajo del bus (ver dibujarRecuadroEconomico). La pulsación es un overlay aparte (Circle, ver
      *  iniciarPulso) -- este bitmap es siempre estático, nunca se anima ni se regenera por eso. */
-    private BitmapDescriptor iconoUnidad(int color, String numero, boolean siguiendo) {
-        String clave = numero + "|" + siguiendo + "|" + color + "|" + escalaUnidades;
-        BitmapDescriptor cacheado = cacheIconoUnidad.get(clave);
+    private IconoU iconoUnidad(int color, String numero, boolean siguiendo, String letrero) {
+        String clave = numero + "|" + siguiendo + "|" + color + "|" + escalaUnidades + "|" + letrero;
+        IconoU cacheado = cacheIconoUnidad.get(clave);
         if (cacheado != null) return cacheado;
 
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * getResources().getDisplayMetrics().density);
@@ -2803,9 +3016,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         }
         dibujarNumeroParabrisas(c, d, numero);
         if (siguiendo) dibujarRecuadroEconomico(c, d, numero);
-        BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
-        cacheIconoUnidad.put(clave, bd);
-        return bd;
+        return cerrarIcono(clave, bmp, letrero, color);
     }
 
     /**
@@ -2813,9 +3024,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      * salida, abajo línea de término), con el económico en el parabrisas. Mismo trato de
      * tamaño/halo/cápsula/caché que {@link #iconoUnidad} cuando {@code siguiendo}.
      */
-    private BitmapDescriptor iconoUnidadMixta(int colorArriba, int colorAbajo, String numero, boolean siguiendo) {
-        String clave = numero + "|" + siguiendo + "|" + colorArriba + "," + colorAbajo + "|" + escalaUnidades;
-        BitmapDescriptor cacheado = cacheIconoUnidad.get(clave);
+    private IconoU iconoUnidadMixta(int colorArriba, int colorAbajo, String numero, boolean siguiendo, String letrero) {
+        String clave = numero + "|" + siguiendo + "|" + colorArriba + "," + colorAbajo + "|" + escalaUnidades + "|" + letrero;
+        IconoU cacheado = cacheIconoUnidad.get(clave);
         if (cacheado != null) return cacheado;
 
         int d = (int) ((siguiendo ? TAMANO_UNIDAD_SEGUIDA_DP : TAMANO_UNIDAD_DP) * escalaUnidades * getResources().getDisplayMetrics().density);
@@ -2849,9 +3060,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         }
         dibujarNumeroParabrisas(c, d, numero);
         if (siguiendo) dibujarRecuadroEconomico(c, d, numero);
-        BitmapDescriptor bd = BitmapDescriptorFactory.fromBitmap(bmp);
-        cacheIconoUnidad.put(clave, bd);
-        return bd;
+        return cerrarIcono(clave, bmp, letrero, colorArriba);
     }
 
     /** Quita del caché de iconos cualquier entrada de {@code eco} (normal Y siguiendo, con
@@ -4224,6 +4433,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         halosSeguimiento.clear();
         detenerTodosPulsos();
         cacheIconoUnidad.clear();   // el GoogleMap de esta vista ya no existe; nada que reusar
+        iconoVigente.clear();
+        desplazamiento.clear();
+        firmaIcono.clear();
         if (animUnidades != null) animUnidades.limpiar();
         estaciones.clear();
         mexibusEst.clear();

@@ -346,7 +346,15 @@ unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/a
 **Letrero de destino:** todos los webp traen el letrero de ruta APAGADO; `Frontales.LETRERO` guarda su caja (fracciones,
 medidas con `scratchpad/dest/detecta.py` y revisadas a ojo) y `conNumero(..., destino)` lo enciende con el destino del viaje
 (`UnidadReal.destino`, del GTFS por ruta/dirección) como matriz de LEDs blancos (`pintarDestino`: 9 filas, o 2 renglones de 7
-si no cabe; sin acentos). Solo en la tarjeta (`CartaUnidad`); en el marcador del mapa no (queda diminuto).
+si no cabe; sin acentos) en la tarjeta (`CartaUnidad`). En el MAPA el letrero va ENCIMA del marcador como etiqueta
+legible (`MapFragment.cerrarIcono`: fondo negro, LED blanco, franja del color de la línea, 1–2 renglones, ≤ ~96 dp) con
+zoom ≥ 15 o si la unidad está en rastreo; el icono se redibuja si cambia línea/destino (`firmaIcono`).
+**Desencimado de unidades** (`desencimarUnidades`, en cada poll y al terminar de mover la cámara): las unidades cuyos
+iconos se traslapan en pantalla se reparten en anillos (1 + 6 + 12…) moviendo solo el ANCLA del marcador (no la posición:
+animación, toque y pulso de rastreo siguen en el punto real); la unidad en rastreo se queda fija al centro. Zoom máximo
+del mapa 21 (`ZOOM_MAXIMO_MAPA`); las estaciones dejan de crecer en 18 (`ZOOM_MAXIMO`).
+Logo CDMX 2024 (escudo + mapa-corazón) en los frentes de 9527 (BYD), 9516 (Volvo 7800 biarticulado, a color) y 9507
+(Zhongtong LCK6270, en blanco sobre el vidrio con fondo negro); los demás siguen como en sus fotos.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos

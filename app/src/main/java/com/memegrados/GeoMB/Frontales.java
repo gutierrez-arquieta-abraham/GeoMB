@@ -371,9 +371,7 @@ public final class Frontales {
      * muy chicos, se parte en dos renglones por el espacio más cercano a la mitad.
      */
     static void pintarDestino(Canvas c, RectF caja, String destino) {
-        // Sin acentos, como los letreros reales (y la rejilla solo cubre la altura de las mayúsculas).
-        String txt = Normalizer.normalize(destino.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "")
-                .toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
+        String txt = textoLetrero(destino);
         RectF in = new RectF(caja);
         in.inset(caja.width() * 0.03f, caja.height() * 0.12f);
         String[] lineas = {txt};
@@ -395,6 +393,14 @@ public final class Frontales {
                 if (fila[i]) c.drawCircle(x0 + (i + 0.5f) * r.paso, y0 + (j + 0.5f) * r.paso, radio, p);
             }
         }
+    }
+
+    /** Destino como sale en un letrero: MAYÚSCULAS, sin acentos (los letreros reales no los llevan
+     *  y la rejilla de LEDs solo cubre la altura de las mayúsculas) y espacios simples. "" si es null. */
+    public static String textoLetrero(String destino) {
+        if (destino == null) return "";
+        return Normalizer.normalize(destino.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
     }
 
     private static final class Rejilla {
