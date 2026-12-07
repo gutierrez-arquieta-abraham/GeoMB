@@ -209,7 +209,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             UnidadReal u = RealtimeRepository.get().buscar(en.getKey());
             if (u != null) ponerIcono(en.getKey(), en.getValue(), u);
         }
-        desencimarUnidades();
+        pedirDesencimar();
     }
     /** Anillo animado (Circle, no bitmap) alrededor de cada unidad SIGUIENDO: pulsación continua y
      *  suave sin recrear icono ni bitmap -- solo cambia radio/alfa de un overlay vectorial. */
@@ -1126,7 +1126,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             // marcadores, no debe poder tumbar la app.
             try {
                 ajustarEscalaUnidades();                   // iconos de unidad conforme al zoom
-                desencimarUnidades();                      // separa las que quedaron encimadas
+                pedirDesencimar();                         // separa las que quedaron encimadas
                 ajustarEscalaEstaciones();                 // y los de estación
                 resaltarTrazoRuta();                       // trazos creados después de elegir la ruta
                 // Estaciones (Metrobús, Mexibús) y unidades del rango visible, por lotes.
@@ -1945,7 +1945,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 it.remove();
             }
         }
-        desencimarUnidades();
+        pedirDesencimar();
 
         avisoError = false;
         actualizarConteo(total);
@@ -2845,41 +2845,84 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      * de rastreo siguen en su lugar real. Al acercar el mapa los grupos se deshacen solos. Si hay
      * una unidad en rastreo en el grupo, ella se queda en su sitio y las demás la rodean.
      */
+    /** Zoom mínimo para desencimar: más lejos los iconos son chicos y casi todos se tocan; repartirlos
+     *  haría "flores" enormes lejos de su lugar real. Ahí se quedan donde van. */
+    private static final float ZOOM_DESENCIMAR = 13.5f;
+    /** Grupos más grandes que 1 + 6 + 12 no se reparten (serían anillos que se alejan demasiado). */
+    private static final int MAX_GRUPO_DESENCIMAR = 19;
+    private boolean desencimarPendiente;
+    private final Runnable tareaDesencimar = () -> {
+        desencimarPendiente = false;
+        try { desencimarUnidades(); } catch (Exception ignore) {}
+    };
+
+    /** Junta en UNA pasada las peticiones que llegan seguidas (fin de cámara, cambio de escala y
+     *  refresco del feed suelen coincidir) para no recalcular de más en el hilo principal. */
+    private void pedirDesencimar() {
+        if (desencimarPendiente) return;
+        desencimarPendiente = true;
+        handler.postDelayed(tareaDesencimar, 120);
+    }
+
     private void desencimarUnidades() {
-        if (mapa == null || citi || marcadoresUnidad.isEmpty()) return;
-        com.google.android.gms.maps.Projection pr = mapa.getProjection();
+        if (mapa == null || marcadoresUnidad.isEmpty()) return;
         List<String> ecos = new ArrayList<>(marcadoresUnidad.keySet());
+        if (citi || mapa.getCameraPosition().zoom < ZOOM_DESENCIMAR) {
+            // sin desencimado: solo se tocan las que traían un desplazamiento (normalmente ninguna)
+            if (!desplazamiento.isEmpty())
+                for (String eco : ecos) if (desplazamiento.containsKey(eco)) fijarDesplazamiento(eco, iconoVigente.get(eco), null);
+            return;
+        }
+        com.google.android.gms.maps.Projection pr = mapa.getProjection();
         java.util.Collections.sort(ecos);
         int n = ecos.size();
-        float[] cx = new float[n], cy = new float[n], px = new float[n], py = new float[n], w = new float[n], h = new float[n];
+        float[] cx = new float[n], cy = new float[n], w = new float[n], h = new float[n];
         IconoU[] ics = new IconoU[n];
         int[] padre = new int[n];
+        float celda = 1f;
         for (int i = 0; i < n; i++) {
             padre[i] = i;
             Marker m = marcadoresUnidad.get(ecos.get(i));
             IconoU ic = iconoVigente.get(ecos.get(i));
             ics[i] = ic;
+            if (m == null || ic == null || ic.w <= 0) continue;
             android.graphics.Point p = pr.toScreenLocation(m.getPosition());
-            px[i] = p.x; py[i] = p.y;
-            if (ic == null || ic.w <= 0) { w[i] = 0; continue; }
             w[i] = ic.w; h[i] = ic.h;
-            cx[i] = px[i];                          // centro del dibujo sin desplazar
-            cy[i] = py[i] + (0.5f - ic.ay) * ic.h;
+            cx[i] = p.x;                            // centro del dibujo sin desplazar
+            cy[i] = p.y + (0.5f - ic.ay) * ic.h;
+            celda = Math.max(celda, Math.max(ic.w, ic.h));
+        }
+        // Rejilla espacial (celda = icono más grande): cada unidad solo se compara con las de su
+        // celda y las 8 vecinas, en vez de contra todas (O(n) en lugar de O(n²)).
+        Map<Long, List<Integer>> rejilla = new HashMap<>();
+        for (int i = 0; i < n; i++) {
+            if (w[i] <= 0) continue;
+            long k = (((long) Math.floor(cx[i] / celda)) << 32) ^ (((long) Math.floor(cy[i] / celda)) & 0xffffffffL);
+            rejilla.computeIfAbsent(k, x -> new ArrayList<>(2)).add(i);
         }
         for (int i = 0; i < n; i++) {
             if (w[i] <= 0) continue;
-            for (int j = i + 1; j < n; j++) {
-                if (w[j] <= 0) continue;
-                if (Math.abs(cx[i] - cx[j]) < (w[i] + w[j]) * 0.42f && Math.abs(cy[i] - cy[j]) < (h[i] + h[j]) * 0.42f) {
-                    int a = raiz(padre, i), b = raiz(padre, j);
-                    if (a != b) padre[Math.max(a, b)] = Math.min(a, b);
+            long gx0 = (long) Math.floor(cx[i] / celda), gy0 = (long) Math.floor(cy[i] / celda);
+            for (long dx = -1; dx <= 1; dx++)
+                for (long dy = -1; dy <= 1; dy++) {
+                    List<Integer> c = rejilla.get(((gx0 + dx) << 32) ^ ((gy0 + dy) & 0xffffffffL));
+                    if (c == null) continue;
+                    for (int j : c) {
+                        if (j <= i) continue;
+                        if (Math.abs(cx[i] - cx[j]) < (w[i] + w[j]) * 0.42f && Math.abs(cy[i] - cy[j]) < (h[i] + h[j]) * 0.42f) {
+                            int a = raiz(padre, i), b = raiz(padre, j);
+                            if (a != b) padre[Math.max(a, b)] = Math.min(a, b);
+                        }
+                    }
                 }
-            }
         }
         Map<Integer, List<Integer>> grupos = new HashMap<>();
         for (int i = 0; i < n; i++) if (w[i] > 0) grupos.computeIfAbsent(raiz(padre, i), k -> new ArrayList<>()).add(i);
         for (List<Integer> g : grupos.values()) {
-            if (g.size() == 1) { fijarDesplazamiento(ecos.get(g.get(0)), ics[g.get(0)], null); continue; }
+            if (g.size() == 1 || g.size() > MAX_GRUPO_DESENCIMAR) {
+                for (int i : g) fijarDesplazamiento(ecos.get(i), ics[i], null);
+                continue;
+            }
             // centro: la unidad en rastreo si la hay; si no, el centroide del grupo
             float gx = 0, gy = 0, cw = 0, ch = 0;
             int fija = -1;
@@ -4430,6 +4473,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // resultados del planificador): en CITI este fragment sigue "agregado" en la pila sin vista,
         // así que isAdded() ya no basta para frenarlos. onViewCreated vuelve a programar poll/recorrido.
         handler.removeCallbacksAndMessages(null);
+        desencimarPendiente = false;   // la tarea se canceló arriba: que la próxima vista pueda pedirla
         marcadoresEstacion.clear();
         marcadoresUnidad.clear();
         halosSeguimiento.clear();

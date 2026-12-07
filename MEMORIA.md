@@ -352,7 +352,10 @@ zoom ≥ 15 o si la unidad está en rastreo, y además encendido en el letrero d
 con puntos LED si caben, si no texto liso condensado); el icono se redibuja si cambia línea/destino (`firmaIcono`).
 **Desencimado de unidades** (`desencimarUnidades`, en cada poll y al terminar de mover la cámara): las unidades cuyos
 iconos se traslapan en pantalla se reparten en anillos (1 + 6 + 12…) moviendo solo el ANCLA del marcador (no la posición:
-animación, toque y pulso de rastreo siguen en el punto real); la unidad en rastreo se queda fija al centro. Zoom máximo
+animación, toque y pulso de rastreo siguen en el punto real); la unidad en rastreo se queda fija al centro.
+Costo acotado: las peticiones se juntan en una sola pasada (`pedirDesencimar`, 120 ms); rejilla espacial (cada unidad
+solo se compara con las de su celda y vecinas, O(n)); solo con zoom ≥ 13.5 (`ZOOM_DESENCIMAR`; más lejos no se mueve
+nada) y grupos de más de 19 no se reparten (`MAX_GRUPO_DESENCIMAR`); `setAnchor` solo cuando el desplazamiento cambia. Zoom máximo
 del mapa 21 (`ZOOM_MAXIMO_MAPA`); las estaciones dejan de crecer en 18 (`ZOOM_MAXIMO`).
 **Parte superior = vidrio:** en casi todas las unidades el letrero va DETRÁS del vidrio (franja negra = vidrio con fondo
 negro). A 35 frentes se les agregaron reflejos de vidrio en esa franja (`scratchpad/dest/vidrio_sup.py`, post-proceso
