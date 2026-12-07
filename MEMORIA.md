@@ -378,7 +378,13 @@ el recurso se armó así (`scratchpad/oficial/cdmx_2024_calca.png`) y va pegado 
 rotula después, agregarla a la lista). 9514 y 9542 sin foto (la foto del iEV8 con dragón que parecía la 9542 es la «5057…») → sin logo.
 97xx: toda la serie (confirmado). 93xx: lista por unidad `CON_LOGO_93` — SÍ 9304 (Yutong articulado; ahí la firma va a la
 izquierda con una LÍNEA DIVISORIA vertical antes del «mi», distinta a las 97xx); NO 9339, 9341 (Sunwin articulados, frente
-solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo de modelos → aún sin frente en la app.
+solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo del SERVIDOR; las confirmadas por
+foto van en `assets/modelos.csv` (9301/9339/9341 Sunwin SWB6188, 9304/9380 Yutong ZK6180BEVG; el remoto no las pisa porque
+no trae filas 93xx). En el GTFS-RT (dic-2026) también circulan 9303, 9305, 9306, 9379, 9382 — el feed NO da modelo → pendientes.
+No existe ninguna 9700; «volvo_7900» es la clave del dibujo del Volvo 7900 Electric (solo la 9501, sin logo de gobierno).
+Yutong ZK6180 (y su variante LE): por indicación del usuario el frente lleva SOLO el lockup oficial «mi MB» (sin «Soy
+eléctrico»), centrado ARRIBA del emblema Yutong (`scratchpad/yut/pon3.py`); la firma de gobierno y la línea divisoria de
+las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).
 Grupo «mi | MB | Soy eléctrico» OFICIAL (dic-2026): en los 13 frentes con «mi» se borró el grupo dibujado (inpaint) y se
 pegaron las piezas oficiales que mandó el usuario (`oficial/mi|mb|tx.png` blancas y `mi_ext|mb_ext` exteriores, recortes del
 archivo oficial 4096×2160) con el acomodo de ese archivo: mi |1.22X| MB |2.74X| texto (29.4X×10X); emblema de marca

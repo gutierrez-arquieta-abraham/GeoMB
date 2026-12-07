@@ -158,7 +158,7 @@ public final class Frontales {
         logoCdmx("zhongtong_n12", 0.3815f, 0.6655f, 0.055f, 0.3f, 0.625f, 0.41f, 0.705f);
         logoCdmx("karsan_jest", 0.2973f, 0.6235f, 0.071f);
         logoCdmx("scania_citywide", 0.3461f, 0.695f, 0.052f);
-        logoCdmx("yutong_zk6180", 0.2968f, 0.6615f, 0.073f);
+        logoCdmx("yutong_zk6180", 0.3929f, 0.6676f, 0.0645f);
         logoCdmx("yutong_zk6120", 0.3684f, 0.695f, 0.09f);
         logoCdmx("busscar_optimuss_epluss", 0.4648f, 0.7125f, 0.055f);
         logoCdmx("iusa_balam", 0.302f, 0.8409f, 0.067f);

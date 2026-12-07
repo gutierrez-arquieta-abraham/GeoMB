@@ -28,3 +28,12 @@
 # 9517,Mercedes-Benz,Marcopolo Gran Viale
 # 9518,Mercedes-Benz,Marcopolo Gran Viale
 # 9507,Volvo,7300 Articulado
+#
+# ---- 93xx (Línea 3). El catálogo del servidor no trae ninguna 93xx; estas salen de fotos
+# reales. También circulan 9303, 9305, 9306, 9379 y 9382 (vistas en el GTFS-RT, que no da el
+# modelo): agrégalas aquí o en la hoja cuando se confirme su modelo.
+9301,Sunwin,SWB6188
+9304,Yutong,ZK6180BEVG
+9339,Sunwin,SWB6188
+9341,Sunwin,SWB6188
+9380,Yutong,ZK6180BEVG
