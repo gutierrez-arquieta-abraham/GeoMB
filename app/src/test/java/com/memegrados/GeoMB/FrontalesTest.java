@@ -50,10 +50,18 @@ public class FrontalesTest {
         es("yutong_zk6120", "Yutong", "ZK6120BEVG");
         es("scania_san_marino", "Scania", "Mega San Marino");
         es("scania_comil_doppio", "Scania", "Comil Doppio");
+        es("zhongtong_n12", "Zhongtong ", "N12 Electric");
+        es("zhongtong_n12", "Zhongtong ", "N10");
+        es("sunwin_swb6808", "Sunwin ", "SWB6808BEV27 ");
+        es("busscar_optimuss_epluss", "Busscar ", "Electric/Optimuss E-Pluss");
+        es("scania_citywide", "Scania", "CityWide");
+        es("iusa_balam", "IUSA", "BALAM ");
+        es("yutong_zk6120", "Yutong", "ZK6120BEVG ");
+        es("yutong_zk6120", "Yutong", "ZK6126BEVG");
+        es("sunwin_iev18_27", "Sunwin", "SWB6188BEV66G");
     }
 
     @Test public void sinIlustracion() {
-        assertNull(Frontales.clave("Busscar", "Electric/Optimuss E-Pluss"));
         assertNull(Frontales.clave("Desconocido", "Desconocido"));
         assertNull(Frontales.clave("", ""));
     }

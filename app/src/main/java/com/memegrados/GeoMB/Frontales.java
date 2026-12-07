@@ -52,6 +52,12 @@ public final class Frontales {
     }
 
     static {
+        put("busscar_optimuss_epluss", R.drawable.frontal_busscar_optimuss_epluss, 0.7012f, 0.1459f, 0.8686f, 0.2257f, false);
+        put("iusa_balam", R.drawable.frontal_iusa_balam, 0.7158f, 0.5041f, 0.8933f, 0.5716f, false);
+        put("scania_citywide", R.drawable.frontal_scania_citywide, 0.7360f, 0.1788f, 0.9015f, 0.2687f, false);
+        put("sunwin_swb6808", R.drawable.frontal_sunwin_swb6808, 0.6909f, 0.4510f, 0.8890f, 0.5405f, false);
+        put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6758f, 0.2657f, 0.8729f, 0.3363f, false);
+        put("zhongtong_n12", R.drawable.frontal_zhongtong_n12, 0.6487f, 0.2446f, 0.8387f, 0.3220f, false);
         put("busscar_urbanuss", R.drawable.frontal_busscar_urbanuss, 0.6181f, 0.4869f, 0.7721f, 0.5595f, false);
         put("byd_b12s01", R.drawable.frontal_byd_b12s01, 0.7139f, 0.1862f, 0.8775f, 0.2677f, false);
         put("byd_b15e01", R.drawable.frontal_byd_b15e01, 0.6596f, 0.2571f, 0.8100f, 0.3266f, false);
@@ -76,7 +82,6 @@ public final class Frontales {
         put("volvo_7800", R.drawable.frontal_volvo_7800, 0.6679f, 0.1986f, 0.8266f, 0.2742f, false);
         put("volvo_7900", R.drawable.frontal_volvo_7900, 0.6402f, 0.2873f, 0.7860f, 0.3427f, false);
         put("volvo_b12m", R.drawable.frontal_volvo_b12m, 0.1713f, 0.4660f, 0.2936f, 0.5330f, false);
-        put("yutong_zk6120", R.drawable.frontal_yutong_zk6120, 0.6873f, 0.1966f, 0.8164f, 0.2470f, true);
         put("yutong_zk6180", R.drawable.frontal_yutong_zk6180, 0.6042f, 0.5037f, 0.7379f, 0.5707f, false);
         put("yutong_zk6180_le", R.drawable.frontal_yutong_zk6180_le, 0.6328f, 0.3044f, 0.7832f, 0.3649f, false);
         put("zhongtong_lck6180", R.drawable.frontal_zhongtong_lck6180, 0.6402f, 0.2067f, 0.7897f, 0.2762f, false);
@@ -103,6 +108,13 @@ public final class Frontales {
         if (s.contains("caioaccess") || s.contains("access")) return "caio_access";
         if (s.contains("mondego")) return "caio_mondego";
         if (s.contains("luminus")) return "caio_luminus";
+        if (s.contains("zhongtong") && (s.contains("n12") || s.contains("n10"))) return "zhongtong_n12"; // en MB solo hay N12
+        if (s.contains("swb6808")) return "sunwin_swb6808";
+        if (s.contains("swb6188")) return "sunwin_iev18_27";   // L2 9301: mismo frente que el iEV18/27
+        if (s.contains("zk6126")) return "yutong_zk6120";      // L4 4001–40xx: mismo frente que la 9506
+        if (s.contains("optimuss") || s.contains("epluss")) return "busscar_optimuss_epluss";
+        if (s.contains("citywide")) return "scania_citywide";
+        if (s.contains("balam")) return "iusa_balam";
         if (s.contains("doppio")) return "scania_comil_doppio";   // RTP 61–80
         if (s.contains("neobus") || s.contains("megabrt")) return "scania_neobus";
         if (s.contains("busscar") && s.contains("urban")) return "busscar_urbanuss";
