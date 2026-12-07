@@ -353,6 +353,10 @@ zoom ≥ 15 o si la unidad está en rastreo; el icono se redibuja si cambia lín
 iconos se traslapan en pantalla se reparten en anillos (1 + 6 + 12…) moviendo solo el ANCLA del marcador (no la posición:
 animación, toque y pulso de rastreo siguen en el punto real); la unidad en rastreo se queda fija al centro. Zoom máximo
 del mapa 21 (`ZOOM_MAXIMO_MAPA`); las estaciones dejan de crecer en 18 (`ZOOM_MAXIMO`).
+**Parte superior = vidrio:** en casi todas las unidades el letrero va DETRÁS del vidrio (franja negra = vidrio con fondo
+negro). A 33 frentes se les agregaron reflejos de vidrio en esa franja (`scratchpad/dest/vidrio_sup.py`, post-proceso
+sobre el webp; si se re-exporta un frente desde `fr2/modelos.py` hay que volver a correrlo). Sin franja de vidrio: N12,
+Busscar Optimuss y King Long (letrero dentro del parabrisas) y Doppio (letrero en marco del techo rojo).
 Logo CDMX 2024 (escudo + mapa-corazón) en los frentes de 9527 (BYD), 9516 (Volvo 7800 biarticulado, a color) y 9507
 (Zhongtong LCK6270, en blanco sobre el vidrio con fondo negro); los demás siguen como en sus fotos.
 
