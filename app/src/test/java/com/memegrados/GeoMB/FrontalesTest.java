@@ -90,7 +90,7 @@ public class FrontalesTest {
         assertEquals(-1, Frontales.espacioCentral("INDIOSVERDES"));
     }
     @Test public void logoCdmxPorSerie() {
-        assertTrue(Frontales.llevaLogoCdmx("9301"));
+        assertFalse(Frontales.llevaLogoCdmx("9301"));   // 93xx: solo por unidad confirmada (aún ninguna)
         assertTrue(Frontales.llevaLogoCdmx("9541"));
         assertTrue(Frontales.llevaLogoCdmx("9519"));
         assertFalse(Frontales.llevaLogoCdmx("9501"));   // 95xx: lista por unidad, no toda la serie

@@ -171,14 +171,18 @@ public final class Frontales {
         logoCdmx("byd_b27s01", 0.3886f, 0.7035f, 0.0729f, 0.344f, 0.669f, 0.453f, 0.733f);
     }
 
-    /** true para los económicos que ya rotulan el logo CDMX 2024: series 93xx, 95xx y 97xx. */
+    /** true para los económicos que ya rotulan el logo CDMX 2024: toda la 97xx; 95xx y 93xx solo por unidad confirmada. */
     static boolean llevaLogoCdmx(String numero) {
         if (numero == null) return false;
         String d = numero.replaceAll("[^0-9]", "");
         if (d.length() != 4) return false;
         if (d.startsWith("95")) return CON_LOGO_95.contains(d);
-        return d.startsWith("93") || d.startsWith("97");
+        if (d.startsWith("93")) return CON_LOGO_93.contains(d);
+        return d.startsWith("97");
     }
+
+    /** 93xx con la firma de gobierno en el frente, confirmadas una por una con foto. Vacía hasta verificar. */
+    private static final java.util.Set<String> CON_LOGO_93 = new java.util.HashSet<>();
 
     /** 95xx que SÍ traen la firma de gobierno en el frente, verificado una por una con fotos (dic-2026).
      *  Sin logo en su foto: 9501-9506, 9508-9512, 9515, 9522. Sin foto: 9514 (se deja sin logo). */
