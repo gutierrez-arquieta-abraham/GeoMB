@@ -92,6 +92,10 @@ public class FrontalesTest {
     @Test public void logoCdmxPorSerie() {
         assertTrue(Frontales.llevaLogoCdmx("9301"));
         assertTrue(Frontales.llevaLogoCdmx("9541"));
+        assertTrue(Frontales.llevaLogoCdmx("9519"));
+        assertFalse(Frontales.llevaLogoCdmx("9501"));   // 95xx: lista por unidad, no toda la serie
+        assertFalse(Frontales.llevaLogoCdmx("9522"));
+        assertFalse(Frontales.llevaLogoCdmx("9514"));   // sin foto
         assertTrue(Frontales.llevaLogoCdmx("9783"));
         assertFalse(Frontales.llevaLogoCdmx("9401"));
         assertFalse(Frontales.llevaLogoCdmx("930"));
