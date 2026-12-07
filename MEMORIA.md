@@ -345,7 +345,7 @@ muy chico, se dibuja uno más grande encima (`sintetica`). El mismo recuadro neg
 unidad en rastreo (`MapFragment.dibujarRecuadroEconomico`; lienzo crece arriba/abajo por igual para no mover el ancla).
 **Letrero de destino:** todos los webp traen el letrero de ruta APAGADO; `Frontales.LETRERO` guarda su caja (fracciones,
 medidas con `scratchpad/dest/detecta.py` y revisadas a ojo) y `conNumero(..., destino)` lo enciende con el destino del viaje
-(`UnidadReal.destino`, del GTFS por ruta/dirección) como matriz de LEDs ámbar (`pintarDestino`: 9 filas, o 2 renglones de 7
+(`UnidadReal.destino`, del GTFS por ruta/dirección) como matriz de LEDs blancos (`pintarDestino`: 9 filas, o 2 renglones de 7
 si no cabe; sin acentos). Solo en la tarjeta (`CartaUnidad`); en el marcador del mapa no (queda diminuto).
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders

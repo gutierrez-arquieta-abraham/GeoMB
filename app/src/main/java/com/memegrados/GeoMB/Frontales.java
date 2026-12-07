@@ -362,12 +362,12 @@ public final class Frontales {
         c.drawText(numero, x, y, p);
     }
 
-    /** Color de los LEDs del letrero (ámbar, como los letreros de las unidades). */
-    static final int LED_AMBAR = 0xFFFFA62B;
+    /** Color de los LEDs del letrero: blanco frío, como la mayoría de las unidades actuales (fotos 2025-26). */
+    static final int LED_COLOR = 0xFFE6F0FF;
 
     /**
      * Destino en el letrero de ruta como matriz de LEDs: el texto se rasteriza a una rejilla de
-     * {@code filas} y cada celda encendida es un punto ámbar. Si en una línea los puntos quedan
+     * {@code filas} y cada celda encendida es un punto de LED. Si en una línea los puntos quedan
      * muy chicos, se parte en dos renglones por el espacio más cercano a la mitad.
      */
     static void pintarDestino(Canvas c, RectF caja, String destino) {
@@ -384,7 +384,7 @@ public final class Frontales {
             if (dos.paso > r.paso) r = dos;
         }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(LED_AMBAR);
+        p.setColor(LED_COLOR);
         float radio = r.paso * 0.38f;
         float alto = r.celdas.length * r.paso;
         float y0 = in.centerY() - alto / 2f;
