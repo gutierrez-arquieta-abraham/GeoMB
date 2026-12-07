@@ -374,10 +374,13 @@ Verificado con fotos: las 97xx llegaron SIN el logo (entrega ene-2025: 9751/9752
 La calcomanía real es compacta (escudo + corazón del alto del cuadro «mi» y el texto debajo, proporción ~1.13:1), así que
 el recurso se armó así (`scratchpad/oficial/cdmx_2024_calca.png`) y va pegado a la izquierda del grupo «mi MB Soy eléctrico».
 9507 y 9516 lo traen en el COSTADO (tras la puerta delantera); su frente no se confirmó.
-Tamaño/posición (dic-2026, a pedido): alto ≈ 0.9 × alto del cuadro «mi» medido en cada frente, centrado en él y pegado
-a su izquierda con un hueco de ~0.12 × ese alto. Excepciones: IUSA Balam (0.62×, el faro izquierdo está pegado al «mi») y
-King Long (0.8×, alineado arriba para librar la moldura blanca). Los frentes SIN «mi» (Yutong ZK6120, CAIO Luminus,
-BYD B27S) y los que ya lo traen horneado (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición.
+Tamaño/posición según la retícula del **Manual MI 2025** (tomo 1, pp. 15–17: «mi» = 10X, módulos a 1X, área de protección
+2X): X = alto del cuadro «mi» medido en cada frente / 10; la firma de gobierno mide 10X de alto (misma banda que el «mi»,
+alineada arriba y abajo) y va a su izquierda a 2X (fuera del área de protección). Excepciones: IUSA Balam (el faro está
+pegado al «mi» → firma DEBAJO del «mi», a 2X, centrada, como la variante apilada del manual) y King Long (2X, alineada
+arriba, alto recortado para librar la moldura blanca). Frentes SIN «mi» (Yutong ZK6120, CAIO Luminus, BYD B27S) y los
+horneados (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición. Los cuadros «mi» medidos y el script están en
+`scratchpad/logo/` (`mi_cuadros.json`, `manual.py`). Los espacios «mi»|MB|«Soy eléctrico» vienen horneados en cada ilustración.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos

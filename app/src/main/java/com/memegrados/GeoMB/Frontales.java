@@ -153,21 +153,21 @@ public final class Frontales {
     }
 
     static {
-        logoCdmx("sunwin_iev18_27", 0.2843f, 0.7295f, 0.0549f);
-        logoCdmx("volvo_7900", 0.3959f, 0.636f, 0.0378f);
-        logoCdmx("zhongtong_n12", 0.3889f, 0.6655f, 0.0495f, 0.3f, 0.625f, 0.41f, 0.705f);
-        logoCdmx("karsan_jest", 0.3062f, 0.6235f, 0.0639f);
-        logoCdmx("scania_citywide", 0.3536f, 0.695f, 0.0468f);
-        logoCdmx("yutong_zk6180", 0.3066f, 0.6615f, 0.0657f);
+        logoCdmx("sunwin_iev18_27", 0.2759f, 0.7295f, 0.061f);
+        logoCdmx("volvo_7900", 0.3906f, 0.636f, 0.042f);
+        logoCdmx("zhongtong_n12", 0.3815f, 0.6655f, 0.055f, 0.3f, 0.625f, 0.41f, 0.705f);
+        logoCdmx("karsan_jest", 0.2973f, 0.6235f, 0.071f);
+        logoCdmx("scania_citywide", 0.3461f, 0.695f, 0.052f);
+        logoCdmx("yutong_zk6180", 0.2968f, 0.6615f, 0.073f);
         logoCdmx("yutong_zk6120", 0.3684f, 0.695f, 0.09f);
-        logoCdmx("busscar_optimuss_epluss", 0.4718f, 0.7125f, 0.0495f);
-        logoCdmx("iusa_balam", 0.2398f, 0.7605f, 0.0415f);
+        logoCdmx("busscar_optimuss_epluss", 0.4648f, 0.7125f, 0.055f);
+        logoCdmx("iusa_balam", 0.302f, 0.8409f, 0.067f);
         logoCdmx("caio_luminus", 0.4895f, 0.864f, 0.07f);
-        logoCdmx("kinglong_xmq6601", 0.413f, 0.7816f, 0.0432f);
-        logoCdmx("sunwin_swb6808", 0.3953f, 0.652f, 0.0504f);
-        logoCdmx("sunwin_iev8", 0.322f, 0.7425f, 0.0549f);
-        logoCdmx("byd_b12s01", 0.3613f, 0.6555f, 0.0585f, 0.29f, 0.62f, 0.393f, 0.7f);
-        logoCdmx("byd_b15e01", 0.2822f, 0.7055f, 0.0513f);
+        logoCdmx("kinglong_xmq6601", 0.4113f, 0.7825f, 0.039f);
+        logoCdmx("sunwin_swb6808", 0.3877f, 0.652f, 0.056f);
+        logoCdmx("sunwin_iev8", 0.3159f, 0.7425f, 0.061f);
+        logoCdmx("byd_b12s01", 0.3529f, 0.6555f, 0.065f, 0.29f, 0.62f, 0.393f, 0.7f);
+        logoCdmx("byd_b15e01", 0.2751f, 0.7055f, 0.057f);
         logoCdmx("byd_b27s01", 0.3886f, 0.7035f, 0.0729f, 0.344f, 0.669f, 0.453f, 0.733f);
     }
 
