@@ -2,6 +2,7 @@ package com.memegrados.GeoMB;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -87,5 +88,26 @@ public class FrontalesTest {
     @Test public void destinoEnDosRenglones() {
         assertEquals(10, Frontales.espacioCentral("BUENAVISTA ESTACION"));
         assertEquals(-1, Frontales.espacioCentral("INDIOSVERDES"));
+    }
+    @Test public void logoCdmxPorSerie() {
+        assertTrue(Frontales.llevaLogoCdmx("9301"));
+        assertTrue(Frontales.llevaLogoCdmx("9541"));
+        assertTrue(Frontales.llevaLogoCdmx("9783"));
+        assertFalse(Frontales.llevaLogoCdmx("9401"));
+        assertFalse(Frontales.llevaLogoCdmx("930"));
+        assertFalse(Frontales.llevaLogoCdmx(null));
+        // Modelos de las series 93xx/95xx/97xx (catálogo del servidor): todos tienen el logo dibujado
+        // al vuelo, salvo los tres que ya lo traen pintado en la ilustración.
+        String[][] modelos = {{"Volvo", "7900 Electric"}, {"Zhongtong", "N12 Electric"}, {"Karsan", "Jest Electric"},
+                {"Scania", "CityWide"}, {"Yutong", "ZK6180BEVG"}, {"Yutong", "ZK6120BEVG"},
+                {"Busscar", "Electric/Optimuss E-Pluss"}, {"IUSA", "BALAM"}, {"Volvo", "CIAO Luminus"},
+                {"King Long", "XMQ6601CGBEVL"}, {"Sunwin", "SWB6808BEV27"}, {"Sunwin", "iEV8"},
+                {"Sunwin", "iEV27HF"}, {"Sunwin", "iEV18HF"}, {"Yutong", "ZK6260BEVG"}, {"BYB", "B12S"},
+                {"Zhongtong", "N10"}, {"BYD", "B15E01"}, {"BYD", "B27S01"}, {"Sunwin", "SWB6188"}};
+        for (String[] m : modelos) {
+            String k = Frontales.clave(m[0], m[1]);
+            assertTrue(m[1], Frontales.tieneLogoCdmx(k));
+        }
+        assertFalse(Frontales.tieneLogoCdmx("byd_b87s01"));
     }
 }

@@ -362,7 +362,10 @@ King Long llevaban el letrero flotando en el vidrio claro: ahora la parte alta d
 franja (letrero en marco del techo rojo, como en la foto).
 Logo CDMX 2024 (escudo + mapa-corazón + «Ciudad de México / Capital de la transformación») en los frentes de 9527 (BYD),
 9516 (Volvo 7800 biarticulado) y 9507 (Zhongtong LCK6270, sobre el vidrio con fondo negro): es la versión oficial en blanco
-con el corazón a color que mandó el usuario (`oficial/cdmx_2024.png`); los demás siguen como en sus fotos.
+con el corazón a color que mandó el usuario (`oficial/cdmx_2024.png`); y además se dibuja AL VUELO (`Frontales.pintarLogoCdmx`, tabla `LOGO_CDMX`,
+recurso `logo_cdmx_2024.webp`) en la carta de toda unidad de las series **93xx, 95xx y 97xx** (`llevaLogoCdmx`), en los 16
+frentes que usan esos modelos. No se pinta en la ilustración porque el frente se comparte con otras series (p. ej. la
+Yutong ZK6180 de las 94xx no lo lleva). En N12, B12S y B27S tapa antes el logo de la administración anterior.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos

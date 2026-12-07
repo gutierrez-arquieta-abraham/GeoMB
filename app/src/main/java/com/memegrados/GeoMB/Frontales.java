@@ -135,6 +135,72 @@ public final class Frontales {
         letrero("zhongtong_n12", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
     }
 
+    /**
+     * Dónde va el logo CDMX 2024 («Ciudad de México / Capital de la transformación», versión blanca
+     * con el corazón a color) en los frentes que comparten las series 93xx, 95xx y 97xx: centro y alto
+     * en fracciones de la imagen y, si el frente trae el logo de la administración anterior, el
+     * recuadro que se tapa antes con el color de la carrocería. 9527, 9516 y 9507 ya lo traen pintado.
+     */
+    private static final Map<String, float[]> LOGO_CDMX = new HashMap<>();
+
+    private static void logoCdmx(String k, float cx, float cy, float alto) {
+        LOGO_CDMX.put(k, new float[]{cx, cy, alto});
+    }
+
+    private static void logoCdmx(String k, float cx, float cy, float alto, float x0, float y0, float x1, float y1) {
+        LOGO_CDMX.put(k, new float[]{cx, cy, alto, x0, y0, x1, y1});
+    }
+
+    static {
+        logoCdmx("sunwin_iev18_27", 0.235f, 0.72f, 0.06f);
+        logoCdmx("volvo_7900", 0.33f, 0.635f, 0.05f);
+        logoCdmx("zhongtong_n12", 0.345f, 0.665f, 0.055f, 0.3f, 0.625f, 0.41f, 0.705f);
+        logoCdmx("karsan_jest", 0.265f, 0.63f, 0.055f);
+        logoCdmx("scania_citywide", 0.27f, 0.68f, 0.05f);
+        logoCdmx("yutong_zk6180", 0.27f, 0.635f, 0.055f);
+        logoCdmx("yutong_zk6120", 0.32f, 0.7f, 0.05f);
+        logoCdmx("busscar_optimuss_epluss", 0.42f, 0.715f, 0.045f);
+        logoCdmx("iusa_balam", 0.5f, 0.84f, 0.05f);
+        logoCdmx("caio_luminus", 0.5f, 0.825f, 0.05f);
+        logoCdmx("kinglong_xmq6601", 0.37f, 0.765f, 0.045f);
+        logoCdmx("sunwin_swb6808", 0.33f, 0.66f, 0.05f);
+        logoCdmx("sunwin_iev8", 0.24f, 0.72f, 0.06f);
+        logoCdmx("byd_b12s01", 0.347f, 0.66f, 0.055f, 0.29f, 0.62f, 0.405f, 0.7f);
+        logoCdmx("byd_b15e01", 0.24f, 0.65f, 0.05f);
+        logoCdmx("byd_b27s01", 0.399f, 0.702f, 0.045f, 0.344f, 0.669f, 0.453f, 0.733f);
+    }
+
+    /** true para los económicos que ya rotulan el logo CDMX 2024: series 93xx, 95xx y 97xx. */
+    static boolean llevaLogoCdmx(String numero) {
+        if (numero == null) return false;
+        String d = numero.replaceAll("[^0-9]", "");
+        return d.length() == 4 && (d.startsWith("93") || d.startsWith("95") || d.startsWith("97"));
+    }
+
+    /** true si el frente tiene medido el lugar del logo CDMX (para pruebas). */
+    static boolean tieneLogoCdmx(String clave) { return clave != null && LOGO_CDMX.containsKey(clave); }
+
+    private static void pintarLogoCdmx(Context ctx, Bitmap bmp, String k) {
+        float[] p = LOGO_CDMX.get(k);
+        if (p == null) return;
+        Bitmap logo = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.logo_cdmx_2024);
+        if (logo == null) return;
+        int W = bmp.getWidth(), H = bmp.getHeight();
+        if (p.length == 7) {   // tapa el logo anterior: cada renglón con el color justo a su izquierda
+            int x0 = Math.round(p[3] * W), y0 = Math.round(p[4] * H);
+            int x1 = Math.min(W - 1, Math.round(p[5] * W)), y1 = Math.min(H - 1, Math.round(p[6] * H));
+            int[] fila = new int[x1 - x0 + 1];
+            for (int y = Math.max(0, y0); y <= y1; y++) {
+                java.util.Arrays.fill(fila, bmp.getPixel(Math.max(0, x0 - 2), y));
+                bmp.setPixels(fila, 0, fila.length, x0, y, fila.length, 1);
+            }
+        }
+        float alto = p[2] * H, ancho = alto * logo.getWidth() / logo.getHeight();
+        RectF r = new RectF(p[0] * W - ancho / 2f, p[1] * H - alto / 2f, p[0] * W + ancho / 2f, p[1] * H + alto / 2f);
+        new Canvas(bmp).drawBitmap(logo, null, r, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+        logo.recycle();
+    }
+
     /** Claves con ilustración (para pruebas). */
     static boolean existe(String clave) { return clave != null && TABLA.containsKey(clave); }
 
@@ -217,6 +283,7 @@ public final class Frontales {
             Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), f.res, o);
             if (bmp == null) return null;
             if (!bmp.isMutable()) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true);
+            if (llevaLogoCdmx(numero)) pintarLogoCdmx(ctx, bmp, k);
             pintarNumero(ctx, bmp, f, numero);
             RectF l = LETRERO.get(k);
             if (l != null && destino != null && !destino.trim().isEmpty()) {
