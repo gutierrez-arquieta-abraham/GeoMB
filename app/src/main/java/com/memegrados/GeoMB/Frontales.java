@@ -51,6 +51,13 @@ public final class Frontales {
         TABLA.put(k, new Frontal(res, x0, y0, x1, y1, sint));
     }
 
+    /** Letrero de ruta (apagado en la ilustración), en fracciones de la imagen: ahí se pinta el destino. */
+    private static final Map<String, RectF> LETRERO = new HashMap<>();
+
+    private static void letrero(String k, float x0, float y0, float x1, float y1) {
+        LETRERO.put(k, new RectF(x0, y0, x1, y1));
+    }
+
     static {
         put("busscar_optimuss_epluss", R.drawable.frontal_busscar_optimuss_epluss, 0.6942f, 0.1185f, 0.8616f, 0.1983f, false);
         put("iusa_balam", R.drawable.frontal_iusa_balam, 0.6966f, 0.5041f, 0.8741f, 0.5716f, false);
@@ -88,10 +95,51 @@ public final class Frontales {
         put("yutong_zk6180_le", R.drawable.frontal_yutong_zk6180_le, 0.6328f, 0.3044f, 0.7832f, 0.3649f, false);
         put("zhongtong_lck6180", R.drawable.frontal_zhongtong_lck6180, 0.6402f, 0.2067f, 0.7897f, 0.2762f, false);
         put("zhongtong_lck6270", R.drawable.frontal_zhongtong_lck6270, 0.6836f, 0.4879f, 0.8054f, 0.5363f, false);
+
+        // Letreros de ruta, medidos sobre cada ilustración (todos apagados en el webp).
+        letrero("busscar_optimuss_epluss", 0.3919f, 0.0935f, 0.6942f, 0.1509f);
+        letrero("busscar_urbanuss", 0.2583f, 0.0728f, 0.7278f, 0.1426f);
+        letrero("byd_b12s01", 0.2542f, 0.0527f, 0.7403f, 0.1303f);
+        letrero("byd_b15e01", 0.1597f, 0.1517f, 0.8111f, 0.2367f);
+        letrero("byd_b27s01", 0.2062f, 0.1486f, 0.7923f, 0.2125f);
+        letrero("byd_b87s01", 0.2488f, 0.0836f, 0.7536f, 0.1707f);
+        letrero("caio_access", 0.2097f, 0.0579f, 0.7931f, 0.1235f);
+        letrero("caio_luminus", 0.2000f, 0.1017f, 0.7931f, 0.1862f);
+        letrero("caio_mondego", 0.1389f, 0.0880f, 0.8611f, 0.1700f);
+        letrero("dina_brighter", 0.2194f, 0.1012f, 0.7667f, 0.1686f);
+        letrero("enviro500", 0.2116f, 0.3208f, 0.7901f, 0.3972f);
+        letrero("gran_viale", 0.2250f, 0.0880f, 0.7639f, 0.1684f);
+        letrero("iusa_balam", 0.2650f, 0.0803f, 0.6918f, 0.1548f);
+        letrero("karsan_jest", 0.2764f, 0.0865f, 0.7167f, 0.1396f);
+        letrero("kinglong_xmq6601", 0.3096f, 0.0762f, 0.6554f, 0.1331f);
+        letrero("mp60_express", 0.2417f, 0.0986f, 0.7472f, 0.1760f);
+        letrero("scania_citywide", 0.2640f, 0.0450f, 0.8114f, 0.1511f);
+        letrero("scania_comil_doppio", 0.1647f, 0.0722f, 0.8691f, 0.1611f);
+        letrero("scania_neobus", 0.2556f, 0.1639f, 0.7194f, 0.2398f);
+        letrero("scania_san_marino", 0.2167f, 0.0677f, 0.7861f, 0.1293f);
+        letrero("sunwin_iev18_27", 0.2931f, 0.1361f, 0.7069f, 0.2056f);
+        letrero("sunwin_iev8", 0.3639f, 0.1935f, 0.6361f, 0.2467f);
+        letrero("sunwin_swb6107", 0.2986f, 0.1065f, 0.7208f, 0.1826f);
+        letrero("sunwin_swb6808", 0.2876f, 0.1028f, 0.7220f, 0.1778f);
+        letrero("volvo_7300_g1", 0.1973f, 0.2014f, 0.7681f, 0.2514f);
+        letrero("volvo_7300_upgrade", 0.1953f, 0.2083f, 0.8016f, 0.2583f);
+        letrero("volvo_7700", 0.2389f, 0.0971f, 0.7264f, 0.1608f);
+        letrero("volvo_7800", 0.3208f, 0.0895f, 0.6681f, 0.1533f);
+        letrero("volvo_7900", 0.2694f, 0.1578f, 0.7333f, 0.2261f);
+        letrero("volvo_b12m", 0.2236f, 0.0682f, 0.7569f, 0.1437f);
+        letrero("yutong_zk6120", 0.2245f, 0.1929f, 0.7518f, 0.2547f);
+        letrero("yutong_zk6180", 0.1750f, 0.0842f, 0.8125f, 0.1515f);
+        letrero("yutong_zk6180_le", 0.2833f, 0.1593f, 0.7222f, 0.2443f);
+        letrero("zhongtong_lck6180", 0.2986f, 0.0850f, 0.7000f, 0.1563f);
+        letrero("zhongtong_lck6270", 0.2458f, 0.1563f, 0.7417f, 0.2200f);
+        letrero("zhongtong_n12", 0.3022f, 0.1240f, 0.6978f, 0.1877f);
     }
 
     /** Claves con ilustración (para pruebas). */
     static boolean existe(String clave) { return clave != null && TABLA.containsKey(clave); }
+
+    /** true si la ilustración tiene medido su letrero de ruta (para pruebas). */
+    static boolean tieneLetrero(String clave) { return clave != null && LETRERO.containsKey(clave); }
 
     /** "Marca Modelo" del catálogo -> clave de la ilustración, o null si no hay. */
     public static String clave(String marca, String modelo) {
@@ -151,6 +199,15 @@ public final class Frontales {
      * Decodifica y dibuja: llamar fuera del hilo principal si se puede (son ~720 px).
      */
     public static Bitmap conNumero(Context ctx, String marca, String modelo, String numero) {
+        return conNumero(ctx, marca, modelo, numero, null);
+    }
+
+    /**
+     * Igual que {@link #conNumero(Context, String, String, String)} y además enciende el letrero de
+     * ruta con {@code destino} (el destino del viaje que la unidad trae asignado según el GTFS). Con
+     * destino null o vacío el letrero se queda apagado.
+     */
+    public static Bitmap conNumero(Context ctx, String marca, String modelo, String numero, String destino) {
         String k = clave(marca, modelo);
         Frontal f = k == null ? null : TABLA.get(k);
         if (f == null) return null;
@@ -161,6 +218,11 @@ public final class Frontales {
             if (bmp == null) return null;
             if (!bmp.isMutable()) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true);
             pintarNumero(ctx, bmp, f, numero);
+            RectF l = LETRERO.get(k);
+            if (l != null && destino != null && !destino.trim().isEmpty()) {
+                pintarDestino(new Canvas(bmp), new RectF(l.left * bmp.getWidth(), l.top * bmp.getHeight(),
+                        l.right * bmp.getWidth(), l.bottom * bmp.getHeight()), destino);
+            }
             if (numero == null || numero.isEmpty()) return bmp;
             // Franja inferior con el número en NEGATIVO (recuadro oscuro, cifra blanca), legible
             // a simple vista aunque el cuadro del parabrisas salga chico.
@@ -298,6 +360,88 @@ public final class Frontales {
         float x = caja.centerX() - b.exactCenterX();
         float y = caja.centerY() - b.exactCenterY();
         c.drawText(numero, x, y, p);
+    }
+
+    /** Color de los LEDs del letrero (ámbar, como los letreros de las unidades). */
+    static final int LED_AMBAR = 0xFFFFA62B;
+
+    /**
+     * Destino en el letrero de ruta como matriz de LEDs: el texto se rasteriza a una rejilla de
+     * {@code filas} y cada celda encendida es un punto ámbar. Si en una línea los puntos quedan
+     * muy chicos, se parte en dos renglones por el espacio más cercano a la mitad.
+     */
+    static void pintarDestino(Canvas c, RectF caja, String destino) {
+        // Sin acentos, como los letreros reales (y la rejilla solo cubre la altura de las mayúsculas).
+        String txt = Normalizer.normalize(destino.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
+        RectF in = new RectF(caja);
+        in.inset(caja.width() * 0.03f, caja.height() * 0.12f);
+        String[] lineas = {txt};
+        Rejilla r = rejilla(lineas, in, 9);
+        int corte = txt.length() > 10 ? espacioCentral(txt) : -1;
+        if (corte > 0 && r.paso < in.height() / 16f) {
+            Rejilla dos = rejilla(new String[]{txt.substring(0, corte), txt.substring(corte + 1)}, in, 7);
+            if (dos.paso > r.paso) r = dos;
+        }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(LED_AMBAR);
+        float radio = r.paso * 0.38f;
+        float alto = r.celdas.length * r.paso;
+        float y0 = in.centerY() - alto / 2f;
+        for (int j = 0; j < r.celdas.length; j++) {
+            boolean[] fila = r.celdas[j];
+            float x0 = in.centerX() - fila.length * r.paso / 2f;
+            for (int i = 0; i < fila.length; i++) {
+                if (fila[i]) c.drawCircle(x0 + (i + 0.5f) * r.paso, y0 + (j + 0.5f) * r.paso, radio, p);
+            }
+        }
+    }
+
+    private static final class Rejilla {
+        boolean[][] celdas; float paso;
+    }
+
+    /** Rasteriza cada renglón a {@code filas} puntos de alto y calcula el paso que cabe en {@code in}. */
+    private static Rejilla rejilla(String[] lineas, RectF in, int filas) {
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD));
+        tp.setTextSize(80f);
+        tp.setColor(Color.WHITE);
+        Paint.FontMetrics fm = tp.getFontMetrics();
+        int espacio = 1;   // fila apagada entre renglones
+        java.util.List<boolean[]> todas = new java.util.ArrayList<>();
+        int maxCols = 1;
+        for (int n = 0; n < lineas.length; n++) {
+            String t = lineas[n];
+            int altoTxt = Math.round(-fm.ascent * 0.78f);   // de la base a lo alto de mayúsculas
+            int ancho = Math.max(1, Math.round(tp.measureText(t)) + 4);
+            Bitmap m = Bitmap.createBitmap(ancho, altoTxt + 6, Bitmap.Config.ALPHA_8);
+            new Canvas(m).drawText(t, 2, altoTxt + 3, tp);
+            int cols = Math.max(1, Math.round(ancho * filas / (float) (altoTxt + 6)));
+            Bitmap chica = Bitmap.createScaledBitmap(m, cols, filas, true);
+            m.recycle();
+            for (int j = 0; j < filas; j++) {
+                boolean[] fila = new boolean[cols];
+                for (int i = 0; i < cols; i++) fila[i] = Color.alpha(chica.getPixel(i, j)) > 96;
+                todas.add(fila);
+            }
+            chica.recycle();
+            maxCols = Math.max(maxCols, cols);
+            if (n < lineas.length - 1) for (int e = 0; e < espacio; e++) todas.add(new boolean[0]);
+        }
+        Rejilla r = new Rejilla();
+        r.celdas = todas.toArray(new boolean[0][]);
+        r.paso = Math.min(in.height() / r.celdas.length, in.width() / maxCols);
+        return r;
+    }
+
+    /** Índice del espacio más cercano a la mitad del texto, o -1 si no hay. */
+    static int espacioCentral(String t) {
+        int mejor = -1;
+        for (int i = 0; i < t.length(); i++) {
+            if (t.charAt(i) == ' ' && (mejor < 0 || Math.abs(i - t.length() / 2) < Math.abs(mejor - t.length() / 2))) mejor = i;
+        }
+        return mejor;
     }
 
     /** Económico en el parabrisas de un marcador del mapa hecho con {@link #baseMapa} (mismo

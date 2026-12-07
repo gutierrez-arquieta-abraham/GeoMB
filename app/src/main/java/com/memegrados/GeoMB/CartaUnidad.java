@@ -89,7 +89,7 @@ public final class CartaUnidad {
         String mm = ficha.etiqueta();
         v.txtFicha.setText(Modelos.DESCONOCIDO.equals(mm) ? empresa : empresa + " · " + mm);
 
-        mostrarImagen(v, ficha, numero, ecoVigente);
+        mostrarImagen(v, ficha, numero, u != null ? u.destino : null, ecoVigente);
 
         v.badgeEstado.setVisibility(View.VISIBLE);
         if (u != null) {
@@ -182,14 +182,14 @@ public final class CartaUnidad {
      * trae URL, la foto real con sus créditos, que la sustituye al terminar de bajar. Todo en hilo
      * aparte; si para entonces el usuario ya buscó otra unidad, no se aplica nada.
      */
-    private static void mostrarImagen(Vistas v, Modelos.Ficha ficha, String eco, Supplier<String> ecoVigente) {
+    private static void mostrarImagen(Vistas v, Modelos.Ficha ficha, String eco, String destino, Supplier<String> ecoVigente) {
         v.imgUnidad.setVisibility(View.GONE);
         v.txtCredito.setVisibility(View.GONE);
         Context ctx = v.imgUnidad.getContext().getApplicationContext();
         float dp = ctx.getResources().getDisplayMetrics().density;
         if (Frontales.clave(ficha.marca, ficha.modelo) != null) {
             new Thread(() -> {
-                Bitmap frontal = Frontales.conNumero(ctx, ficha.marca, ficha.modelo, eco);
+                Bitmap frontal = Frontales.conNumero(ctx, ficha.marca, ficha.modelo, eco, destino);
                 if (frontal == null) return;
                 v.imgUnidad.post(() -> {
                     if (ecoVigente != null && !eco.equals(ecoVigente.get())) return;   // resultado viejo

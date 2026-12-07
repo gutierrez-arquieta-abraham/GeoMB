@@ -68,4 +68,24 @@ public class FrontalesTest {
         assertNull(Frontales.clave("Desconocido", "Desconocido"));
         assertNull(Frontales.clave("", ""));
     }
+
+    /** Toda ilustración tiene medido su letrero de ruta, para encender el destino del GTFS. */
+    @Test public void todasTienenLetrero() {
+        String[] claves = {"busscar_optimuss_epluss", "busscar_urbanuss", "byd_b12s01", "byd_b15e01", "byd_b27s01",
+                "byd_b87s01", "caio_access", "caio_luminus", "caio_mondego", "dina_brighter", "enviro500", "gran_viale",
+                "iusa_balam", "karsan_jest", "kinglong_xmq6601", "mp60_express", "scania_citywide",
+                "scania_comil_doppio", "scania_neobus", "scania_san_marino", "sunwin_iev18_27", "sunwin_iev8",
+                "sunwin_swb6107", "sunwin_swb6808", "volvo_7300_g1", "volvo_7300_upgrade", "volvo_7700", "volvo_7800",
+                "volvo_7900", "volvo_b12m", "yutong_zk6120", "yutong_zk6180", "yutong_zk6180_le",
+                "zhongtong_lck6180", "zhongtong_lck6270", "zhongtong_n12"};
+        for (String k : claves) {
+            assertTrue(k, Frontales.existe(k));
+            assertTrue(k, Frontales.tieneLetrero(k));
+        }
+    }
+
+    @Test public void destinoEnDosRenglones() {
+        assertEquals(10, Frontales.espacioCentral("BUENAVISTA ESTACION"));
+        assertEquals(-1, Frontales.espacioCentral("INDIOSVERDES"));
+    }
 }
