@@ -187,9 +187,10 @@ public final class CartaUnidad {
         v.txtCredito.setVisibility(View.GONE);
         Context ctx = v.imgUnidad.getContext().getApplicationContext();
         float dp = ctx.getResources().getDisplayMetrics().density;
-        if (Frontales.clave(ficha.marca, ficha.modelo) != null) {
+        String modeloFrente = Frontales.modeloFrente(eco, ficha.modelo);
+        if (Frontales.clave(ficha.marca, modeloFrente) != null) {
             new Thread(() -> {
-                Bitmap frontal = Frontales.conNumero(ctx, ficha.marca, ficha.modelo, eco, destino);
+                Bitmap frontal = Frontales.conNumero(ctx, ficha.marca, modeloFrente, eco, destino);
                 if (frontal == null) return;
                 v.imgUnidad.post(() -> {
                     if (ecoVigente != null && !eco.equals(ecoVigente.get())) return;   // resultado viejo

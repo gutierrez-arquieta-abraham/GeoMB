@@ -236,6 +236,19 @@ public final class Frontales {
     /** true si la ilustración tiene medido su letrero de ruta (para pruebas). */
     static boolean tieneLetrero(String clave) { return clave != null && LETRERO.containsKey(clave); }
 
+    /** Unidades cuyo frente real difiere del de su modelo en el catálogo: económico -> modelo
+     *  cuya ilustración se usa. 9505 (Yutong ZK6180BEVG de CCASA) tiene el frente ROJO con «mi»/MB
+     *  en tono rojo y «Soy eléctrico» (la ilustración LE), no el negro de las 97xx. */
+    private static final Map<String, String> FRENTE_POR_UNIDAD = new HashMap<>();
+    static { FRENTE_POR_UNIDAD.put("9505", "ZK6180BEVG LE"); }
+
+    /** Modelo que se usa para ELEGIR la ilustración de {@code numero} (el texto del catálogo no cambia). */
+    public static String modeloFrente(String numero, String modelo) {
+        String d = numero == null ? "" : numero.replaceAll("[^0-9]", "");
+        String o = FRENTE_POR_UNIDAD.get(d);
+        return o != null ? o : modelo;
+    }
+
     /** "Marca Modelo" del catálogo -> clave de la ilustración, o null si no hay. */
     public static String clave(String marca, String modelo) {
         String s = norm((marca == null ? "" : marca) + " " + (modelo == null ? "" : modelo));

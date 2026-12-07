@@ -89,6 +89,13 @@ public class FrontalesTest {
         assertEquals(10, Frontales.espacioCentral("BUENAVISTA ESTACION"));
         assertEquals(-1, Frontales.espacioCentral("INDIOSVERDES"));
     }
+    @Test public void frentePorUnidad() {
+        // 9505: Yutong ZK6180BEVG en el catálogo, pero con el frente rojo (ilustración LE)
+        assertEquals("yutong_zk6180_le", Frontales.clave("Yutong", Frontales.modeloFrente("9505", "ZK6180BEVG ")));
+        assertEquals("yutong_zk6180", Frontales.clave("Yutong", Frontales.modeloFrente("9781", "ZK6180BEVG")));
+        assertFalse(Frontales.llevaLogoCdmx("9505"));
+    }
+
     @Test public void logoCdmxPorSerie() {
         assertFalse(Frontales.llevaLogoCdmx("9301"));   // 93xx: solo por unidad confirmada
         assertTrue(Frontales.llevaLogoCdmx("9304"));
