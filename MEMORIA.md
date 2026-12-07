@@ -360,8 +360,9 @@ sobre el webp; si se re-exporta un frente desde `fr2/modelos.py` hay que volver 
 King Long llevaban el letrero flotando en el vidrio claro: ahora la parte alta del parabrisas es negra tras el vidrio
 (`Lienzo.franja_vidrio`); a la Karsan Jest se le puso marco negro alrededor del letrero. Solo la Doppio queda sin
 franja (letrero en marco del techo rojo, como en la foto).
-Logo CDMX 2024 (escudo + mapa-corazón) en los frentes de 9527 (BYD), 9516 (Volvo 7800 biarticulado, a color) y 9507
-(Zhongtong LCK6270, en blanco sobre el vidrio con fondo negro); los demás siguen como en sus fotos.
+Logo CDMX 2024 (escudo + mapa-corazón + «Ciudad de México / Capital de la transformación») en los frentes de 9527 (BYD),
+9516 (Volvo 7800 biarticulado) y 9507 (Zhongtong LCK6270, sobre el vidrio con fondo negro): es la versión oficial en blanco
+con el corazón a color que mandó el usuario (`oficial/cdmx_2024.png`); los demás siguen como en sus fotos.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos
