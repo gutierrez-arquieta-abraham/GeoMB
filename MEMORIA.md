@@ -389,6 +389,8 @@ fotos de la 9501/9505 de referencia: parabrisas de una pieza (sin poste), limpia
 blancos con punta ámbar, «mi MB Soy eléctrico» en la franja negra bajo el vidrio; cuadro del número y letrero = los del Luminus.
 El dibujo ANTERIOR del 7900 (caja cuadrada) con el emblema Yutong pasó a ser `yutong_zk6120` (+ `_banda`), por indicación
 del usuario (9506 y L4 ZK6126).
+Zhongtong N12: el panel del emblema era un trapecio GRIS (58,57,64) que se veía hundido; ahora es negro realzado (36,36,40) con
+borde claro arriba/lados y la barra cromada con degradado, como en la foto de la 9502 (`scratchpad/n12/panel.py`).
 Yutong ZK6180 (frente negro, 94xx/97xx): por indicación del usuario lleva SOLO el lockup oficial «mi MB» (sin «Soy
 eléctrico»), centrado ARRIBA del emblema Yutong (`scratchpad/yut/pon3.py`); la firma de gobierno y la línea divisoria de
 las 97xx se recalcularon a 2X a la izquierda de ese «mi» (X = 4.6 px).
