@@ -369,6 +369,11 @@ con el corazón a color que mandó el usuario (`oficial/cdmx_2024.png`); y adem�
 recurso `logo_cdmx_2024.webp`) en la carta de toda unidad de las series **93xx, 95xx y 97xx** (`llevaLogoCdmx`), en los 16
 frentes que usan esos modelos. No se pinta en la ilustración porque el frente se comparte con otras series (p. ej. la
 Yutong ZK6180 de las 94xx no lo lleva). En N12, B12S y B27S tapa antes el logo de la administración anterior.
+Verificado con fotos: las 97xx llegaron SIN el logo (entrega ene-2025: 9751/9752/9781) pero hoy lo traen en el frente
+(fotos del usuario de 2026: 9702, 9703, 9781, 9782 y también 9523-B), igual que 9521, 9527 y el Sunwin biarticulado de L1.
+La calcomanía real es compacta (escudo + corazón del alto del cuadro «mi» y el texto debajo, proporción ~1.13:1), así que
+el recurso se armó así (`scratchpad/oficial/cdmx_2024_calca.png`) y va pegado a la izquierda del grupo «mi MB Soy eléctrico».
+9507 y 9516 lo traen en el COSTADO (tras la puerta delantera); su frente no se confirmó.
 
 ## Sesión 2026-12-06 — logos oficiales, sistemas siempre activos, renders
 - **Logos de gobierno sin caja blanca** (Manual MI 2025 CDMX y Manual MOVIMEX Edomex: en fondos

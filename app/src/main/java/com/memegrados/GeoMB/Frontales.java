@@ -137,7 +137,8 @@ public final class Frontales {
 
     /**
      * Dónde va el logo CDMX 2024 («Ciudad de México / Capital de la transformación», versión blanca
-     * con el corazón a color) en los frentes que comparten las series 93xx, 95xx y 97xx: centro y alto
+     * con el corazón a color, armado como la calcomanía real: escudo y corazón del alto del cuadro
+     * «mi» y el texto debajo, justo a la izquierda de «mi MB Soy eléctrico») en los frentes que comparten las series 93xx, 95xx y 97xx: centro y alto
      * en fracciones de la imagen y, si el frente trae el logo de la administración anterior, el
      * recuadro que se tapa antes con el color de la carrocería. 9527, 9516 y 9507 ya lo traen pintado.
      */
@@ -152,22 +153,22 @@ public final class Frontales {
     }
 
     static {
-        logoCdmx("sunwin_iev18_27", 0.235f, 0.72f, 0.06f);
-        logoCdmx("volvo_7900", 0.33f, 0.635f, 0.05f);
-        logoCdmx("zhongtong_n12", 0.345f, 0.665f, 0.055f, 0.3f, 0.625f, 0.41f, 0.705f);
-        logoCdmx("karsan_jest", 0.265f, 0.63f, 0.055f);
-        logoCdmx("scania_citywide", 0.27f, 0.68f, 0.05f);
-        logoCdmx("yutong_zk6180", 0.27f, 0.635f, 0.055f);
-        logoCdmx("yutong_zk6120", 0.32f, 0.7f, 0.05f);
-        logoCdmx("busscar_optimuss_epluss", 0.42f, 0.715f, 0.045f);
-        logoCdmx("iusa_balam", 0.5f, 0.84f, 0.05f);
-        logoCdmx("caio_luminus", 0.5f, 0.825f, 0.05f);
-        logoCdmx("kinglong_xmq6601", 0.37f, 0.765f, 0.045f);
-        logoCdmx("sunwin_swb6808", 0.33f, 0.66f, 0.05f);
-        logoCdmx("sunwin_iev8", 0.24f, 0.72f, 0.06f);
-        logoCdmx("byd_b12s01", 0.347f, 0.66f, 0.055f, 0.29f, 0.62f, 0.405f, 0.7f);
-        logoCdmx("byd_b15e01", 0.24f, 0.65f, 0.05f);
-        logoCdmx("byd_b27s01", 0.399f, 0.702f, 0.045f, 0.344f, 0.669f, 0.453f, 0.733f);
+        logoCdmx("sunwin_iev18_27", 0.2319f, 0.718f, 0.108f);
+        logoCdmx("volvo_7900", 0.3201f, 0.65f, 0.09f);
+        logoCdmx("zhongtong_n12", 0.3333f, 0.6815f, 0.099f, 0.3f, 0.625f, 0.41f, 0.705f);
+        logoCdmx("karsan_jest", 0.2541f, 0.6465f, 0.099f);
+        logoCdmx("scania_citywide", 0.2586f, 0.695f, 0.09f);
+        logoCdmx("yutong_zk6180", 0.253f, 0.678f, 0.111f);
+        logoCdmx("yutong_zk6120", 0.3684f, 0.695f, 0.09f);
+        logoCdmx("busscar_optimuss_epluss", 0.4109f, 0.7285f, 0.081f);
+        logoCdmx("iusa_balam", 0.4889f, 0.855f, 0.09f);
+        logoCdmx("caio_luminus", 0.4895f, 0.84f, 0.09f);
+        logoCdmx("kinglong_xmq6601", 0.36f, 0.7585f, 0.081f);
+        logoCdmx("sunwin_swb6808", 0.3193f, 0.675f, 0.09f);
+        logoCdmx("sunwin_iev8", 0.2505f, 0.708f, 0.108f);
+        logoCdmx("byd_b12s01", 0.3357f, 0.6615f, 0.099f, 0.29f, 0.62f, 0.405f, 0.7f);
+        logoCdmx("byd_b15e01", 0.2301f, 0.665f, 0.09f);
+        logoCdmx("byd_b27s01", 0.3886f, 0.7155f, 0.081f, 0.344f, 0.669f, 0.453f, 0.733f);
     }
 
     /** true para los económicos que ya rotulan el logo CDMX 2024: series 93xx, 95xx y 97xx. */
