@@ -374,10 +374,11 @@ Verificado con fotos: las 97xx llegaron SIN el logo (entrega ene-2025: 9751/9752
 La calcomanía real es compacta (escudo + corazón del alto del cuadro «mi» y el texto debajo, proporción ~1.13:1), así que
 el recurso se armó así (`scratchpad/oficial/cdmx_2024_calca.png`) y va pegado a la izquierda del grupo «mi MB Soy eléctrico».
 95xx verificadas UNA POR UNA con fotos que mandó el usuario (dic-2026) → `Frontales.CON_LOGO_95`: SÍ en el frente 9507
-(la Zhongtong; el número antes fue de una Foton piloto), 9513, 9516–9521, 9523–9525, 9527, 9529, 9541–9543 (la 9542 con
-número poco legible). NO en su foto: 9501–9506, 9508–9512, 9515, 9522 (casi todas fotos de antes de 2025; si alguna se
-rotula después, agregarla a la lista). 9514 sin foto → sin logo. 97xx: toda la serie (confirmado). 93xx: lista por unidad
-`CON_LOGO_93`, VACÍA hasta verificar cada una con foto.
+(la Zhongtong; el número antes fue de una Foton piloto), 9513, 9516–9521, 9523–9525, 9527, 9529, 9541, 9543. NO en su foto: 9501–9506, 9508–9512, 9515, 9522 (casi todas fotos de antes de 2025; si alguna se
+rotula después, agregarla a la lista). 9514 y 9542 sin foto (la foto del iEV8 con dragón que parecía la 9542 es la «5057…») → sin logo.
+97xx: toda la serie (confirmado). 93xx: lista por unidad `CON_LOGO_93` — SÍ 9304 (Yutong articulado; ahí la firma va a la
+izquierda con una LÍNEA DIVISORIA vertical antes del «mi», distinta a las 97xx); NO 9339, 9341 (Sunwin articulados, frente
+solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo de modelos → aún sin frente en la app.
 Tamaño/posición según la retícula del **Manual MI 2025** (tomo 1, pp. 15–17: «mi» = 10X, módulos a 1X, área de protección
 2X): X = alto del cuadro «mi» medido en cada frente / 10; la firma de gobierno mide 10X de alto (misma banda que el «mi»,
 alineada arriba y abajo) y va a su izquierda a 2X (fuera del área de protección). Excepciones: IUSA Balam (el faro está

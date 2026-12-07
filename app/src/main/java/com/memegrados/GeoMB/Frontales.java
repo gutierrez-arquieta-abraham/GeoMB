@@ -181,14 +181,15 @@ public final class Frontales {
         return d.startsWith("97");
     }
 
-    /** 93xx con la firma de gobierno en el frente, confirmadas una por una con foto. Vacía hasta verificar. */
-    private static final java.util.Set<String> CON_LOGO_93 = new java.util.HashSet<>();
+    /** 93xx con la firma de gobierno en el frente, confirmadas una por una con foto (dic-2026). Sin logo en su
+     *  foto: 9339, 9341 (Sunwin articulados), 9380 (Yutong). Las demás, sin verificar → sin logo. */
+    private static final java.util.Set<String> CON_LOGO_93 = new java.util.HashSet<>(java.util.Arrays.asList("9304"));
 
     /** 95xx que SÍ traen la firma de gobierno en el frente, verificado una por una con fotos (dic-2026).
-     *  Sin logo en su foto: 9501-9506, 9508-9512, 9515, 9522. Sin foto: 9514 (se deja sin logo). */
+     *  Sin logo en su foto: 9501-9506, 9508-9512, 9515, 9522. Sin foto: 9514 y 9542 (se dejan sin logo). */
     private static final java.util.Set<String> CON_LOGO_95 = new java.util.HashSet<>(java.util.Arrays.asList(
             "9507", "9513", "9516", "9517", "9518", "9519", "9520", "9521", "9523", "9524", "9525",
-            "9527", "9529", "9541", "9542", "9543"));
+            "9527", "9529", "9541", "9543"));
 
     /** true si el frente tiene medido el lugar del logo CDMX (para pruebas). */
     static boolean tieneLogoCdmx(String clave) { return clave != null && LOGO_CDMX.containsKey(clave); }
