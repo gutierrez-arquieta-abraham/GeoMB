@@ -383,6 +383,10 @@ public final class Frontales {
         }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(LED_COLOR);
+        if (r.paso < 1.6f) {   // letrero diminuto (marcador del mapa): puntos ilegibles, texto liso
+            textoEnLetrero(c, in, txt, p);
+            return;
+        }
         float radio = r.paso * 0.38f;
         float alto = r.celdas.length * r.paso;
         float y0 = in.centerY() - alto / 2f;
@@ -393,6 +397,31 @@ public final class Frontales {
                 if (fila[i]) c.drawCircle(x0 + (i + 0.5f) * r.paso, y0 + (j + 0.5f) * r.paso, radio, p);
             }
         }
+    }
+
+    /** Texto liso (negrita condensada) que llena el letrero {@code in}; en 2 renglones si así se lee más grande. */
+    private static void textoEnLetrero(Canvas c, RectF in, String txt, Paint p) {
+        p.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
+        String[] uno = {txt};
+        int corte = espacioCentral(txt);
+        String[] dos = corte > 0 ? new String[]{txt.substring(0, corte), txt.substring(corte + 1)} : null;
+        float t1 = tamanoQueCabe(p, uno, in), t2 = dos != null ? tamanoQueCabe(p, dos, in) : 0;
+        String[] lineas = t2 > t1 * 1.15f ? dos : uno;
+        p.setTextSize(Math.max(t1, t2 > t1 * 1.15f ? t2 : 0));
+        Paint.FontMetrics fm = p.getFontMetrics();
+        float alto = (fm.descent - fm.ascent) * 0.9f;
+        float y = in.centerY() - alto * lineas.length / 2f - fm.ascent * 0.92f;
+        p.setTextAlign(Paint.Align.CENTER);
+        for (String l : lineas) { c.drawText(l, in.centerX(), y, p); y += alto; }
+    }
+
+    private static float tamanoQueCabe(Paint p, String[] lineas, RectF in) {
+        p.setTextSize(100f);
+        float ancho = 0;
+        for (String l : lineas) ancho = Math.max(ancho, p.measureText(l));
+        Paint.FontMetrics fm = p.getFontMetrics();
+        float alto = (fm.descent - fm.ascent) * 0.9f * lineas.length;
+        return 100f * Math.min(in.width() / Math.max(1f, ancho), in.height() / alto);
     }
 
     /** Destino como sale en un letrero: MAYÚSCULAS, sin acentos (los letreros reales no los llevan
@@ -452,6 +481,17 @@ public final class Frontales {
 
     /** Económico en el parabrisas de un marcador del mapa hecho con {@link #baseMapa} (mismo
      *  modelo y {@code lado}); se dibuja sobre el canvas del marcador, no sobre la base compartida. */
+    /** Destino en el letrero de la ilustración de un marcador del mapa (como {@link #numeroEnMapa}). */
+    public static synchronized void destinoEnMapa(Canvas c, String marca, String modelo, int lado, String destino) {
+        if (destino == null || destino.trim().isEmpty()) return;
+        String k = clave(marca, modelo);
+        RectF l = k == null ? null : LETRERO.get(k);
+        RectF img = k == null ? null : RECT_MAPA.get(k + "|" + lado);
+        if (l == null || img == null) return;
+        pintarDestino(c, new RectF(img.left + l.left * img.width(), img.top + l.top * img.height(),
+                img.left + l.right * img.width(), img.top + l.bottom * img.height()), destino);
+    }
+
     public static synchronized void numeroEnMapa(Context ctx, Canvas c, String marca, String modelo, int lado, String numero) {
         String k = clave(marca, modelo);
         Frontal f = k == null ? null : TABLA.get(k);

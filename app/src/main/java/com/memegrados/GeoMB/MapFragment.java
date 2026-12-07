@@ -2949,6 +2949,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         c.drawBitmap(base, 0, 0, null);
         // económico en el cuadro blanco del parabrisas (como en la tarjeta) y además en la cápsula
         Frontales.numeroEnMapa(requireContext(), c, ficha.marca, ficha.modelo, lado, numero);
+        // y el destino en su letrero (además de la etiqueta de arriba, ver cerrarIcono)
+        Frontales.destinoEnMapa(c, ficha.marca, ficha.modelo, lado, letrero);
         if (numero != null && !numero.isEmpty()) {
             Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
             tp.setTypeface(Tipografia.metro(requireContext()));

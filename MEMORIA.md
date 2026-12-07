@@ -348,7 +348,8 @@ medidas con `scratchpad/dest/detecta.py` y revisadas a ojo) y `conNumero(..., de
 (`UnidadReal.destino`, del GTFS por ruta/dirección) como matriz de LEDs blancos (`pintarDestino`: 9 filas, o 2 renglones de 7
 si no cabe; sin acentos) en la tarjeta (`CartaUnidad`). En el MAPA el letrero va ENCIMA del marcador como etiqueta
 legible (`MapFragment.cerrarIcono`: fondo negro, LED blanco, franja del color de la línea, 1–2 renglones, ≤ ~96 dp) con
-zoom ≥ 15 o si la unidad está en rastreo; el icono se redibuja si cambia línea/destino (`firmaIcono`).
+zoom ≥ 15 o si la unidad está en rastreo, y además encendido en el letrero de la ilustración (`Frontales.destinoEnMapa`;
+con puntos LED si caben, si no texto liso condensado); el icono se redibuja si cambia línea/destino (`firmaIcono`).
 **Desencimado de unidades** (`desencimarUnidades`, en cada poll y al terminar de mover la cámara): las unidades cuyos
 iconos se traslapan en pantalla se reparten en anillos (1 + 6 + 12…) moviendo solo el ANCLA del marcador (no la posición:
 animación, toque y pulso de rastreo siguen en el punto real); la unidad en rastreo se queda fija al centro. Zoom máximo
