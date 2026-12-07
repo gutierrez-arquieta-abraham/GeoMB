@@ -130,18 +130,8 @@ public class ConfiguracionFragment extends Fragment {
             if (pi.versionName != null) v = pi.versionName;
         } catch (Exception ignore) {}
         txtVersion.setText(getString(R.string.acerca_version, v));
-        // Colaboradores y redes con sus ligas de Instagram (mismos que la pantalla de carga).
-        android.widget.TextView creditos = view.findViewById(R.id.txt_creditos_links);
-        if (creditos != null) {
-            creditos.setText(androidx.core.text.HtmlCompat.fromHtml(getString(R.string.creditos_links_html),
-                    androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
-            creditos.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-        }
-        // Los logos (ABT = Augusto Neri, TranspoArte, RingoCat, Aldo Yoshioping) también llevan a su Instagram.
-        abrirAlTocar(view.findViewById(R.id.img_abt), "https://www.instagram.com/augusto_byt");
-        abrirAlTocar(view.findViewById(R.id.img_transpoarte), "https://www.instagram.com/transpoarte");
-        abrirAlTocar(view.findViewById(R.id.img_ringocat), "https://www.instagram.com/ringocatgd");
-        abrirAlTocar(view.findViewById(R.id.img_aldo), "https://www.instagram.com/dragonyoshiopingnm_22.casike");
+        // Colaboradores, Síguenos y cuentas oficiales: filas tocables que abren su Instagram.
+        armarLinks(view);
 
         view.findViewById(R.id.btn_idioma).setOnClickListener(x -> Idiomas.mostrarSelector(requireContext()));
         view.findViewById(R.id.btn_editar_perfil).setOnClickListener(x -> editarPerfil());
@@ -978,6 +968,100 @@ public class ConfiguracionFragment extends Fragment {
     }
 
     /** Tocar {@code v} abre {@code url} en el navegador / app de Instagram. */
+    /** Una cuenta de Instagram con su logo (0 = sin logo: se dibujan las iniciales). */
+    private static final class Cuenta {
+        final String nombre, usuario, iniciales; final int logo;
+        Cuenta(String nombre, String usuario, int logo, String iniciales) {
+            this.nombre = nombre; this.usuario = usuario; this.logo = logo; this.iniciales = iniciales;
+        }
+    }
+
+    private void armarLinks(View raiz) {
+        android.widget.LinearLayout lista = raiz.findViewById(R.id.lista_links);
+        android.widget.LinearLayout oficial = raiz.findViewById(R.id.lista_links_oficial);
+        if (lista == null || oficial == null) return;
+        lista.removeAllViews(); oficial.removeAllViews();
+        seccionLinks(lista, getString(R.string.links_colaboradores), new Cuenta[]{
+                new Cuenta("Augusto Neri · ABT", "augusto_byt", R.drawable.abt_logo, null),
+                new Cuenta("TranspoArte", "transpoarte", R.drawable.transpoarte_logo, null),
+                new Cuenta("RingoCat", "ringocatgd", R.drawable.ringocat_logo, null),
+                new Cuenta("Aldo Yoshioping", "dragonyoshiopingnm_22.casike", R.drawable.aldo_logo, null),
+                new Cuenta("Dante Silfuentes", "dante_sg_4", 0, "DS")});
+        seccionLinks(lista, getString(R.string.links_siguenos), new Cuenta[]{
+                new Cuenta("GeoMB", "geomb_oficial", R.drawable.logo_geomb, null)});
+        seccionLinks(oficial, getString(R.string.links_oficial), new Cuenta[]{
+                new Cuenta("SEMOV Edomex", "semov.edomex", R.drawable.avatar_semov_edomex, null),
+                new Cuenta("SEMOVI CDMX", "semovicdmx", R.drawable.avatar_semovi_cdmx, null),
+                new Cuenta("Metrobús CDMX", "metrobusdela_cdmx", R.drawable.avatar_metrobus, null)});
+    }
+
+    private void seccionLinks(android.widget.LinearLayout destino, String titulo, Cuenta[] cuentas) {
+        Context c = requireContext();
+        float dp = getResources().getDisplayMetrics().density;
+        int cPrim = com.google.android.material.color.MaterialColors.getColor(destino, androidx.appcompat.R.attr.colorPrimary);
+        int cTexto = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOnSurface);
+        int cSub = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int cFondoIni = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorPrimaryContainer);
+        int cTextoIni = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOnPrimaryContainer);
+
+        TextView t = new TextView(c);
+        t.setText(titulo); t.setTextColor(cPrim); t.setTextSize(14); t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        t.setPadding((int) (4 * dp), (int) (12 * dp), 0, (int) (4 * dp));
+        destino.addView(t);
+
+        android.util.TypedValue tv = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        for (Cuenta k : cuentas) {
+            android.widget.LinearLayout fila = new android.widget.LinearLayout(c);
+            fila.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            fila.setMinimumHeight((int) (60 * dp));
+            fila.setPadding((int) (4 * dp), (int) (6 * dp), (int) (8 * dp), (int) (6 * dp));
+            fila.setBackgroundResource(tv.resourceId);
+            fila.setContentDescription(getString(R.string.links_abrir, k.nombre));
+
+            int lado = (int) (48 * dp);
+            android.widget.LinearLayout.LayoutParams lpLogo = new android.widget.LinearLayout.LayoutParams(lado, lado);
+            if (k.logo != 0) {
+                ImageView iv = new ImageView(c);
+                iv.setImageResource(k.logo); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                fila.addView(iv, lpLogo);
+            } else {
+                TextView ini = new TextView(c);
+                ini.setText(k.iniciales); ini.setGravity(android.view.Gravity.CENTER);
+                ini.setTextColor(cTextoIni); ini.setTextSize(17); ini.setTypeface(ini.getTypeface(), android.graphics.Typeface.BOLD);
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(cFondoIni);
+                ini.setBackground(g);
+                ini.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                fila.addView(ini, lpLogo);
+            }
+
+            android.widget.LinearLayout textos = new android.widget.LinearLayout(c);
+            textos.setOrientation(android.widget.LinearLayout.VERTICAL);
+            android.widget.LinearLayout.LayoutParams lpT = new android.widget.LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lpT.setMarginStart((int) (14 * dp)); lpT.setMarginEnd((int) (8 * dp));
+            TextView n = new TextView(c);
+            n.setText(k.nombre); n.setTextColor(cTexto); n.setTextSize(16); n.setTypeface(n.getTypeface(), android.graphics.Typeface.BOLD);
+            TextView u = new TextView(c);
+            u.setText("@" + k.usuario); u.setTextColor(cSub); u.setTextSize(13);
+            u.setSingleLine(true); u.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            textos.addView(n); textos.addView(u);
+            fila.addView(textos, lpT);
+
+            ImageView ig = new ImageView(c);
+            ig.setImageResource(R.drawable.ic_instagram); ig.setColorFilter(cPrim);
+            ig.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            fila.addView(ig, new android.widget.LinearLayout.LayoutParams((int) (24 * dp), (int) (24 * dp)));
+
+            abrirAlTocar(fila, "https://www.instagram.com/" + k.usuario);
+            destino.addView(fila, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+    }
+
     private void abrirAlTocar(View v, String url) {
         if (v == null) return;
         v.setOnClickListener(x -> {

@@ -504,55 +504,14 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
+            <!-- Colaboradores, Síguenos y cuentas oficiales: filas tocables (logo + nombre + @cuenta + Instagram),
+                 las arma ConfiguracionFragment.armarLinks(). -->
             <LinearLayout
+                android:id="@+id/lista_links"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/img_abt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="56dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_abt"
-                    android:src="@drawable/abt_logo" />
-
-                <ImageView
-                    android:id="@+id/img_transpoarte"
-                    android:layout_width="wrap_content"
-                    android:layout_height="56dp"
-                    android:layout_marginStart="20dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_transpoarte"
-                    android:src="@drawable/transpoarte_logo" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/img_ringocat"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:contentDescription="@string/creditos_ringocat"
-                    android:src="@drawable/ringocat_logo" />
-
-                <ImageView
-                    android:id="@+id/img_aldo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="56dp"
-                    android:layout_marginStart="20dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_aldo"
-                    android:src="@drawable/aldo_logo" />
-            </LinearLayout>
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
 
             <!-- Información oficial (mismos logos que la pantalla de carga). -->
             <LinearLayout
@@ -596,15 +555,13 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/txt_creditos_links"
+            <LinearLayout
+                android:id="@+id/lista_links_oficial"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textColor="?attr/colorOnSurface"
-                android:textColorLink="?attr/colorPrimary"
-                android:textSize="15sp"
-                android:lineSpacingExtra="4dp" />
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
 
             <TextView
                 android:layout_width="match_parent"
