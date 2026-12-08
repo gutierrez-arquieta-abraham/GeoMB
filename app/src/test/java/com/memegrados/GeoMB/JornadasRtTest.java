@@ -78,4 +78,39 @@ public class JornadasRtTest {
         assertNotNull(j);
         assertEquals("E1_9", j.destino);
     }
+
+    @Test
+    public void parejaYTerminalesAcortanElAprendizaje() {
+        JornadasRt rt = new JornadasRt();
+        List<JornadasRt.LineaEst> ls = lineas();
+        // 20895 baja (índices 3→7) y 20896 sube (8→4): ninguna se vio en una terminal
+        for (int u = 0; u < 2; u++)
+            for (int i = 3; i <= 7; i++) rt.observar("20895", "A" + u, 19.50 - i * 0.01, -99.12, ls, i * 1000L);
+        for (int u = 0; u < 2; u++)
+            for (int i = 8; i >= 4; i--) rt.observar("20896", "B" + u, 19.50 - i * 0.01, -99.12, ls, i * 1000L);
+        java.util.Map<Integer, java.util.Set<String>> term = new java.util.HashMap<>();
+        term.put(1, new java.util.HashSet<>(java.util.Arrays.asList("E1_1", "E1_10")));
+        JornadasRt.Jornada ida = rt.resultado("20895", ls, term);
+        JornadasRt.Jornada vuelta = rt.resultado("20896", ls, term);
+        assertNotNull(ida);
+        assertNotNull(vuelta);
+        // extremos de las dos (3..8) estirados a las terminales conocidas E1_1 y E1_10
+        assertEquals("E1_1", ida.origen);
+        assertEquals("E1_10", ida.destino);
+        assertEquals("E1_10", vuelta.origen);
+        assertEquals("E1_1", vuelta.destino);
+    }
+
+    @Test
+    public void sentidoDeLaParejaCuandoElPropioNoSeSabe() {
+        JornadasRt rt = new JornadasRt();
+        List<JornadasRt.LineaEst> ls = lineas();
+        for (int u = 0; u < 3; u++)
+            for (int i = 2; i <= 8; i++) rt.observar("101", "A" + u, 19.50 - i * 0.01, -99.12, ls, i * 1000L);
+        // 102: 6 unidades detenidas (sin avance) en distintas estaciones
+        for (int i = 2; i <= 7; i++) { rt.observar("102", "B" + i, 19.50 - i * 0.01, -99.12, ls, 1); rt.observar("102", "B" + i, 19.50 - i * 0.01, -99.12, ls, 2); }
+        JornadasRt.Jornada j = rt.resultado("102", ls, null);
+        assertNotNull(j);
+        assertEquals("E1_2", j.destino);   // va al revés que la 101
+    }
 }

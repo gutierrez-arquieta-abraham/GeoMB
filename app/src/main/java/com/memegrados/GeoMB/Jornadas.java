@@ -40,6 +40,8 @@ final class Jornadas {
     /** Semillas: jornadas aprendidas del tiempo real al generar el asset ("aprendidas" de jornadas.json),
      *  para que un teléfono recién instalado no espere a aprenderlas. Lo aprendido en el teléfono gana. */
     private static Map<String, String[]> semillas;
+    /** Línea → estaciones terminales de alguna ruta del GTFS estático ("terminales" de jornadas.json). */
+    private static Map<Integer, java.util.Set<String>> terminales;
     private static JornadasRt aprendido;
     private static List<JornadasRt.LineaEst> lineas;
     private static long ultimoGuardado;
@@ -89,7 +91,7 @@ final class Jornadas {
         String[] c = deCatalogo(ruta);
         if (c != null) return c;
         if (aprendido != null && lineas != null) {
-            JornadasRt.Jornada j = aprendido.resultado(ruta, lineas);
+            JornadasRt.Jornada j = aprendido.resultado(ruta, lineas, terminales);
             if (j != null) return new String[]{String.valueOf(j.linea), j.origen, j.destino};
         }
         return semillas != null ? semillas.get(ruta) : null;
@@ -123,6 +125,19 @@ final class Jornadas {
                 JSONObject raiz = new JSONObject(sb.toString());
                 leer(raiz.optJSONObject("rutas"), m);
                 leer(raiz.optJSONObject("aprendidas"), sem);
+                JSONObject te = raiz.optJSONObject("terminales");
+                Map<Integer, java.util.Set<String>> tm = new HashMap<>();
+                if (te != null) {
+                    java.util.Iterator<String> it = te.keys();
+                    while (it.hasNext()) {
+                        String k = it.next();
+                        JSONArray a = te.getJSONArray(k);
+                        java.util.Set<String> set = new java.util.HashSet<>();
+                        for (int i = 0; i < a.length(); i++) set.add(a.optString(i));
+                        tm.put(Integer.parseInt(k), set);
+                    }
+                }
+                terminales = tm;
             } catch (Exception e) {
                 // sin el asset: solo catálogo del servidor + lo aprendido
             }

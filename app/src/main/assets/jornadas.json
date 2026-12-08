@@ -1,4 +1,10 @@
-{"_nota":"Jornadas por route_id (línea, estación inicial, estación final) del GTFS ESTÁTICO de Sonda, generado del route_long_name (\"L04e20-1 buenavista - san lázaro ote\"), con el mismo formato .title() del catálogo del servidor. Respaldo de Jornadas.java cuando el servidor no manda destino; los route_id que ni el estático trae se APRENDEN del tiempo real (JornadasRt).","fecha":"2026-12-08","rutas":{
+{"_nota":"Jornadas por route_id (línea, estación inicial, estación final) del GTFS ESTÁTICO de Sonda, generado del route_long_name (\"L04e20-1 buenavista - san lázaro ote\"), con el mismo formato .title() del catálogo del servidor. Respaldo de Jornadas.java cuando el servidor no manda destino; los route_id que ni el estático trae se APRENDEN del tiempo real (JornadasRt).","fecha":"2026-12-08","_nota_terminales":"terminales: por línea, las estaciones (nombre de estaciones.json) donde empieza o termina alguna ruta del GTFS estático (parada inicial/final de un viaje a ≤400 m). JornadasRt estira los extremos aprendidos a la terminal más cercana (≤3 estaciones) para no esperar a ver unidades llegando a ella.","terminales":{"1":["Buenavista","Ciudad Universitaria","Colonia del Valle","Dr. Gálvez","El Caminero","Indios Verdes","Insurgentes"],
+"2":["Del Moral","Etiopía","Río Frío","Tacubaya","Tepalcates"],
+"3":["Balderas","Buenavista II","Buenavista III","Júpiter","La Raza","Pueblo Sta. Cruz Atoyac","Tenayuca"],
+"4":["Alameda Oriente","Amajac","Buenavista","Hidalgo","Pantitlán","San Lázaro","Terminal 1","Terminal 2"],
+"5":["La Virgen","Las Bombas","Preparatoria 1","Río de los Remedios","San Lázaro","Vasco de Quiroga"],
+"6":["Deportivo 18 de Marzo","El Rosario","Instituto Politécnico Nacional","Villa de Aragón"],
+"7":["Campo Marte","El Ángel","Garibaldi","Garrido","Glorieta Violeta","Hamburgo","Hospital Infantil La Villa","Indios Verdes","La Diana"]},"rutas":{
 "19429":[3,"Tenayuca","La Raza"],
 "19430":[3,"La Raza","Tenayuca"],
 "19455":[3,"Tenayuca","Buenavista"],

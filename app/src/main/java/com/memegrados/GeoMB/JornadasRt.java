@@ -39,6 +39,10 @@ final class JornadasRt {
     static final int MIN_AVANCES = 3;
     /** Separación mínima (en estaciones) entre los extremos. */
     static final int MIN_TRAMO = 3;
+    /** Cuántas estaciones se puede estirar un extremo hacia una terminal conocida. */
+    static final int ESTIRAR = 3;
+    /** Cuántas estaciones se puede recortar un extremo hacia una terminal conocida. */
+    static final int ENCOGER = 2;
     /** Un route_id que no se ve en este tiempo se olvida (las jornadas cambian). */
     static final long OLVIDO_MS = 7L * 24 * 3600 * 1000;
 
@@ -122,25 +126,102 @@ final class JornadasRt {
 
     /** La jornada aprendida de {@code ruta}, o null si aún no hay datos suficientes. */
     Jornada resultado(String ruta, List<LineaEst> lineas) {
+        return resultado(ruta, lineas, null);
+    }
+
+    /**
+     * La jornada aprendida de {@code ruta}, o null si aún no hay datos suficientes. Dos atajos para no
+     * tener que esperar a ver unidades en las dos terminales:
+     * <ul>
+     *   <li><b>Pareja ida/vuelta:</b> los route_id vienen en pares consecutivos (19497/19498,
+     *       20895/20896…) con las mismas terminales al revés. Si el vecino (±1) es de la misma línea, sus
+     *       lecturas cuentan para los extremos, y si esta ruta aún no tiene sentido claro se toma el
+     *       contrario del vecino.</li>
+     *   <li><b>Terminales conocidas:</b> {@code terminales} (línea → estaciones donde empieza o termina
+     *       alguna ruta del GTFS estático): cada extremo se lleva a la terminal más cercana
+     *       ({@link #ajustar}).</li>
+     * </ul>
+     */
+    Jornada resultado(String ruta, List<LineaEst> lineas, Map<Integer, java.util.Set<String>> terminales) {
         Estado e = estados.get(ruta);
         if (e == null) return null;
         int lin = mejorLinea(e);
         if (lin <= 0 || e.votosLinea[lin] < MIN_VOTOS_LINEA) return null;
-        if (e.sube + e.baja < MIN_AVANCES || e.sube == e.baja) return null;
         LineaEst le = null;
         for (LineaEst l : lineas) if (l.numero == lin) le = l;
         int[] v = e.vistas.get(lin);
         if (le == null || v == null) return null;
+        Estado par = pareja(ruta, lin);
+        // sentido: el propio si es claro; si no, el contrario del de su pareja
+        int sentido = sentido(e);
+        if (sentido == 0 && par != null) sentido = -sentido(par);
+        if (sentido == 0) return null;
+        int n = le.nombres.size();
+        int[] suma = new int[n];
+        for (int i = 0; i < Math.min(n, v.length); i++) suma[i] += v[i];
+        int[] vp = par != null ? par.vistas.get(lin) : null;
+        if (vp != null) for (int i = 0; i < Math.min(n, vp.length); i++) suma[i] += vp[i];
         int lo = -1, hi = -1;
-        for (int i = 0; i < Math.min(v.length, le.nombres.size()); i++) {
-            if (v[i] < MIN_VISTAS) continue;
+        for (int i = 0; i < n; i++) {
+            if (suma[i] < MIN_VISTAS) continue;
             if (lo < 0) lo = i;
             hi = i;
         }
-        if (lo < 0 || hi - lo < MIN_TRAMO) return null;
-        boolean subiendo = e.sube > e.baja;
-        String ini = le.nombres.get(subiendo ? lo : hi), fin = le.nombres.get(subiendo ? hi : lo);
-        return new Jornada(lin, ini, fin);
+        if (lo < 0) return null;
+        java.util.Set<String> ts = terminales != null ? terminales.get(lin) : null;
+        if (ts != null && !ts.isEmpty()) {
+            lo = ajustar(le, ts, lo, -1);
+            hi = ajustar(le, ts, hi, +1);
+        }
+        if (hi - lo < MIN_TRAMO) return null;
+        boolean subiendo = sentido > 0;
+        return new Jornada(lin, le.nombres.get(subiendo ? lo : hi), le.nombres.get(subiendo ? hi : lo));
+    }
+
+    /** Lleva un extremo a una terminal conocida: primero hacia AFUERA (≤ {@link #ESTIRAR} estaciones: aún no
+     *  se ven unidades llegando), si no, hacia ADENTRO (≤ {@link #ENCOGER}: unidades que esperan pasando la
+     *  terminal, p. ej. en La Bombilla antes de Dr. Gálvez). Sin terminal cerca, se queda donde está. */
+    private static int ajustar(LineaEst le, java.util.Set<String> ts, int idx, int afuera) {
+        if (ts.contains(le.nombres.get(idx))) return idx;
+        int n = le.nombres.size();
+        for (int k = 1; k <= ESTIRAR; k++) {
+            int i = idx + afuera * k;
+            if (i < 0 || i >= n) break;
+            if (ts.contains(le.nombres.get(i))) return i;
+        }
+        for (int k = 1; k <= ENCOGER; k++) {
+            int i = idx - afuera * k;
+            if (i < 0 || i >= n) break;
+            if (ts.contains(le.nombres.get(i))) return i;
+        }
+        return idx;
+    }
+
+    /** +1 si las unidades avanzan a índices mayores, −1 a menores, 0 si aún no se sabe. */
+    private static int sentido(Estado e) {
+        if (e.sube + e.baja < MIN_AVANCES || e.sube == e.baja) return 0;
+        return e.sube > e.baja ? 1 : -1;
+    }
+
+    /** El route_id vecino (±1) de la misma línea, o null. Si los dos vecinos califican, el de sentido
+     *  contrario; empate: el que completa el par impar/par (19497/19498). */
+    private Estado pareja(String ruta, int lin) {
+        long r;
+        try { r = Long.parseLong(ruta); } catch (NumberFormatException ex) { return null; }
+        Estado propio = estados.get(ruta);
+        Estado mejor = null;
+        int puntosMejor = -1;
+        for (long cand : new long[]{r - 1, r + 1}) {
+            Estado p = estados.get(String.valueOf(cand));
+            if (p == null || mejorLinea(p) != lin) continue;
+            int puntos = 0;
+            int sp = sentido(p), so = propio != null ? sentido(propio) : 0;
+            if (sp != 0 && so != 0 && sp == -so) puntos += 2;
+            if (sp != 0 && so != 0 && sp == so) continue;   // mismo sentido: no es su vuelta
+            if ((r % 2 != 0) == (cand == r + 1)) puntos += 1;
+            if (puntos > puntosMejor) { puntosMejor = puntos; mejor = p; }
+        }
+        return mejor;
     }
 
     /** Olvida los route_id que no se han visto en {@link #OLVIDO_MS}. */
