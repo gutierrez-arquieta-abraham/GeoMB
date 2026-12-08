@@ -144,6 +144,11 @@ final class TarjetaServiciosLinea {
         if (linea < 101 || linea > 104) return colorLinea;
         String v = r.variante == null ? "" : r.variante.toLowerCase(java.util.Locale.ROOT);
         boolean rosa = v.contains("rosa"), expres = v.contains("expr");
+        if (rosa) {   // las rutas rosas de horarios.json son exprés; en L2/L4 (con rosa ordinario) van en tono oscuro
+            for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, linea))
+                if ("ordinario".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0)
+                    return ServiciosEstacion.oscurecer(s.colorRosa);
+        }
         int primeroExp = 0;
         for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, linea)) {
             boolean exp = "express".equals(s.tipo);

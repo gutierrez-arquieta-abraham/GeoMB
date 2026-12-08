@@ -113,8 +113,16 @@ public final class RutasLinea {
 
     /** Color del servicio: rosa, el de su exprés (manual MOVIMEX) o {@code porDefecto} (la línea). */
     public static int color(Context ctx, Item it, int porDefecto) {
-        if (it.rosa()) return ServiciosEstacion.COLOR_ROSA;
         int base = it.lineaBase;
+        if (it.rosa()) {
+            // Igual que el recuadro de estación y el trazo: en L2/L4 (que también tienen rosa ordinario)
+            // el rosa EXPRÉS va en el tono oscuro para distinguirlos.
+            if (it.tipo == ROSA_EXPRES && base >= 101 && base <= 104)
+                for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, base))
+                    if ("ordinario".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0)
+                        return ServiciosEstacion.oscurecer(ServiciosEstacion.COLOR_ROSA);
+            return ServiciosEstacion.COLOR_ROSA;
+        }
         if (it.expres() && base >= 101 && base <= 104) {
             ServiciosMexibus.Svc s = svcExpres(ctx, base, it.ruta, false);
             if (s != null && s.color != 0 && !s.rosa) return s.color;
