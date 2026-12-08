@@ -23,7 +23,8 @@ import java.util.Map;
  *   <li>{@code assets/jornadas.json}: TODAS las rutas del GTFS estático de Sonda (incluye las que el
  *       catálogo del servidor aún no trae, p. ej. L4 26268–26271 y 27371/27372);</li>
  *   <li>lo APRENDIDO del propio tiempo real ({@link JornadasRt}) para los route_id que no vienen en
- *       ningún catálogo (L1 20895/20896/20909/20910 en dic-2026).</li>
+ *       ningún catálogo: los CIRCUITOS EMERGENTES por manifestaciones (L1 20895/20896/20909/20910 el
+ *       8-dic-2026). Se borra cada día y se reaprende en 1–2 min.</li>
  * </ol>
  * Se llama en cada lectura del feed (hilo de fondo de {@link RealtimeRepository}); lo aprendido se
  * guarda en SharedPreferences cada {@link #GUARDAR_CADA_MS}.
@@ -40,6 +41,8 @@ final class Jornadas {
     /** Semillas: jornadas aprendidas del tiempo real al generar el asset ("aprendidas" de jornadas.json),
      *  para que un teléfono recién instalado no espere a aprenderlas. Lo aprendido en el teléfono gana. */
     private static Map<String, String[]> semillas;
+    /** Día (yyyy-MM-dd, CDMX) en que se tomaron las semillas: los circuitos emergentes solo valen ese día. */
+    private static String fechaSemillas;
     /** Línea → estaciones terminales de alguna ruta del GTFS estático ("terminales" de jornadas.json). */
     private static Map<Integer, java.util.Set<String>> terminales;
     private static JornadasRt aprendido;
@@ -94,7 +97,8 @@ final class Jornadas {
             JornadasRt.Jornada j = aprendido.resultado(ruta, lineas, terminales);
             if (j != null) return new String[]{String.valueOf(j.linea), j.origen, j.destino};
         }
-        return semillas != null ? semillas.get(ruta) : null;
+        if (semillas == null || fechaSemillas == null || !fechaSemillas.equals(hoyCdmx())) return null;
+        return semillas.get(ruta);
     }
 
     private static String[] deCatalogo(String ruta) {
@@ -102,6 +106,12 @@ final class Jornadas {
         if (r != null && r.destino != null && !r.destino.isEmpty())
             return new String[]{String.valueOf(r.linea), r.origen, r.destino};
         return estatico != null ? estatico.get(ruta) : null;
+    }
+
+    private static String hoyCdmx() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("America/Mexico_City"));
+        return f.format(new java.util.Date());
     }
 
     private static void leer(JSONObject o, Map<String, String[]> m) throws org.json.JSONException {
@@ -125,6 +135,7 @@ final class Jornadas {
                 JSONObject raiz = new JSONObject(sb.toString());
                 leer(raiz.optJSONObject("rutas"), m);
                 leer(raiz.optJSONObject("aprendidas"), sem);
+                fechaSemillas = raiz.optString("fecha", null);
                 JSONObject te = raiz.optJSONObject("terminales");
                 Map<Integer, java.util.Set<String>> tm = new HashMap<>();
                 if (te != null) {

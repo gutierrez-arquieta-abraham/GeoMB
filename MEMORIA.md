@@ -256,13 +256,14 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   Insurgentes, 20909/20910 El Caminero ↔ Dr. Gálvez). Aprendizaje: cada lectura (no guardada en patio)
   se proyecta a la estación más cercana ≤250 m de cada línea 1–7 → votos de línea + lecturas por estación (extremos = primera/
   última estación con ≥2 lecturas) + sentido (avance a índice mayor/menor, saltos ≤3 est.). Pide ≥5 votos, ≥3 avances y
-  tramo ≥3 estaciones; si no, NO inventa letrero. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
+  tramo ≥3 estaciones; si no, NO inventa letrero. **Son los CIRCUITOS EMERGENTES** que Metrobús arma cuando hay
+  manifestaciones (route_id nuevos sin GTFS estático): por eso lo aprendido se BORRA al cambiar de día (CDMX) y se olvida
+  tras 24 h sin verse, y la semilla `aprendidas` solo vale el día `fecha` del asset. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
   ida/vuelta** — los route_id vienen en pares consecutivos (19497/19498, 20895/20896) con las mismas terminales al revés: el
   vecino ±1 de la misma línea suma sus lecturas a los extremos y, si el sentido propio aún no es claro, se toma el contrario
   del vecino; (b) **terminales conocidas** — `terminales` de jornadas.json (por línea, estaciones donde empieza/termina alguna
   ruta del GTFS estático): cada extremo se lleva a una terminal a ≤3 estaciones hacia afuera o, si no, ≤2 hacia adentro
-  (unidades que esperan pasando la terminal, p. ej. La Bombilla → Dr. Gálvez). Al cambiar de día lo acumulado se divide entre 2; se olvida tras 7 días sin
-  verse. Persistencia: SharedPreferences `jornadas_rt` (cada 60 s). Regenerar jornadas.json con el GTFS estático del correo
+  (unidades que esperan pasando la terminal, p. ej. La Bombilla → Dr. Gálvez). Persistencia: SharedPreferences `jornadas_rt` (cada 60 s). Regenerar jornadas.json con el GTFS estático del correo
   diario de Sonda ("GTFS Metrobus", enlace de 12 h). Prueba: `JornadasRtTest`.
 
 - **Interpretación local = función OCULTA** (`Modos.interpretacionLocal`, frase "Feed en el teléfono" en el panel

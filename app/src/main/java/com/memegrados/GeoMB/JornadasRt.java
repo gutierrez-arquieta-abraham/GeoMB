@@ -10,7 +10,8 @@ import java.util.Map;
 
 /**
  * Aprende del TIEMPO REAL la jornada (línea, estación inicial y final) de los route_id que no vienen
- * en ningún catálogo (ni el del servidor ni el GTFS estático de Sonda): p. ej. en dic-2026 la L1
+ * en ningún catálogo -- en la práctica los CIRCUITOS EMERGENTES que Metrobús arma cuando hay
+ * manifestaciones (rutas recortadas con route_id nuevo, sin GTFS estático), (ni el del servidor ni el GTFS estático de Sonda): p. ej. en dic-2026 la L1
  * circulaba con 20895/20896/20909/20910, que el estático no trae, y ~80 unidades salían sin letrero.
  *
  * <p>Cómo: cada lectura de una unidad con ese route_id se proyecta a la estación más cercana
@@ -43,8 +44,9 @@ final class JornadasRt {
     static final int ESTIRAR = 3;
     /** Cuántas estaciones se puede recortar un extremo hacia una terminal conocida. */
     static final int ENCOGER = 2;
-    /** Un route_id que no se ve en este tiempo se olvida (las jornadas cambian). */
-    static final long OLVIDO_MS = 7L * 24 * 3600 * 1000;
+    /** Un route_id que no se ve en este tiempo se olvida: son CIRCUITOS EMERGENTES (manifestaciones),
+     *  cambian de un día a otro. */
+    static final long OLVIDO_MS = 24L * 3600 * 1000;
 
     /** Estaciones de una línea, en el orden de su lista (sin las "solo mapa"). */
     static final class LineaEst {
@@ -62,8 +64,8 @@ final class JornadasRt {
         final Map<Integer, int[]> vistas = new HashMap<>();
         int sube, baja;
         long visto;
-        /** Día (CDMX) de la última lectura: al cambiar de día lo acumulado se reduce a la mitad, para
-         *  que una jornada que cambió de recorrido no quede anclada a extremos viejos. */
+        /** Día (CDMX) de la última lectura: al cambiar de día se BORRA lo aprendido (el circuito
+         *  emergente de ayer no dice nada del de hoy; con los atajos se reaprende en 1–2 min). */
         long dia = -1;
     }
 
@@ -86,9 +88,9 @@ final class JornadasRt {
         e.visto = ahoraMs;
         long dia = Math.floorDiv(ahoraMs - 6L * 3600 * 1000, 86_400_000L);   // CDMX ≈ UTC−6
         if (e.dia >= 0 && dia != e.dia) {
-            for (int n = 0; n < 8; n++) e.votosLinea[n] /= 2;
-            for (int[] v : e.vistas.values()) for (int i = 0; i < v.length; i++) v[i] /= 2;
-            e.sube /= 2; e.baja /= 2;
+            java.util.Arrays.fill(e.votosLinea, 0);
+            e.vistas.clear();
+            e.sube = 0; e.baja = 0;
         }
         e.dia = dia;
         int[] cercanas = new int[8];

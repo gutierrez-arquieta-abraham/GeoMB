@@ -113,4 +113,16 @@ public class JornadasRtTest {
         assertNotNull(j);
         assertEquals("E1_2", j.destino);   // va al revés que la 101
     }
+
+    @Test
+    public void circuitoEmergenteSeBorraAlDiaSiguiente() {
+        JornadasRt rt = new JornadasRt();
+        List<JornadasRt.LineaEst> ls = lineas();
+        long hoy = 1_796_755_000_000L;   // 8-dic-2026 ~13:00 CDMX
+        for (int u = 0; u < 4; u++)
+            for (int i = 2; i <= 9; i++) rt.observar("20896", "U" + u, 19.50 - i * 0.01, -99.12, ls, hoy + i * 1000L);
+        assertNotNull(rt.resultado("20896", ls));
+        rt.observar("20896", "U0", 19.45, -99.12, ls, hoy + 24L * 3600 * 1000);   // mañana: una sola lectura
+        assertNull(rt.resultado("20896", ls));
+    }
 }
