@@ -4,7 +4,10 @@
 "4":["Alameda Oriente","Amajac","Buenavista","Hidalgo","Pantitlán","San Lázaro","Terminal 1","Terminal 2"],
 "5":["La Virgen","Las Bombas","Preparatoria 1","Río de los Remedios","San Lázaro","Vasco de Quiroga"],
 "6":["Deportivo 18 de Marzo","El Rosario","Instituto Politécnico Nacional","Villa de Aragón"],
-"7":["Campo Marte","El Ángel","Garibaldi","Garrido","Glorieta Violeta","Hamburgo","Hospital Infantil La Villa","Indios Verdes","La Diana"]},"rutas":{
+"7":["Campo Marte","El Ángel","Garibaldi","Garrido","Glorieta Violeta","Hamburgo","Hospital Infantil La Villa","Indios Verdes","La Diana"]},"_nota_aprendidas":"aprendidas: semilla para route_id que NO vienen en el GTFS estático, calculada con JornadasRt (misma regla) sobre 50 lecturas del tiempo real de Sonda (2026-12-08, 12:45–13:13 CDMX). Lo que aprenda el teléfono gana.","aprendidas":{"20895":[1,"Indios Verdes","Teatro de los Insurgentes"],
+"20896":[1,"Teatro de los Insurgentes","Indios Verdes"],
+"20909":[1,"El Caminero","Dr. Gálvez"],
+"20910":[1,"Dr. Gálvez","El Caminero"]},"rutas":{
 "19429":[3,"Tenayuca","La Raza"],
 "19430":[3,"La Raza","Tenayuca"],
 "19455":[3,"Tenayuca","Buenavista"],

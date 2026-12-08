@@ -252,7 +252,8 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   GTFS ESTÁTICO de Sonda (`rutas`: route_id → [línea, inicial, final], del `route_long_name` con `.title()`; trae las que el
   servidor aún no tiene, p. ej. L4 26268–26271, 27371/27372); 3) lo APRENDIDO del tiempo real (`JornadasRt`) para route_id que
   no vienen en ningún catálogo (L1 **20895/20896/20909/20910** en dic-2026, ~80 unidades sin letrero); 4) `aprendidas` de
-  jornadas.json (semilla calculada con muestras del RT al generar el asset). Aprendizaje: cada lectura (no guardada en patio)
+  jornadas.json (semilla calculada con 50 lecturas del RT al generar el asset: 20895/20896 Indios Verdes ↔ Teatro de los
+  Insurgentes, 20909/20910 El Caminero ↔ Dr. Gálvez). Aprendizaje: cada lectura (no guardada en patio)
   se proyecta a la estación más cercana ≤250 m de cada línea 1–7 → votos de línea + lecturas por estación (extremos = primera/
   última estación con ≥2 lecturas) + sentido (avance a índice mayor/menor, saltos ≤3 est.). Pide ≥5 votos, ≥3 avances y
   tramo ≥3 estaciones; si no, NO inventa letrero. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
