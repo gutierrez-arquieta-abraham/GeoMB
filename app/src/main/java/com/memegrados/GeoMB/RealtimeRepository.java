@@ -171,6 +171,15 @@ public final class RealtimeRepository {
                         ultimoDelServidor = false;
                     }
                 }
+                // Letrero de las unidades cuyo destino no vino resuelto: catálogo de rutas, GTFS
+                // estático (assets/jornadas.json) o lo aprendido del tiempo real (ver Jornadas).
+                // Si el feed no cambió (304) la lista ya viene completada de la vez anterior.
+                if (listaObtenida != ultimo) {
+                    try { listaObtenida = Jornadas.completar(appCtx, listaObtenida); }
+                    catch (RuntimeException jErr) {
+                        if (appCtx != null) Telemetria.registrarError(appCtx, Telemetria.ERR_EXCEPCION, "Jornadas.completar", String.valueOf(jErr));
+                    }
+                }
                 final List<UnidadReal> lista = listaObtenida;
                 ultimo = lista;
                 ultimoFetchExitoTs = System.currentTimeMillis();

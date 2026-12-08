@@ -246,6 +246,18 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   (`FACTOR_VEL=0.6`) para no sobrepasar y evitar "regresones". Detenidas (speed≈0) no se mueven. Sin línea o a >150 m del trazo → recta.
 - **Filtro de fantasmas** (`RealtimeRepository.filtrarFantasmas`): descarta unidades cuyo `timestamp` está a >**240 s** de la unidad
   MÁS FRESCA del lote (referencia relativa, inmune a desfase de reloj). Sin timestamp → se conservan. Afecta mapa y llegadas.
+- **Jornadas por route_id → letrero** (`Jornadas.java` + `JornadasRt.java`, dic-2026): en cada lectura del feed
+  (`RealtimeRepository.fetch`, salvo 304) se completan línea/origen/destino de las unidades que el servidor mandó SIN destino:
+  1) catálogo `RutasRepository` (servidor → Sonda → `assets/routes.json`); 2) `assets/jornadas.json` = TODAS las rutas del
+  GTFS ESTÁTICO de Sonda (`rutas`: route_id → [línea, inicial, final], del `route_long_name` con `.title()`; trae las que el
+  servidor aún no tiene, p. ej. L4 26268–26271, 27371/27372); 3) lo APRENDIDO del tiempo real (`JornadasRt`) para route_id que
+  no vienen en ningún catálogo (L1 **20895/20896/20909/20910** en dic-2026, ~80 unidades sin letrero); 4) `aprendidas` de
+  jornadas.json (semilla calculada con muestras del RT al generar el asset). Aprendizaje: cada lectura (no guardada en patio)
+  se proyecta a la estación más cercana ≤250 m de cada línea 1–7 → votos de línea + lecturas por estación (extremos = primera/
+  última estación con ≥2 lecturas) + sentido (avance a índice mayor/menor, saltos ≤3 est.). Pide ≥5 votos, ≥3 avances y
+  tramo ≥3 estaciones; si no, NO inventa letrero. Al cambiar de día lo acumulado se divide entre 2; se olvida tras 7 días sin
+  verse. Persistencia: SharedPreferences `jornadas_rt` (cada 60 s). Regenerar jornadas.json con el GTFS estático del correo
+  diario de Sonda ("GTFS Metrobus", enlace de 12 h). Prueba: `JornadasRtTest`.
 
 - **Interpretación local = función OCULTA** (`Modos.interpretacionLocal`, frase "Feed en el teléfono" en el panel
   personalizado + switch `sw_interp_local`). Por defecto `RealtimeRepository.fetch()` usa SOLO el JSON del servidor
