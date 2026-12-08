@@ -121,17 +121,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private final Map<String, IconoU> cacheIconoUnidad = new HashMap<>();
 
     /** Icono de unidad ya hecho + su tamaño en px y el ancla vertical que pone el bus (no el
-     *  letrero de destino) sobre su posición. w/h = 0: tamaño desconocido (estilo CITI), no se
-     *  desencima. */
+     *  letrero de destino) sobre su posición. w/h = 0: tamaño desconocido (estilo CITI). */
     private static final class IconoU {
         final BitmapDescriptor bd; final int w, h; final float ay;
         IconoU(BitmapDescriptor bd, int w, int h, float ay) { this.bd = bd; this.w = w; this.h = h; this.ay = ay; }
     }
-    /** Icono vigente de cada marcador de unidad (para el ancla al desencimar). */
+    /** Icono vigente de cada marcador de unidad. */
     private final Map<String, IconoU> iconoVigente = new HashMap<>();
-    /** Desplazamiento en px (x, y) que el desencimado le dio a cada unidad (se conserva al cambiar
-     *  de icono hasta el siguiente cálculo). */
-    private final Map<String, float[]> desplazamiento = new HashMap<>();
     /** Línea/destino con los que se dibujó el icono vigente (si cambian, se redibuja). */
     private final Map<String, String> firmaIcono = new HashMap<>();
     // Tamaño de los iconos de unidad según el zoom (ver escalaPorZoom): al alejar el mapa —p. ej. al
@@ -209,7 +205,6 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             UnidadReal u = RealtimeRepository.get().buscar(en.getKey());
             if (u != null) ponerIcono(en.getKey(), en.getValue(), u);
         }
-        pedirDesencimar();
     }
     /** Anillo animado (Circle, no bitmap) alrededor de cada unidad SIGUIENDO: pulsación continua y
      *  suave sin recrear icono ni bitmap -- solo cambia radio/alfa de un overlay vectorial. */
@@ -1126,7 +1121,6 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             // marcadores, no debe poder tumbar la app.
             try {
                 ajustarEscalaUnidades();                   // iconos de unidad conforme al zoom
-                pedirDesencimar();                         // separa las que quedaron encimadas
                 ajustarEscalaEstaciones();                 // y los de estación
                 resaltarTrazoRuta();                       // trazos creados después de elegir la ruta
                 // Estaciones (Metrobús, Mexibús) y unidades del rango visible, por lotes.
@@ -1940,12 +1934,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 detenerPulso(e.getKey());
                 limpiarCacheIconoUnidad(e.getKey());
                 iconoVigente.remove(e.getKey());
-                desplazamiento.remove(e.getKey());
                 firmaIcono.remove(e.getKey());
                 it.remove();
             }
         }
-        pedirDesencimar();
 
         avisoError = false;
         actualizarConteo(total);
@@ -2748,18 +2740,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         return u.linea + "|" + u.origen + "|" + u.destino;
     }
 
-    /** Cambia el icono del marcador y le reaplica el ancla (con su desplazamiento de desencimado). */
+    /** Cambia el icono del marcador y le reaplica el ancla (el bus queda sobre su posición real). */
     private void ponerIcono(String eco, Marker m, UnidadReal u) {
         IconoU ic = iconoParaUnidad(u);
         m.setIcon(ic.bd);
         iconoVigente.put(eco, ic);
         firmaIcono.put(eco, firma(u));
-        aplicarAncla(m, ic, desplazamiento.get(eco));
-    }
-
-    private static void aplicarAncla(Marker m, IconoU ic, float[] d) {
-        if (ic.w <= 0 || ic.h <= 0 || d == null) { m.setAnchor(0.5f, ic.ay); return; }
-        m.setAnchor(0.5f - d[0] / ic.w, ic.ay - d[1] / ic.h);
+        m.setAnchor(0.5f, ic.ay);
     }
 
     /** Texto del letrero de destino sobre la unidad en el mapa, o "" si no se muestra: solo con
@@ -2836,138 +2823,6 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         IconoU ic = new IconoU(BitmapDescriptorFactory.fromBitmap(out), out.getWidth(), out.getHeight(), ay);
         cacheIconoUnidad.put(clave, ic);
         return ic;
-    }
-
-    /**
-     * Desencima las unidades: en pantalla, las que se tapan (sus iconos se traslapan) se reparten
-     * en anillos alrededor del grupo (1 al centro, 6 en el primer anillo, 12 en el segundo…). Solo
-     * se mueve el ANCLA del icono, no la posición: la animación de la unidad, el toque y el anillo
-     * de rastreo siguen en su lugar real. Al acercar el mapa los grupos se deshacen solos. Si hay
-     * una unidad en rastreo en el grupo, ella se queda en su sitio y las demás la rodean.
-     */
-    /** Zoom mínimo para desencimar: más lejos los iconos son chicos y casi todos se tocan; repartirlos
-     *  haría "flores" enormes lejos de su lugar real. Ahí se quedan donde van. */
-    private static final float ZOOM_DESENCIMAR = 13.5f;
-    /** Grupos más grandes que 1 + 6 + 12 no se reparten (serían anillos que se alejan demasiado). */
-    private static final int MAX_GRUPO_DESENCIMAR = 19;
-    private boolean desencimarPendiente;
-    private final Runnable tareaDesencimar = () -> {
-        desencimarPendiente = false;
-        try { desencimarUnidades(); } catch (Exception ignore) {}
-    };
-
-    /** Junta en UNA pasada las peticiones que llegan seguidas (fin de cámara, cambio de escala y
-     *  refresco del feed suelen coincidir) para no recalcular de más en el hilo principal. */
-    private void pedirDesencimar() {
-        if (desencimarPendiente) return;
-        desencimarPendiente = true;
-        handler.postDelayed(tareaDesencimar, 120);
-    }
-
-    private void desencimarUnidades() {
-        if (mapa == null || marcadoresUnidad.isEmpty()) return;
-        List<String> ecos = new ArrayList<>(marcadoresUnidad.keySet());
-        if (citi || mapa.getCameraPosition().zoom < ZOOM_DESENCIMAR) {
-            // sin desencimado: solo se tocan las que traían un desplazamiento (normalmente ninguna)
-            if (!desplazamiento.isEmpty())
-                for (String eco : ecos) if (desplazamiento.containsKey(eco)) fijarDesplazamiento(eco, iconoVigente.get(eco), null);
-            return;
-        }
-        com.google.android.gms.maps.Projection pr = mapa.getProjection();
-        java.util.Collections.sort(ecos);
-        int n = ecos.size();
-        float[] cx = new float[n], cy = new float[n], w = new float[n], h = new float[n];
-        IconoU[] ics = new IconoU[n];
-        int[] padre = new int[n];
-        float celda = 1f;
-        for (int i = 0; i < n; i++) {
-            padre[i] = i;
-            Marker m = marcadoresUnidad.get(ecos.get(i));
-            IconoU ic = iconoVigente.get(ecos.get(i));
-            ics[i] = ic;
-            if (m == null || ic == null || ic.w <= 0) continue;
-            android.graphics.Point p = pr.toScreenLocation(m.getPosition());
-            w[i] = ic.w; h[i] = ic.h;
-            cx[i] = p.x;                            // centro del dibujo sin desplazar
-            cy[i] = p.y + (0.5f - ic.ay) * ic.h;
-            celda = Math.max(celda, Math.max(ic.w, ic.h));
-        }
-        // Rejilla espacial (celda = icono más grande): cada unidad solo se compara con las de su
-        // celda y las 8 vecinas, en vez de contra todas (O(n) en lugar de O(n²)).
-        Map<Long, List<Integer>> rejilla = new HashMap<>();
-        for (int i = 0; i < n; i++) {
-            if (w[i] <= 0) continue;
-            long k = (((long) Math.floor(cx[i] / celda)) << 32) ^ (((long) Math.floor(cy[i] / celda)) & 0xffffffffL);
-            rejilla.computeIfAbsent(k, x -> new ArrayList<>(2)).add(i);
-        }
-        for (int i = 0; i < n; i++) {
-            if (w[i] <= 0) continue;
-            long gx0 = (long) Math.floor(cx[i] / celda), gy0 = (long) Math.floor(cy[i] / celda);
-            for (long dx = -1; dx <= 1; dx++)
-                for (long dy = -1; dy <= 1; dy++) {
-                    List<Integer> c = rejilla.get(((gx0 + dx) << 32) ^ ((gy0 + dy) & 0xffffffffL));
-                    if (c == null) continue;
-                    for (int j : c) {
-                        if (j <= i) continue;
-                        if (Math.abs(cx[i] - cx[j]) < (w[i] + w[j]) * 0.42f && Math.abs(cy[i] - cy[j]) < (h[i] + h[j]) * 0.42f) {
-                            int a = raiz(padre, i), b = raiz(padre, j);
-                            if (a != b) padre[Math.max(a, b)] = Math.min(a, b);
-                        }
-                    }
-                }
-        }
-        Map<Integer, List<Integer>> grupos = new HashMap<>();
-        for (int i = 0; i < n; i++) if (w[i] > 0) grupos.computeIfAbsent(raiz(padre, i), k -> new ArrayList<>()).add(i);
-        for (List<Integer> g : grupos.values()) {
-            if (g.size() == 1 || g.size() > MAX_GRUPO_DESENCIMAR) {
-                for (int i : g) fijarDesplazamiento(ecos.get(i), ics[i], null);
-                continue;
-            }
-            // centro: la unidad en rastreo si la hay; si no, el centroide del grupo
-            float gx = 0, gy = 0, cw = 0, ch = 0;
-            int fija = -1;
-            for (int i : g) {
-                gx += cx[i]; gy += cy[i]; cw = Math.max(cw, w[i]); ch = Math.max(ch, h[i]);
-                if (fija < 0 && SeguimientoService.sigue(ecos.get(i))) fija = i;
-            }
-            if (fija >= 0) { gx = cx[fija]; gy = cy[fija]; } else { gx /= g.size(); gy /= g.size(); }
-            final float fx = gx, fy = gy; final int ff = fija;
-            List<Integer> orden = new ArrayList<>(g);
-            orden.sort((a, b) -> {
-                if (a == ff) return -1;
-                if (b == ff) return 1;
-                float da = (cx[a] - fx) * (cx[a] - fx) + (cy[a] - fy) * (cy[a] - fy);
-                float db = (cx[b] - fx) * (cx[b] - fx) + (cy[b] - fy) * (cy[b] - fy);
-                return da != db ? Float.compare(da, db) : ecos.get(a).compareTo(ecos.get(b));
-            });
-            cw *= 1.04f; ch *= 0.98f;
-            int anillo = 0, enAnillo = 0, cupo = 1;
-            for (int i : orden) {
-                float ox = 0, oy = 0;
-                if (anillo > 0) {
-                    double ang = -Math.PI / 2 + 2 * Math.PI * enAnillo / cupo + (anillo % 2 == 0 ? Math.PI / cupo : 0);
-                    ox = (float) (Math.cos(ang) * cw * anillo);
-                    oy = (float) (Math.sin(ang) * ch * anillo);
-                }
-                fijarDesplazamiento(ecos.get(i), ics[i], new float[]{fx + ox - cx[i], fy + oy - cy[i]});
-                if (++enAnillo >= cupo) { anillo++; enAnillo = 0; cupo = 6 * anillo; }
-            }
-        }
-    }
-
-    private static int raiz(int[] padre, int i) {
-        while (padre[i] != i) { padre[i] = padre[padre[i]]; i = padre[i]; }
-        return i;
-    }
-
-    private void fijarDesplazamiento(String eco, IconoU ic, float[] d) {
-        float[] antes = desplazamiento.get(eco);
-        boolean igual = (antes == null && d == null) || (antes != null && d != null
-                && Math.abs(antes[0] - d[0]) < 1f && Math.abs(antes[1] - d[1]) < 1f);
-        if (igual) return;
-        if (d == null) desplazamiento.remove(eco); else desplazamiento.put(eco, d);
-        Marker m = marcadoresUnidad.get(eco);
-        if (m != null && ic != null) aplicarAncla(m, ic, d);
     }
 
     /** Marcador con la ILUSTRACIÓN FRONTAL del modelo (Frontales.baseMapa, con contorno blanco) y
@@ -4473,14 +4328,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // resultados del planificador): en CITI este fragment sigue "agregado" en la pila sin vista,
         // así que isAdded() ya no basta para frenarlos. onViewCreated vuelve a programar poll/recorrido.
         handler.removeCallbacksAndMessages(null);
-        desencimarPendiente = false;   // la tarea se canceló arriba: que la próxima vista pueda pedirla
         marcadoresEstacion.clear();
         marcadoresUnidad.clear();
         halosSeguimiento.clear();
         detenerTodosPulsos();
         cacheIconoUnidad.clear();   // el GoogleMap de esta vista ya no existe; nada que reusar
         iconoVigente.clear();
-        desplazamiento.clear();
         firmaIcono.clear();
         if (animUnidades != null) animUnidades.limpiar();
         estaciones.clear();
