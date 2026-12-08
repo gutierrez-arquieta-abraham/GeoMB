@@ -29,11 +29,32 @@
 # 9518,Mercedes-Benz,Marcopolo Gran Viale
 # 9507,Volvo,7300 Articulado
 #
-# ---- 93xx (Línea 3). El catálogo del servidor no trae ninguna 93xx; estas salen de fotos
-# reales. También circulan 9303, 9305, 9306, 9379 y 9382 (vistas en el GTFS-RT, que no da el
-# modelo): agrégalas aquí o en la hoja cuando se confirme su modelo.
-9301,Sunwin,SWB6188
-9304,Yutong,ZK6180BEVG
-9339,Sunwin,SWB6188
-9341,Sunwin,SWB6188
-9380,Yutong,ZK6180BEVG
+# ---- 93xx (Línea 2, Tepalcates – Col. Del Valle). El catálogo del servidor no trae ninguna 93xx.
+# Formato: economico,marca,modelo,empresa. Empresas (dato del usuario, dic-2026): 9302–9306 CE4-17M;
+# 9301 y 9328–9341 TSAJJ; 9379 en adelante COPSA. Modelo CONFIRMADO con foto: 9301/9339/9341 Sunwin
+# SWB6188, 9304/9380 Yutong ZK6180BEVG; el resto se SUPONE igual al de su lote (misma empresa): corrígelo
+# aquí si una foto muestra otra cosa. GTFS-RT dic-2026: 9303, 9304, 9305, 9306, 9379, 9382.
+9301,Sunwin,SWB6188,TSAJJ
+9302,Yutong,ZK6180BEVG,CE4-17M
+9303,Yutong,ZK6180BEVG,CE4-17M
+9304,Yutong,ZK6180BEVG,CE4-17M
+9305,Yutong,ZK6180BEVG,CE4-17M
+9306,Yutong,ZK6180BEVG,CE4-17M
+9328,Sunwin,SWB6188,TSAJJ
+9329,Sunwin,SWB6188,TSAJJ
+9330,Sunwin,SWB6188,TSAJJ
+9331,Sunwin,SWB6188,TSAJJ
+9332,Sunwin,SWB6188,TSAJJ
+9333,Sunwin,SWB6188,TSAJJ
+9334,Sunwin,SWB6188,TSAJJ
+9335,Sunwin,SWB6188,TSAJJ
+9336,Sunwin,SWB6188,TSAJJ
+9337,Sunwin,SWB6188,TSAJJ
+9338,Sunwin,SWB6188,TSAJJ
+9339,Sunwin,SWB6188,TSAJJ
+9340,Sunwin,SWB6188,TSAJJ
+9341,Sunwin,SWB6188,TSAJJ
+9379,Yutong,ZK6180BEVG,COPSA
+9380,Yutong,ZK6180BEVG,COPSA
+9381,Yutong,ZK6180BEVG,COPSA
+9382,Yutong,ZK6180BEVG,COPSA

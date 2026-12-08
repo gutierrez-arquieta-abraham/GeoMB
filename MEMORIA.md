@@ -380,7 +380,9 @@ rotula después, agregarla a la lista). 9514 y 9542 sin foto (la foto del iEV8 c
 izquierda con una LÍNEA DIVISORIA vertical antes del «mi», distinta a las 97xx); NO 9339, 9341 (Sunwin articulados, frente
 solo con MB/«Soy eléctrico», sin «mi»), 9380 (Yutong). Las 93xx no están en el catálogo del SERVIDOR; las confirmadas por
 foto van en `assets/modelos.csv` (9301/9339/9341 Sunwin SWB6188, 9304/9380 Yutong ZK6180BEVG; el remoto no las pisa porque
-no trae filas 93xx). En el GTFS-RT (dic-2026) también circulan 9303, 9305, 9306, 9379, 9382 — el feed NO da modelo → pendientes.
+no trae filas 93xx). La serie 93xx corre en **L2** (Tepalcates – Col. Del Valle). Empresas (dato del usuario): 9302–9306
+CE4-17M, 9301 y 9328–9341 TSAJJ, 9379+ COPSA (4.ª columna `empresa` del CSV). Las no fotografiadas toman el modelo de su lote
+(CE4-17M y COPSA → Yutong ZK6180BEVG; TSAJJ → Sunwin SWB6188) — supuesto, corregir con foto. GTFS-RT dic-2026: 9303–9306, 9379, 9382.
 No existe ninguna 9700; «volvo_7900» es la clave del dibujo que usa la 9501 (el catálogo dice Volvo 7900 Electric, sin logo de
 gobierno). CONFIRMADO con fotos del usuario: la 9501 SÍ es Volvo 7900 Electric (emblema Volvo, frente negro «mi MB Soy
 eléctrico», sin logo de gobierno). Un cambio a emblema Yutong se revirtió.
