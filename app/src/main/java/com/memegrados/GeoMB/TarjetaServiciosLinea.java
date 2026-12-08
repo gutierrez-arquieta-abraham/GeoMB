@@ -163,7 +163,7 @@ final class TarjetaServiciosLinea {
             if (s.origen != null && (mismo(s.origen, r.origen) || mismo(s.origen, r.destino))
                     && s.destino != null && (mismo(s.destino, r.origen) || mismo(s.destino, r.destino))) return s.color;
         }
-        if (rosa) return ServiciosEstacion.COLOR_ROSA;
+        if (rosa) { int c = ServiciosMexibus.colorRosa(ctx, linea, true); return c != 0 ? c : ServiciosEstacion.COLOR_ROSA; }
         if (expres) return primeroExp != 0 ? primeroExp : ServiciosEstacion.COLOR_EXPRES;
         return colorLinea;
     }

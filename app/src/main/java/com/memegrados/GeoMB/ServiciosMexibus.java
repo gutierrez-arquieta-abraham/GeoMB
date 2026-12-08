@@ -132,6 +132,20 @@ public final class ServiciosMexibus {
         return porDefecto;
     }
 
+    /** Color OFICIAL del servicio Rosa de una troncal (101–104): el del servicio rosa exprés propio
+     *  (L1 TR3 Rosa, L3 Express Rosa) o el color_rosa de su "_prefijos: Rosa" (L2, L4). 0 = sin dato. */
+    public static int colorRosa(Context ctx, int base, boolean expres) {
+        int prefijo = 0;
+        for (Svc s : deLinea(ctx, base)) {
+            boolean exp = "express".equals(s.tipo);
+            if (exp != expres) continue;
+            if (s.rosa && s.color != 0) return s.color;
+            if (s.prefijoRosa && s.colorRosa != 0 && prefijo == 0) prefijo = s.colorRosa;
+        }
+        if (prefijo == 0 && expres) return colorRosa(ctx, base, false);   // L2/L4: el mismo rosa de la línea
+        return prefijo;
+    }
+
     public static List<Svc> deLinea(Context ctx, int base) {
         cargar(ctx);
         List<Svc> res = new ArrayList<>();

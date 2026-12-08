@@ -274,9 +274,14 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   servidor → `UnidadRtDirecto`, y el mapa muestra el aviso "Interpretando datos en el teléfono".
 - **Servicios de Mexibús en mapa/carta:** `ServiciosEstacion` (recuadros sobre el ícono y etiquetas de la carta) y
   `TrazoServicios` (trazo exprés partido por tramos con los colores de cada servicio intercalados). Colores según el
-  **Manual de identidad gráfica MOVIMEX** (dic 2025, ver `docs/MOVIMEX_colores.md`): líneas en `mexibus.json`,
-  servicios en `servicios_mexibus.json` (`color`, `color_rosa`): Exprés 1 #6B1894, 2 #FB9424, 3 #E8C935, Rosa #E275A4;
-  ordinario = color de la línea. Rosa: exprés en las 4 troncales; L2 y L4 también ordinario.
+  **Manual de identidad gráfica MOVIMEX** (dic 2025, ver `docs/MOVIMEX_colores.md`) para las LÍNEAS (`mexibus.json`); los
+  SERVICIOS (`servicios_mexibus.json`, `color`/`color_rosa`) usan los colores de las **páginas/letreros oficiales** de cada
+  línea (dic-2026, a pedido del usuario): L1 TR-1 #76C442, TR-3 #009A3E, TR-3 Rosa #EC2C8C, TR-4 #D0021B; L2 Ordinario
+  #E3262B, Exprés #22A64C, Rosa #E6007E; L3 Ordinario #1E9A4A, Exprés 1 #5B2C6F, 2 #F07D1A, 3 #1E7FD0, Rosa #E53940; L4
+  Ordinario #F7941D, Exprés #5B2A86, Rosa #F23FCF. **Mixto** = servicio para hombres y mujeres = el ordinario/exprés (todas las
+  líneas). Rosa: exprés en las 4 troncales; L2 y L4 también ordinario (su rosa exprés va un tono más oscuro,
+  `ServiciosEstacion.oscurecer`). `ServiciosMexibus.colorRosa(base, expres)` da el rosa oficial de cada línea (lista de
+  rutas, tarjeta de horarios).
   Las líneas exprés (12X) ya no tienen marcadores propios en GeoMB (sí en CITI).
 
 ## Patios / unidades guardadas — `Patios.java` + `assets/patios.json`

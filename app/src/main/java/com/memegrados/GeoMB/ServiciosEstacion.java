@@ -20,7 +20,7 @@ import java.util.List;
  */
 final class ServiciosEstacion {
 
-    /** Colores por defecto (el ordinario usa el de la línea). */
+    /** Colores de RESPALDO si servicios_mexibus.json no trae color (los oficiales de cada línea vienen ahí). */
     static final int COLOR_EXPRES = 0xFF6B1894;   // Exprés 1 (manual MOVIMEX)
     static final int COLOR_ROSA = 0xFFE275A4;     // Servicio Rosa (manual MOVIMEX)
 

@@ -111,16 +111,18 @@ public final class RutasLinea {
         return res;
     }
 
-    /** Color del servicio: rosa, el de su exprés (manual MOVIMEX) o {@code porDefecto} (la línea). */
+    /** Color del servicio (páginas oficiales, servicios_mexibus.json): rosa, el de su exprés o {@code porDefecto}. */
     public static int color(Context ctx, Item it, int porDefecto) {
         int base = it.lineaBase;
         if (it.rosa()) {
-            // Igual que el recuadro de estación y el trazo: en L2/L4 (que también tienen rosa ordinario)
-            // el rosa EXPRÉS va en el tono oscuro para distinguirlos.
-            if (it.tipo == ROSA_EXPRES && base >= 101 && base <= 104)
-                for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, base))
-                    if ("ordinario".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0)
-                        return ServiciosEstacion.oscurecer(ServiciosEstacion.COLOR_ROSA);
+            // Rosa OFICIAL de su línea (servicios_mexibus.json). En L2/L4, que también tienen rosa ordinario,
+            // el rosa EXPRÉS va en el tono oscuro, igual que el recuadro de estación y el trazo.
+            if (base >= 101 && base <= 104) {
+                int c = ServiciosMexibus.colorRosa(ctx, base, it.tipo == ROSA_EXPRES);
+                if (c == 0) c = ServiciosEstacion.COLOR_ROSA;
+                boolean conRosaOrd = ServiciosMexibus.colorRosa(ctx, base, false) != 0;
+                return it.tipo == ROSA_EXPRES && conRosaOrd ? ServiciosEstacion.oscurecer(c) : c;
+            }
             return ServiciosEstacion.COLOR_ROSA;
         }
         if (it.expres() && base >= 101 && base <= 104) {
