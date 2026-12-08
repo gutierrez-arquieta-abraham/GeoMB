@@ -1951,7 +1951,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             return getString(R.string.citi_linea_ruta, u.linea, ruta).trim();
         }
         String linea = u.linea != null ? "Línea " + u.linea : "Sin línea";
-        return u.destino != null && !u.destino.isEmpty() ? linea + " · " + u.destino : linea;
+        if (u.destino == null || u.destino.isEmpty()) return linea;
+        // Circuito emergente (manifestación): ruta sin GTFS aprendida del tiempo real (ver Jornadas).
+        if (Jornadas.esCircuitoEmergente(u.ruta)) return linea + " · " + getString(R.string.circuito_emergente_formato, u.destino);
+        return linea + " · " + u.destino;
     }
 
     private int colorDeLinea(Integer linea) {

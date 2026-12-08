@@ -258,7 +258,9 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   última estación con ≥2 lecturas) + sentido (avance a índice mayor/menor, saltos ≤3 est.). Pide ≥5 votos, ≥3 avances y
   tramo ≥3 estaciones; si no, NO inventa letrero. **Son los CIRCUITOS EMERGENTES** que Metrobús arma cuando hay
   manifestaciones (route_id nuevos sin GTFS estático): por eso lo aprendido se BORRA al cambiar de día (CDMX) y se olvida
-  tras 24 h sin verse, y la semilla `aprendidas` solo vale el día `fecha` del asset. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
+  tras 24 h sin verse, y la semilla `aprendidas` solo vale el día `fecha` del asset. En la carta de la unidad (y su píldora) y en el snippet
+  del marcador se marca **«Circuito emergente · Destino: X»** (`Jornadas.esCircuitoEmergente`: route_id fuera del catálogo y del
+  estático, con jornada aprendida); el letrero del frente sigue mostrando solo el destino. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
   ida/vuelta** — los route_id vienen en pares consecutivos (19497/19498, 20895/20896) con las mismas terminales al revés: el
   vecino ±1 de la misma línea suma sus lecturas a los extremos y, si el sentido propio aún no es claro, se toma el contrario
   del vecino; (b) **terminales conocidas** — `terminales` de jornadas.json (por línea, estaciones donde empieza/termina alguna

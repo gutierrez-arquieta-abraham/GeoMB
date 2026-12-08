@@ -89,6 +89,14 @@ final class Jornadas {
         return res;
     }
 
+    /** true si el route_id es un CIRCUITO EMERGENTE (manifestaciones): no viene en el catálogo de rutas ni en
+     *  el GTFS estático, y su jornada se aprendió del tiempo real (o de la semilla del día). */
+    static synchronized boolean esCircuitoEmergente(String ruta) {
+        if (ruta == null || ruta.isEmpty() || RutasRepository.porRouteId(ruta) != null) return false;
+        if (estatico == null || estatico.containsKey(ruta)) return false;
+        return resolver(ruta) != null;
+    }
+
     /** {linea, origen, destino} de un route_id, o null si no se sabe todavía. */
     static synchronized String[] resolver(String ruta) {
         String[] c = deCatalogo(ruta);
