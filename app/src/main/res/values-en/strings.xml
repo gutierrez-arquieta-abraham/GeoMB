@@ -654,6 +654,7 @@
     <string name="servicio_desde_hoy">From %1$s: %2$s</string>
     <string name="servicio_no_circula_hoy">Not running today</string>
     <string name="servicio_rosa_ordinario_nota">Same route and stops as the regular service (women-only units); schedule not published.</string>
+    <string name="servicio_rosa_expres_nota">Same route and stops as the express service (women-only units); schedule not published.</string>
     <string name="servicio_sin_horario">No schedule on file</string>
     <string name="estado_ver_servicios">Tap to see services and schedules</string>
     <string name="estado_servicio_titulo">Service status</string>

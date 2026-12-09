@@ -63,15 +63,35 @@ public final class Horarios {
         public final String origen, destino;
         public final boolean mixta;
         public final String variante, nota;   // pueden ser null
+        /** Nombre del servicio para mostrar ("TR1", "TR3 Rosa", "Rosa exprés"…); null = usar {@link #variante}. */
+        public final String servicio;
         // horarios[dia] = {ida, vuelta}; vuelta puede ser null.
         private final java.util.Map<String, Ventana[]> horarios = new java.util.HashMap<>();
         /** Paradas exactas por línea (ver {@link Horarios#paradasExactas}); vacío = sin secuencia. */
         final java.util.Map<Integer, int[]> paradasCache = new java.util.concurrent.ConcurrentHashMap<>();
 
         Ruta(int linea, int[] lineas, String origen, String destino, boolean mixta, String variante, String nota) {
-            this.linea = linea; this.lineas = lineas; this.origen = origen; this.destino = destino;
-            this.mixta = mixta; this.variante = variante; this.nota = nota;
+            this(linea, lineas, origen, destino, mixta, variante, nota, null);
         }
+
+        Ruta(int linea, int[] lineas, String origen, String destino, boolean mixta, String variante, String nota,
+             String servicio) {
+            this.linea = linea; this.lineas = lineas; this.origen = origen; this.destino = destino;
+            this.mixta = mixta; this.variante = variante; this.nota = nota; this.servicio = servicio;
+        }
+
+        /** Copia con otra variante/nota/nombre de servicio; {@code conHorario}: conservar el horario. */
+        Ruta copia(String variante, String nota, String servicio, boolean conHorario) {
+            Ruta c = new Ruta(linea, lineas, origen, destino, mixta, variante, nota, servicio);
+            if (conHorario) c.horarios.putAll(horarios);
+            return c;
+        }
+
+        /** ¿Trae horario publicado? (los rosas sin horario propio, no). */
+        public boolean tieneHorario() { return !horarios.isEmpty(); }
+
+        /** "TR3 Rosa", "Exprés"… o null (troncal/ordinario sin nombre propio). */
+        public String nombreServicio() { return servicio != null ? servicio : variante; }
         boolean tocaLinea(int n) { for (int x : lineas) if (x == n) return true; return linea == n; }
     }
 
@@ -157,6 +177,59 @@ public final class Horarios {
         List<Ruta> res = new ArrayList<>();
         for (Ruta r : RUTAS) if (r.tocaLinea(linea)) res.add(r);
         return res;
+    }
+
+    /**
+     * Rutas de horario de {@code linea} tal como se muestran al usuario. En las troncales de Mexibús
+     * (101–104) suma su exprés (12X), nombra cada ruta con el código oficial de su servicio
+     * (servicios_mexibus.json: TR1/TR3/TR3 Rosa/TR4 en L1) y agrega los servicios rosas que el
+     * catálogo da a la línea ("_prefijos: Rosa") pero horarios.json no lista aparte (L2/L4: rosa
+     * ordinario y rosa exprés), sobre el recorrido de su servicio normal y sin horario (no publicado).
+     */
+    public static List<Ruta> conServicios(Context ctx, int linea) {
+        List<Ruta> base = new ArrayList<>(deLinea(ctx, linea));
+        if (linea < 101 || linea > 104) return base;
+        base.addAll(deLinea(ctx, linea + 20));
+        List<ServiciosMexibus.Svc> svcs = ServiciosMexibus.deLinea(ctx, linea);
+        List<Ruta> res = new ArrayList<>();
+        boolean hayRosaOrd = false, hayRosaExp = false;
+        Ruta ord = null, exp = null;
+        for (Ruta r : base) {
+            String v = r.variante == null ? "" : r.variante.toLowerCase(Locale.ROOT);
+            boolean rosa = v.contains("rosa"), ex = r.linea >= 121 || v.contains("expr");
+            if (rosa) { if (ex) hayRosaExp = true; else hayRosaOrd = true; }
+            else if (ex) { if (exp == null) exp = r; }
+            else if (ord == null && r.linea == linea) ord = r;
+            String cod = codigoServicio(svcs, r, ex, rosa);
+            if (cod != null && rosa && !cod.toLowerCase(Locale.ROOT).contains("rosa")) cod += " Rosa";
+            res.add(cod != null ? r.copia(r.variante, r.nota, cod, true) : r);
+        }
+        boolean rosaOrd = false, rosaExp = false;
+        for (ServiciosMexibus.Svc s : svcs) if (s.prefijoRosa) { if ("express".equals(s.tipo)) rosaExp = true; else rosaOrd = true; }
+        if (rosaOrd && !hayRosaOrd && ord != null)
+            res.add(ord.copia("Rosa ordinario", ctx.getString(R.string.servicio_rosa_ordinario_nota),
+                    ctx.getString(R.string.estacion_svc_rosa_ordinario), false));
+        if (rosaExp && !hayRosaExp && exp != null)
+            res.add(exp.copia("Exprés Rosa", ctx.getString(R.string.servicio_rosa_expres_nota),
+                    ctx.getString(R.string.estacion_svc_rosa_expres), false));
+        return res;
+    }
+
+    /** Código oficial ("TR1", "TR4"…) del servicio de la ruta, o null si el catálogo no lo nombra. */
+    private static String codigoServicio(List<ServiciosMexibus.Svc> svcs, Ruta r, boolean ex, boolean rosa) {
+        String unico = null; int n = 0;
+        for (ServiciosMexibus.Svc s : svcs) {
+            if (s.codigo == null || s.codigo.isEmpty()) continue;
+            if ("express".equals(s.tipo) != ex || s.rosa != rosa) continue;
+            if (s.origen != null && s.destino != null) {
+                String a = ServiciosEstacion.clave(s.origen), b = ServiciosEstacion.clave(s.destino);
+                String o = ServiciosEstacion.clave(r.origen), d = ServiciosEstacion.clave(r.destino);
+                if ((ServiciosMexibus.mismoNombre(a, o) && ServiciosMexibus.mismoNombre(b, d))
+                        || (ServiciosMexibus.mismoNombre(a, d) && ServiciosMexibus.mismoNombre(b, o))) return s.codigo;
+            }
+            unico = s.codigo; n++;
+        }
+        return n == 1 && !ex ? unico : null;   // el ordinario: único servicio de su tipo aunque no case terminales
     }
 
     /** ¿Existe alguna ruta con horario para este código de línea (p. ej. 124 exprés propio)? */

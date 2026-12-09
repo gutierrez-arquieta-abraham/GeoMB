@@ -681,6 +681,7 @@
     <string name="servicio_desde_hoy">Desde %1$s: %2$s</string>
     <string name="servicio_no_circula_hoy">No circula hoy</string>
     <string name="servicio_rosa_ordinario_nota">Mismo recorrido y paradas que el ordinario (unidades exclusivas para mujeres); horario no publicado.</string>
+    <string name="servicio_rosa_expres_nota">Mismo recorrido y paradas que el exprés (unidades exclusivas para mujeres); horario no publicado.</string>
     <string name="servicio_sin_horario">Sin horario registrado</string>
     <string name="estado_ver_servicios">Toca para ver servicios y horarios</string>
     <string name="estado_servicio_titulo">Estado del servicio</string>

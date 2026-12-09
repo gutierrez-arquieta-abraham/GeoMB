@@ -320,6 +320,7 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   GtfsRepository, Linea). Consultar ESTO primero para ubicar una función en un archivo grande, en vez de leerlo completo o
   grepearlo a ciegas -- ahorra contexto. Puede quedar desfasado tras refactors grandes; regenerar si las líneas no cuadran.
 - Datos: `assets/mexibus.json`, `assets/horarios.json`, `assets/servicios_mexibus.json`, `lineas/estaciones/segmentos/sublineas.json`.
+- Horarios de Mexibús: `Horarios.conServicios(ctx, linea)` es la lista que ven el usuario (tarjeta «Servicios y horarios», pantallas Citi de horario, lista de rutas). Suma el exprés 12X, nombra cada ruta con su código oficial (`Ruta.servicio`: TR1/TR3/TR3 Rosa/TR4 en L1, casando terminales con `servicios_mexibus.json`) y agrega los rosas de `_prefijos: Rosa` que `horarios.json` no trae (L2/L4: rosa ordinario y rosa exprés) sin horario (`tieneHorario()` = false, nota «horario no publicado»).
 - Núcleo: `GtfsRepository`, `Planificador`, `RutasMixtas`, `Servicios`, `ServiciosMexibus`, `Horarios`, `Linea` (`distanciaEn`/`puntoEn`).
 - Tiempo real: `RealtimeRepository`, `UnidadReal`, `UnidadAnimador`, `Llegadas`, `MapFragment`, `PlanificadorFragment`.
 - Recorrido/voz: `RecorridoService`, `DescargaVoz`, `Locuciones`, `Tipografia`, `Iconos`.

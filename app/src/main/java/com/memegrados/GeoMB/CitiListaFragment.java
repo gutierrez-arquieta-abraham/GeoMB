@@ -148,14 +148,15 @@ public class CitiListaFragment extends CitiPantalla {
             int ln = lineas.get(i);
             String est = ests != null && i < ests.size() ? ests.get(i) : null;
             List<Horarios.Ruta> servicios = est != null
-                    ? Horarios.quePasanPor(requireContext(), ln, est) : Horarios.deLinea(requireContext(), ln);
+                    ? Horarios.quePasanPor(requireContext(), ln, est) : Horarios.conServicios(requireContext(), ln);
             if (servicios.isEmpty()) {
                 filas.add(new FilaRuta(ln, CitiDatos.nombreRuta(requireContext(), ln), null));
                 continue;
             }
             for (Horarios.Ruta r : servicios) {
                 if (!vistas.add(r.origen + "|" + r.destino + "|" + r.variante)) continue;
-                String nombre = r.origen + "-" + r.destino + (r.variante != null ? " (" + r.variante + ")" : "");
+                String sv = r.nombreServicio();
+                String nombre = r.origen + "-" + r.destino + (sv != null ? " (" + sv + ")" : "");
                 filas.add(new FilaRuta(r.linea, nombre, r));
             }
         }

@@ -48,6 +48,7 @@ public final class RutasLinea {
 
         /** "Exprés 1", "Rosa ordinario"… o null para el ordinario sin variante. */
         public String etiqueta() {
+            if (ruta.servicio != null && !ruta.servicio.isEmpty()) return ruta.servicio;   // "TR3 Rosa"…
             if (tipo == ROSA_ORDINARIO) return "Rosa ordinario";
             if (ruta.variante != null && !ruta.variante.isEmpty()) return ruta.variante;
             return tipo == EXPRES ? "Exprés" : tipo == ROSA_EXPRES ? "Exprés Rosa" : null;
@@ -68,9 +69,9 @@ public final class RutasLinea {
 
     /** Servicios de {@code linea} ordenados (ver la clase). {@code conRosa}: incluir los rosas. */
     public static List<Item> de(Context ctx, int linea, boolean conRosa) {
-        List<Horarios.Ruta> rutas = new ArrayList<>(Horarios.deLinea(ctx, linea));
+        // Troncal Mexibús: incluye su exprés (12X), los códigos TR y los rosas del catálogo.
+        List<Horarios.Ruta> rutas = Horarios.conServicios(ctx, linea);
         boolean troncalMxb = linea >= 101 && linea <= 104;
-        if (troncalMxb) rutas.addAll(Horarios.deLinea(ctx, linea + 20));   // su exprés (12X)
 
         List<Item> res = new ArrayList<>();
         Set<String> vistas = new HashSet<>();

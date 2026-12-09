@@ -9,7 +9,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -62,9 +61,7 @@ final class TarjetaServiciosLinea {
         int colSec = com.google.android.material.color.MaterialColors.getColor(card,
                 com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF9E9E9E);
 
-        List<Horarios.Ruta> rutas = new ArrayList<>(Horarios.deLinea(ctx, linea));
-        boolean mxbTroncal = linea >= 101 && linea <= 104;
-        if (mxbTroncal) rutas.addAll(Horarios.deLinea(ctx, linea + 20));
+        List<Horarios.Ruta> rutas = Horarios.conServicios(ctx, linea);
         Calendar hoy = Calendar.getInstance();
         boolean alguna = false;
         for (Horarios.Ruta ru : rutas) {
@@ -90,41 +87,14 @@ final class TarjetaServiciosLinea {
             cuerpo.addView(fila);
 
             List<String[]> sal = Horarios.salidasHoy(ru, hoy);
-            if (sal.isEmpty()) {
+            if (!ru.tieneHorario()) {
+                if (ru.nota != null) cuerpo.addView(sangria(ctx, texto(ctx, ru.nota, 12, colSec, false), d));
+            } else if (sal.isEmpty()) {
                 cuerpo.addView(sangria(ctx, texto(ctx, ctx.getString(R.string.servicio_no_circula_hoy), 12, colSec, false), d));
             } else {
                 for (String[] s : sal)
                     cuerpo.addView(sangria(ctx, texto(ctx, ctx.getString(R.string.servicio_desde_hoy, s[0], s[1]), 12, colSec, false), d));
             }
-        }
-        // L2 y L4: rosa ORDINARIO (no viene en horarios.json): mismo recorrido que el ordinario.
-        int colorRosaOrd = 0;
-        if (mxbTroncal) for (ServiciosMexibus.Svc sv : ServiciosMexibus.deLinea(ctx, linea))
-            if ("ordinario".equals(sv.tipo) && sv.prefijoRosa && sv.colorRosa != 0) colorRosaOrd = sv.colorRosa;
-        if (colorRosaOrd != 0) {
-            Horarios.Ruta ord = null;
-            for (Horarios.Ruta ru : rutas) if (ru.linea == linea && (ru.variante == null || ru.variante.isEmpty())) { ord = ru; break; }
-            alguna = true;
-            LinearLayout fila = new LinearLayout(ctx);
-            fila.setGravity(Gravity.CENTER_VERTICAL);
-            fila.setPadding(0, Math.round(6 * d), 0, Math.round(2 * d));
-            View cuadro = new View(ctx);
-            int lado = Math.round(12 * d);
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(lado, lado);
-            cl.setMarginEnd(Math.round(8 * d));
-            cuadro.setLayoutParams(cl);
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(3 * d);
-            g.setColor(colorRosaOrd);
-            cuadro.setBackground(g);
-            fila.addView(cuadro);
-            String nombre = ctx.getString(R.string.estacion_svc_rosa_ordinario)
-                    + (ord != null ? " · " + ord.origen + " – " + ord.destino : "");
-            TextView tn = texto(ctx, nombre, 13, colTxt, true);
-            tn.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            fila.addView(tn);
-            cuerpo.addView(fila);
-            cuerpo.addView(sangria(ctx, texto(ctx, ctx.getString(R.string.servicio_rosa_ordinario_nota), 12, colSec, false), d));
         }
         if (!alguna) cuerpo.addView(texto(ctx, ctx.getString(R.string.servicio_sin_horario), 12, colSec, false));
         return card;
@@ -132,7 +102,7 @@ final class TarjetaServiciosLinea {
 
     /** "Exprés", "Exprés Rosa", "TR4"... o null para el ordinario/troncal. */
     private static String tipoRuta(Context ctx, int linea, Horarios.Ruta r) {
-        String v = r.variante;
+        String v = r.nombreServicio();
         if (linea < 100) return v != null && !v.isEmpty() ? v : null;
         if (v == null || v.isEmpty()) return ctx.getString(R.string.estacion_svc_ordinario);
         return v;
@@ -144,10 +114,10 @@ final class TarjetaServiciosLinea {
         if (linea < 101 || linea > 104) return colorLinea;
         String v = r.variante == null ? "" : r.variante.toLowerCase(java.util.Locale.ROOT);
         boolean rosa = v.contains("rosa"), expres = v.contains("expr");
-        if (rosa) {   // las rutas rosas de horarios.json son exprés; en L2/L4 (con rosa ordinario) van en tono oscuro
+        if (rosa) {   // L2/L4 (con rosa ordinario): rosa ordinario en su color, rosa exprés en tono oscuro
             for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, linea))
                 if ("ordinario".equals(s.tipo) && s.prefijoRosa && s.colorRosa != 0)
-                    return ServiciosEstacion.oscurecer(s.colorRosa);
+                    return expres ? ServiciosEstacion.oscurecer(s.colorRosa) : s.colorRosa;
         }
         int primeroExp = 0;
         for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, linea)) {

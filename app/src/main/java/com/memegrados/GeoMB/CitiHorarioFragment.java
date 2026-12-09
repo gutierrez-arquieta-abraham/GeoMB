@@ -48,11 +48,13 @@ public class CitiHorarioFragment extends CitiPantalla {
         Calendar hoy = Calendar.getInstance();
         final List<String[]> filas = new ArrayList<>();   // {"Origen-Destino (variante)", "Ida … · Regreso …"}
         String soloO = requireArguments().getString(A_ORIGEN), soloD = requireArguments().getString(A_DESTINO);
-        for (Horarios.Ruta r : Horarios.deLinea(requireContext(), linea)) {
+        for (Horarios.Ruta r : Horarios.conServicios(requireContext(), linea)) {
             if (soloO != null && !(r.origen.equals(soloO) && r.destino.equals(soloD))) continue;
             String t = Horarios.textoHoy(r, hoy);
-            String nombre = r.origen + "-" + r.destino + (r.variante != null ? " (" + r.variante + ")" : "");
-            filas.add(new String[]{nombre, t != null ? t : getString(R.string.citi_no_circula_hoy)});
+            String sv = r.nombreServicio();
+            String nombre = r.origen + "-" + r.destino + (sv != null ? " (" + sv + ")" : "");
+            filas.add(new String[]{nombre, !r.tieneHorario() && r.nota != null ? r.nota
+                    : t != null ? t : getString(R.string.citi_no_circula_hoy)});
         }
         ListView lista = v.findViewById(R.id.citi_lista);
         lista.setAdapter(new BaseAdapter() {
