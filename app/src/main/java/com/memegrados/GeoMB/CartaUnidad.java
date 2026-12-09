@@ -100,7 +100,7 @@ public final class CartaUnidad {
             String ruta;
             if (r != null) {
                 ruta = ctx.getString(R.string.ruta_codigo_formato, r.codigo) + " · " + r.recorrido();
-            } else if (u.destino != null && !u.destino.isEmpty() && Jornadas.esCircuitoEmergente(u.ruta)) {
+            } else if (u.destino != null && !u.destino.isEmpty() && u.emergente) {
                 // Ruta armada por una manifestación (sin GTFS): se avisa que el recorrido está modificado.
                 ruta = ctx.getString(R.string.circuito_emergente_formato, u.destino);
             } else if (u.destino != null && !u.destino.isEmpty()) {

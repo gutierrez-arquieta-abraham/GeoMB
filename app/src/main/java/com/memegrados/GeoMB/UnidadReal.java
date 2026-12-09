@@ -46,6 +46,9 @@ public class UnidadReal {
     public final float rumbo;        // bearing en grados
     public final float velMs;        // velocidad en m/s (el feed la manda en km/h)
     public final long timestamp;     // epoch (s) del último reporte de la unidad (0 = sin dato)
+    /** CIRCUITO EMERGENTE (manifestaciones): el servidor aprendió su jornada del tiempo real porque
+     *  el route_id no viene en ningún catálogo ("emergente": true en vehicles.json). */
+    public boolean emergente;
 
     public UnidadReal(String numero, Integer linea, String destino, String origen, String ruta,
                       String empresa, String marca, String modelo,

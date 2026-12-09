@@ -246,27 +246,13 @@ CA propia `/etc/nginx/certs/geomb-admin-ca.crt`); `/admin` **bloqueado (404) en 
   (`FACTOR_VEL=0.6`) para no sobrepasar y evitar "regresones". Detenidas (speed≈0) no se mueven. Sin línea o a >150 m del trazo → recta.
 - **Filtro de fantasmas** (`RealtimeRepository.filtrarFantasmas`): descarta unidades cuyo `timestamp` está a >**240 s** de la unidad
   MÁS FRESCA del lote (referencia relativa, inmune a desfase de reloj). Sin timestamp → se conservan. Afecta mapa y llegadas.
-- **Jornadas por route_id → letrero** (`Jornadas.java` + `JornadasRt.java`, dic-2026): en cada lectura del feed
-  (`RealtimeRepository.fetch`, salvo 304) se completan línea/origen/destino de las unidades que el servidor mandó SIN destino:
-  1) catálogo `RutasRepository` (servidor → Sonda → `assets/routes.json`); 2) `assets/jornadas.json` = TODAS las rutas del
-  GTFS ESTÁTICO de Sonda (`rutas`: route_id → [línea, inicial, final], del `route_long_name` con `.title()`; trae las que el
-  servidor aún no tiene, p. ej. L4 26268–26271, 27371/27372); 3) lo APRENDIDO del tiempo real (`JornadasRt`) para route_id que
-  no vienen en ningún catálogo (L1 **20895/20896/20909/20910** en dic-2026, ~80 unidades sin letrero); 4) `aprendidas` de
-  jornadas.json (semilla calculada con 50 lecturas del RT al generar el asset: 20895/20896 Indios Verdes ↔ Teatro de los
-  Insurgentes, 20909/20910 El Caminero ↔ Dr. Gálvez). Aprendizaje: cada lectura (no guardada en patio)
-  se proyecta a la estación más cercana ≤250 m de cada línea 1–7 → votos de línea + lecturas por estación (extremos = primera/
-  última estación con ≥2 lecturas) + sentido (avance a índice mayor/menor, saltos ≤3 est.). Pide ≥5 votos, ≥3 avances y
-  tramo ≥3 estaciones; si no, NO inventa letrero. **Son los CIRCUITOS EMERGENTES** que Metrobús arma cuando hay
-  manifestaciones (route_id nuevos sin GTFS estático): por eso lo aprendido se BORRA al cambiar de día (CDMX) y se olvida
-  tras 24 h sin verse, y la semilla `aprendidas` solo vale el día `fecha` del asset. En la carta de la unidad (y su píldora) y en el snippet
-  del marcador se marca **«Circuito emergente · Destino: X»** (`Jornadas.esCircuitoEmergente`: route_id fuera del catálogo y del
-  estático, con jornada aprendida); el letrero del frente sigue mostrando solo el destino. **Atajos** (bajan de ~10 min a ~1–2 min con datos reales): (a) **pareja
-  ida/vuelta** — los route_id vienen en pares consecutivos (19497/19498, 20895/20896) con las mismas terminales al revés: el
-  vecino ±1 de la misma línea suma sus lecturas a los extremos y, si el sentido propio aún no es claro, se toma el contrario
-  del vecino; (b) **terminales conocidas** — `terminales` de jornadas.json (por línea, estaciones donde empieza/termina alguna
-  ruta del GTFS estático): cada extremo se lleva a una terminal a ≤3 estaciones hacia afuera o, si no, ≤2 hacia adentro
-  (unidades que esperan pasando la terminal, p. ej. La Bombilla → Dr. Gálvez). Persistencia: SharedPreferences `jornadas_rt` (cada 60 s). Regenerar jornadas.json con el GTFS estático del correo
-  diario de Sonda ("GTFS Metrobus", enlace de 12 h). Prueba: `JornadasRtTest`.
+- **Jornadas por route_id → letrero (en el SERVIDOR, dic-2026):** la interpreta `metrobus_app/jornadas_backend.py` y la app
+  solo la consume de `/data/vehicles.json` (`line`/`origen`/`destino` + `"emergente": true`). Orden en el server: `routes.json` →
+  GTFS estático de Sonda (`data/jornadas.json`, se regenera solo con cada liga nueva del estático) → aprendido del tiempo real para
+  route_id fuera de todo catálogo = **circuitos emergentes** por manifestaciones (pareja ida/vuelta ±1 + terminales conocidas; se
+  borra al cambiar de día CDMX). En la app `UnidadReal.emergente` → carta/píldora/snippet dicen **«Circuito emergente · Destino: X»**.
+  Se quitaron `Jornadas.java`, `JornadasRt.java`, su test y `assets/jornadas.json`. Si la app cae al camino directo (sin servidor,
+  `UnidadRtDirecto`), las rutas que no estén en el catálogo de la app salen sin letrero.
 
 - **Interpretación local = función OCULTA** (`Modos.interpretacionLocal`, frase "Feed en el teléfono" en el panel
   personalizado + switch `sw_interp_local`). Por defecto `RealtimeRepository.fetch()` usa SOLO el JSON del servidor

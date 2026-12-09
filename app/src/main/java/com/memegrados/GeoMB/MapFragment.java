@@ -1952,8 +1952,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         }
         String linea = u.linea != null ? "Línea " + u.linea : "Sin línea";
         if (u.destino == null || u.destino.isEmpty()) return linea;
-        // Circuito emergente (manifestación): ruta sin GTFS aprendida del tiempo real (ver Jornadas).
-        if (Jornadas.esCircuitoEmergente(u.ruta)) return linea + " · " + getString(R.string.circuito_emergente_formato, u.destino);
+        // Circuito emergente (manifestación): el servidor aprendió su jornada del tiempo real.
+        if (u.emergente) return linea + " · " + getString(R.string.circuito_emergente_formato, u.destino);
         return linea + " · " + u.destino;
     }
 

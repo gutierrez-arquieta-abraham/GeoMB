@@ -171,15 +171,6 @@ public final class RealtimeRepository {
                         ultimoDelServidor = false;
                     }
                 }
-                // Letrero de las unidades cuyo destino no vino resuelto: catálogo de rutas, GTFS
-                // estático (assets/jornadas.json) o lo aprendido del tiempo real (ver Jornadas).
-                // Si el feed no cambió (304) la lista ya viene completada de la vez anterior.
-                if (listaObtenida != ultimo) {
-                    try { listaObtenida = Jornadas.completar(appCtx, listaObtenida); }
-                    catch (RuntimeException jErr) {
-                        if (appCtx != null) Telemetria.registrarError(appCtx, Telemetria.ERR_EXCEPCION, "Jornadas.completar", String.valueOf(jErr));
-                    }
-                }
                 final List<UnidadReal> lista = listaObtenida;
                 ultimo = lista;
                 ultimoFetchExitoTs = System.currentTimeMillis();
@@ -241,8 +232,12 @@ public final class RealtimeRepository {
             // Empresa, marca y modelo salen TODOS del CSV de Drive (Modelos).
             Modelos.Ficha ficha = Modelos.paraEconomico(numero);
 
-            lista.add(new UnidadReal(numero, linea, destino, origen, ruta, ficha.empresa,
-                    ficha.marca, ficha.modelo, placa, lat, lon, rumbo, velMs, ts));
+            UnidadReal u = new UnidadReal(numero, linea, destino, origen, ruta, ficha.empresa,
+                    ficha.marca, ficha.modelo, placa, lat, lon, rumbo, velMs, ts);
+            // La jornada (línea/origen/destino) la interpreta el SERVIDOR (jornadas_backend.py):
+            // catálogo → GTFS estático → aprendida del tiempo real (circuitos emergentes).
+            u.emergente = o.optBoolean("emergente", false);
+            lista.add(u);
         }
         // DESACTIVADO temporalmente: tanto la versión por MÁXIMO como la versión por MEDIANA de
         // filtrarFantasmas() terminaron descartando la mayoría de las ~845 unidades reales del feed
