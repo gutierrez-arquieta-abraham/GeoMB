@@ -986,7 +986,7 @@ public class ConfiguracionFragment extends Fragment {
                 new Cuenta("TranspoArte", "transpoarte", R.drawable.transpoarte_logo, null),
                 new Cuenta("RingoCat", "ringocatgd", R.drawable.ringocat_logo, null),
                 new Cuenta("Aldo Yoshioping", "dragonyoshiopingnm_22.casike", R.drawable.aldo_logo, null),
-                new Cuenta("Dante Silfuentes", "dante_sg_4", 0, "DS")});
+                new Cuenta("Dante Sifuentes", "dante_sg_4", 0, "DS")});
         seccionLinks(lista, getString(R.string.links_siguenos), new Cuenta[]{
                 new Cuenta("GeoMB", "geomb_oficial", R.drawable.logo_geomb, null)});
         seccionLinks(oficial, getString(R.string.links_oficial), new Cuenta[]{
