@@ -978,6 +978,7 @@ public class ConfiguracionFragment extends Fragment {
     private static Enlace x(String usuario) { return new Enlace(R.string.red_x, "https://x.com/" + usuario); }
     private static Enlace ig(String usuario) { return new Enlace(R.string.red_instagram, "https://www.instagram.com/" + usuario); }
     private static Enlace tiktok(String usuario) { return new Enlace(R.string.red_tiktok, "https://www.tiktok.com/@" + usuario); }
+    private static Enlace youtube(String canal) { return new Enlace(R.string.red_youtube, "https://www.youtube.com/" + canal); }
     private static Enlace linkedin(String empresa) { return new Enlace(R.string.red_linkedin, "https://www.linkedin.com/company/" + empresa); }
 
     /**
@@ -1013,19 +1014,26 @@ public class ConfiguracionFragment extends Fragment {
         // que imitan a Semovi/Mexibús existen. Las operadoras sin enlaces confirmados no se muestran.
         seccionLinks(oficial, getString(R.string.links_oficial), new Cuenta[]{
                 new Cuenta("SEMOVI CDMX", getString(R.string.links_desc_semovi), R.drawable.avatar_semovi_cdmx, null,
-                        web("https://www.semovi.cdmx.gob.mx/"), x("LaSEMOVI"), ig("semovicdmx")),
+                        web("https://www.semovi.cdmx.gob.mx/"), fb("LaSEMOVI"), x("LaSEMOVI"), ig("semovicdmx")),
                 new Cuenta("SEMOV Edomex", getString(R.string.links_desc_semov), R.drawable.avatar_semov_edomex, null,
                         web("https://smovilidad.edomex.gob.mx/"), fb("SEMOV.Edomex"), x("SEMOV_Edomex"),
                         ig("semov.edomex"), tiktok("movilidadedomex")),
                 new Cuenta("Metrobús CDMX", getString(R.string.links_desc_metrobus), R.drawable.avatar_metrobus, null,
-                        web("https://www.metrobus.cdmx.gob.mx/"), x("MetrobusCDMX"), ig("metrobusdela_cdmx"))});
+                        web("https://www.metrobus.cdmx.gob.mx/"), fb("MetrobusCDMX"), x("MetrobusCDMX"), ig("metrobusdela_cdmx")),
+                new Cuenta("Mexibús Informa", getString(R.string.links_desc_mexibus), R.drawable.logo_mexibus_nuevo, null,
+                        x("MexibusInforma"))});
         seccionLinks(oficial, getString(R.string.links_operadoras), new Cuenta[]{
                 new Cuenta("Transmasivo", getString(R.string.links_desc_linea, "1"), R.drawable.avatar_transmasivo, null,
                         web("https://transmasivo.com.mx/"), fb("MexibusL1"), x("Transmasivo_Mex"), ig("mexibus_l1"),
                         linkedin("transmasivomexibus")),
-                new Cuenta("Transcomunicador", getString(R.string.links_desc_linea, "2"), R.drawable.avatar_transcomunicador, null),
-                new Cuenta("Transfed", getString(R.string.links_desc_linea, "3"), R.drawable.avatar_transfed, null),
-                new Cuenta("MexiBus 4", getString(R.string.links_desc_linea, "4"), R.drawable.avatar_mx4, null)});
+                new Cuenta("Transcomunicador", getString(R.string.links_desc_linea, "2"), R.drawable.avatar_transcomunicador, null,
+                        web("https://www.transcomunicador.com.mx/"), fb("profile.php?id=100064553537358"),
+                        x("mexibusl2"), ig("mexibuslinea2")),
+                new Cuenta("Transfed", getString(R.string.links_desc_linea, "3"), R.drawable.avatar_transfed, null,
+                        web("https://mexibusiii.mx/"), fb("Mexibus3"), x("Mexibuslll"), ig("mexibusiii"),
+                        youtube("channel/UCOc3cxbfQXoBaBaUIiiwmtA")),
+                new Cuenta("MexiBus 4", getString(R.string.links_desc_linea, "4"), R.drawable.avatar_mx4, null,
+                        x("MexiBus_4"))});
     }
 
     private void seccionLinks(android.widget.LinearLayout destino, String titulo, Cuenta[] todas) {

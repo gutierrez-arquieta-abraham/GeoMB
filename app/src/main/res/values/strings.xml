@@ -824,12 +824,14 @@
     <string name="links_desc_semovi">Secretaría de Movilidad de la Ciudad de México</string>
     <string name="links_desc_semov">Secretaría de Movilidad del Estado de México</string>
     <string name="links_desc_metrobus">Metrobús de la Ciudad de México</string>
+    <string name="links_desc_mexibus">Avisos de todas las líneas (SITRAMYTEM)</string>
     <string name="links_desc_linea">Mexibús Línea %1$s</string>
     <string name="red_web">Sitio web</string>
     <string name="red_facebook" translatable="false">Facebook</string>
     <string name="red_x" translatable="false">X</string>
     <string name="red_instagram" translatable="false">Instagram</string>
     <string name="red_tiktok" translatable="false">TikTok</string>
+    <string name="red_youtube" translatable="false">YouTube</string>
     <string name="red_linkedin" translatable="false">LinkedIn</string>
     <string name="links_abrir">Abrir %1$s en Instagram</string>
     <string name="creditos_transpoarte">Logo de TranspoArte</string>
