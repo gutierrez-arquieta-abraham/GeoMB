@@ -17,6 +17,7 @@ public class GeoMBApplication extends Application {
     public void onCreate() {
         super.onCreate();
         instancia = this;
+        try { Backend.deviceId = DeviceUtils.idDispositivo(this); } catch (Exception ignore) {}   // X-Device-ID (bloqueos)
         Telemetria.instalarCapturaErrores(this);
         Blindaje.instalar(this);
         CacheVoz.limpiarVersionesViejas(this);   // audios de voz de una versión anterior (sin normalizar)   // excepciones en UI/hilos de fondo: se registran sin cerrar la app

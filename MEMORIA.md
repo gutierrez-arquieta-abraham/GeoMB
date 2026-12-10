@@ -452,3 +452,14 @@ horneados (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición. Lo
 - **Renders** de módulos en `docs/play_store/renders/` (Robolectric NATIVE graphics, es-MX, 411×891dp
   xxhdpi). El arnés NO está en el repo (añadía robolectric 4.16 + mavenLocal); el mapa de Google no
   dibuja fuera de un dispositivo, por eso no hay render del mapa.
+
+## Bloqueo de acceso por dispositivo y red (dic-2026)
+- Backend `admin_bloqueos.py` (panel `:8443/admin/bloqueos`, mTLS): bloquea un ID de dispositivo o una IP/CIDR; responde 403
+  `acceso_bloqueado` en `/data/*` y `/api/*` (libres `/data/acceso.json`, `/data/version.json`, `/api/account/delete`).
+- App: `Backend` manda `X-Device-ID` (lo fija `GeoMBApplication`) en todas sus consultas; un 403 `acceso_bloqueado` marca
+  `AccesoBloqueado` al instante. `AccesoBloqueado` (mismo patrón que `ActualizacionObligatoria`) lee `Config.PATH_ACCESO` al arrancar,
+  guarda el último estado y se levanta solo si el servidor deja de reportarlo. `MainActivity`/`CitiActivity` muestran un aviso fijo
+  (motivo + contacto + enlace a eliminar cuenta; botones «Ver términos» y «Salir»). `RealtimeRepository` no descarga nada bloqueado.
+- Términos/Privacidad actualizados al 10-dic-2026 (uso para fines propios sin autorización, cita de la fuente «Fuente: GeoMB»,
+  actualizaciones obligatorias, suspensión y bloqueo).
+

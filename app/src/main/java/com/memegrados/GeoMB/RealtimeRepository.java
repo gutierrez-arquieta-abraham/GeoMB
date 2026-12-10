@@ -128,6 +128,9 @@ public final class RealtimeRepository {
     public void fetch(Callback cb) {
         executor.execute(() -> {
             try {
+                // Acceso bloqueado (dispositivo/red, ver AccesoBloqueado): ni por el servidor ni
+                // por el camino directo al proveedor.
+                if (AccesoBloqueado.bloqueado()) throw new java.io.IOException("acceso bloqueado");
                 List<UnidadReal> listaObtenida;
                 boolean caminoLocal;
                 GeoMBApplication appCtx = GeoMBApplication.get();

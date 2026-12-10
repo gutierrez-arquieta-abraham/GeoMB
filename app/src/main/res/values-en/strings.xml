@@ -765,6 +765,12 @@
     <string name="actualizacion_oblig_titulo">Update required</string>
     <string name="actualizacion_oblig_mensaje">There is a new version of GeoMB with important changes. Update to keep using the app.</string>
     <string name="actualizacion_oblig_boton">Update now</string>
+    <string name="acceso_bloqueado_titulo">Access blocked</string>
+    <string name="acceso_bloqueado_mensaje">Access to GeoMB from this device or your internet network has been blocked for breaching the Terms and Conditions (for example, using the app\'s information for your own purposes without permission).</string>
+    <string name="acceso_bloqueado_motivo">Reason: %1$s</string>
+    <string name="acceso_bloqueado_contacto">If you think this is a mistake, write to abraham566712@gmail.com or through GeoMB\'s official social media. You can delete your account and data at geomb.duckdns.org/delete-account.</string>
+    <string name="acceso_bloqueado_terminos">View terms</string>
+    <string name="acceso_bloqueado_salir">Exit</string>
     <string name="reporte_preparando_mapa">Preparing the report with the satellite view…</string>
     <string name="citi_horario">Schedule</string>
     <string name="citi_ver_estaciones">View stations</string>

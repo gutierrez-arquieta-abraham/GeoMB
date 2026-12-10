@@ -47,6 +47,14 @@ public final class Backend {
      *  esperar al próximo ActualizacionObligatoria.refrescar(). */
     public static volatile Runnable alRequerirActualizacion;
 
+    /** Igual que {@link #alRequerirActualizacion} pero para el 403 "acceso_bloqueado" (bloqueo por
+     *  dispositivo o red, ver AccesoBloqueado). */
+    public static volatile Runnable alBloquearAcceso;
+
+    /** ID aleatorio de esta instalación (DeviceUtils), mandado como X-Device-ID en cada consulta
+     *  para que el backend pueda aplicar un bloqueo por dispositivo. Lo fija GeoMBApplication. */
+    public static volatile String deviceId;
+
     private Backend() {}
 
     /** GET de un path (p. ej. "/data/vehicles.json") contra el único backend (Config.BASE_URL). */
@@ -105,6 +113,8 @@ public final class Backend {
             conn.setReadTimeout(15000);
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("X-App-Version", String.valueOf(BuildConfig.VERSION_CODE));
+            String dev = deviceId;
+            if (dev != null && !dev.isEmpty()) conn.setRequestProperty("X-Device-ID", dev);
             if (etagPrevio != null) conn.setRequestProperty("If-None-Match", etagPrevio);
             conn.connect();
             int status = conn.getResponseCode();
@@ -114,6 +124,10 @@ public final class Backend {
             if (status == 426) {
                 avisarActualizacionRequerida(conn);
                 throw new java.io.IOException("HTTP 426");
+            }
+            if (status == 403) {
+                avisarAccesoBloqueado(conn);
+                throw new java.io.IOException("HTTP 403");
             }
             if (status == 304 && etagPrevio != null) {
                 if (etagNuevo != null) etagNuevo[0] = etagPrevio;
@@ -151,6 +165,25 @@ public final class Backend {
             int minima = new org.json.JSONObject(sb.toString()).optInt("minima", 0);
             if (ActualizacionObligatoria.forzarEnMemoria(minima)) {
                 Runnable cb = alRequerirActualizacion;
+                if (cb != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(cb);
+            }
+        } catch (Exception ignore) {}
+    }
+
+    /** El backend respondió 403: si es "acceso_bloqueado" (no otro 403), marca AccesoBloqueado y
+     *  avisa a alBloquearAcceso. Best-effort, nunca lanza. */
+    private static void avisarAccesoBloqueado(HttpURLConnection conn) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader r = new BufferedReader(
+                    new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8))) {
+                String l;
+                while ((l = r.readLine()) != null) sb.append(l);
+            }
+            org.json.JSONObject o = new org.json.JSONObject(sb.toString());
+            if (!"acceso_bloqueado".equals(o.optString("error"))) return;
+            if (AccesoBloqueado.forzarEnMemoria(o.optString("motivo", ""))) {
+                Runnable cb = alBloquearAcceso;
                 if (cb != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(cb);
             }
         } catch (Exception ignore) {}

@@ -56,6 +56,9 @@ public final class Config {
     /** versionCode mínimo vigente (fijado a mano en /admin/version del backend) -- ver
      *  ActualizacionObligatoria. Exento del gate de versión: siempre responde 200. */
     public static final String PATH_VERSION = "/data/version.json";
+    /** {"bloqueado": bool, "motivo": str} del dispositivo/red que pregunta (admin_bloqueos.py en
+     *  el backend) -- lo lee AccesoBloqueado. Exento del bloqueo: siempre responde 200. */
+    public static final String PATH_ACCESO = "/data/acceso.json";
 
     /**
      * Alertas de proximidad de unidades guardadas: endpoints de {@code metrobus_app} (repo

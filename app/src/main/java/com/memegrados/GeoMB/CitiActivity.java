@@ -107,6 +107,10 @@ public class CitiActivity extends AppCompatActivity {
         if (ActualizacionObligatoria.requerida()) bloqueoActualizacion();
         ActualizacionObligatoria.refrescar(this, this::bloqueoActualizacion);
         Backend.alRequerirActualizacion = () -> runOnUiThread(this::bloqueoActualizacion);
+        AccesoBloqueado.cargar(this);
+        if (AccesoBloqueado.bloqueado()) bloqueoAcceso();
+        AccesoBloqueado.refrescar(this, this::bloqueoAcceso);
+        Backend.alBloquearAcceso = () -> runOnUiThread(this::bloqueoAcceso);
         AvisoDonativo.mostrarSiToca(this);
         FavoritosNube.sincronizar(this);   // unidades y estaciones favoritas de la cuenta
         EstadoServicio.refrescar(this, () -> {
@@ -178,6 +182,7 @@ public class CitiActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (ActualizacionObligatoria.requerida()) bloqueoActualizacion();   // por si se perdió al volver de la tienda
+        if (AccesoBloqueado.bloqueado()) bloqueoAcceso();
     }
 
     // Navegación pedida mientras la actividad ya guardó su estado (p. ej. tocar la notificación de
@@ -237,9 +242,32 @@ public class CitiActivity extends AppCompatActivity {
         try { d.show(); } catch (Exception ignore) {}
     }
 
+    private Dialog dialogoAcceso;
+
+    /** Acceso bloqueado (como MainActivity.mostrarAccesoBloqueado), con el diálogo CITI: no se puede
+     *  cerrar; el botón abre los Términos. */
+    private void bloqueoAcceso() {
+        if (isFinishing() || isDestroyed() || !AccesoBloqueado.bloqueado()) return;
+        if (dialogoAcceso != null && dialogoAcceso.isShowing()) return;
+        Dialog d = nuevoDialogo();
+        View v = getLayoutInflater().inflate(R.layout.dialogo_citi, null, false);
+        TextView t = v.findViewById(R.id.citi_dialogo_titulo);
+        t.setText(R.string.acceso_bloqueado_titulo);
+        t.setVisibility(View.VISIBLE);
+        ((TextView) v.findViewById(R.id.citi_dialogo_texto)).setText(AccesoBloqueado.mensaje(this));
+        TextView b = v.findViewById(R.id.citi_dialogo_aceptar);
+        b.setText(R.string.acceso_bloqueado_terminos);
+        b.setOnClickListener(x -> AccesoBloqueado.abrirTerminos(this));
+        d.setContentView(v);
+        d.setCancelable(false);
+        dialogoAcceso = d;
+        try { d.show(); } catch (Exception ignore) {}
+    }
+
     @Override
     protected void onDestroy() {
         mostrarDescargando(false);
+        Backend.alBloquearAcceso = null;
         Backend.alRequerirActualizacion = null;   // no dejar colgada la referencia a esta actividad
         super.onDestroy();
     }

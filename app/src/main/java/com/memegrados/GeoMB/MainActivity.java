@@ -119,6 +119,11 @@ public class MainActivity extends AppCompatActivity {
             if (ActualizacionObligatoria.requerida()) mostrarBloqueoActualizacion();
             ActualizacionObligatoria.refrescar(this, this::mostrarBloqueoActualizacion);
             Backend.alRequerirActualizacion = this::mostrarBloqueoActualizacion;
+            // Bloqueo de acceso por dispositivo/red (admin_bloqueos.py): mismo patrón.
+            AccesoBloqueado.cargar(this);
+            if (AccesoBloqueado.bloqueado()) mostrarAccesoBloqueado();
+            AccesoBloqueado.refrescar(this, this::mostrarAccesoBloqueado);
+            Backend.alBloquearAcceso = this::mostrarAccesoBloqueado;
             AvisoDonativo.mostrarSiToca(this);
         }
 
@@ -255,6 +260,27 @@ public class MainActivity extends AppCompatActivity {
             // diálogo al volver; sobreescribiendo el botón YA mostrado se evita ese cierre.
             dialogActualizacion.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
                     .setOnClickListener(v -> abrirFichaTienda());
+        } catch (Exception ignore) {}
+    }
+
+    private androidx.appcompat.app.AlertDialog dialogAcceso;
+
+    /** Acceso bloqueado (por dispositivo o red, ver AccesoBloqueado): pantalla fija, sin cerrar. Sus
+     *  botones abren los Términos (sin cerrar el aviso) o salen de la app. Eliminar la cuenta sigue
+     *  disponible en la web (/delete-account), enlazada en el mensaje. */
+    private void mostrarAccesoBloqueado() {
+        if (isFinishing() || isDestroyed() || !AccesoBloqueado.bloqueado()) return;
+        if (dialogAcceso != null && dialogAcceso.isShowing()) return;
+        try {
+            dialogAcceso = new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.acceso_bloqueado_titulo)
+                    .setMessage(AccesoBloqueado.mensaje(this))
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.acceso_bloqueado_terminos, null)
+                    .setNegativeButton(R.string.acceso_bloqueado_salir, (d, w) -> finishAffinity())
+                    .show();
+            dialogAcceso.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> AccesoBloqueado.abrirTerminos(this));
         } catch (Exception ignore) {}
     }
 
@@ -488,12 +514,14 @@ public class MainActivity extends AppCompatActivity {
         // Por si el usuario se regresó de la tienda sin actualizar y el diálogo se perdió (la
         // Activity se recreó, o Android liberó el proceso en segundo plano): se vuelve a mostrar.
         if (ActualizacionObligatoria.requerida()) mostrarBloqueoActualizacion();
+        if (AccesoBloqueado.bloqueado()) mostrarAccesoBloqueado();
     }
 
     @Override
     protected void onDestroy() {
         if (banner != null) banner.destroy();   // libera los recursos del SDK de AdMob
         Backend.alRequerirActualizacion = null;   // no dejar colgada esta referencia a la Activity
+        Backend.alBloquearAcceso = null;
         super.onDestroy();
     }
 }
