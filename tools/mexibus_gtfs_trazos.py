@@ -22,6 +22,9 @@ from collections import Counter, defaultdict
 
 APP_JSON = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'assets', 'mexibus.json')
 LINEAS_MEXIBUS = {101, 102, 103, 104, 111, 112, 113, 121, 122, 123, 124}
+# L1, L1A y L1 Exprés ya traen trazo por SENTIDO (ida/vuelta por calles distintas, también en sublineas.json
+# como L101-/L111-/L121-ida|vuelta, que usa el Planificador). No se tocan salvo --incluir-l1.
+YA_POR_SENTIDO = {101, 111, 121}
 
 
 # ---------- geometría ----------
@@ -134,6 +137,7 @@ def main():
     ap.add_argument('--aplicar', action='store_true')
     ap.add_argument('--tolerancia', type=float, default=60.0, help='m máx. de una estación al trazo (default 60)')
     ap.add_argument('--json', default=APP_JSON)
+    ap.add_argument('--incluir-l1', action='store_true', help='también reemplaza L1, L1A y L1 Exprés')
     a = ap.parse_args()
 
     cands = cargar_gtfs(a.gtfs)
@@ -147,6 +151,9 @@ def main():
     print('\nEmparejado con mexibus.json:')
     for l in datos['lineas']:
         if l['numero'] not in LINEAS_MEXIBUS:
+            continue
+        if l['numero'] in YA_POR_SENTIDO and not a.incluir_l1:
+            print(f"  {l['numero']} {l['nombre']}: ya tiene trazo por sentido → no se toca (usa --incluir-l1)")
             continue
         est = l['estaciones']
         mejor = None
