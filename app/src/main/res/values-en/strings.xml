@@ -796,6 +796,13 @@
     <string name="links_colaboradores">Collaborators</string>
     <string name="links_siguenos">Follow us</string>
     <string name="links_oficial">Official transit accounts</string>
+    <string name="links_abrir_en">Open %1$s on %2$s</string>
+    <string name="links_operadoras">Mexibús operators</string>
+    <string name="links_desc_semovi">Mexico City Ministry of Mobility</string>
+    <string name="links_desc_semov">State of Mexico Ministry of Mobility</string>
+    <string name="links_desc_metrobus">Mexico City Metrobús</string>
+    <string name="links_desc_linea">Mexibús Line %1$s</string>
+    <string name="red_web">Website</string>
     <string name="links_abrir">Open %1$s on Instagram</string>
     <string name="creditos_transpoarte">TranspoArte logo</string>
     <string name="creditos_transpoarte_nombre">TranspoArte (@transpoarte)</string>

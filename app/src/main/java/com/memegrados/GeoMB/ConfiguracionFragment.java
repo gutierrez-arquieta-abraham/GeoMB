@@ -967,12 +967,32 @@ public class ConfiguracionFragment extends Fragment {
         DescargaVozService.iniciar(requireContext(), lineas, nombre, voz);
     }
 
-    /** Tocar {@code v} abre {@code url} en el navegador / app de Instagram. */
-    /** Una cuenta de Instagram con su logo (0 = sin logo: se dibujan las iniciales). */
+    /** Un enlace de una cuenta: red social o página web. */
+    private static final class Enlace {
+        final int nombreRed; final String url;
+        Enlace(int nombreRed, String url) { this.nombreRed = nombreRed; this.url = url; }
+    }
+
+    private static Enlace web(String url) { return new Enlace(R.string.red_web, url); }
+    private static Enlace fb(String pagina) { return new Enlace(R.string.red_facebook, "https://www.facebook.com/" + pagina); }
+    private static Enlace x(String usuario) { return new Enlace(R.string.red_x, "https://x.com/" + usuario); }
+    private static Enlace ig(String usuario) { return new Enlace(R.string.red_instagram, "https://www.instagram.com/" + usuario); }
+    private static Enlace tiktok(String usuario) { return new Enlace(R.string.red_tiktok, "https://www.tiktok.com/@" + usuario); }
+    private static Enlace linkedin(String empresa) { return new Enlace(R.string.red_linkedin, "https://www.linkedin.com/company/" + empresa); }
+
+    /**
+     * Una cuenta con su logo (0 = sin logo: se dibujan las iniciales). Con un solo enlace de Instagram la
+     * fila entera lo abre y debajo del nombre va @usuario (colaboradores); con varios enlaces (cuentas
+     * oficiales) va una descripción y una fila de botones, uno por red. Sin enlaces no se muestra.
+     */
     private static final class Cuenta {
-        final String nombre, usuario, iniciales; final int logo;
-        Cuenta(String nombre, String usuario, int logo, String iniciales) {
-            this.nombre = nombre; this.usuario = usuario; this.logo = logo; this.iniciales = iniciales;
+        final String nombre, subtitulo, iniciales; final int logo; final Enlace[] enlaces;
+        Cuenta(String nombre, String subtitulo, int logo, String iniciales, Enlace... enlaces) {
+            this.nombre = nombre; this.subtitulo = subtitulo; this.logo = logo; this.iniciales = iniciales;
+            this.enlaces = enlaces;
+        }
+        static Cuenta instagram(String nombre, String usuario, int logo, String iniciales) {
+            return new Cuenta(nombre, "@" + usuario, logo, iniciales, ig(usuario));
         }
     }
 
@@ -982,20 +1002,36 @@ public class ConfiguracionFragment extends Fragment {
         if (lista == null || oficial == null) return;
         lista.removeAllViews(); oficial.removeAllViews();
         seccionLinks(lista, getString(R.string.links_colaboradores), new Cuenta[]{
-                new Cuenta("Augusto Neri · ABT", "augusto_byt", R.drawable.abt_logo, null),
-                new Cuenta("TranspoArte", "transpoarte", R.drawable.transpoarte_logo, null),
-                new Cuenta("RingoCat", "ringocatgd", R.drawable.ringocat_logo, null),
-                new Cuenta("Aldo Yoshioping", "dragonyoshiopingnm_22.casike", R.drawable.aldo_logo, null),
-                new Cuenta("Dante Sifuentes", "dante_sg_4", 0, "DS")});
+                Cuenta.instagram("Augusto Neri · ABT", "augusto_byt", R.drawable.abt_logo, null),
+                Cuenta.instagram("TranspoArte", "transpoarte", R.drawable.transpoarte_logo, null),
+                Cuenta.instagram("RingoCat", "ringocatgd", R.drawable.ringocat_logo, null),
+                Cuenta.instagram("Aldo Yoshioping", "dragonyoshiopingnm_22.casike", R.drawable.aldo_logo, null),
+                Cuenta.instagram("Dante Sifuentes", "dante_sg_4", 0, "DS")});
         seccionLinks(lista, getString(R.string.links_siguenos), new Cuenta[]{
-                new Cuenta("GeoMB", "geomb_oficial", R.drawable.logo_geomb, null)});
+                Cuenta.instagram("GeoMB", "geomb_oficial", R.drawable.logo_geomb, null)});
+        // Solo enlaces publicados en el sitio oficial de cada quien (o ya confirmados): las cuentas falsas
+        // que imitan a Semovi/Mexibús existen. Las operadoras sin enlaces confirmados no se muestran.
         seccionLinks(oficial, getString(R.string.links_oficial), new Cuenta[]{
-                new Cuenta("SEMOV Edomex", "semov.edomex", R.drawable.avatar_semov_edomex, null),
-                new Cuenta("SEMOVI CDMX", "semovicdmx", R.drawable.avatar_semovi_cdmx, null),
-                new Cuenta("Metrobús CDMX", "metrobusdela_cdmx", R.drawable.avatar_metrobus, null)});
+                new Cuenta("SEMOVI CDMX", getString(R.string.links_desc_semovi), R.drawable.avatar_semovi_cdmx, null,
+                        web("https://www.semovi.cdmx.gob.mx/"), x("LaSEMOVI"), ig("semovicdmx")),
+                new Cuenta("SEMOV Edomex", getString(R.string.links_desc_semov), R.drawable.avatar_semov_edomex, null,
+                        web("https://smovilidad.edomex.gob.mx/"), fb("SEMOV.Edomex"), x("SEMOV_Edomex"),
+                        ig("semov.edomex"), tiktok("movilidadedomex")),
+                new Cuenta("Metrobús CDMX", getString(R.string.links_desc_metrobus), R.drawable.avatar_metrobus, null,
+                        web("https://www.metrobus.cdmx.gob.mx/"), x("MetrobusCDMX"), ig("metrobusdela_cdmx"))});
+        seccionLinks(oficial, getString(R.string.links_operadoras), new Cuenta[]{
+                new Cuenta("Transmasivo", getString(R.string.links_desc_linea, "1"), R.drawable.avatar_transmasivo, null,
+                        web("https://transmasivo.com.mx/"), fb("MexibusL1"), x("Transmasivo_Mex"), ig("mexibus_l1"),
+                        linkedin("transmasivomexibus")),
+                new Cuenta("Transcomunicador", getString(R.string.links_desc_linea, "2"), R.drawable.avatar_transcomunicador, null),
+                new Cuenta("Transfed", getString(R.string.links_desc_linea, "3"), R.drawable.avatar_transfed, null),
+                new Cuenta("MexiBus 4", getString(R.string.links_desc_linea, "4"), R.drawable.avatar_mx4, null)});
     }
 
-    private void seccionLinks(android.widget.LinearLayout destino, String titulo, Cuenta[] cuentas) {
+    private void seccionLinks(android.widget.LinearLayout destino, String titulo, Cuenta[] todas) {
+        java.util.List<Cuenta> cuentas = new java.util.ArrayList<>();
+        for (Cuenta k : todas) if (k.enlaces.length > 0) cuentas.add(k);
+        if (cuentas.isEmpty()) return;
         Context c = requireContext();
         float dp = getResources().getDisplayMetrics().density;
         int cPrim = com.google.android.material.color.MaterialColors.getColor(destino, androidx.appcompat.R.attr.colorPrimary);
@@ -1003,6 +1039,7 @@ public class ConfiguracionFragment extends Fragment {
         int cSub = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOnSurfaceVariant);
         int cFondoIni = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorPrimaryContainer);
         int cTextoIni = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOnPrimaryContainer);
+        int cBorde = com.google.android.material.color.MaterialColors.getColor(destino, com.google.android.material.R.attr.colorOutline);
 
         TextView t = new TextView(c);
         t.setText(titulo); t.setTextColor(cPrim); t.setTextSize(14); t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
@@ -1012,13 +1049,12 @@ public class ConfiguracionFragment extends Fragment {
         android.util.TypedValue tv = new android.util.TypedValue();
         c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
         for (Cuenta k : cuentas) {
+            boolean soloInstagram = k.enlaces.length == 1 && k.enlaces[0].nombreRed == R.string.red_instagram;
             android.widget.LinearLayout fila = new android.widget.LinearLayout(c);
             fila.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            fila.setGravity(soloInstagram ? android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.TOP);
             fila.setMinimumHeight((int) (60 * dp));
             fila.setPadding((int) (4 * dp), (int) (6 * dp), (int) (8 * dp), (int) (6 * dp));
-            fila.setBackgroundResource(tv.resourceId);
-            fila.setContentDescription(getString(R.string.links_abrir, k.nombre));
 
             int lado = (int) (48 * dp);
             android.widget.LinearLayout.LayoutParams lpLogo = new android.widget.LinearLayout.LayoutParams(lado, lado);
@@ -1048,17 +1084,53 @@ public class ConfiguracionFragment extends Fragment {
             TextView n = new TextView(c);
             n.setText(k.nombre); n.setTextColor(cTexto); n.setTextSize(16); n.setTypeface(n.getTypeface(), android.graphics.Typeface.BOLD);
             TextView u = new TextView(c);
-            u.setText("@" + k.usuario); u.setTextColor(cSub); u.setTextSize(13);
-            u.setSingleLine(true); u.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            u.setText(k.subtitulo); u.setTextColor(cSub); u.setTextSize(13);
+            if (soloInstagram) { u.setSingleLine(true); u.setEllipsize(android.text.TextUtils.TruncateAt.END); }
             textos.addView(n); textos.addView(u);
             fila.addView(textos, lpT);
 
-            ImageView ig = new ImageView(c);
-            ig.setImageResource(R.drawable.ic_instagram); ig.setColorFilter(cPrim);
-            ig.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            fila.addView(ig, new android.widget.LinearLayout.LayoutParams((int) (24 * dp), (int) (24 * dp)));
-
-            abrirAlTocar(fila, "https://www.instagram.com/" + k.usuario);
+            if (soloInstagram) {
+                fila.setBackgroundResource(tv.resourceId);
+                fila.setContentDescription(getString(R.string.links_abrir, k.nombre));
+                ImageView ig = new ImageView(c);
+                ig.setImageResource(R.drawable.ic_instagram); ig.setColorFilter(cPrim);
+                ig.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                android.widget.LinearLayout.LayoutParams lpIg = new android.widget.LinearLayout.LayoutParams((int) (24 * dp), (int) (24 * dp));
+                fila.addView(ig, lpIg);
+                abrirAlTocar(fila, k.enlaces[0].url);
+            } else {
+                // Botones por red, en renglones que se acomodan solos al ancho (FlexboxLayout no está en el
+                // proyecto: se reparten en filas de 3 para que quepan en pantallas angostas).
+                android.widget.LinearLayout renglon = null;
+                for (int e = 0; e < k.enlaces.length; e++) {
+                    if (e % 3 == 0) {
+                        renglon = new android.widget.LinearLayout(c);
+                        renglon.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                        android.widget.LinearLayout.LayoutParams lpR = new android.widget.LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        lpR.topMargin = (int) (6 * dp);
+                        textos.addView(renglon, lpR);
+                    }
+                    Enlace en = k.enlaces[e];
+                    String red = getString(en.nombreRed);
+                    TextView chip = new TextView(c);
+                    chip.setText(red); chip.setTextColor(cPrim); chip.setTextSize(13);
+                    chip.setTypeface(chip.getTypeface(), android.graphics.Typeface.BOLD);
+                    chip.setGravity(android.view.Gravity.CENTER);
+                    chip.setMinHeight((int) (36 * dp));
+                    chip.setPadding((int) (12 * dp), 0, (int) (12 * dp), 0);
+                    android.graphics.drawable.GradientDrawable borde = new android.graphics.drawable.GradientDrawable();
+                    borde.setCornerRadius(18 * dp); borde.setStroke((int) Math.max(1, dp), cBorde);
+                    chip.setBackground(new android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf((cPrim & 0x00FFFFFF) | 0x33000000), borde, borde));
+                    chip.setContentDescription(getString(R.string.links_abrir_en, k.nombre, red));
+                    abrirAlTocar(chip, en.url);
+                    android.widget.LinearLayout.LayoutParams lpC = new android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lpC.setMarginEnd((int) (8 * dp));
+                    renglon.addView(chip, lpC);
+                }
+            }
             destino.addView(fila, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
         }
