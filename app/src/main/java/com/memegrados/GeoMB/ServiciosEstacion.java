@@ -62,6 +62,11 @@ final class ServiciosEstacion {
             int ord = esExpres ? linea - 20 : linea;
             boolean ordinario = esRamal || enLinea(ctx, ord, nombre);
             boolean expres = !esRamal && enLinea(ctx, (esExpres ? linea : linea + 20), nombre);
+            // Andén propio del exprés (Lechería L2: otro lugar y otro pictograma que el ordinario): ahí
+            // solo para el exprés, y en el andén del ordinario no para el exprés.
+            if (!esRamal && andenPropioExpres(ctx, ord, nombre)) {
+                if (esExpres) ordinario = false; else expres = false;
+            }
             int colorOrd = esExpres ? colorDe(ctx, ord) : colorLinea;
             String codigoOrd = null;   // "TR1" en L1
             boolean rosaOrd = false, rosaExp = false, lineaConRosaOrd = false;
@@ -137,6 +142,18 @@ final class ServiciosEstacion {
         for (Estacion e : l.estaciones)
             if (!e.soloMapa && clave(e.nombre).equals(q)) return true;
         return false;
+    }
+
+    /** ¿La estación del exprés (12X) con ese nombre es un andén APARTE del ordinario? Se reconoce por su
+     *  pictograma: el del exprés no es ninguno de los del ordinario (hoy solo Lechería del L2). */
+    static boolean andenPropioExpres(Context ctx, int ord, String nombre) {
+        Linea x = GtfsRepository.porNumero(ctx, ord + 20), o = GtfsRepository.porNumero(ctx, ord);
+        if (x == null || o == null) return false;
+        String q = clave(nombre), icono = null;
+        for (Estacion e : x.estaciones) if (clave(e.nombre).equals(q)) { icono = e.icono; break; }
+        if (icono == null || icono.isEmpty()) return false;
+        for (Estacion e : o.estaciones) if (icono.equals(e.icono)) return false;
+        return true;
     }
 
     /** Nombre comparable entre líneas: sin "MXB ", sin el paréntesis de conexión, normalizado
