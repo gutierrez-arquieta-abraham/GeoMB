@@ -26,9 +26,9 @@ LINEAS_MEXIBUS = {101, 102, 103, 104, 111, 112, 113, 121, 122, 123, 124}
 # como L101-/L111-/L121-ida|vuelta, que usa el Planificador). No se tocan salvo --incluir-l1.
 YA_POR_SENTIDO = {101, 111, 121}
 EXPRES = {121, 122, 123, 124}
-# Solo se dibuja un trazo de vuelta aparte si el otro sentido se separa más que esto (L1, L1A van por
-# calles distintas; en L2 y L4 los sentidos van por la misma avenida y se separan solo unos metros).
-SEP_VUELTA_M = 60
+# Se dibuja el trazo del contraflujo (ruta_vuelta) si el otro sentido se separa más que esto en algún
+# punto: L1/L1A van por calles distintas, y en L2/L4 cada sentido va por su propio carril de la avenida.
+SEP_VUELTA_M = 15
 
 
 # ---------- geometría ----------
@@ -157,14 +157,14 @@ def armar_con_ramales(est, troncal, cands, radio=40.0, largo_max=600.0):
     cortos = [c['puntos'] for c in cands if longitud(c['puntos']) < largo_max]
     def ramales(terminal):
         return [r for r in cortos if proyectar(terminal, r)[0] <= radio]
-    # inicio: los ramales de la terminal, cada uno orientado para avanzar sobre la troncal
-    r_ini = sorted([r if av(r[0]) <= av(r[-1]) else r[::-1] for r in ramales(ini)], key=lambda r: av(r[0]))
-    cabeza = [p for r in r_ini for p in r]
+    # Los ramales se quedan en su sentido de viaje del GTFS (no se invierten) y se encadenan primero el
+    # que SALE de la troncal y luego el que regresa a ella (Lechería: entrada al andén + salida).
+    def cadena(rs):
+        return [p for r in sorted(rs, key=lambda r: proyectar(r[0], troncal)[0]) for p in r]
+    cabeza = cadena(ramales(ini))
     a0 = av(cabeza[-1]) if cabeza else av(ini)
     # fin: primero el que SALE de la troncal (su inicio está sobre ella), luego el que regresa
-    r_fin = ramales(fin)
-    r_fin.sort(key=lambda r: proyectar(r[0], troncal)[0])
-    cola = [p for r in r_fin for p in r]
+    cola = cadena(ramales(fin))
     a1 = av(cola[0]) if cola else av(fin)
     return cabeza + tramo(troncal, a0, a1) + cola
 
@@ -189,8 +189,11 @@ def main():
     ap.add_argument('--tolerancia', type=float, default=60.0, help='m máx. de una estación al trazo (default 60)')
     ap.add_argument('--json', default=APP_JSON)
     ap.add_argument('--incluir-l1', action='store_true', help='también reemplaza L1, L1A y L1 Exprés')
+    ap.add_argument('--solo', default='', help='números de línea a tocar, p. ej. 101,111,102,112,104 '
+                    '(sus exprés 12X entran con su ordinaria); vacío = todas')
     a = ap.parse_args()
 
+    solo = {int(x) for x in a.solo.split(',') if x.strip()}
     cands = cargar_gtfs(a.gtfs)
     print(f'GTFS: {len(cands)} trazos (route_id × sentido)')
     for c in sorted(cands, key=lambda c: (c['route_id'], c['sentido'])):
@@ -201,10 +204,13 @@ def main():
     sub_path = os.path.join(os.path.dirname(os.path.abspath(a.json)), 'sublineas.json')
     subs = json.load(open(sub_path, encoding='utf-8')) if os.path.exists(sub_path) else []
     cambios = 0
+    vueltas = {}     # número → trazo del otro sentido (en su sentido de viaje)
     troncales = {}   # número → trazo ya elegido (orientado a sus estaciones), para armar el exprés
     print('\nEmparejado con mexibus.json:')
     for l in datos['lineas']:
         if l['numero'] not in LINEAS_MEXIBUS:
+            continue
+        if solo and l['numero'] not in solo and (l['numero'] - 20) not in solo:
             continue
         if l['numero'] in YA_POR_SENTIDO and not a.incluir_l1:
             print(f"  {l['numero']} {l['nombre']}: ya tiene trazo por sentido → no se toca (usa --incluir-l1)")
@@ -257,10 +263,16 @@ def main():
         if not ok:
             continue
         troncales[l['numero']] = pts
+        es_ramales = c.get('shape_id') == 'troncal-ramales'
         # el otro sentido del mismo route_id, si va por otra calle
         vuelta = None
         vuelta_sentido = None   # el otro sentido tal cual (orientado en su sentido de viaje)
-        if circuito:
+        if es_ramales and vueltas.get(l['numero'] - 20):
+            # contraflujo del exprés: la vuelta del ordinario, también cortada y con los ramales pegados
+            vuelta = armar_con_ramales(est[::-1], vueltas[l['numero'] - 20], cands)
+            pv, _, _ = evaluar(est[::-1], vuelta)
+            print(f"      contraflujo: troncal de vuelta del ordinario + ramales, peor {pv:.0f} m")
+        elif circuito:
             if '+' in c['shape_id']:
                 print('      circuito de 2 shapes unidos (sin ruta_vuelta)')
         elif c.get('suelto'):
@@ -290,6 +302,8 @@ def main():
                       f"{'ruta_vuelta propia' if sep > SEP_VUELTA_M else 'misma calle, sin ruta_vuelta'}")
                 if sep > SEP_VUELTA_M:
                     vuelta = v
+        if vuelta_sentido is not None:
+            vueltas[l['numero']] = vuelta_sentido
         if a.aplicar:
             l['ruta'] = [[round(p[0], 6), round(p[1], 6)] for p in simplificar(pts)]
             if vuelta:
