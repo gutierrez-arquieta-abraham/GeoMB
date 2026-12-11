@@ -278,8 +278,21 @@ public final class AfectMexibusFeed {
         // AIFA/Terminal de Pasajeros = L1A: su "#MexibusLinea1" es solo la troncal → deja L1A, quita L1
         // (evita que, p. ej., "Loma Bonita" -que es una estación exclusiva de L1A- salga también en L1).
         if (P_AIFA.matcher(tn).find() && enc.containsKey(111)) enc.remove(101);
+        // "#Mexicable L1" es Mexicable, no Mexibús L1: sin "mexibus" en el texto se quita la troncal
+        // de Mexibús del mismo número (igual que el servidor).
+        if (!tn.contains("mexibus")) {
+            if (enc.containsKey(201)) enc.remove(101);
+            if (enc.containsKey(202)) enc.remove(102);
+        }
         return enc;
     }
+
+    // Palabras de incidente: un post que solo cae en "Afectación en el servicio" y no trae ninguna es
+    // promoción/aviso informativo (aniversario, Santa en una estación…), no afectación (igual que el servidor).
+    private static final Pattern P_INCIDENTE = Pattern.compile(
+            "bloque|accident|manifest|percance|falla|cierre|cerrad|obra|trabajo|inundac|encharc|charco"
+            + "|choque|incend|mantenimiento|evento|arbol|ruta alterna|desvi|lluvia|marcha|caravana"
+            + "|contingencia|interrump|afectac|obstru|invade|descompu|averi|horario");
 
     // "se libera el paso de nuestras unidades" (feed de L1, avisos puntuales de estación): mismo
     // significado que "restablec"/"reanud" pero sin ninguna de esas raíces.
@@ -400,6 +413,7 @@ public final class AfectMexibusFeed {
             lineas.put(lineaDefecto, Boolean.TRUE);
         }
         String estado = estadoDe(tn);
+        if ("Afectación en el servicio".equals(estado) && !P_INCIDENTE.matcher(tn).find()) return out;
         String lugar = lugarDe(texto);
         String info = infoDe(texto);
         List<String[]> circ = segmentosCircuito(texto);
