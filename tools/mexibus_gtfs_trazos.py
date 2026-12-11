@@ -25,6 +25,9 @@ LINEAS_MEXIBUS = {101, 102, 103, 104, 111, 112, 113, 121, 122, 123, 124}
 # L1, L1A y L1 Exprés ya traen trazo por SENTIDO (ida/vuelta por calles distintas, también en sublineas.json
 # como L101-/L111-/L121-ida|vuelta, que usa el Planificador). No se tocan salvo --incluir-l1.
 YA_POR_SENTIDO = {101, 111, 121}
+# Solo se dibuja un trazo de vuelta aparte si el otro sentido se separa más que esto (L1, L1A van por
+# calles distintas; en L2 y L4 los sentidos van por la misma avenida y se separan solo unos metros).
+SEP_VUELTA_M = 60
 
 
 # ---------- geometría ----------
@@ -108,6 +111,14 @@ def cargar_gtfs(ruta_zip):
         if t.get('shape_id'):
             uso[(t['route_id'], t.get('direction_id', '') or '0')][t['shape_id']] += 1
     candidatas = []
+    if not trips:
+        # GTFS sin trips.txt (exportado solo con trazos): cada shape es una candidata; su "route_id"
+        # es el propio shape y el sentido de vuelta se busca por cercanía a las estaciones (ver main).
+        for sid, pts in shapes.items():
+            if len(pts) >= 2:
+                candidatas.append({'route_id': sid, 'sentido': '-', 'shape_id': sid, 'viajes': 0,
+                                   'nombre': '(sin trips.txt)', 'puntos': pts, 'suelto': True})
+        return candidatas
     for (rid, sentido), c in uso.items():
         sid, n = c.most_common(1)[0]
         if sid in shapes and len(shapes[sid]) >= 2:
@@ -147,6 +158,8 @@ def main():
               f"{longitud(c['puntos'])/1000:6.1f} km  {c['viajes']:4} viajes  {c['nombre']}")
 
     datos = json.load(open(a.json, encoding='utf-8'))
+    sub_path = os.path.join(os.path.dirname(os.path.abspath(a.json)), 'sublineas.json')
+    subs = json.load(open(sub_path, encoding='utf-8')) if os.path.exists(sub_path) else []
     cambios = 0
     print('\nEmparejado con mexibus.json:')
     for l in datos['lineas']:
@@ -167,6 +180,27 @@ def main():
         if mejor is None:
             print(f"  {l['numero']} {l['nombre']}: el GTFS no trae trazos → se queda el KML")
             continue
+        circuito = False
+        if mejor[1] > a.tolerancia and len(cands) <= 40:
+            # Circuito partido en 2 shapes (L2A: cada mitad del lazo es un shape): prueba la unión de 2.
+            for c1 in cands:
+                for c2 in cands:
+                    if c1 is c2:
+                        continue
+                    for i1 in (False, True):
+                        for i2 in (False, True):
+                            p1 = c1['puntos'][::-1] if i1 else c1['puntos']
+                            p2 = c2['puntos'][::-1] if i2 else c2['puntos']
+                            if dist_m(p1[-1], p2[0]) > 150:
+                                continue          # las mitades deben tocarse
+                            pts = p1 + p2
+                            peor, prom, orden = evaluar(est, pts)
+                            clave = (round(peor), -orden, prom)
+                            if clave < mejor[0]:
+                                mejor = (clave, peor, prom, {**c1, 'shape_id': c1['shape_id'] + '+' + c2['shape_id'],
+                                                             'suelto': False, 'route_id': c1['route_id'] + '+' + c2['route_id']},
+                                         False, pts)
+                                circuito = True
         _, peor, prom, c, inv, pts = mejor
         ok = peor <= a.tolerancia
         actual_peor, _, _ = evaluar(est, [tuple(p) for p in l['ruta']])
@@ -176,13 +210,35 @@ def main():
             continue
         # el otro sentido del mismo route_id, si va por otra calle
         vuelta = None
-        for c2 in cands:
+        vuelta_sentido = None   # el otro sentido tal cual (orientado en su sentido de viaje)
+        if circuito:
+            print('      circuito de 2 shapes unidos (sin ruta_vuelta)')
+        elif c.get('suelto'):
+            # sin trips.txt: la vuelta es el OTRO shape que mejor pasa por las estaciones en orden inverso
+            mv = None
+            for c2 in cands:
+                if c2 is c:
+                    continue
+                pv, prv, ov = evaluar(est[::-1], c2['puntos'])
+                k = (round(pv), -ov, prv)
+                if mv is None or k < mv[0]:
+                    mv = (k, pv, c2)
+            if mv and mv[1] <= a.tolerancia:
+                v = mv[2]['puntos']; sep = separacion_max(v, pts)
+                print(f"      vuelta: shape {mv[2]['shape_id']} peor {mv[1]:.0f} m, separación máx {sep:.0f} m → "
+                      f"{'ruta_vuelta propia' if sep > SEP_VUELTA_M else 'misma calle, sin ruta_vuelta'}")
+                if sep > SEP_VUELTA_M:
+                    vuelta = v
+                vuelta_sentido = v
+            else:
+                print('      vuelta: ningún otro shape pasa por todas las estaciones → sin ruta_vuelta')
+        for c2 in ([] if c.get('suelto') else cands):
             if c2['route_id'] == c['route_id'] and c2['sentido'] != c['sentido']:
                 v = c2['puntos']
                 sep = separacion_max(v, pts)
                 print(f"      otro sentido (dir {c2['sentido']}): separación máx {sep:.0f} m → "
-                      f"{'ruta_vuelta propia' if sep > 15 else 'misma calle, sin ruta_vuelta'}")
-                if sep > 15:
+                      f"{'ruta_vuelta propia' if sep > SEP_VUELTA_M else 'misma calle, sin ruta_vuelta'}")
+                if sep > SEP_VUELTA_M:
                     vuelta = v
         if a.aplicar:
             l['ruta'] = [[round(p[0], 6), round(p[1], 6)] for p in simplificar(pts)]
@@ -191,10 +247,27 @@ def main():
             else:
                 l.pop('ruta_vuelta', None)
             cambios += 1
+            # Líneas con trazo por sentido en sublineas.json (L101/L111/L121-ida|vuelta, las usa el
+            # Planificador): se reemplazan por los 2 shapes del GTFS, cada uno en su sentido de viaje.
+            if l['numero'] in YA_POR_SENTIDO and vuelta_sentido is not None:
+                ida_gtfs = pts[::-1] if inv else pts      # el shape tal como viene (sentido de viaje)
+                sub = {x['clave']: x for x in subs}
+                k_ida, k_vta = f"L{l['numero']}-ida", f"L{l['numero']}-vuelta"
+                if k_ida in sub and k_vta in sub:
+                    a0 = sub[k_ida]['ruta'][0]
+                    par = (ida_gtfs, vuelta_sentido)
+                    if dist_m(vuelta_sentido[0], a0) < dist_m(ida_gtfs[0], a0):
+                        par = (vuelta_sentido, ida_gtfs)   # conserva la convención de qué sentido es "ida"
+                    sub[k_ida]['ruta'] = [[round(p[0], 6), round(p[1], 6)] for p in simplificar(par[0])]
+                    sub[k_vta]['ruta'] = [[round(p[0], 6), round(p[1], 6)] for p in simplificar(par[1])]
+                    print(f"      sublineas.json: {k_ida}/{k_vta} actualizados")
 
     if a.aplicar:
         with open(a.json, 'w', encoding='utf-8') as f:
             json.dump(datos, f, ensure_ascii=False, separators=(', ', ': '))
+        if subs:
+            with open(sub_path, 'w', encoding='utf-8') as f:
+                json.dump(subs, f, ensure_ascii=False, separators=(', ', ': '))
         print(f'\nmexibus.json actualizado: {cambios} líneas con trazo del GTFS.')
     else:
         print('\n(solo reporte; usa --aplicar para escribir mexibus.json)')
