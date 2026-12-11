@@ -1451,10 +1451,19 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private void registrarEstacionesMexibus(Linea l) {
         // GeoMB: el exprés (12X) ya no lleva marcadores propios -- sus paradas son las mismas que las
         // del ordinario, cuyo ícono ya muestra los recuadros de servicio (exprés incluido). En CITI sí.
-        if (!citi && l.numero >= 121 && l.numero <= 124) return;
+        // Excepción: una parada EXCLUSIVA del exprés (otro pictograma, otro lugar), p. ej. Lechería del
+        // L2 Exprés (andén propio a ~130 m del ordinario): esa sí lleva su marcador.
+        java.util.Set<String> iconosOrd = null;
+        if (!citi && l.numero >= 121 && l.numero <= 124) {
+            Linea ord = GtfsRepository.porNumero(requireContext(), l.numero - 20);
+            if (ord == null) return;
+            iconosOrd = new java.util.HashSet<>();
+            for (Estacion e : ord.estaciones) if (e.icono != null) iconosOrd.add(e.icono);
+        }
         // Los MARCADORES NO se crean aquí (eran cientos de golpe → congelaba el arranque). Solo se
         // registran; se crean por demanda al acercar, en crearMexibusVisibles() (igual que el Metrobús).
         for (Estacion e : l.estaciones) {
+            if (iconosOrd != null && (e.icono == null || e.icono.isEmpty() || iconosOrd.contains(e.icono))) continue;
             if (l.numero == 104 && e.nombre.startsWith("Indios Verdes")) {
                 // Indios Verdes L4: 2 andenes separados (sur/norte), mismas coordenadas EXACTAS que
                 // Planificador.IV_L4_LLEGA/IV_L4_SALE (antes este mapa tenía su propio par de

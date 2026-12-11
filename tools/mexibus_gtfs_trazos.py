@@ -25,6 +25,7 @@ LINEAS_MEXIBUS = {101, 102, 103, 104, 111, 112, 113, 121, 122, 123, 124}
 # L1, L1A y L1 Exprés ya traen trazo por SENTIDO (ida/vuelta por calles distintas, también en sublineas.json
 # como L101-/L111-/L121-ida|vuelta, que usa el Planificador). No se tocan salvo --incluir-l1.
 YA_POR_SENTIDO = {101, 111, 121}
+EXPRES = {121, 122, 123, 124}
 # Solo se dibuja un trazo de vuelta aparte si el otro sentido se separa más que esto (L1, L1A van por
 # calles distintas; en L2 y L4 los sentidos van por la misma avenida y se separan solo unos metros).
 SEP_VUELTA_M = 60
@@ -129,6 +130,45 @@ def cargar_gtfs(ruta_zip):
     return candidatas
 
 
+def tramo(linea, a0, a1):
+    """Pedazo de 'linea' entre los avances a0 < a1 (m), con los puntos de corte interpolados."""
+    out, acum = [], 0.0
+    for p, q in zip(linea, linea[1:]):
+        l = dist_m(p, q)
+        if l > 0 and acum + l >= a0 and acum <= a1:
+            t0, t1 = max(0.0, (a0 - acum) / l), min(1.0, (a1 - acum) / l)
+            for t in (t0, t1):
+                pt = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                if not out or dist_m(out[-1], pt) > 0.01:
+                    out.append(pt)
+        acum += l
+    return out
+
+
+def armar_con_ramales(est, troncal, cands, radio=40.0, largo_max=600.0):
+    """Trazo de un exprés que comparte la troncal del ordinario pero tiene andenes propios en sus
+    terminales (L2 Exprés: Ecatepec y Lechería). Toma la troncal SOLO entre donde empiezan y terminan
+    sus ramales cortos del GTFS (shapes de < largo_max m que pasan a < radio m de la terminal), y los
+    pega en sus extremos. Sin ramal en una terminal, corta la troncal en la proyección de la estación."""
+    ini, fin = (est[0]['lat'], est[0]['lon']), (est[-1]['lat'], est[-1]['lon'])
+    if proyectar(ini, troncal)[1] > proyectar(fin, troncal)[1]:
+        troncal = troncal[::-1]
+    av = lambda p: proyectar(p, troncal)[1]
+    cortos = [c['puntos'] for c in cands if longitud(c['puntos']) < largo_max]
+    def ramales(terminal):
+        return [r for r in cortos if proyectar(terminal, r)[0] <= radio]
+    # inicio: los ramales de la terminal, cada uno orientado para avanzar sobre la troncal
+    r_ini = sorted([r if av(r[0]) <= av(r[-1]) else r[::-1] for r in ramales(ini)], key=lambda r: av(r[0]))
+    cabeza = [p for r in r_ini for p in r]
+    a0 = av(cabeza[-1]) if cabeza else av(ini)
+    # fin: primero el que SALE de la troncal (su inicio está sobre ella), luego el que regresa
+    r_fin = ramales(fin)
+    r_fin.sort(key=lambda r: proyectar(r[0], troncal)[0])
+    cola = [p for r in r_fin for p in r]
+    a1 = av(cola[0]) if cola else av(fin)
+    return cabeza + tramo(troncal, a0, a1) + cola
+
+
 # ---------- emparejar ----------
 def evaluar(estaciones, puntos):
     """(peor distancia, promedio, pares en orden) de las estaciones contra un shape. Los circuitos
@@ -161,6 +201,7 @@ def main():
     sub_path = os.path.join(os.path.dirname(os.path.abspath(a.json)), 'sublineas.json')
     subs = json.load(open(sub_path, encoding='utf-8')) if os.path.exists(sub_path) else []
     cambios = 0
+    troncales = {}   # número → trazo ya elegido (orientado a sus estaciones), para armar el exprés
     print('\nEmparejado con mexibus.json:')
     for l in datos['lineas']:
         if l['numero'] not in LINEAS_MEXIBUS:
@@ -206,13 +247,22 @@ def main():
         actual_peor, _, _ = evaluar(est, [tuple(p) for p in l['ruta']])
         print(f"  {l['numero']} {l['nombre']}: route {c['route_id']} dir {c['sentido']}{' (invertido)' if inv else ''} "
               f"peor {peor:.0f} m, prom {prom:.0f} m (KML actual: peor {actual_peor:.0f} m) → {'USAR' if ok else 'NO (excede tolerancia)'}")
+        if not ok and l['numero'] in EXPRES and (l['numero'] - 20) in troncales:
+            pts = armar_con_ramales(est, troncales[l['numero'] - 20], cands)
+            peor, prom, _ = evaluar(est, pts)
+            ok = peor <= a.tolerancia
+            c, inv, circuito = {'suelto': False, 'shape_id': 'troncal-ramales', 'route_id': '-'}, False, True
+            print(f"      troncal del ordinario + ramales en sus terminales: peor {peor:.0f} m, prom {prom:.0f} m "
+                  f"→ {'USAR' if ok else 'NO'}")
         if not ok:
             continue
+        troncales[l['numero']] = pts
         # el otro sentido del mismo route_id, si va por otra calle
         vuelta = None
         vuelta_sentido = None   # el otro sentido tal cual (orientado en su sentido de viaje)
         if circuito:
-            print('      circuito de 2 shapes unidos (sin ruta_vuelta)')
+            if '+' in c['shape_id']:
+                print('      circuito de 2 shapes unidos (sin ruta_vuelta)')
         elif c.get('suelto'):
             # sin trips.txt: la vuelta es el OTRO shape que mejor pasa por las estaciones en orden inverso
             mv = None
