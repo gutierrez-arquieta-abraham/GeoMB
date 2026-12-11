@@ -302,4 +302,39 @@ public class PlanificadorAndenLargoTest {
         double d = Planificador.distanciaCedaEcatepec(p, 19.616900000000000, -99.00846666666666);
         assertTrue("el extremo final del corredor debe quedar prácticamente sobre él (~0 m)", d <= 1.0);
     }
+
+    // Andenes por sentido de CEDA Ecatepec (A/B L1, C/D L4), confirmados por el usuario.
+    private static final com.google.android.gms.maps.model.LatLng
+            CEDA1 = new com.google.android.gms.maps.model.LatLng(19.616632, -99.007987),
+            CEDA4 = new com.google.android.gms.maps.model.LatLng(19.616013, -99.007485),
+            NORTE = new com.google.android.gms.maps.model.LatLng(19.6257, -99.0031),
+            SUR = new com.google.android.gms.maps.model.LatLng(19.6106, -99.0093);
+
+    @Test
+    public void cedaL1_haciaOjoDeAgua_andenA_yHaciaCdAzteca_andenB() {
+        assertEquals(Planificador.CEDA_L1_A, Planificador.plataformaCedaEcatepec(101, CEDA1, 101, 101, SUR, NORTE));
+        assertEquals(Planificador.CEDA_L1_B, Planificador.plataformaCedaEcatepec(101, CEDA1, 101, 101, NORTE, SUR));
+        assertEquals(Planificador.CEDA_L1_A, Planificador.plataformaCedaEcatepec(121, CEDA1, -1, 121, null, NORTE));
+    }
+
+    @Test
+    public void cedaL4_haciaUmb_andenC_yHaciaLaRaza_andenD() {
+        assertEquals(Planificador.CEDA_L4_C, Planificador.plataformaCedaEcatepec(104, CEDA4, 104, 104, SUR, NORTE));
+        assertEquals(Planificador.CEDA_L4_D, Planificador.plataformaCedaEcatepec(124, CEDA4, 124, -1, NORTE, null));
+    }
+
+    @Test
+    public void cedaSinVecinoDeLaMismaLinea_quedaElCentro() {
+        assertEquals(CEDA4, Planificador.plataformaCedaEcatepec(104, CEDA4, 101, 1, SUR, NORTE));
+    }
+
+    @Test
+    public void cedaAndenA_seMideContraSuLado() {
+        Planificador.Parada a = paradaEn(Planificador.CEDA_L1_A.latitude, Planificador.CEDA_L1_A.longitude);
+        assertTrue(Planificador.esCedaEcatepec(a));
+        assertTrue(Planificador.distanciaCedaEcatepec(a, 19.616799242, -99.008057188) < 1.0);
+        // El andén B (lado opuesto, ~12 m) queda fuera del radio de 7 m del andén A.
+        assertTrue(Planificador.distanciaCedaEcatepec(a, 19.616717425, -99.008131701) > 7.0);
+    }
 }
+

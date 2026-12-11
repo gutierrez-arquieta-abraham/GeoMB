@@ -2282,6 +2282,47 @@ public final class Planificador {
             new LatLng(19.616900000000000, -99.00846666666666),   // 19°37'00.84"N 99°00'30.48"W
     };
 
+    // Andenes POR SENTIDO de CEDA Ecatepec (confirmados por el usuario sobre la foto satelital, dic-2026):
+    // cada plataforma tiene un andén por lado y cada lado es de un sentido. A/B = L1 (lado noreste hacia
+    // Ojo de Agua / lado suroeste hacia Ciudad Azteca), C/D = L4 (noreste hacia UMB Tecámac / suroeste
+    // hacia La Raza). Son el corredor central desplazado ~6 m (L1) / ~5 m (L4) hacia cada lado. Como en
+    // Indios Verdes, la parada de la ruta se mueve al punto del andén que le toca según el sentido
+    // (plataformaCedaEcatepec) y su distancia se mide contra el corredor de ESE andén.
+    static final LatLng CEDA_L1_A = new LatLng(19.616799242, -99.008057188);   // hacia Ojo de Agua
+    static final LatLng CEDA_L1_B = new LatLng(19.616717425, -99.008131701);   // hacia Ciudad Azteca
+    static final LatLng CEDA_L4_C = new LatLng(19.616041283, -99.007428672);   // hacia UMB Tecámac
+    static final LatLng CEDA_L4_D = new LatLng(19.615983717, -99.007501883);   // hacia La Raza
+    private static final LatLng[] Z_CEDA_L1_A = {new LatLng(19.616267318, -99.007597255),
+            new LatLng(19.616799242, -99.008057188), new LatLng(19.616949974, -99.008445231)};
+    private static final LatLng[] Z_CEDA_L1_B = {new LatLng(19.616199348, -99.007686078),
+            new LatLng(19.616717425, -99.008131701), new LatLng(19.616850026, -99.008488103)};
+    private static final LatLng[] Z_CEDA_L4_C = {new LatLng(19.615870450, -99.007277283),
+            new LatLng(19.616212116, -99.007580061)};
+    private static final LatLng[] Z_CEDA_L4_D = {new LatLng(19.615812884, -99.007350494),
+            new LatLng(19.616154550, -99.007653272)};
+
+    /** Andén de CEDA Ecatepec que corresponde según el SENTIDO de viaje en la misma línea (hacia el norte
+     *  = Ojo de Agua / UMB; hacia el sur = Ciudad Azteca / La Raza). Si 'pos' no es CEDA Ecatepec (o no se
+     *  puede saber el sentido) devuelve 'pos' sin tocar. */
+    static LatLng plataformaCedaEcatepec(int linea, LatLng pos, int prevLin, int nextLin,
+                                         LatLng prevPos, LatLng nextPos) {
+        if (pos == null) return pos;
+        int b = baseLinea(linea);
+        boolean l1 = b == 101 || linea == 101 || linea == 121, l4 = b == 104 || linea == 104 || linea == 124;
+        if (!l1 && !l4) return pos;
+        if (pos.equals(CEDA_L1_A) || pos.equals(CEDA_L1_B) || pos.equals(CEDA_L4_C) || pos.equals(CEDA_L4_D)) return pos;
+        LatLng centro = l1 ? CEDA_ECATEPEC_L1 : CEDA_ECATEPEC_L4;
+        if (Linea.distancia(pos, centro) > 30.0) return pos;
+        boolean prevMisma = prevPos != null && prevLin >= 0 && baseLinea(prevLin) == b;
+        boolean nextMisma = nextPos != null && nextLin >= 0 && baseLinea(nextLin) == b;
+        boolean norte;
+        if (nextMisma)      norte = nextPos.latitude > pos.latitude;
+        else if (prevMisma) norte = pos.latitude > prevPos.latitude;
+        else return pos;    // sin vecino de la misma línea: se queda el corredor central (ambos lados)
+        if (l1) return norte ? CEDA_L1_A : CEDA_L1_B;
+        return norte ? CEDA_L4_C : CEDA_L4_D;
+    }
+
     /** ¿Es el punto de CEDA Ecatepec (Central de Abastos, cualquiera de sus 2 estaciones: L4/L4 Exprés o
      *  L1/L1 Exprés)? Para usar su propio corredor y radio angosto, separados del mecanismo de zonas de
      *  Indios Verdes. */
@@ -2296,7 +2337,11 @@ public final class Planificador {
     public static double distanciaCedaEcatepec(Parada p, double lat, double lon) {
         if (p == null || p.pos == null) return -1;
         LatLng[] poli;
-        if (Linea.distancia(p.pos, CEDA_ECATEPEC_L4) <= 30.0) poli = Z_CEDA_ECATEPEC_L4;
+        if (p.pos.equals(CEDA_L1_A)) poli = Z_CEDA_L1_A;
+        else if (p.pos.equals(CEDA_L1_B)) poli = Z_CEDA_L1_B;
+        else if (p.pos.equals(CEDA_L4_C)) poli = Z_CEDA_L4_C;
+        else if (p.pos.equals(CEDA_L4_D)) poli = Z_CEDA_L4_D;
+        else if (Linea.distancia(p.pos, CEDA_ECATEPEC_L4) <= 30.0) poli = Z_CEDA_ECATEPEC_L4;
         else if (Linea.distancia(p.pos, CEDA_ECATEPEC_L1) <= 30.0) poli = Z_CEDA_ECATEPEC_L1;
         else return -1;
         LatLng u = new LatLng(lat, lon);
@@ -2310,6 +2355,8 @@ public final class Planificador {
      *  en el camino es otra o es el inicio) usa el andén de ascenso; si ALIGHT usa el de descenso. */
     static LatLng plataformaIndiosVerdes(int linea, String nombre, LatLng pos, int prevLin, int nextLin,
                                                  LatLng prevPos, LatLng nextPos) {
+        if (pos != null && norm(sinMxb(nombre)).contains("central de abastos"))
+            return plataformaCedaEcatepec(linea, pos, prevLin, nextLin, prevPos, nextPos);
         if (pos == null || !norm(sinMxb(nombre)).contains("indios verdes")) return pos;
         boolean l1 = linea == 1;                          // Metrobús L1
         boolean l4 = linea == 104 || linea == 124;        // Mexibús L4 (ordinario/exprés)
