@@ -231,7 +231,24 @@ public final class Modelos {
     public static Ficha paraEconomico(String economico) {
         Integer n = soloDigitos(economico);
         Ficha f = (n != null) ? tabla.get(n) : null;
-        return f != null ? f : new Ficha(SIN_ASIGNAR, DESCONOCIDO, DESCONOCIDO);
+        if (f == null) f = new Ficha(SIN_ASIGNAR, DESCONOCIDO, DESCONOCIDO);
+        String porSerie = (n != null) ? empresaPorSerie(n, f.empresa) : null;
+        return porSerie == null || porSerie.equals(f.empresa) ? f
+                : new Ficha(porSerie, f.marca, f.modelo, f.imagen, f.credito);
+    }
+
+    /**
+     * Empresa por número de económico en las series 23xx, 33xx y 93xx (confirmado por el autor):
+     * x301–x340 CE4-17M, x341–x360 TSAJJ, x361–x380 CTT, x381 en adelante COPSA.
+     * En 23xx y 33xx la regla manda sobre el catálogo (el Drive tenía cortes equivocados);
+     * en 93xx solo llena huecos: las unidades ya confirmadas con foto (assets/modelos.csv) se respetan.
+     * Devuelve null si el número no es de esas series.
+     */
+    static String empresaPorSerie(int n, String empresaCatalogo) {
+        int serie = n / 100, k = n % 100;
+        if ((serie != 23 && serie != 33 && serie != 93) || k == 0) return null;
+        if (serie == 93 && empresaCatalogo != null && !SIN_ASIGNAR.equals(empresaCatalogo)) return null;
+        return k <= 40 ? "CE4-17M" : k <= 60 ? "TSAJJ" : k <= 80 ? "CTT" : "COPSA";
     }
 
     private static Integer soloDigitos(String s) {
