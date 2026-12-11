@@ -336,5 +336,21 @@ public class PlanificadorAndenLargoTest {
         // El andén B (lado opuesto, ~12 m) queda fuera del radio de 7 m del andén A.
         assertTrue(Planificador.distanciaCedaEcatepec(a, 19.616717425, -99.008131701) > 7.0);
     }
-}
 
+    // Andenes escalonados medidos (ANDENES_MXB): Nezahualcóyotl L3 tiene su andén solo hacia el
+    // poniente del punto (-125..0 m). La distancia se mide al corredor, no al punto.
+    @Test
+    public void andenMxb_nezahualcoyotl_cubreSoloElLadoDelAnden() {
+        Planificador.Parada neza = new Planificador.Parada("Nezahualcóyotl", 103, 0, false,
+                new LatLng(19.413829, -99.031368), "");
+        assertTrue(Planificador.tieneAndenMxb(neza));
+        assertTrue("el extremo poniente del andén (~125 m del punto) queda dentro",
+                Planificador.distanciaAndenMxb(neza, 19.414343, -99.032427) < 5);
+        assertTrue("125 m hacia el oriente (sin andén) queda fuera",
+                Planificador.distanciaAndenMxb(neza, 19.413315, -99.030309) > 100);
+        Planificador.Parada metrobus = new Planificador.Parada("Nezahualcóyotl", 5, 0, false,
+                new LatLng(19.413829, -99.031368), "");
+        assertEquals(-1, Planificador.distanciaAndenMxb(metrobus, 19.414343, -99.032427), 0);
+        assertEquals(-1, Planificador.distanciaAndenMxb(paradaEn(19.5, -99.1), 19.5, -99.1), 0);
+    }
+}

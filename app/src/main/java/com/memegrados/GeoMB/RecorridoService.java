@@ -196,6 +196,11 @@ public class RecorridoService extends Service {
     // riesgo de solape (ver Planificador.esClinica76()).
     private static final float RADIO_CLINICA_76_M = 100f;
 
+    // Radio alrededor del CORREDOR de andén medido en Planificador.ANDENES_MXB (andenes escalonados de
+    // L3 y terminales largas). Se mide contra el corredor, no contra el punto, así que basta un margen
+    // de GPS (~40 m) en vez de un círculo enorme que adelantaría el aviso del lado sin andén.
+    private static final float RADIO_ANDEN_MXB_M = 40f;
+
     // Radio propio de CEDA Ecatepec (Central de Abastos, L4/L4 Exprés) -- plataforma CUÁDRUPLE unida,
     // medida contra su propio corredor (ver Planificador.Z_CEDA_ECATEPEC/distanciaCedaEcatepec()), así
     // que el radio solo necesita cubrir la imprecisión normal del GPS a través del corredor, no la
@@ -245,6 +250,7 @@ public class RecorridoService extends Service {
         if (Planificador.andenLargo(p)) return ANDEN_LARGO_M;
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
+        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
         return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
     }
 
@@ -267,6 +273,7 @@ public class RecorridoService extends Service {
         if (Planificador.andenLargo(p)) return ANDEN_LARGO_M;
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
+        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
         if (Planificador.esCruceL2PuenteDeFierro(p)) return CRUCE_PF_L2_M;
         return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
     }
@@ -798,6 +805,8 @@ public class RecorridoService extends Service {
         if (dz >= 0) return dz;
         double dc = Planificador.distanciaCedaEcatepec(p, l.getLatitude(), l.getLongitude());
         if (dc >= 0) return dc;
+        double da = Planificador.distanciaAndenMxb(p, l.getLatitude(), l.getLongitude());
+        if (da >= 0) return da;
         return haversine(l.getLatitude(), l.getLongitude(), p.pos.latitude, p.pos.longitude);
     }
 
