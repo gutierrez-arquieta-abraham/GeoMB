@@ -169,6 +169,41 @@ def armar_con_ramales(est, troncal, cands, radio=40.0, largo_max=600.0):
     return cabeza + tramo(troncal, a0, a1) + cola
 
 
+# Ramales del exprés asignados A MANO por sentido (confirmado por el usuario, dic-2026). Cada pieza es
+# (shape_id, desde, hasta) = slice de los puntos del shape; hasta=None llega al final. "inicio" va antes
+# de la troncal y "fin" después. En L2 Exprés el retorno de Ecatepec (corto 1) es UN solo shape que se
+# reparte: la primera mitad (puntos 0-6, hasta la vuelta en 19.61098,-99.05882) cierra el sentido
+# Lechería → Ecatepec y la segunda (6-14) abre Ecatepec → Lechería. En Lechería, corto 2 es la llegada
+# (Ecatepec → Lechería) y corto 3 la salida (Lechería → Ecatepec).
+RAMALES_POR_SENTIDO = {
+    122: {
+        'ida':    {'inicio': [('shape-mxigrthy-2', 6, None)], 'fin': [('shape-mxigtx3z-5', 0, None)]},
+        'vuelta': {'inicio': [('shape-mxigut99-6', 0, None)], 'fin': [('shape-mxigrthy-2', 0, 7)]},
+    },
+}
+
+
+def armar_explicito(est, troncal, cands, cfg):
+    """Como armar_con_ramales, pero con los ramales de cada extremo fijados en RAMALES_POR_SENTIDO.
+    'est' va en el orden del sentido que se arma (ida: tal cual; vuelta: invertidas)."""
+    por_id = {c['shape_id']: c['puntos'] for c in cands}
+    def piezas(lst):
+        out = []
+        for sid, a, b in lst:
+            if sid not in por_id:
+                return None
+            out += por_id[sid][a:b]
+        return out
+    cabeza, cola = piezas(cfg['inicio']), piezas(cfg['fin'])
+    if cabeza is None or cola is None:
+        return None
+    ini, fin = (est[0]['lat'], est[0]['lon']), (est[-1]['lat'], est[-1]['lon'])
+    if proyectar(ini, troncal)[1] > proyectar(fin, troncal)[1]:
+        troncal = troncal[::-1]
+    av = lambda q: proyectar(q, troncal)[1]
+    return cabeza + tramo(troncal, av(cabeza[-1]), av(cola[0])) + cola
+
+
 # ---------- emparejar ----------
 def evaluar(estaciones, puntos):
     """(peor distancia, promedio, pares en orden) de las estaciones contra un shape. Los circuitos
@@ -320,7 +355,9 @@ def main():
         print(f"  {l['numero']} {l['nombre']}: route {c['route_id']} dir {c['sentido']}{' (invertido)' if inv else ''} "
               f"peor {peor:.0f} m, prom {prom:.0f} m (KML actual: peor {actual_peor:.0f} m) → {'USAR' if ok else 'NO (excede tolerancia)'}")
         if not ok and l['numero'] in EXPRES and (l['numero'] - 20) in troncales:
-            pts = armar_con_ramales(est, troncales[l['numero'] - 20], cands)
+            cfg = RAMALES_POR_SENTIDO.get(l['numero'])
+            pts = (cfg and armar_explicito(est, troncales[l['numero'] - 20], cands, cfg['ida'])) \
+                or armar_con_ramales(est, troncales[l['numero'] - 20], cands)
             peor, prom, _ = evaluar(est, pts)
             ok = peor <= a.tolerancia
             c, inv, circuito = {'suelto': False, 'shape_id': 'troncal-ramales', 'route_id': '-'}, False, True
@@ -335,7 +372,9 @@ def main():
         vuelta_sentido = None   # el otro sentido tal cual (orientado en su sentido de viaje)
         if es_ramales and vueltas.get(l['numero'] - 20):
             # contraflujo del exprés: la vuelta del ordinario, también cortada y con los ramales pegados
-            vuelta = armar_con_ramales(est[::-1], vueltas[l['numero'] - 20], cands)
+            cfg = RAMALES_POR_SENTIDO.get(l['numero'])
+            vuelta = (cfg and armar_explicito(est[::-1], vueltas[l['numero'] - 20], cands, cfg['vuelta'])) \
+                or armar_con_ramales(est[::-1], vueltas[l['numero'] - 20], cands)
             pv, _, _ = evaluar(est[::-1], vuelta)
             print(f"      contraflujo: troncal de vuelta del ordinario + ramales, peor {pv:.0f} m")
         elif circuito:
