@@ -25,8 +25,16 @@ public class ModelosSerieTest {
         assertEquals("COPSA", Modelos.empresaPorSerie(9390, Modelos.SIN_ASIGNAR));
     }
     @Test public void otrasSeriesNoCambian() {
-        assertNull(Modelos.empresaPorSerie(1301, null));
         assertNull(Modelos.empresaPorSerie(2300, null));
         assertNull(Modelos.empresaPorSerie(9401, null));
+    }
+    @Test public void ce4ConfirmadasYSeries3y13() {
+        assertEquals("CE4-17M", Modelos.empresaPorSerie(321, null));
+        assertEquals("CE4-17M", Modelos.empresaPorSerie(1314, null));
+        assertEquals("CE4-17M", Modelos.empresaPorSerie(3305, "TSAJJ"));
+        assertEquals("CTT", Modelos.empresaPorSerie(365, null));
+        assertEquals("TSAJJ", Modelos.empresaPorSerie(1345, null));
+        assertNull(Modelos.empresaPorSerie(300, null));
+        assertNull(Modelos.empresaPorSerie(401, null));
     }
 }

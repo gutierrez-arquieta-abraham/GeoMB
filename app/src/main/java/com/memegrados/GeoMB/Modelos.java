@@ -237,16 +237,26 @@ public final class Modelos {
                 : new Ficha(porSerie, f.marca, f.modelo, f.imagen, f.credito);
     }
 
+    /** Unidades de CE4-17M en servicio (en patio y funcionales), confirmadas por el autor (dic-2026). */
+    private static final java.util.Set<Integer> CE4_CONFIRMADAS = new java.util.HashSet<>();
+    static {
+        int[][] rangos = {{305, 308}, {314, 314}, {320, 321}, {2302, 2303}, {2317, 2325}, {2335, 2337},
+                {3301, 3309}, {1301, 1310}, {1314, 1314}};
+        for (int[] r : rangos) for (int i = r[0]; i <= r[1]; i++) CE4_CONFIRMADAS.add(i);
+    }
+
     /**
-     * Empresa por número de económico en las series 23xx, 33xx y 93xx (confirmado por el autor):
+     * Empresa por número de económico (confirmado por el autor). Las unidades de CE4_CONFIRMADAS son
+     * CE4-17M. En las series 3xx, 13xx (biarticulados), 23xx, 33xx y 93xx manda la regla de rangos:
      * x301–x340 CE4-17M, x341–x360 TSAJJ, x361–x380 CTT, x381 en adelante COPSA.
-     * En 23xx y 33xx la regla manda sobre el catálogo (el Drive tenía cortes equivocados);
+     * En 3xx, 13xx, 23xx y 33xx la regla manda sobre el catálogo (el Drive tenía cortes equivocados);
      * en 93xx solo llena huecos: las unidades ya confirmadas con foto (assets/modelos.csv) se respetan.
      * Devuelve null si el número no es de esas series.
      */
     static String empresaPorSerie(int n, String empresaCatalogo) {
+        if (CE4_CONFIRMADAS.contains(n)) return "CE4-17M";
         int serie = n / 100, k = n % 100;
-        if ((serie != 23 && serie != 33 && serie != 93) || k == 0) return null;
+        if ((serie != 3 && serie != 13 && serie != 23 && serie != 33 && serie != 93) || k == 0) return null;
         if (serie == 93 && empresaCatalogo != null && !SIN_ASIGNAR.equals(empresaCatalogo)) return null;
         return k <= 40 ? "CE4-17M" : k <= 60 ? "TSAJJ" : k <= 80 ? "CTT" : "COPSA";
     }
