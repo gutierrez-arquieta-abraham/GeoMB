@@ -233,8 +233,24 @@ public final class Modelos {
         Ficha f = (n != null) ? tabla.get(n) : null;
         if (f == null) f = new Ficha(SIN_ASIGNAR, DESCONOCIDO, DESCONOCIDO);
         String porSerie = (n != null) ? empresaPorSerie(n, f.empresa) : null;
-        return porSerie == null || porSerie.equals(f.empresa) ? f
-                : new Ficha(porSerie, f.marca, f.modelo, f.imagen, f.credito);
+        String[] mod = (n != null) ? modeloPorSerie(n) : null;
+        if ((porSerie == null || porSerie.equals(f.empresa)) && mod == null) return f;
+        return new Ficha(porSerie != null ? porSerie : f.empresa,
+                mod != null ? mod[0] : f.marca, mod != null ? mod[1] : f.modelo, f.imagen, f.credito);
+    }
+
+    /**
+     * Modelo PROVISIONAL de la serie 3xx (autor, dic-2026; sin confirmar del todo): cada rango de
+     * empresa se parte a la mitad, la primera mitad Volvo 7300 y la segunda Marcopolo Gran Viale
+     * (301–320 / 321–340, 341–350 / 351–360, 361–370 / 371–380, 381–390 / 391–399). Manda sobre el
+     * catálogo, que en esa serie también trae datos provisionales (Dina Brighter). null fuera de 3xx.
+     */
+    static String[] modeloPorSerie(int n) {
+        if (n / 100 != 3 || n % 100 == 0) return null;
+        int k = n % 100;
+        int ini = k <= 40 ? 1 : k <= 60 ? 41 : k <= 80 ? 61 : 81, fin = k <= 40 ? 40 : k <= 60 ? 60 : k <= 80 ? 80 : 100;
+        boolean primera = k <= ini + (fin - ini + 1) / 2 - 1;
+        return primera ? new String[]{"Volvo", "7300 G1 Articulado"} : new String[]{"Marcopolo", "Gran Viale Articulado"};
     }
 
     /** Unidades de CE4-17M en servicio (en patio y funcionales), confirmadas por el autor (dic-2026). */

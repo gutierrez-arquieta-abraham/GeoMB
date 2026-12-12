@@ -37,4 +37,20 @@ public class ModelosSerieTest {
         assertNull(Modelos.empresaPorSerie(300, null));
         assertNull(Modelos.empresaPorSerie(401, null));
     }
+    @Test public void serie3xxMitadYMitad() {
+        assertEquals("7300 G1 Articulado", Modelos.modeloPorSerie(301)[1]);
+        assertEquals("7300 G1 Articulado", Modelos.modeloPorSerie(320)[1]);
+        assertEquals("Gran Viale Articulado", Modelos.modeloPorSerie(321)[1]);
+        assertEquals("Gran Viale Articulado", Modelos.modeloPorSerie(340)[1]);
+        assertEquals("7300 G1 Articulado", Modelos.modeloPorSerie(350)[1]);
+        assertEquals("Gran Viale Articulado", Modelos.modeloPorSerie(351)[1]);
+        assertEquals("7300 G1 Articulado", Modelos.modeloPorSerie(370)[1]);
+        assertEquals("Gran Viale Articulado", Modelos.modeloPorSerie(371)[1]);
+        assertEquals("7300 G1 Articulado", Modelos.modeloPorSerie(390)[1]);
+        assertEquals("Gran Viale Articulado", Modelos.modeloPorSerie(391)[1]);
+        assertNull(Modelos.modeloPorSerie(300));
+        assertNull(Modelos.modeloPorSerie(2321));
+        assertEquals("gran_viale", Frontales.clave("Marcopolo", "Gran Viale Articulado"));
+        assertEquals("volvo_7300_g1", Frontales.clave("Volvo", "7300 G1 Articulado"));
+    }
 }
