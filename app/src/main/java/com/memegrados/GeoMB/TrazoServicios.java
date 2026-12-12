@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Parte el trazo de una línea exprés de Mexibús en TRAMOS entre paradas, y dice qué servicios
  * (con su color) recorren cada tramo -- para dibujarlo con los colores de cada servicio intercalados
- * en el punteado (L3: Exprés 1 morado, 2 naranja, 3 azul, Rosa rojo; L1: TR3, TR3 Rosa, TR4...).
+ * en el punteado (L3: Exprés 1 morado, 2 naranja, 3 azul, Rosa rojo; L1: TR3, TR4...).
  * Un servicio cubre desde su primera hasta su última parada (pasa por las que salta). Pura: sin
  * Android, para poder probarla.
  */

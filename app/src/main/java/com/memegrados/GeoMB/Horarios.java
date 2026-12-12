@@ -182,7 +182,7 @@ public final class Horarios {
     /**
      * Rutas de horario de {@code linea} tal como se muestran al usuario. En las troncales de Mexibús
      * (101–104) suma su exprés (12X), nombra cada ruta con el código oficial de su servicio
-     * (servicios_mexibus.json: TR1/TR3/TR3 Rosa/TR4 en L1) y agrega los servicios rosas que el
+     * (servicios_mexibus.json: TR1/TR1 Rosa/TR3/TR4 en L1) y agrega los servicios rosas que el
      * catálogo da a la línea ("_prefijos: Rosa") pero horarios.json no lista aparte (L2/L4: rosa
      * ordinario y rosa exprés), sobre el recorrido de su servicio normal y sin horario (no publicado).
      */

@@ -78,9 +78,8 @@ final class ServiciosEstacion {
                 if (!s.paraEn(nombre)) continue;
                 if (!exp && s.color != 0) colorOrd = s.color;
                 if (!exp && s.codigo != null && !s.codigo.isEmpty()) codigoOrd = s.codigo;
-                // Rosa: en las 4 troncales es un servicio EXPRÉS, así que solo se marca donde para el
-                // exprés (su servicio rosa propio, o "_prefijos: Rosa" del exprés), nunca en todas.
-                // Excepción: L2 y L4 también tienen rosa ORDINARIO (su servicio ordinario trae color_rosa).
+                // Rosa: L3 solo lo tiene EXPRÉS (se marca donde para el exprés); L1 solo ORDINARIO
+                // (todas las estaciones, color_rosa del TR1); L2 y L4 tienen los dos.
                 if (!exp && s.prefijoRosa && s.colorRosa != 0) {
                     rosaOrd = true;
                     lineaConRosaOrd = true;
@@ -98,13 +97,18 @@ final class ServiciosEstacion {
             if (!expresCol.isEmpty()) marcas.addAll(expresCol);
             else if (expres && !soloRosaExpres(ctx, ord, nombre)) marcas.add(new Marca(EXPRES, null, COLOR_EXPRES));
             int cRosa = colorRosa != 0 ? colorRosa : COLOR_ROSA;
-            if (lineaConRosaOrd) {
+            boolean lineaConRosaExp = false;
+            for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(ctx, esRamal ? 0 : ord))
+                if ("express".equals(s.tipo) && (s.rosa || s.prefijoRosa)) lineaConRosaExp = true;
+            if (lineaConRosaOrd && !lineaConRosaExp) {
+                if (rosaOrd) marcas.add(new Marca(ROSA, null, cRosa));   // L1: un solo rosa, el ordinario
+            } else if (lineaConRosaOrd) {
                 // L2 y L4: rosa ORDINARIO (todas) y rosa EXPRÉS (paradas exprés), cada uno con su
                 // recuadro; el exprés un tono más oscuro para distinguirlos en el mapa.
                 if (rosaOrd) marcas.add(new Marca(ROSA, ROSA_ORDINARIO, cRosa));
                 if (rosaExp) marcas.add(new Marca(ROSA, ROSA_EXPRES, oscurecer(cRosa)));
             } else if (rosaExp) {
-                marcas.add(new Marca(ROSA, null, cRosa));   // L1/L3: el rosa solo es exprés
+                marcas.add(new Marca(ROSA, null, cRosa));   // L3: el rosa solo es exprés
             }
             return new ServiciosEstacion(marcas, rutas);
         }

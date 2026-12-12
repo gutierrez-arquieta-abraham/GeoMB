@@ -133,7 +133,7 @@ public final class ServiciosMexibus {
     }
 
     /** Color OFICIAL del servicio Rosa de una troncal (101–104): el del servicio rosa exprés propio
-     *  (L1 TR3 Rosa, L3 Express Rosa) o el color_rosa de su "_prefijos: Rosa" (L2, L4). 0 = sin dato. */
+     *  (L3 Express Rosa) o el color_rosa de su "_prefijos: Rosa" (L1 TR1, L2, L4). 0 = sin dato. */
     public static int colorRosa(Context ctx, int base, boolean expres) {
         int prefijo = 0;
         for (Svc s : deLinea(ctx, base)) {

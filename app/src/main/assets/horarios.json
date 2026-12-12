@@ -1673,14 +1673,14 @@
    }
   },
   {
-   "linea": 121,
+   "linea": 101,
    "lineas": [
-    121
+    101
    ],
    "origen": "Ciudad Azteca",
    "destino": "Ojo de Agua",
    "mixta": false,
-   "variante": "Exprés Rosa",
+   "variante": "TR1 Rosa",
    "nota": "Exclusivo mujeres",
    "sistema": "mxb",
    "horarios": {
