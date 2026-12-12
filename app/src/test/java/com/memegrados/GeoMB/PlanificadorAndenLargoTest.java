@@ -337,21 +337,55 @@ public class PlanificadorAndenLargoTest {
         assertTrue(Planificador.distanciaCedaEcatepec(a, 19.616717425, -99.008131701) > 7.0);
     }
 
-    // Andenes escalonados medidos (ANDENES_MXB): Nezahualcóyotl L3 tiene su andén solo hacia el
-    // poniente del punto (-125..0 m). La distancia se mide al corredor, no al punto.
+    private static Planificador.Parada mxb(String n, int linea, double lat, double lon, int lado) {
+        return new Planificador.Parada(n, linea, 0, false, false, new LatLng(lat, lon), "", lado);
+    }
+
+    // AndenesMxb: Nezahualcóyotl L3 solo usa la bahía ESTE (una sola por sentido); la oeste no cuenta.
     @Test
-    public void andenMxb_nezahualcoyotl_cubreSoloElLadoDelAnden() {
+    public void andenMxb_nezahualcoyotl_soloBahiaEste() {
         Planificador.Parada neza = new Planificador.Parada("Nezahualcóyotl", 103, 0, false,
                 new LatLng(19.413829, -99.031368), "");
         assertTrue(Planificador.tieneAndenMxb(neza));
-        assertTrue("el extremo poniente del andén (~125 m del punto) queda dentro",
-                Planificador.distanciaAndenMxb(neza, 19.414343, -99.032427) < 5);
-        assertTrue("125 m hacia el oriente (sin andén) queda fuera",
-                Planificador.distanciaAndenMxb(neza, 19.413315, -99.030309) > 100);
+        assertTrue("sobre la bahía este", Planificador.distanciaAndenMxb(neza, 19.413792, -99.031591) < 5);
+        assertTrue("la bahía oeste (~80 m) queda fuera",
+                Planificador.distanciaAndenMxb(neza, 19.414137, -99.032292) > 40);
         Planificador.Parada metrobus = new Planificador.Parada("Nezahualcóyotl", 5, 0, false,
                 new LatLng(19.413829, -99.031368), "");
         assertEquals(-1, Planificador.distanciaAndenMxb(metrobus, 19.414343, -99.032427), 0);
         assertEquals(-1, Planificador.distanciaAndenMxb(paradaEn(19.5, -99.1), 19.5, -99.1), 0);
+    }
+
+    // L1 con dos techos: hacia Ojo de Agua el techo de atrás (sur) es del ordinario y el de adelante
+    // (norte) del exprés.
+    @Test
+    public void andenMxb_hospital_ordinarioAtrasExpresAdelante() {
+        Planificador.Parada ord = mxb("Hospital", 101, 19.594708, -99.020001, 1);
+        Planificador.Parada exp = mxb("Hospital", 121, 19.594708, -99.020001, 1);
+        assertTrue(Planificador.distanciaAndenMxb(ord, 19.594425, -99.020121) < 5);
+        assertTrue(Planificador.distanciaAndenMxb(ord, 19.595210, -99.019600) > 40);
+        assertTrue(Planificador.distanciaAndenMxb(exp, 19.595210, -99.019600) < 5);
+    }
+
+    // L4 escalonada: cada techo es de un sentido, y el sentido sale de la estación vecina.
+    @Test
+    public void andenMxb_cerroGordo_unTechoPorSentido() {
+        LatLng cg = new LatLng(19.543509, -99.055320), sa = new LatLng(19.546969, -99.052961);
+        assertEquals(1, Planificador.ladoMxb(104, cg, -1, 104, null, sa));   // hacia UMB Tecámac
+        assertEquals(2, Planificador.ladoMxb(104, cg, 104, -1, sa, null));   // hacia La Raza
+        Planificador.Parada haciaUmb = mxb("Cerro Gordo", 104, cg.latitude, cg.longitude, 1);
+        Planificador.Parada haciaRaza = mxb("Cerro Gordo", 104, cg.latitude, cg.longitude, 2);
+        assertTrue(Planificador.distanciaAndenMxb(haciaUmb, 19.543758, -99.055058) < 5);
+        assertTrue(Planificador.distanciaAndenMxb(haciaRaza, 19.543758, -99.055058) > 40);
+    }
+
+    // Centro Cultural L2A: la calle del norte (por donde pasa el circuito antes de dar la vuelta) no
+    // cuenta como llegada aunque quede a menos de 40 m del andén.
+    @Test
+    public void andenMxb_centroCultural_ignoraLaCalleDelNorte() {
+        Planificador.Parada cc = mxb("Centro Cultural", 112, 19.579027, -99.022646, 1);
+        assertTrue(Planificador.distanciaAndenMxb(cc, 19.5790148, -99.0227336) < 2);
+        assertTrue(Planificador.distanciaAndenMxb(cc, 19.5791498, -99.0227336) > 1000);
     }
 
     // Contraflujo de Mexibús: "ruta" va de la primera a la última estación y "ruta_vuelta" al revés;

@@ -87,6 +87,14 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
+- **Andenes de Mexibús por sentido y servicio** (`AndenesMxb`, generado; dic-2026, medidos a ojo sobre satélite): cada estación
+  (salvo Indios Verdes y CEDA, que tienen su mecanismo) trae corredores de andén por sentido A/B (A = trazo `ruta`) y por servicio
+  (ordinario/exprés). `Planificador.ladoMxb` saca el sentido de la estación vecina al armar la secuencia (`Parada.ladoMxb`) y
+  `distanciaAndenMxb` mide contra el corredor de ese sentido/servicio con `RADIO_ANDEN_MXB_M=40` (prioridad sobre andén largo y
+  Clínica 93/76). Reglas del usuario: L1 dos techos = adelante exprés, atrás ordinario (Insurgentes/Hidalgo: un techo por sentido,
+  hacia Ojo de Agua el sur); L4 escalonada = hacia UMB el 2.º techo; L3 dos plataformas = una bahía por sentido (Barquito O, Riva
+  Palacio E, Neza E, López Mateos O, Palacio O→Pantitlán / E→Chimalhuacán, Villada E, Rayito N); L3 Las Flores–Refugio = de punta a
+  punta. Centro Cultural L2A: `limIzq` 8 m (la calle del norte no cuenta). Generador y hojas en el scratchpad de la sesión.
 - **L5 con calzadas separadas por sentido** (`CentradoSentidos`, lo aplica `GtfsRepository.cargarLineas` sobre
   `estaciones.json` con `L5-ida`/`L5-vuelta` de `sublineas.json`): si los dos carriles quedan a ≥15 m entre sí frente a la
   estación (y ella a ≤80 m de ambos; terminales no), la estación se mueve al PUNTO MEDIO de los dos carriles (mapa,

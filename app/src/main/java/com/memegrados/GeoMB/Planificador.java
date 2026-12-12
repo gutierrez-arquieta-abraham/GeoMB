@@ -476,12 +476,20 @@ public final class Planificador {
         public final boolean cambioServicio;
         public final LatLng pos;
         public final String icono;
+        // Sentido de viaje en esta estación de Mexibús, para medir contra el andén de ESE sentido (ver
+        // AndenesMxb / distanciaAndenMxb): 1 = sentido A (trazo "ruta"), 2 = sentido B; 0 = no se sabe
+        // (se usan los andenes de ambos sentidos).
+        public final int ladoMxb;
         Parada(String nombre, int linea, int color, boolean transbordo, LatLng pos, String icono) {
             this(nombre, linea, color, transbordo, false, pos, icono);
         }
         Parada(String nombre, int linea, int color, boolean transbordo, boolean cambioServicio, LatLng pos, String icono) {
+            this(nombre, linea, color, transbordo, cambioServicio, pos, icono, 0);
+        }
+        Parada(String nombre, int linea, int color, boolean transbordo, boolean cambioServicio, LatLng pos, String icono, int ladoMxb) {
             this.nombre = nombre; this.linea = linea; this.color = color;
             this.transbordo = transbordo; this.cambioServicio = cambioServicio; this.pos = pos; this.icono = icono;
+            this.ladoMxb = ladoMxb;
         }
     }
 
@@ -1811,7 +1819,8 @@ public final class Planificador {
             LatLng prevPos = (k > 0) ? secuencia.get(secuencia.size() - 1).pos : null;
             LatLng nextPos = (k + 1 < camino.size()) ? stopDe(rutas, node.get(camino.get(k + 1))).pos : null;
             LatLng pos = plataformaIndiosVerdes(s.linea, s.nombre, s.pos, prevLin, nextLin, prevPos, nextPos);
-            secuencia.add(new Parada(s.nombre, s.linea, s.color, trans, cambioServicio, pos, s.icono));
+            int lado = ladoMxb(s.linea, s.pos, prevLin, nextLin, prevPos, nextPos);
+            secuencia.add(new Parada(s.nombre, s.linea, s.color, trans, cambioServicio, pos, s.icono, lado));
         }
 
         int i = 0;
@@ -2326,97 +2335,81 @@ public final class Planificador {
     /** ¿Es el punto de CEDA Ecatepec (Central de Abastos, cualquiera de sus 2 estaciones: L4/L4 Exprés o
      *  L1/L1 Exprés)? Para usar su propio corredor y radio angosto, separados del mecanismo de zonas de
      *  Indios Verdes. */
-    // Andenes de Mexibús medidos sobre la foto satelital (dic-2026): estaciones cuyo andén se sale del
-    // radio normal (CERCA_MXB_M = 50 m alrededor del punto) -- sobre todo los andenes ESCALONADOS de L3
-    // (uno por sentido, desfasados a lo largo de la avenida) y algunas terminales. Cada fila: el punto
-    // registrado de la estación y, después, el corredor que sigue el andén (o los dos andenes) a lo
-    // largo del trazo. Se mide la distancia al corredor (ver distanciaAndenMxb) con el radio
-    // RecorridoService.RADIO_ANDEN_MXB_M. No incluye las estaciones bajo puente ni las ya trabajadas
-    // (Indios Verdes, CEDA Ecatepec, ANDENES_LARGOS, Clínica 93/76, Puente de Fierro).
-    private static final double[][][] ANDENES_MXB = {
-            { // Ciudad Azteca L1/L1 Exprés: andén -75..75 m sobre el trazo
-                    {19.534463, -99.027488},
-                    {19.533833, -99.027740}, {19.533917, -99.027706}, {19.534001, -99.027673}, {19.534085, -99.027639}, {19.534169, -99.027606}, {19.534253, -99.027572}, {19.534337, -99.027538}, {19.534421, -99.027505}, {19.534505, -99.027471}, {19.534589, -99.027438}, {19.534673, -99.027404}, {19.534757, -99.027370}, {19.534841, -99.027337}, {19.534925, -99.027303}, {19.535009, -99.027270}, {19.535093, -99.027236} },
-            { // Ojo de Agua L1/L1 Exprés: andén -20..98 m hacia el oriente (fin del trazo)
-                    {19.661714, -99.001981},
-                    {19.661689, -99.002172}, {19.661689, -99.002076}, {19.661689, -99.001981}, {19.661689, -99.001886}, {19.661689, -99.001790}, {19.661689, -99.001695}, {19.661689, -99.001599}, {19.661689, -99.001504}, {19.661689, -99.001409}, {19.661689, -99.001313}, {19.661689, -99.001218}, {19.661689, -99.001122}, {19.661689, -99.001046} },
-            { // Las Américas L2: andén -75..25 m sobre el trazo
-                    {19.590124, -99.023941},
-                    {19.589559, -99.024331}, {19.589635, -99.024279}, {19.589710, -99.024227}, {19.589785, -99.024175}, {19.589861, -99.024123}, {19.589936, -99.024071}, {19.590011, -99.024019}, {19.590086, -99.023967}, {19.590162, -99.023915}, {19.590237, -99.023863}, {19.590312, -99.023811} },
-            { // Pantitlán L3/L3 Exprés: andén -20..75 m sobre el trazo
-                    {19.417218, -99.072065},
-                    {19.417376, -99.071974}, {19.417295, -99.072016}, {19.417218, -99.072065}, {19.417141, -99.072114}, {19.417063, -99.072162}, {19.416986, -99.072211}, {19.416909, -99.072259}, {19.416832, -99.072308}, {19.416754, -99.072356}, {19.416677, -99.072405}, {19.416638, -99.072429} },
-            { // El Barquito L3/L3 Exprés: andén -40..80 m sobre el trazo
-                    {19.420024, -99.048276},
-                    {19.420123, -99.048642}, {19.420098, -99.048550}, {19.420074, -99.048459}, {19.420049, -99.048367}, {19.420024, -99.048276}, {19.419999, -99.048184}, {19.419974, -99.048093}, {19.419950, -99.048001}, {19.419925, -99.047910}, {19.419899, -99.047818}, {19.419874, -99.047727}, {19.419849, -99.047635}, {19.419824, -99.047544} },
-            { // Nezahualcóyotl L3/L3 Exprés: andén -125..0 m sobre el trazo
-                    {19.413829, -99.031368},
-                    {19.414343, -99.032427}, {19.414301, -99.032342}, {19.414260, -99.032258}, {19.414218, -99.032173}, {19.414177, -99.032089}, {19.414135, -99.032004}, {19.414094, -99.031920}, {19.414053, -99.031835}, {19.414012, -99.031750}, {19.413972, -99.031665}, {19.413931, -99.031580}, {19.413890, -99.031495}, {19.413849, -99.031410}, {19.413829, -99.031368} },
-            { // Adolfo López Mateos L3/L3 Exprés: andén -70..65 m sobre el trazo
-                    {19.4091, -99.021926},
-                    {19.409394, -99.022515}, {19.409352, -99.022431}, {19.409310, -99.022347}, {19.409268, -99.022263}, {19.409226, -99.022179}, {19.409184, -99.022095}, {19.409142, -99.022010}, {19.409100, -99.021926}, {19.409059, -99.021841}, {19.409018, -99.021757}, {19.408977, -99.021672}, {19.408936, -99.021587}, {19.408895, -99.021502}, {19.408854, -99.021418}, {19.408834, -99.021375} },
-            { // Palacio Municipal L3/L3 Exprés: andén -80..70 m sobre el trazo
-                    {19.407072, -99.017635},
-                    {19.407401, -99.018312}, {19.407360, -99.018228}, {19.407319, -99.018143}, {19.407278, -99.018058}, {19.407236, -99.017974}, {19.407195, -99.017889}, {19.407154, -99.017804}, {19.407113, -99.017720}, {19.407072, -99.017635}, {19.407031, -99.017550}, {19.406990, -99.017466}, {19.406949, -99.017381}, {19.406908, -99.017296}, {19.406866, -99.017212}, {19.406825, -99.017127}, {19.406784, -99.017042} },
-            { // General Vicente Villada L3/L3 Exprés: andén -110..0 m sobre el trazo
-                    {19.402047, -99.006938},
-                    {19.402479, -99.007880}, {19.402440, -99.007794}, {19.402401, -99.007709}, {19.402362, -99.007623}, {19.402323, -99.007537}, {19.402284, -99.007451}, {19.402245, -99.007366}, {19.402205, -99.007280}, {19.402166, -99.007195}, {19.402126, -99.007109}, {19.402087, -99.007024}, {19.402047, -99.006938} },
-            { // Rayito de Sol L3/L3 Exprés: andén -110..25 m sobre el trazo
-                    {19.406981, -99.003618},
-                    {19.406101, -99.004094}, {19.406181, -99.004051}, {19.406261, -99.004008}, {19.406341, -99.003965}, {19.406421, -99.003921}, {19.406501, -99.003878}, {19.406581, -99.003835}, {19.406661, -99.003792}, {19.406741, -99.003748}, {19.406821, -99.003705}, {19.406901, -99.003661}, {19.406981, -99.003618}, {19.407061, -99.003575}, {19.407141, -99.003531}, {19.407181, -99.003509} },
-            { // Las Flores L3/L3 Exprés: andén -75..70 m sobre el trazo
-                    {19.414636, -98.978571},
-                    {19.413992, -98.978781}, {19.414078, -98.978753}, {19.414164, -98.978725}, {19.414250, -98.978697}, {19.414336, -98.978669}, {19.414421, -98.978641}, {19.414507, -98.978613}, {19.414593, -98.978585}, {19.414679, -98.978557}, {19.414762, -98.978522}, {19.414846, -98.978486}, {19.414929, -98.978451}, {19.415013, -98.978416}, {19.415096, -98.978381}, {19.415180, -98.978345}, {19.415221, -98.978328} },
-            { // Canteros L3: andén -45..60 m sobre el trazo
-                    {19.418278, -98.97597},
-                    {19.417991, -98.976272}, {19.418055, -98.976205}, {19.418119, -98.976138}, {19.418182, -98.976071}, {19.418246, -98.976004}, {19.418310, -98.975936}, {19.418374, -98.975869}, {19.418437, -98.975802}, {19.418501, -98.975735}, {19.418565, -98.975668}, {19.418628, -98.975600}, {19.418659, -98.975566} },
-            { // La Presa L3/L3 Exprés: andén -60..75 m sobre el trazo
-                    {19.42226, -98.971898},
-                    {19.421831, -98.972244}, {19.421903, -98.972187}, {19.421974, -98.972129}, {19.422046, -98.972071}, {19.422117, -98.972013}, {19.422189, -98.971956}, {19.422260, -98.971898}, {19.422331, -98.971840}, {19.422403, -98.971783}, {19.422472, -98.971722}, {19.422541, -98.971661}, {19.422611, -98.971600}, {19.422680, -98.971540}, {19.422749, -98.971479}, {19.422784, -98.971449} },
-            { // Embarcadero L3: andén -70..60 m sobre el trazo
-                    {19.42525, -98.967274},
-                    {19.424866, -98.967802}, {19.424921, -98.967727}, {19.424976, -98.967651}, {19.425031, -98.967576}, {19.425085, -98.967500}, {19.425140, -98.967425}, {19.425195, -98.967349}, {19.425250, -98.967274}, {19.425301, -98.967195}, {19.425351, -98.967116}, {19.425402, -98.967038}, {19.425452, -98.966959}, {19.425503, -98.966880}, {19.425553, -98.966801} },
-            { // Santa Elena L3/L3 Exprés: andén -55..75 m sobre el trazo
-                    {19.428761, -98.962746},
-                    {19.428442, -98.963146}, {19.428500, -98.963074}, {19.428558, -98.963001}, {19.428616, -98.962928}, {19.428674, -98.962855}, {19.428732, -98.962783}, {19.428790, -98.962709}, {19.428846, -98.962635}, {19.428902, -98.962561}, {19.428958, -98.962486}, {19.429014, -98.962412}, {19.429071, -98.962338}, {19.429127, -98.962264}, {19.429183, -98.962189} },
-            { // Ignacio Manuel Altamirano L3: andén -60..70 m sobre el trazo
-                    {19.431396, -98.957071},
-                    {19.431371, -98.957642}, {19.431375, -98.957547}, {19.431379, -98.957452}, {19.431383, -98.957356}, {19.431388, -98.957261}, {19.431392, -98.957166}, {19.431396, -98.957071}, {19.431397, -98.956976}, {19.431397, -98.956880}, {19.431398, -98.956785}, {19.431398, -98.956690}, {19.431399, -98.956595}, {19.431399, -98.956499}, {19.431400, -98.956404} },
-            { // San Pablo L3: andén -40..80 m sobre el trazo
-                    {19.431392, -98.95213},
-                    {19.431390, -98.952511}, {19.431390, -98.952416}, {19.431391, -98.952321}, {19.431391, -98.952225}, {19.431392, -98.952130}, {19.431393, -98.952035}, {19.431393, -98.951939}, {19.431394, -98.951844}, {19.431394, -98.951749}, {19.431392, -98.951654}, {19.431387, -98.951559}, {19.431383, -98.951464}, {19.431379, -98.951368} },
-            { // Universidad Mexiquense del Bicentenario L4/L4 Exprés: andén -60..25 m sobre el trazo
-                    {19.636724, -99.04804},
-                    {19.636254, -99.047759}, {19.636333, -99.047806}, {19.636411, -99.047853}, {19.636489, -99.047900}, {19.636567, -99.047946}, {19.636646, -99.047993}, {19.636724, -99.048040}, {19.636802, -99.048087}, {19.636881, -99.048134}, {19.636920, -99.048157} },
-            { // Ojo de Agua L1A: andén -60..5 m sobre el trazo
-                    {19.661636, -99.001181},
-                    {19.661682, -99.001751}, {19.661674, -99.001656}, {19.661667, -99.001561}, {19.661659, -99.001466}, {19.661651, -99.001371}, {19.661644, -99.001276}, {19.661636, -99.001181}, {19.661632, -99.001133} },
-            { // Lechería L2 Exprés: andén -76..-20 m sobre el trazo
-                    {19.59847, -99.184689},
-                    {19.598497, -99.185414}, {19.598497, -99.184880} }
-    };
+    // Andenes de Mexibús por SENTIDO y SERVICIO (AndenesMxb, medidos sobre la foto satelital, dic-2026).
+    // La distancia de "llegando" se mide contra el corredor del andén que le toca a tu sentido de viaje
+    // (Parada.ladoMxb) y a tu servicio (ordinario/exprés), con el radio RecorridoService.RADIO_ANDEN_MXB_M.
+    // Indios Verdes y CEDA Ecatepec tienen su propio mecanismo y no están en AndenesMxb.
 
-    private static double[][] andenMxb(Parada p) {
-        if (p == null || p.pos == null || p.linea < 100) return null;
-        for (double[][] a : ANDENES_MXB)
-            if (Linea.distancia(p.pos, new LatLng(a[0][0], a[0][1])) <= 15.0) return a;
-        return null;
+    /** Estación de AndenesMxb que corresponde a la línea y punto dados; null si no hay. */
+    private static double[][] estacionMxb(int linea, LatLng pos) {
+        if (pos == null || linea < 100 || linea >= 200) return null;
+        int ord = linea >= 120 ? linea - 20 : linea;     // el exprés comparte estación con su ordinario
+        double[][] mejor = null; double dMin = 25.0;
+        for (double[][] e : AndenesMxb.DATOS) {
+            if ((int) e[0][0] != ord) continue;
+            double d = Linea.distancia(pos, new LatLng(e[0][1], e[0][2]));
+            if (d <= dMin) { dMin = d; mejor = e; }
+        }
+        return mejor;
     }
 
-    /** ¿La estación tiene corredor de andén medido (ver ANDENES_MXB)? */
+    private static double[][] andenMxb(Parada p) {
+        return p == null ? null : estacionMxb(p.linea, p.pos);
+    }
+
+    /** Sentido de viaje en una estación de Mexibús según la estación vecina de la misma línea:
+     *  1 = sentido A (el del trazo "ruta"), 2 = sentido B, 0 si no se puede saber. */
+    static int ladoMxb(int linea, LatLng pos, int prevLin, int nextLin, LatLng prevPos, LatLng nextPos) {
+        double[][] e = estacionMxb(linea, pos);
+        if (e == null) return 0;
+        int b = baseLinea(linea);
+        double dLat, dLon;
+        if (nextPos != null && nextLin >= 0 && baseLinea(nextLin) == b) {
+            dLat = nextPos.latitude - pos.latitude; dLon = nextPos.longitude - pos.longitude;
+        } else if (prevPos != null && prevLin >= 0 && baseLinea(prevLin) == b) {
+            dLat = pos.latitude - prevPos.latitude; dLon = pos.longitude - prevPos.longitude;
+        } else return 0;
+        double este = dLon * Math.cos(Math.toRadians(pos.latitude)), norte = dLat;
+        double prod = este * e[0][3] + norte * e[0][4];
+        if (prod == 0) return 0;
+        return prod > 0 ? 1 : 2;
+    }
+
+    /** ¿La estación tiene andenes medidos en AndenesMxb? */
     public static boolean tieneAndenMxb(Parada p) { return andenMxb(p) != null; }
 
-    /** Distancia (m) del usuario al corredor del andén medido; -1 si la estación no tiene uno. */
+    /** Distancia (m) del usuario al andén de su sentido y servicio; -1 si la estación no está en
+     *  AndenesMxb. Sin sentido conocido (ladoMxb = 0) se mide contra los andenes de ambos sentidos. */
     public static double distanciaAndenMxb(Parada p, double lat, double lon) {
-        double[][] a = andenMxb(p);
-        if (a == null) return -1;
+        double[][] e = andenMxb(p);
+        if (e == null) return -1;
+        boolean exp = p.linea >= 120;
         LatLng u = new LatLng(lat, lon);
-        double min = Double.MAX_VALUE;
-        for (int i = 1; i + 1 < a.length; i++)
-            min = Math.min(min, Linea.distancia(proyecta(new LatLng(a[i][0], a[i][1]),
-                    new LatLng(a[i + 1][0], a[i + 1][1]), u), u));
-        if (a.length == 2) min = Linea.distancia(new LatLng(a[1][0], a[1][1]), u);
-        return min;
+        if (e[0].length > 5) {
+            // Límite lateral (ver AndenesMxb): más de limIzq metros a la izquierda del sentido A no cuenta.
+            double este = (lon - e[0][2]) * Math.cos(Math.toRadians(e[0][1])) * 111320.0;
+            double norte = (lat - e[0][1]) * 111320.0;
+            double izq = -e[0][4] * este + e[0][3] * norte;
+            if (izq > e[0][5]) return 9999.0;
+        }
+        // 1) su servicio y su sentido; 2) su sentido, cualquier servicio; 3) cualquiera.
+        for (int intento = 0; intento < 3; intento++) {
+            double min = Double.MAX_VALUE;
+            for (int i = 1; i < e.length; i++) {
+                double[] c = e[i];
+                int lado = (int) c[0];
+                boolean cExp = lado >= 10;
+                int sentido = lado % 10;
+                if (intento == 0 && cExp != exp) continue;
+                if (intento <= 1 && p.ladoMxb != 0 && sentido != p.ladoMxb) continue;
+                if (c.length == 3) { min = Math.min(min, Linea.distancia(new LatLng(c[1], c[2]), u)); continue; }
+                for (int k = 1; k + 3 < c.length; k += 2)
+                    min = Math.min(min, Linea.distancia(proyecta(new LatLng(c[k], c[k + 1]),
+                            new LatLng(c[k + 2], c[k + 3]), u), u));
+            }
+            if (min < Double.MAX_VALUE) return min;
+        }
+        return -1;
     }
 
     public static boolean esCedaEcatepec(Parada p) {

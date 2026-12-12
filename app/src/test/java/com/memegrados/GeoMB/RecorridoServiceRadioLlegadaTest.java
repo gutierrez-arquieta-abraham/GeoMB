@@ -61,11 +61,12 @@ public class RecorridoServiceRadioLlegadaTest {
     }
 
     @Test
-    public void puenteDeFierro_radioAndenLargo90m_nuncaElAngostoDeIndiosVerdes() {
-        // Confirma explícitamente lo que pidió el usuario al revertir llegandoPorSalidaDeZona(): Puente
-        // de Fierro (andén largo, SIN zona) sigue con su propio radio de 90 m -- nunca el angosto de 10 m
-        // de Indios Verdes (tieneZona() es falso para él, así que cae directo a radioCerca()).
+    public void puenteDeFierro_radioDelCorredorDeAnden_nuncaElAngostoDeIndiosVerdes() {
+        // Puente de Fierro L4 (andén largo, SIN zona) nunca usa el radio angosto de Indios Verdes. Desde
+        // AndenesMxb su andén está medido por sentido (techos de punta a punta), así que usa el margen
+        // del corredor (40 m alrededor del andén) en vez del círculo de 90 m alrededor del punto.
         Planificador.Parada p = parada(104, new com.google.android.gms.maps.model.LatLng(19.603559, -99.033337));
-        assertEquals(90f, RecorridoService.radioLlegada(p), 0.001f);
+        assertTrue(Planificador.tieneAndenMxb(p));
+        assertEquals(40f, RecorridoService.radioLlegada(p), 0.001f);
     }
 }

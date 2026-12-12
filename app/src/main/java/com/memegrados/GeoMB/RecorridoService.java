@@ -196,9 +196,11 @@ public class RecorridoService extends Service {
     // riesgo de solape (ver Planificador.esClinica76()).
     private static final float RADIO_CLINICA_76_M = 100f;
 
-    // Radio alrededor del CORREDOR de andén medido en Planificador.ANDENES_MXB (andenes escalonados de
-    // L3 y terminales largas). Se mide contra el corredor, no contra el punto, así que basta un margen
-    // de GPS (~40 m) en vez de un círculo enorme que adelantaría el aviso del lado sin andén.
+    // Radio alrededor del CORREDOR del andén de Mexibús de tu sentido y servicio (AndenesMxb, medidos
+    // sobre la foto satelital). Se mide contra el corredor, no contra el punto, así que basta un margen
+    // de GPS (~40 m) en vez de un círculo enorme que adelantaría el aviso del lado sin andén. Tiene
+    // prioridad sobre los radios amplios de andén largo y Clínica 93/76: el corredor ya cubre todo el
+    // andén real.
     private static final float RADIO_ANDEN_MXB_M = 40f;
 
     // Radio propio de CEDA Ecatepec (Central de Abastos, L4/L4 Exprés) -- plataforma CUÁDRUPLE unida,
@@ -242,15 +244,15 @@ public class RecorridoService extends Service {
         return radioCerca(p);
     }
 
-    /** Radio de "llegando" según la parada: corredor (Indios Verdes) > CEDA Ecatepec > andén largo >
-     *  Clínica 93/76 > Mexibús/Metrobús normal. */
+    /** Radio de "llegando" según la parada: corredor (Indios Verdes) > CEDA Ecatepec > andén de Mexibús
+     *  medido (AndenesMxb) > andén largo > Clínica 93/76 > Mexibús/Metrobús normal. */
     private static float radioCerca(Planificador.Parada p) {
         if (Planificador.tieneZona(p)) return ZONA_CERCA_M;
         if (Planificador.esCedaEcatepec(p)) return RADIO_CEDA_ECATEPEC_M;
+        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
         if (Planificador.andenLargo(p)) return ANDEN_LARGO_M;
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
-        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
         return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
     }
 
@@ -270,11 +272,11 @@ public class RecorridoService extends Service {
     private static float radioCruce(Planificador.Parada p) {
         if (Planificador.tieneZona(p)) return ZONA_CERCA_M;
         if (Planificador.esCedaEcatepec(p)) return RADIO_CEDA_ECATEPEC_M;
+        if (Planificador.esCruceL2PuenteDeFierro(p)) return CRUCE_PF_L2_M;
+        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
         if (Planificador.andenLargo(p)) return ANDEN_LARGO_M;
         if (Planificador.esClinica93(p)) return RADIO_CLINICA_93_M;
         if (Planificador.esClinica76(p)) return RADIO_CLINICA_76_M;
-        if (Planificador.tieneAndenMxb(p)) return RADIO_ANDEN_MXB_M;
-        if (Planificador.esCruceL2PuenteDeFierro(p)) return CRUCE_PF_L2_M;
         return ((p != null && p.linea >= 100) ? CERCA_MXB_M : CERCA_M) + extraCentrado(p);
     }
 
