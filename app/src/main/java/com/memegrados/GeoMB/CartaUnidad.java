@@ -215,7 +215,7 @@ public final class CartaUnidad {
 
         new Thread(() -> {
             try {
-                Bitmap bmp = descargarBitmap(url);
+                Bitmap bmp = fotoConCache(ctx, url);
                 if (bmp == null) return;
                 v.imgUnidad.post(() -> {
                     try {
@@ -238,7 +238,77 @@ public final class CartaUnidad {
     /** Tamaño máximo (px) al que se reduce la foto para no gastar memoria de más. */
     private static final int IMG_MAX_PX = 1080;
 
-    private static Bitmap descargarBitmap(String url) {
+    /**
+     * Convierte una liga de Google Drive en una liga DIRECTA y PERMANENTE a la imagen. La liga de
+     * "Compartir" (drive.google.com/file/d/ID/view…) es una página, no una imagen; y las que salen al
+     * abrir la foto en el visor (lh3.google.com/u/0/d/ID…, drive-viewer/…) piden sesión o caducan en
+     * horas. Con el ID del archivo (compartido como «Cualquier persona con el enlace») se arma
+     * lh3.googleusercontent.com/d/ID, que es pública y no caduca. Cualquier otra liga se deja igual.
+     */
+    static String urlDirecta(String url) {
+        if (url == null) return null;
+        String u = url.trim();
+        if (!u.contains("google.com") && !u.contains("googleusercontent.com")) return u;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?:/file/d/|/d/|[?&]id=)([-\\w]{20,})").matcher(u);
+        if (!m.find()) return u;   // p. ej. drive-viewer/…: no trae el ID, no se puede arreglar
+        return "https://lh3.googleusercontent.com/d/" + m.group(1) + "=w" + IMG_MAX_PX;
+    }
+
+    /** Respaldo de la anterior: la descarga directa de Drive (drive.google.com/uc). */
+    static String urlDriveUc(String directa) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^https://lh3\\.googleusercontent\\.com/d/([-\\w]{20,})").matcher(directa);
+        return m.find() ? "https://drive.google.com/uc?export=view&id=" + m.group(1) : null;
+    }
+
+    /**
+     * Foto de la unidad guardada en el teléfono: la primera vez se descarga y se guarda; después se
+     * lee de ahí (sin datos y aunque la liga original deje de funcionar). Se vuelve a intentar bajar
+     * cada 7 días por si cambió la foto en el catálogo.
+     */
+    private static Bitmap fotoConCache(Context ctx, String url) {
+        String directa = urlDirecta(url);
+        java.io.File dir = new java.io.File(ctx.getFilesDir(), "fotos_unidades");
+        java.io.File f = new java.io.File(dir, Integer.toHexString(url.trim().hashCode()) + ".img");
+        boolean fresca = f.exists() && System.currentTimeMillis() - f.lastModified() < 7L * 24 * 3600 * 1000;
+        if (fresca) { Bitmap b = decodificar(leer(f)); if (b != null) return b; }
+        byte[] datos = descargar(directa);
+        if (datos == null) { String uc = urlDriveUc(directa); if (uc != null) datos = descargar(uc); }
+        Bitmap bmp = decodificar(datos);
+        if (bmp != null) {
+            try {
+                if (dir.isDirectory() || dir.mkdirs())
+                    try (java.io.FileOutputStream fo = new java.io.FileOutputStream(f)) { fo.write(datos); }
+            } catch (Exception ignore) {}
+            return bmp;
+        }
+        return f.exists() ? decodificar(leer(f)) : null;   // sin red o liga caída: la última guardada
+    }
+
+    private static byte[] leer(java.io.File f) {
+        try (InputStream is = new java.io.FileInputStream(f); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192]; int n;
+            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+            return bos.toByteArray();
+        } catch (Exception e) { return null; }
+    }
+
+    private static Bitmap decodificar(byte[] datos) {
+        if (datos == null || datos.length == 0) return null;
+        // 1) Lee solo las dimensiones. 2) Decodifica reducido (downsampling).
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(datos, 0, datos.length, o);
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null;   // no es imagen (p. ej. una página HTML)
+        int s = 1;
+        while (o.outWidth / s > IMG_MAX_PX || o.outHeight / s > IMG_MAX_PX) s *= 2;
+        o.inSampleSize = s;
+        o.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(datos, 0, datos.length, o);
+    }
+
+    private static byte[] descargar(String url) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection();
@@ -255,16 +325,7 @@ public final class CartaUnidad {
                 while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
                 datos = bos.toByteArray();
             }
-
-            // 1) Lee solo las dimensiones. 2) Decodifica reducido (downsampling).
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(datos, 0, datos.length, o);
-            int s = 1;
-            while (o.outWidth / s > IMG_MAX_PX || o.outHeight / s > IMG_MAX_PX) s *= 2;
-            o.inSampleSize = s;
-            o.inJustDecodeBounds = false;
-            return BitmapFactory.decodeByteArray(datos, 0, datos.length, o);
+            return datos;
         } catch (Exception e) {
             return null;
         } finally {
