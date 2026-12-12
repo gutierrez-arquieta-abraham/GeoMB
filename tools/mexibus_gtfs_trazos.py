@@ -283,7 +283,11 @@ def main():
             for inv in (False, True):
                 pts = c['puntos'][::-1] if inv else c['puntos']
                 peor, prom, orden = evaluar(est, pts)
-                clave = (round(peor), -orden, prom)   # 1) pasa cerca de todas, 2) sentido de las estaciones
+                # 1) pasa cerca de todas las estaciones; 2) el shape YA va en el sentido de las estaciones
+                # (sin invertirlo): cada sentido circula por su propio carril, así que invertir el del
+                # otro sentido lo dejaría sobre el carril contrario (pasó en L2 sobre la López Portillo);
+                # 3) orden de las estaciones; 4) distancia promedio.
+                clave = (0 if peor <= a.tolerancia else round(peor), inv, -orden, prom)
                 if mejor is None or clave < mejor[0]:
                     mejor = (clave, peor, prom, c, inv, pts)
         if mejor is None:
