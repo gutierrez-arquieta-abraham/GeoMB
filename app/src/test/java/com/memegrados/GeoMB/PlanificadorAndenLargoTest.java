@@ -353,4 +353,14 @@ public class PlanificadorAndenLargoTest {
         assertEquals(-1, Planificador.distanciaAndenMxb(metrobus, 19.414343, -99.032427), 0);
         assertEquals(-1, Planificador.distanciaAndenMxb(paradaEn(19.5, -99.1), 19.5, -99.1), 0);
     }
+
+    // Contraflujo de Mexibús: "ruta" va de la primera a la última estación y "ruta_vuelta" al revés;
+    // elegirSentido toma el trazo cuyo orden coincide con el del viaje.
+    @Test
+    public void elegirSentido_tomaElContraflujoEnElViajeDeRegreso() {
+        java.util.List<LatLng> ida = java.util.Arrays.asList(new LatLng(19.40, -99.10), new LatLng(19.41, -99.10), new LatLng(19.42, -99.10));
+        java.util.List<LatLng> vta = java.util.Arrays.asList(new LatLng(19.42, -99.1001), new LatLng(19.41, -99.1001), new LatLng(19.40, -99.1001));
+        assertEquals(ida, Planificador.elegirSentido(ida, vta, new LatLng(19.401, -99.10), new LatLng(19.419, -99.10)));
+        assertEquals(vta, Planificador.elegirSentido(ida, vta, new LatLng(19.419, -99.10), new LatLng(19.401, -99.10)));
+    }
 }

@@ -2740,7 +2740,12 @@ public final class Planificador {
         List<LatLng> vuelta = GtfsRepository.sublinea(ctx, "L" + linea + "-vuelta");
         if (ida == null && vuelta == null) {
             Linea l = GtfsRepository.porNumero(ctx, linea);
-            return l != null ? l.ruta : null;
+            if (l == null) return null;
+            // Mexibús con contraflujo propio en mexibus.json (L2, L4, L2/L4 Exprés): "ruta" va de la
+            // primera a la última estación y "ruta_vuelta" al revés (ver "sentido"/"sentido_vuelta" y
+            // tools/mexibus_gtfs_trazos.py --sentidos), así que se elige igual que las sublíneas.
+            if (l.rutaVuelta != null) return elegirSentido(l.ruta, l.rutaVuelta, desde, hasta);
+            return l.ruta;
         }
         return elegirSentido(ida, vuelta, desde, hasta);
     }

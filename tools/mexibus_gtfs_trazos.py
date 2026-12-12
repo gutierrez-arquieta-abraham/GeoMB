@@ -182,16 +182,78 @@ def evaluar(estaciones, puntos):
     return max(ds), sum(ds) / len(ds), crec
 
 
+CORTOS = {'Universidad Mexiquense del Bicentenario': 'UMB Tecámac', 'Terminal de Pasajeros': 'AIFA'}
+CIRCUITOS = {112, 113}
+
+
+def nombre_corto(n):
+    n = n.replace('MXB ', '').replace('MXC ', '').split(' (')[0].strip()
+    return CORTOS.get(n, n)
+
+
+def normalizar_sentidos(datos):
+    """Deja cada trazo en el orden de su sentido de viaje y le pone nombre ("La Raza → UMB Tecámac").
+
+    - "ruta" va de la primera a la última estación de la línea (no se toca si ya es así).
+    - "ruta_vuelta" va al revés: de la última a la primera. Si quedó guardada en el mismo orden que
+      "ruta" (pasó en L2), se invierte. El Planificador elige entre las dos según el sentido del viaje.
+    - "sentido" / "sentido_vuelta": nombre de cada sentido (solo informativo; la app los ignora).
+    Devuelve la lista de líneas cuyo trazo de vuelta se invirtió.
+    """
+    invertidas = []
+    for l in datos['lineas']:
+        if l['numero'] >= 200 or len(l.get('ruta') or []) < 2 or len(l['estaciones']) < 2:
+            continue
+        e0, e1 = l['estaciones'][0], l['estaciones'][-1]
+        p0, p1 = (e0['lat'], e0['lon']), (e1['lat'], e1['lon'])
+        ruta = [tuple(q) for q in l['ruta']]
+        if l['numero'] not in CIRCUITOS and proyectar(p0, ruta)[1] > proyectar(p1, ruta)[1]:
+            l['ruta'] = l['ruta'][::-1]
+        a, b = nombre_corto(e0['n']), nombre_corto(e1['n'])
+        orden = {}
+        for k, v in l.items():
+            if k == 'ruta':
+                orden['sentido'] = f'{a} → {b}' + (' (circuito)' if l['numero'] in CIRCUITOS else '')
+                if l.get('ruta_vuelta'):
+                    orden['sentido_vuelta'] = f'{b} → {a}'
+            if k not in ('sentido', 'sentido_vuelta'):
+                orden[k] = v
+        rv = orden.get('ruta_vuelta')
+        if rv:
+            rvt = [tuple(q) for q in rv]
+            if proyectar(p1, rvt)[1] > proyectar(p0, rvt)[1]:
+                orden['ruta_vuelta'] = rv[::-1]
+                invertidas.append(l['numero'])
+        l.clear(); l.update(orden)
+    return invertidas
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('gtfs')
+    ap.add_argument('gtfs', nargs='?', help='zip del GTFS (no hace falta con --sentidos)')
     ap.add_argument('--aplicar', action='store_true')
     ap.add_argument('--tolerancia', type=float, default=60.0, help='m máx. de una estación al trazo (default 60)')
     ap.add_argument('--json', default=APP_JSON)
     ap.add_argument('--incluir-l1', action='store_true', help='también reemplaza L1, L1A y L1 Exprés')
     ap.add_argument('--solo', default='', help='números de línea a tocar, p. ej. 101,111,102,112,104 '
                     '(sus exprés 12X entran con su ordinaria); vacío = todas')
+    ap.add_argument('--sentidos', action='store_true',
+                    help='solo ordena y nombra los sentidos de los trazos que ya tiene mexibus.json')
     a = ap.parse_args()
+
+    if a.sentidos:
+        with open(a.json, encoding='utf-8') as f:
+            datos = json.load(f)
+        inv = normalizar_sentidos(datos)
+        for l in datos['lineas']:
+            if 'sentido' in l:
+                print(f"  {l['numero']}: {l['sentido']}" + (f"  |  {l['sentido_vuelta']}" if 'sentido_vuelta' in l else ''))
+        print('vuelta invertida en:', inv or 'ninguna')
+        with open(a.json, 'w', encoding='utf-8') as f:
+            json.dump(datos, f, ensure_ascii=False, separators=(', ', ': '))
+        return
+    if not a.gtfs:
+        ap.error('falta el zip del GTFS')
 
     solo = {int(x) for x in a.solo.split(',') if x.strip()}
     cands = cargar_gtfs(a.gtfs)
@@ -327,6 +389,9 @@ def main():
                     print(f"      sublineas.json: {k_ida}/{k_vta} actualizados")
 
     if a.aplicar:
+        inv = normalizar_sentidos(datos)
+        if inv:
+            print('vuelta puesta en su sentido de viaje en:', inv)
         with open(a.json, 'w', encoding='utf-8') as f:
             json.dump(datos, f, ensure_ascii=False, separators=(', ', ': '))
         if subs:
