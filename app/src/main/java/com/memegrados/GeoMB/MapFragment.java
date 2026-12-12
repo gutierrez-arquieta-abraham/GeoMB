@@ -1420,6 +1420,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 float z = expres ? 5f : 3f;
                 dibujarTrazoServicios(l, l.ruta, vis, ancho, svcs, z);
                 if (l.rutaVuelta != null) dibujarTrazoServicios(l, l.rutaVuelta, vis, ancho, svcs, z);
+                dibujarRetornos(l, vis, ancho, expres, colorOrdinarioMexibus(l));
                 registrarEstacionesMexibus(l);
                 continue;
             }
@@ -1443,7 +1444,28 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 plv.setTag(l.numero);
                 mexibusLineas.add(plv);
             }
+            dibujarRetornos(l, vis, ancho, expres, colorTrazo);
             registrarEstacionesMexibus(l);
+        }
+    }
+
+    /** Retornos de los servicios que terminan a media línea (ver Linea.retornos), en el color de su
+     *  servicio (el de la línea si no tiene o no se encuentra) y con el mismo estilo que la línea. */
+    private void dibujarRetornos(Linea l, boolean vis, float ancho, boolean expres, int colorLinea) {
+        if (l.retornos == null) return;
+        int base = expres ? l.numero - 20 : l.numero;
+        for (Linea.Retorno r : l.retornos) {
+            int color = colorLinea;
+            if (!citi && r.servicio != null)
+                for (ServiciosMexibus.Svc s : ServiciosMexibus.deLinea(requireContext(), base))
+                    if (r.servicio.equals(s.codigo) && !s.rosa && s.color != 0) { color = s.color; break; }
+            PolylineOptions po = new PolylineOptions()
+                    .addAll(r.ruta).color(color).geodesic(false).visible(vis)
+                    .width(ancho).zIndex(expres ? 5f : 3f);
+            if (expres) po.pattern(java.util.Arrays.asList(new Dash(24f), new Gap(18f)));
+            Polyline pl = mapa.addPolyline(po);
+            pl.setTag(l.numero);
+            mexibusLineas.add(pl);
         }
     }
 

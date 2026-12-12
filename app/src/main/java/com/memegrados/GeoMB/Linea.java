@@ -78,6 +78,23 @@ public class Linea {
      */
     public List<LatLng> rutaVuelta;
 
+    /**
+     * Retornos de servicios que terminan a media línea (p. ej. Exprés 3 de L3 en Rayito de Sol, TR4
+     * de L1 en Central de Abastos): tramos cortos que solo usa ese servicio para dar la vuelta o
+     * entrar a su andén. SOLO se dibujan en el mapa general de Mexibús, como {@link #rutaVuelta};
+     * nunca participan en {@link #distanciaEn}/{@link #puntoEn} ni en el Planificador. Null si no hay.
+     */
+    public List<Retorno> retornos;
+
+    /** Un retorno de {@link #retornos}: código del servicio (null = el ordinario), parada y trazo. */
+    public static final class Retorno {
+        public final String servicio, parada;
+        public final List<LatLng> ruta;
+        public Retorno(String servicio, String parada, List<LatLng> ruta) {
+            this.servicio = servicio; this.parada = parada; this.ruta = ruta;
+        }
+    }
+
     /** Distancia acumulada (m) hasta cada punto de la ruta. */
     private final double[] acumulado;
 

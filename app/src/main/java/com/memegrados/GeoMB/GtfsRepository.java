@@ -278,6 +278,7 @@ public final class GtfsRepository {
         List<Estacion> est = new ArrayList<>();
         List<LatLng> ruta = new ArrayList<>();
         List<LatLng> rutaVuelta = null;
+        List<Linea.Retorno> retornos = null;
         jr.beginObject();
         while (jr.hasNext()) {
             switch (jr.nextName()) {
@@ -287,6 +288,7 @@ public final class GtfsRepository {
                 case "estaciones":   est = parseEstaciones(jr, conIcono); break;
                 case "ruta":         ruta = parseRuta(jr); break;
                 case "ruta_vuelta":  rutaVuelta = parseRuta(jr); break;   // opcional, ver Linea.rutaVuelta
+                case "retornos":     retornos = parseRetornos(jr); break; // opcional, ver Linea.retornos
                 default:             jr.skipValue();
             }
         }
@@ -294,7 +296,33 @@ public final class GtfsRepository {
         if (ofic != null && ofic.containsKey(numero)) est = ofic.get(numero);
         Linea l = new Linea(numero, nombre, color, est, ruta);
         if (rutaVuelta != null && rutaVuelta.size() >= 2) l.rutaVuelta = rutaVuelta;
+        if (retornos != null && !retornos.isEmpty()) l.retornos = retornos;
         return l;
+    }
+
+    /** "retornos": [{"servicio": "Express 3", "parada": "Rayito de Sol", "ruta": [[lat, lon], ...]}, ...] */
+    private static List<Linea.Retorno> parseRetornos(JsonReader jr) throws IOException {
+        List<Linea.Retorno> res = new ArrayList<>();
+        jr.beginArray();
+        while (jr.hasNext()) {
+            String servicio = null, parada = null;
+            List<LatLng> ruta = null;
+            jr.beginObject();
+            while (jr.hasNext()) {
+                switch (jr.nextName()) {
+                    case "servicio":
+                        if (jr.peek() == android.util.JsonToken.NULL) { jr.nextNull(); } else servicio = jr.nextString();
+                        break;
+                    case "parada":   parada = jr.nextString(); break;
+                    case "ruta":     ruta = parseRuta(jr); break;
+                    default:         jr.skipValue();
+                }
+            }
+            jr.endObject();
+            if (ruta != null && ruta.size() >= 2) res.add(new Linea.Retorno(servicio, parada, ruta));
+        }
+        jr.endArray();
+        return res;
     }
 
     private static List<Estacion> parseEstaciones(JsonReader jr, boolean conIcono) throws IOException {

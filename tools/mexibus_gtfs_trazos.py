@@ -220,6 +220,65 @@ def evaluar(estaciones, puntos):
 CORTOS = {'Universidad Mexiquense del Bicentenario': 'UMB Tecámac', 'Terminal de Pasajeros': 'AIFA'}
 CIRCUITOS = {112, 113}
 
+# Trazos fijos por línea (shape de ida, shape de vuelta), confirmados a mano. L3 y L3 Exprés: el
+# sentido Pantitlán → Chimalhuacán no entra a Acuitlapilco (lo hace el retorno de abajo), así que
+# la búsqueda normal lo descartaría. L3A es un circuito: sus dos shapes se unen en uno solo.
+TRAZOS_FIJOS = {
+    103: ('shape-mxiln73e-8', 'shape-mxjm65rg-4'),
+    123: ('shape-mxiln73e-8', 'shape-mxjm65rg-4'),
+    113: ('shape-mxjq4c9j-8+shape-mxjqe1mz-9', None),
+}
+
+# Retornos de servicios que terminan a media línea (Linea.retornos en la app): solo se dibujan.
+RETORNOS = {
+    103: [(None, 'Acuitlapilco', 'shape-mxjm8vmh-5')],
+    123: [('Express 1', 'Acuitlapilco', 'shape-mxjm8vmh-5'), ('Express 3', 'Rayito de Sol', 'shape-mxjmb54p-6')],
+    121: [('TR4', 'Central de Abastos', 'shape-mxjqvb00-10')],
+}
+
+
+def aplicar_fijos(datos, cands, solo):
+    """Pone TRAZOS_FIJOS y RETORNOS de las líneas en `solo` (todas si está vacío) cuyos shapes
+    vengan en el GTFS. Devuelve las líneas tocadas."""
+    sh = {c['shape_id']: [list(p) for p in c['puntos']] for c in cands}
+    def armar(clave):
+        partes = [sh.get(k) for k in clave.split('+')]
+        if any(x is None for x in partes):
+            return None
+        res = list(partes[0])
+        for x in partes[1:]:
+            res += x
+        return res
+    tocadas = []
+    for l in datos['lineas']:
+        n = l['numero']
+        if solo and n not in solo:
+            continue
+        if n in TRAZOS_FIJOS:
+            ida, vta = TRAZOS_FIJOS[n]
+            r = armar(ida)
+            if r:
+                l['ruta'] = r
+                v = armar(vta) if vta else None
+                if v:
+                    l['ruta_vuelta'] = v
+                else:
+                    l.pop('ruta_vuelta', None)
+                tocadas.append(n)
+        if n in RETORNOS:
+            ret = []
+            for svc, parada, k in RETORNOS[n]:
+                if k in sh:
+                    x = {'parada': parada, 'ruta': sh[k]}
+                    if svc:
+                        x = {'servicio': svc, **x}
+                    ret.append(x)
+            if ret:
+                l['retornos'] = ret
+                if n not in tocadas:
+                    tocadas.append(n)
+    return tocadas
+
 
 def nombre_corto(n):
     n = n.replace('MXB ', '').replace('MXC ', '').split(' (')[0].strip()
@@ -432,6 +491,9 @@ def main():
                     print(f"      sublineas.json: {k_ida}/{k_vta} actualizados")
 
     if a.aplicar:
+        fijas = aplicar_fijos(datos, cands, solo)
+        if fijas:
+            print('trazos fijos / retornos puestos en:', fijas)
         inv = normalizar_sentidos(datos)
         if inv:
             print('vuelta puesta en su sentido de viaje en:', inv)
