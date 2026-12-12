@@ -471,3 +471,9 @@ horneados (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición. Lo
 - Términos/Privacidad actualizados al 10-dic-2026 (uso para fines propios sin autorización, cita de la fuente «Fuente: GeoMB»,
   actualizaciones obligatorias, suspensión y bloqueo).
 
+
+**Correspondencias Metrobús con zona tipo Indios Verdes (dic-2026).** La Raza L1 (techo largo al norte, ~70 m),
+Pantitlán L4 y Calle 6 L4 (cama baja; un andén por sentido sacado del GTFS estático de Metrobús: "Pantitlán."/"Calle 6"
+al poniente, "Pantitlán"/"Calle 6 (ret)" al oriente). `Planificador.plataformaL4Oriente` mueve la parada al andén del
+sentido y `corredorZona` les da zona: llegada angosta (20 m) y la correspondencia se anuncia ya caminando al otro sistema.
+Test: `CorrespondenciasMetrobusZonaTest`.

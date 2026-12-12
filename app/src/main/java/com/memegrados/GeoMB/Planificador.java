@@ -2132,9 +2132,44 @@ public final class Planificador {
     static final LatLng[] Z_IV_L4_LLEGA = {new LatLng(19.494419028286020, -99.119889171399010), new LatLng(19.493412590131070, -99.120054893133240)};
     static final LatLng[] Z_IV_L4_SALE  = {new LatLng(19.495363749243566, -99.119336074990000), new LatLng(19.496896376678077, -99.118979084763800)};
 
+    // Correspondencias Metrobús↔Mexibús con la misma lógica de Indios Verdes (aviso de llegada angosto
+    // sobre el andén real; la correspondencia se anuncia ya caminando al otro sistema). Andenes de
+    // Metrobús tomados del GTFS estático de Metrobús (dic-2026):
+    //  - La Raza L1: una sola parada, el techo largo al norte (~70 m, medido sobre satélite).
+    //  - Pantitlán L4 (cama baja): "Pantitlán." para el sentido al poniente (sale hacia Archivo General de
+    //    la Nación) y "Pantitlán" para el sentido al oriente (llega desde AGN, sigue a Calle 6).
+    //  - Calle 6 L4 (cama baja): "Calle 6" al poniente (hacia Pantitlán) y "Calle 6 (ret)" al oriente.
+    static final LatLng RAZA_L1 = new LatLng(19.46893, -99.13874);
+    static final LatLng[] Z_RAZA_L1 = {new LatLng(19.468558, -99.139141), new LatLng(19.469018, -99.138683)};
+    static final LatLng PANT_L4_PONIENTE = new LatLng(19.417116657, -99.074167898);
+    static final LatLng PANT_L4_ORIENTE  = new LatLng(19.416970917, -99.073421038);
+    static final LatLng C6_L4_PONIENTE   = new LatLng(19.421114605, -99.058232439);
+    static final LatLng C6_L4_ORIENTE    = new LatLng(19.420710253, -99.058338467);
+
+    /** Andén de Metrobús L4 en Pantitlán / Calle 6 según el sentido (vecina de la misma línea): al
+     *  poniente o al oriente. Si no es una de esas estaciones o no se sabe el sentido, devuelve 'pos'. */
+    static LatLng plataformaL4Oriente(int linea, String nombre, LatLng pos, int prevLin, int nextLin,
+                                      LatLng prevPos, LatLng nextPos) {
+        if (pos == null || linea < 1 || linea >= 100 || baseLinea(linea) != 4) return pos;
+        String n = norm(sinMxb(nombre));
+        boolean pant = n.equals(norm("Pantitlán")), c6 = n.equals(norm("Calle 6"));
+        if (!pant && !c6) return pos;
+        Boolean poniente = null;
+        if (nextPos != null && nextLin >= 1 && nextLin < 100 && baseLinea(nextLin) == 4) poniente = nextPos.longitude < pos.longitude;
+        else if (prevPos != null && prevLin >= 1 && prevLin < 100 && baseLinea(prevLin) == 4) poniente = pos.longitude < prevPos.longitude;
+        if (poniente == null) return pos;
+        if (pant) return poniente ? PANT_L4_PONIENTE : PANT_L4_ORIENTE;
+        return poniente ? C6_L4_PONIENTE : C6_L4_ORIENTE;
+    }
+
     /** Corredor (segmento) del andén al que pertenece la parada, o null si no tiene zona de cobertura. */
     private static LatLng[] corredorZona(Parada p) {
         if (p == null || p.pos == null) return null;
+        if (p.linea == 1 && Linea.distancia(p.pos, RAZA_L1) <= 5.0) return Z_RAZA_L1;
+        if (p.pos.equals(PANT_L4_PONIENTE)) return new LatLng[]{PANT_L4_PONIENTE, PANT_L4_PONIENTE};
+        if (p.pos.equals(PANT_L4_ORIENTE))  return new LatLng[]{PANT_L4_ORIENTE, PANT_L4_ORIENTE};
+        if (p.pos.equals(C6_L4_PONIENTE))   return new LatLng[]{C6_L4_PONIENTE, C6_L4_PONIENTE};
+        if (p.pos.equals(C6_L4_ORIENTE))    return new LatLng[]{C6_L4_ORIENTE, C6_L4_ORIENTE};
         if (p.pos.equals(IV_L1_SALE))  return Z_IV_L1_SALE;
         if (p.pos.equals(IV_L1_LLEGA)) return Z_IV_L1_LLEGA;
         if (p.pos.equals(IV_L4_LLEGA)) return Z_IV_L4_LLEGA;
@@ -2441,6 +2476,8 @@ public final class Planificador {
      *  en el camino es otra o es el inicio) usa el andén de ascenso; si ALIGHT usa el de descenso. */
     static LatLng plataformaIndiosVerdes(int linea, String nombre, LatLng pos, int prevLin, int nextLin,
                                                  LatLng prevPos, LatLng nextPos) {
+        if (pos != null && linea >= 1 && linea < 100 && baseLinea(linea) == 4)
+            return plataformaL4Oriente(linea, nombre, pos, prevLin, nextLin, prevPos, nextPos);
         if (pos != null && norm(sinMxb(nombre)).contains("central de abastos"))
             return plataformaCedaEcatepec(linea, pos, prevLin, nextLin, prevPos, nextPos);
         if (pos == null || !norm(sinMxb(nombre)).contains("indios verdes")) return pos;
