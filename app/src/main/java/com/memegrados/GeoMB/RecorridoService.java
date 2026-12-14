@@ -1263,15 +1263,24 @@ public class RecorridoService extends Service {
             final int desde = completa != null ? iniTramo : 0;
             handler.post(() -> {
                 detRecalculando = false;
-                if (ruta == null || ruta.secuencia.isEmpty() || !activo || finalizado) return;
-                aplicarRutaRecalculada(ruta, desde);
+                if (!activo || finalizado) return;
+                if (ruta == null || ruta.secuencia.isEmpty()) {
+                    // Sin recalcular: al menos se dice cuál es la siguiente estación del servicio real,
+                    // para no dejar a la persona sin saber dónde para la unidad.
+                    java.util.List<Fragmento> f = new java.util.ArrayList<>();
+                    f.add(Fragmento.comun(getString(vozTxt(R.string.voz_proxima_prefijo, R.string.voz_proxima_ximena_prefijo, real))));
+                    f.add(Fragmento.estacion(Locuciones.nom(origenNombre)));
+                    sonarYHablarFragmentos(f, real);
+                    return;
+                }
+                aplicarRutaRecalculada(ruta, desde, origenNombre);
             });
         }, "recalcular-servicio").start();
     }
 
     /** Cambia el recorrido en curso a {@code r} sin detener el servicio (mismo reinicio de estado que
      *  un recorrido nuevo, pero sin volver a anunciar el abordaje). */
-    private void aplicarRutaRecalculada(Planificador.Ruta r, int desde) {
+    private void aplicarRutaRecalculada(Planificador.Ruta r, int desde, String origenNombre) {
         java.util.List<String> terms = new java.util.ArrayList<>();
         if (r.instrucciones != null) for (Planificador.Instruccion ins : r.instrucciones) terms.add(ins.terminal);
         terminalesTramo = terms;
@@ -1298,6 +1307,32 @@ public class RecorridoService extends Service {
         guardarBase(this);
         progGuardado = null;
         guardarProgreso();   // el mapa del estilo CITI dibuja este trayecto
+        anunciarProximaTrasCambio(r.secuencia, origenNombre);
+    }
+
+    /** Tras el aviso de servicio equivocado ("vas en servicio exprés…") vuelve a decir la PRÓXIMA
+     *  estación del servicio real: sin esto, la siguiente estación solo se anunciaba al salir de la
+     *  próxima parada y la persona quedaba sin saber dónde se detiene la unidad (el exprés se salta
+     *  estaciones). Se marca como ya anunciada para que el flujo normal no la repita y la llegada a
+     *  esa estación sí suene. */
+    private void anunciarProximaTrasCambio(List<Planificador.Parada> seq, String origenNombre) {
+        int proxIdx = -1;
+        for (int i = avanceMin; i < seq.size(); i++)
+            if (seq.get(i).nombre.equals(origenNombre)) { proxIdx = i; break; }
+        if (proxIdx < 0) proxIdx = Math.min(seq.size() - 1, avanceMin + 1);
+        int last = seq.size() - 1;
+        boolean prepararse = proxIdx + 1 <= last && seq.get(proxIdx + 1).transbordo;
+        ultProxima = proxIdx;
+        ultLlegando = proxIdx - 1;
+        distAvisoIdx = proxIdx;
+        distAvisoHecho = 0;
+        if (ultimaPos != null) {
+            android.location.Location aqui = new android.location.Location("recalculo");
+            aqui.setLatitude(ultimaPos.latitude);
+            aqui.setLongitude(ultimaPos.longitude);
+            distAlAnunciarProx = distParada(aqui, seq.get(proxIdx));
+        } else distAlAnunciarProx = 0;
+        sonarYHablarFragmentos(vozProxima(seq, proxIdx, prepararse), seq.get(proxIdx).linea);
     }
 
     private void procesarInterno(android.location.Location l) {
