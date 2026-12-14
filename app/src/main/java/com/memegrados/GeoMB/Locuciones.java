@@ -63,6 +63,21 @@ public final class Locuciones {
                 .replace(" - ", ", ");   // "Bandera - Tultitlán", "Héroes - Canosas", "Lindavista - Vallejo"
     }
 
+    /** Inverso de {@link #respellVoz} y de las palabras escritas "como suenan" en los textos de voz
+     *  (Meksibús, Meksicable): el aviso hablado convertido a texto para LEER (subtítulos del recorrido). */
+    static String paraMostrar(String hablado) {
+        if (hablado == null) return null;
+        return hablado
+                .replace("Meksibús", "Mexibús")
+                .replace("Meksicable", "Mexicable")
+                .replace("U eme be Tecámac", "UMB Tecámac")
+                .replace("Mejiquense", "Mexiquense")
+                .replace("I-semim", "ISSEMYM")
+                .replace("Cecehache", "CCH")
+                .replace("Escop", "SCOP")
+                .replace("Niuz Diváin", "New's Divine");
+    }
+
     /** Familia de la línea (101/111/121 → 101), ver {@link LineaId#base()}. */
     static int baseLinea(int n) {
         return LineaId.desde(n).base().codigo();

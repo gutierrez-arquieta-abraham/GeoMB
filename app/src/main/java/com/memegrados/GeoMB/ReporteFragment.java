@@ -231,8 +231,11 @@ public class ReporteFragment extends Fragment {
 
     private void pintarCuando() {
         if (btnCuando == null) return;
-        btnCuando.setText(new java.text.SimpleDateFormat("EEE dd/MM/yyyy · HH:mm", java.util.Locale.getDefault())
-                .format(new java.util.Date(momentoHecho)));
+        String cuando = new java.text.SimpleDateFormat("EEE dd/MM/yyyy · HH:mm", java.util.Locale.getDefault())
+                .format(new java.util.Date(momentoHecho));
+        btnCuando.setText(cuando);
+        // TalkBack: que diga qué es el botón y no solo la fecha.
+        btnCuando.setContentDescription(getString(R.string.reporte_cuando) + " " + cuando);
     }
 
     /** Fecha y hora del hecho (no puede ser futura). */

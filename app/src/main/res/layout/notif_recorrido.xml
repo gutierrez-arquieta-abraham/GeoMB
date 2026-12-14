@@ -141,4 +141,16 @@
         android:textColor="#222222"
         android:textSize="12sp"
         android:textStyle="bold" />
+
+    <!-- Subtítulo del último aviso de voz (accesibilidad: personas sordas o con el audio apagado). -->
+    <TextView
+        android:id="@+id/nr_aviso"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:textColor="#444444"
+        android:textSize="12sp"
+        android:visibility="gone" />
 </LinearLayout>

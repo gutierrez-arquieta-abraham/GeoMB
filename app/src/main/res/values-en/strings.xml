@@ -859,4 +859,16 @@
     <string name="creditos_desarrollado_por">Developed by</string>
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
     <string name="config_terminos">Terms and conditions</string>
+    <!-- Aviso de distancia que falta a la estación donde bajas (RecorridoService, accesibilidad). -->
+    <string name="voz_distancia_prefijo">About %1$d meters to</string>
+    <string name="voz_distancia_bajas">That is where you get off.</string>
+    <string name="voz_distancia_destino">That is your destination.</string>
+    <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
+    <string name="voz_guia_caminar">To find your way: the %1$s platform is about %2$d meters %3$s, relative to the direction the bus was moving.</string>
+    <string name="voz_guia_frente">ahead</string>
+    <string name="voz_guia_atras">behind</string>
+    <string name="voz_guia_derecha">to the right</string>
+    <string name="voz_guia_izquierda">to the left</string>
+    <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
+    <string name="notif_aviso_fmt">Announcement: %1$s</string>
 </resources>

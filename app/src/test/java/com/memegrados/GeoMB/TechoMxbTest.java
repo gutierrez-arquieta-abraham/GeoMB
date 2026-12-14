@@ -1,0 +1,63 @@
+package com.memegrados.GeoMB;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import com.google.android.gms.maps.model.LatLng;
+
+import org.junit.Test;
+
+/** Aviso de llegada de Mexibús: solo entre las dos puntas del techo del andén de tu sentido. */
+public class TechoMxbTest {
+    // Quinto Sol (L1): sentido A, techo de 19.5393379,-99.0251845 a 19.5395888,-99.0250575;
+    // sentido B, techo de 19.5398174,-99.0256710 a 19.5395396,-99.0257861.
+    private static Planificador.Parada quintoSol(int lado) {
+        return new Planificador.Parada("MXB Quinto Sol", 101, 0, false, false,
+                new LatLng(19.539590, -99.025438), "", lado);
+    }
+
+    @Test public void dentroDelTecho() {
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5394630, -99.0251210);
+        assertTrue("a la mitad del techo cuenta: " + d, d < 5);
+    }
+
+    @Test public void antesDelTechoNoCuenta() {
+        // 15 m antes de la punta sur del techo, sobre el mismo eje.
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5392030, -99.0252530);
+        assertEquals(9999.0, d, 0.0);
+        // Con el criterio anterior (40 m alrededor del corredor) sí contaba.
+        assertTrue(Planificador.distanciaAndenMxb(quintoSol(1), 19.5392030, -99.0252530) < 40);
+    }
+
+    @Test public void despuesDelTechoNoCuenta() {
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5397200, -99.0249900);
+        assertEquals(9999.0, d, 0.0);
+    }
+
+    @Test public void elTechoDeEnfrenteNoCuenta() {
+        // A la mitad del techo del sentido B, viajando en el sentido A: no es tu andén.
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5396785, -99.0257285);
+        assertTrue("el andén del otro sentido no cuenta: " + d, d > 20);
+    }
+
+    @Test public void estacionSinAndenMedido() {
+        Planificador.Parada mb = new Planificador.Parada("Insurgentes", 1, 0, false, new LatLng(19.4234, -99.1631), "");
+        assertEquals(-1.0, Planificador.distanciaTechoMxb(mb, 19.4234, -99.1631), 0.0);
+    }
+
+    @Test public void centroDelAndenDeTuSentido() {
+        LatLng a = Planificador.centroAndenMxb(quintoSol(1));
+        LatLng b = Planificador.centroAndenMxb(quintoSol(2));
+        // Sentido A: promedio de sus 3 vértices; sentido B: de sus 2.
+        assertEquals(19.5394659, a.latitude, 1e-6);
+        assertEquals(19.5396785, b.latitude, 1e-6);
+    }
+
+    @Test public void rumbos() {
+        LatLng o = new LatLng(19.5, -99.1);
+        assertEquals(0, RecorridoService.rumbo(o, new LatLng(19.501, -99.1)), 0.5);
+        assertEquals(90, RecorridoService.rumbo(o, new LatLng(19.5, -99.099)), 0.5);
+        assertEquals(180, RecorridoService.rumbo(o, new LatLng(19.499, -99.1)), 0.5);
+        assertEquals(270, RecorridoService.rumbo(o, new LatLng(19.5, -99.101)), 0.5);
+    }
+}

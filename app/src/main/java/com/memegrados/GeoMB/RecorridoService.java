@@ -28,6 +28,7 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 
@@ -239,6 +240,67 @@ public class RecorridoService extends Service {
      *  casos es idéntico a {@link #radioCerca}. Úsese SOLO para el aviso de llegada a la parada en la
      *  que ya vas viajando -- nunca para el umbral de cruce de línea ({@link #radioCruce}) ni para
      *  "fin"/"próxima", que necesitan el radio ancho a propósito. */
+    /** Punto de referencia del andén de una parada para caminar: el techo de tu sentido en Mexibús
+     *  (AndenesMxb), o el punto de la estación (ya ajustado a su plataforma en Indios Verdes, CEDA, etc.). */
+    private static LatLng puntoAnden(Planificador.Parada p) {
+        LatLng c = Planificador.centroAndenMxb(p);
+        return c != null ? c : p.pos;
+    }
+
+    /** Orientación a pie al llegar a donde cambias de LÍNEA (no de servicio en el mismo andén): "El andén
+     *  de {línea} está a unos N metros hacia el frente / atrás / la derecha / la izquierda, según el avance
+     *  de la unidad". La referencia es el sentido en que venía la unidad (de la parada anterior a esta).
+     *  null si no aplica o si el otro andén está a menos de 25 m (misma plataforma). */
+    String guiaCaminar(List<Planificador.Parada> seq, int best) {
+        if (best <= 0 || best + 1 >= seq.size()) return null;
+        Planificador.Parada aqui = seq.get(best), sig = seq.get(best + 1), ant = seq.get(best - 1);
+        if (baseLinea(sig.linea) == baseLinea(aqui.linea)) return null;   // mismo andén / cambio de servicio
+        if (baseLinea(ant.linea) != baseLinea(aqui.linea) || ant.pos == null || aqui.pos == null) return null;
+        LatLng a = puntoAnden(aqui), b = puntoAnden(sig);
+        if (a == null || b == null) return null;
+        double d = haversine(a.latitude, a.longitude, b.latitude, b.longitude);
+        if (d < 25) return null;
+        double rumboUnidad = rumbo(ant.pos, aqui.pos), rumboAnden = rumbo(a, b);
+        double rel = ((rumboAnden - rumboUnidad) % 360 + 540) % 360 - 180;   // -180..180, + = derecha
+        int dir = Math.abs(rel) <= 45 ? R.string.voz_guia_frente
+                : Math.abs(rel) >= 135 ? R.string.voz_guia_atras
+                : rel > 0 ? R.string.voz_guia_derecha : R.string.voz_guia_izquierda;
+        int metros = (int) (Math.round(d / 10.0) * 10);
+        return getString(R.string.voz_guia_caminar,
+                Locuciones.etiquetaLinea(this, sig.linea, sig.nombre), metros, getString(dir));
+    }
+
+    /** Rumbo (grados desde el norte, sentido horario) de a hacia b. */
+    static double rumbo(LatLng a, LatLng b) {
+        double dE = (b.longitude - a.longitude) * Math.cos(Math.toRadians((a.latitude + b.latitude) / 2));
+        double dN = b.latitude - a.latitude;
+        return (Math.toDegrees(Math.atan2(dE, dN)) + 360) % 360;
+    }
+
+    /** Umbrales (m, de mayor a menor) del aviso "faltan N metros" hacia la estación donde bajas. */
+    private static final int[] DIST_AVISO_M = {500, 200};
+    private int distAvisoIdx = -1;            // parada (índice) a la que se refieren esos avisos
+    private int distAvisoHecho = 0;           // umbrales ya anunciados (bit k = DIST_AVISO_M[k])
+    private double distAlAnunciarProx = 0;    // distancia a esa parada cuando sonó su "próxima estación"
+
+    /** ¿En la parada idx bajas? (fin del recorrido, o la siguiente parada es otra línea/servicio/ruta). */
+    private boolean esBajada(List<Planificador.Parada> seq, int idx) {
+        if (idx >= seq.size() - 1) return true;
+        return tipoCambio(seq, idx + 1) != 0 || seq.get(idx + 1).transbordo;
+    }
+
+    /** Margen LATERAL (m) del aviso de llegada en Mexibús: el aviso suena solo entre las dos puntas
+     *  del techo del andén de tu sentido (AndenesMxb), y a los lados se tolera el error normal del GPS. */
+    private static final float RADIO_TECHO_MXB_M = 20f;
+
+    /** ¿Ya llegaste a la parada? En Mexibús con andén medido: estás entre las puntas del techo de tu
+     *  andén (a ≤{@link #RADIO_TECHO_MXB_M} de él a los lados); en el resto, el radio de siempre. */
+    private static boolean llegaste(android.location.Location l, Planificador.Parada p, double bd) {
+        if (Planificador.tieneAndenMxb(p))
+            return Planificador.distanciaTechoMxb(p, l.getLatitude(), l.getLongitude()) <= RADIO_TECHO_MXB_M;
+        return bd <= radioLlegada(p);
+    }
+
     static float radioLlegada(Planificador.Parada p) {
         if (Planificador.tieneZona(p)) return RADIO_LLEGADA_ZONA_M;
         return radioCerca(p);
@@ -1480,7 +1542,9 @@ public class RecorridoService extends Service {
         int last = seq.size() - 1;
         // Fin sobre el punto (≤5 m); Mexibús L4 conserva el radio normal (2 andenes, la unidad rebasa el punto).
         boolean finL4 = seq.get(last).linea == 104 || seq.get(last).linea == 124;
-        boolean fin = best >= last && bd <= (finL4 ? radioCerca(seq.get(last)) : FIN_M);
+        boolean fin = best >= last && (Planificador.tieneAndenMxb(seq.get(last))
+                ? llegaste(l, seq.get(last), bd)
+                : bd <= (finL4 ? radioCerca(seq.get(last)) : FIN_M));
         // Próxima estación DISTINTA: salta los andenes CO-UBICADOS del mismo nombre (p. ej. Indios Verdes
         // L4 ↔ Metrobús L1/L7), para no anunciar "próxima Indios Verdes" ni "vas de Indios Verdes a Indios
         // Verdes" ni pisar el aviso de conexión con un "próxima" espurio. PERO no se salta un andén
@@ -1544,6 +1608,9 @@ public class RecorridoService extends Service {
         } else if (ultLlegando == best && ultProxima != proxIdx && bd > radioCerca(seq.get(best)) + COBERTURA_EXTRA_M
                 && !cambioMismaEstacionPendiente(seq, best)) {
             ultProxima = proxIdx;
+            distAvisoIdx = proxIdx;                 // avisos de "faltan N metros" hacia esta parada
+            distAvisoHecho = 0;
+            distAlAnunciarProx = distParada(l, prox);
             Telemetria.registrarEventoEstacion(this, seq.get(best).nombre, seq.get(best).linea, false);   // sales hacia "prox"
             // Te acercas a la estación de BAJADA si la parada siguiente a "prox" es un transbordo.
             boolean prepararse = proxIdx + 1 <= last && seq.get(proxIdx + 1).transbordo;
@@ -1559,7 +1626,7 @@ public class RecorridoService extends Service {
         // de "próxima: Indios Verdes" (y su "favor de irte preparando") del lado Metrobús por completo.
         // Mejor que el aviso a veces no dispare por imprecisión de GPS (silencioso) a que dispare mal y
         // arrastre este efecto dominó. Vuelve a ser solo el radio angosto.
-        } else if (bd <= radioLlegada(seq.get(best)) && ultLlegando != best) {
+        } else if (llegaste(l, seq.get(best), bd) && ultLlegando != best) {
             ultLlegando = best;
             ultProxima = -99;
             Telemetria.registrarEventoEstacion(this, seq.get(best).nombre, seq.get(best).linea, true);
@@ -1580,6 +1647,25 @@ public class RecorridoService extends Service {
                 return;
             }
             hablarLlegadaConSufijo(seq, best);   // "Llegando a X" (+ cambio de dirección/unidad/ruta)
+        }
+        // Distancia que falta a la estación donde BAJAS (destino o cambio de línea/servicio): "Faltan unos
+        // 500 / 200 metros para llegar a X". Orientación para personas con discapacidad visual: solo
+        // suena si al anunciarse la próxima estación aún faltaba bastante más que ese umbral, para no
+        // encimarse con el aviso de "próxima".
+        if (!finalizado && distAvisoIdx == proxIdx && ultLlegando != proxIdx && esBajada(seq, proxIdx)) {
+            double dp = distParada(l, prox);
+            for (int k = 0; k < DIST_AVISO_M.length; k++) {
+                int t = DIST_AVISO_M[k], bit = 1 << k;
+                if ((distAvisoHecho & bit) != 0 || dp > t || distAlAnunciarProx <= t + 100) continue;
+                for (int j = 0; j <= k; j++) distAvisoHecho |= 1 << j;   // los umbrales mayores ya no aplican
+                java.util.List<Fragmento> fr = new java.util.ArrayList<>();
+                fr.add(Fragmento.comun(getString(R.string.voz_distancia_prefijo, t)));
+                fr.add(Fragmento.estacion(nom(prox)));
+                fr.add(Fragmento.comun(getString(proxIdx >= last ? R.string.voz_distancia_destino
+                        : R.string.voz_distancia_bajas)));
+                sonarYHablarFragmentos(fr, seq.get(best).linea);
+                break;
+            }
         }
         // voz de afectación (una vez, si aparece durante el recorrido), con voz Mia.
         if (Manifestaciones.hay() && !afectacionAvisada) {
@@ -1685,6 +1771,30 @@ public class RecorridoService extends Service {
         encolarAviso(new Aviso(fragmentos, linea));
     }
 
+    /** Subtítulo del aviso de voz en curso: su texto completo, visible en la notificación del recorrido
+     *  durante {@link #SUBTITULO_MS} (accesibilidad para personas sordas o con el audio apagado). */
+    private volatile String ultimoAvisoTexto;
+    private volatile long ultimoAvisoMs;
+    private static final long SUBTITULO_MS = 60_000L;
+
+    private void registrarSubtitulo(Aviso aviso) {
+        StringBuilder t = new StringBuilder();
+        for (Fragmento f : aviso.fragmentos) {
+            if (f == null || f.texto == null || f.texto.trim().isEmpty()) continue;
+            if (t.length() > 0) t.append(' ');
+            t.append(f.texto.trim());
+        }
+        if (t.length() == 0) return;
+        ultimoAvisoTexto = Locuciones.paraMostrar(t.toString());
+        ultimoAvisoMs = System.currentTimeMillis();
+    }
+
+    /** Texto del último aviso de voz si sonó hace menos de {@link #SUBTITULO_MS}; null si no. */
+    private String avisoReciente() {
+        String t = ultimoAvisoTexto;
+        return t != null && System.currentTimeMillis() - ultimoAvisoMs < SUBTITULO_MS ? t : null;
+    }
+
     private void encolarAviso(Aviso aviso) {
         if (destruido) return;
         colaVoz.add(aviso);
@@ -1705,6 +1815,7 @@ public class RecorridoService extends Service {
             return;
         }
         vozOcupada = true;
+        registrarSubtitulo(aviso);
         int linea = aviso.linea;
         soltarActual();                       // corta cualquier audio en curso (evita el "agudo" por traslape)
         // Mexibús: el aviso real de sus unidades; Mexicable conserva el jingle anterior.
@@ -1978,6 +2089,8 @@ public class RecorridoService extends Service {
         java.util.List<Fragmento> frags = new java.util.ArrayList<>(vozLlegada(seq, best));
         String sufijo = sufijoCambio(seq, best);
         if (!sufijo.isEmpty()) frags.add(Fragmento.comun(sufijo.substring(2)));
+        String guia = guiaCaminar(seq, best);
+        if (guia != null) frags.add(Fragmento.legacy(guia, seq.get(best).linea, nom(seq.get(best))));
         sonarYHablarFragmentos(frags, seq.get(best).linea);
     }
 
@@ -2672,6 +2785,11 @@ public class RecorridoService extends Service {
         if (nomAntBmp != null) { rv.setImageViewBitmap(R.id.nr_nom_ant, nomAntBmp); rv.setContentDescription(R.id.nr_nom_ant, anterior); }
         if (nomPostBmp != null) { rv.setImageViewBitmap(R.id.nr_nom_post, nomPostBmp); rv.setContentDescription(R.id.nr_nom_post, posterior); }
         rv.setTextViewText(R.id.nr_estado, estado);
+        String aviso = avisoReciente();
+        if (aviso != null) {
+            rv.setTextViewText(R.id.nr_aviso, getString(R.string.notif_aviso_fmt, aviso));
+            rv.setViewVisibility(R.id.nr_aviso, android.view.View.VISIBLE);
+        }
         rv.setTextViewText(R.id.nr_origen, getString(R.string.notif_origen_fmt, origenViaje));
         rv.setTextViewText(R.id.nr_destino, getString(R.string.notif_destino_fmt, destinoViaje));
         if (picProx != null) rv.setImageViewBitmap(R.id.nr_ic_prox, picProx);
@@ -2689,7 +2807,9 @@ public class RecorridoService extends Service {
         return new NotificationCompat.Builder(this, CANAL)
                 .setSmallIcon(R.drawable.ic_route)
                 .setContentTitle(titulo)
-                .setContentText(estado)
+                // Con un aviso de voz reciente, el texto de la notificación es ese aviso (subtítulo para
+                // quien no lo escucha); si no, el estado del viaje de siempre.
+                .setContentText(aviso != null ? aviso : estado)
                 .setProgress(total, avance, false)   // barra de progreso estándar (visible bloqueada)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setCustomBigContentView(rv)          // solo la vista EXPANDIDA usa el layout propio

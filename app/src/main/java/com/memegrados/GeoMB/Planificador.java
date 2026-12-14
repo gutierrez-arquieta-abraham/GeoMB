@@ -2416,6 +2416,61 @@ public final class Planificador {
     /** Distancia (m) del usuario al andén de su sentido y servicio; -1 si la estación no está en
      *  AndenesMxb. Sin sentido conocido (ladoMxb = 0) se mide contra los andenes de ambos sentidos. */
     public static double distanciaAndenMxb(Parada p, double lat, double lon) {
+        return distanciaAndenMxb(p, lat, lon, false);
+    }
+
+    /** Como {@link #distanciaAndenMxb}, pero solo cuenta si estás ENTRE las dos puntas del techo del
+     *  andén (la proyección sobre el corredor no se sale por sus extremos): devuelve la distancia
+     *  lateral al techo, o 9999 si quedas antes o después de él. -1 si la estación no está en AndenesMxb. */
+    public static double distanciaTechoMxb(Parada p, double lat, double lon) {
+        return distanciaAndenMxb(p, lat, lon, true);
+    }
+
+    /** Centro del andén (techo) de tu sentido y servicio en una estación de Mexibús con andenes medidos;
+     *  null si no hay datos. Sirve para orientar a pie (dónde queda el andén) mejor que el punto de la
+     *  estación, que está entre los dos sentidos. */
+    public static LatLng centroAndenMxb(Parada p) {
+        double[][] e = andenMxb(p);
+        if (e == null) return null;
+        boolean exp = p.linea >= 120;
+        for (int intento = 0; intento < 3; intento++) {
+            double sLat = 0, sLon = 0; int n = 0;
+            for (int i = 1; i < e.length; i++) {
+                double[] c = e[i];
+                int lado = (int) c[0];
+                if (intento == 0 && (lado >= 10) != exp) continue;
+                if (intento <= 1 && p.ladoMxb != 0 && lado % 10 != p.ladoMxb) continue;
+                for (int k = 1; k + 1 < c.length; k += 2) { sLat += c[k]; sLon += c[k + 1]; n++; }
+            }
+            if (n > 0) return new LatLng(sLat / n, sLon / n);
+        }
+        return null;
+    }
+
+    /** Distancia lateral de u al corredor c (vértices desde el índice 1) sin salirse de sus puntas;
+     *  MAX_VALUE si la proyección queda antes del primer vértice o después del último. */
+    private static double distanciaDentroCorredor(double[] c, LatLng u) {
+        double min = Double.MAX_VALUE;
+        int n = (c.length - 1) / 2;   // número de vértices
+        double cosLat = Math.cos(Math.toRadians(c[1]));
+        double px = u.longitude * cosLat, py = u.latitude;
+        double tPrev = 0;   // t sobre el tramo anterior (para el hueco exterior de un quiebre)
+        for (int i = 0; i + 1 < n; i++) {
+            double ax = c[1 + 2 * i + 1] * cosLat, ay = c[1 + 2 * i];
+            double bx = c[1 + 2 * (i + 1) + 1] * cosLat, by = c[1 + 2 * (i + 1)];
+            double dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+            if (len2 == 0) continue;
+            double t = ((px - ax) * dx + (py - ay) * dy) / len2;
+            // Del lado exterior de un quiebre interior, la proyección se sale de ambos tramos: cuenta el vértice.
+            if (i > 0 && tPrev > 1 && t < 0) min = Math.min(min, Linea.distancia(new LatLng(c[1 + 2 * i], c[1 + 2 * i + 1]), u));
+            tPrev = t;
+            if (t < 0 || t > 1) continue;
+            min = Math.min(min, Math.abs((px - ax) * dy - (py - ay) * dx) / Math.sqrt(len2) * 111320.0);
+        }
+        return min;
+    }
+
+    private static double distanciaAndenMxb(Parada p, double lat, double lon, boolean soloTecho) {
         double[][] e = andenMxb(p);
         if (e == null) return -1;
         boolean exp = p.linea >= 120;
@@ -2430,6 +2485,7 @@ public final class Planificador {
         // 1) su servicio y su sentido; 2) su sentido, cualquier servicio; 3) cualquiera.
         for (int intento = 0; intento < 3; intento++) {
             double min = Double.MAX_VALUE;
+            boolean hay = false;   // algún corredor pasó el filtro de este intento
             for (int i = 1; i < e.length; i++) {
                 double[] c = e[i];
                 int lado = (int) c[0];
@@ -2437,14 +2493,19 @@ public final class Planificador {
                 int sentido = lado % 10;
                 if (intento == 0 && cExp != exp) continue;
                 if (intento <= 1 && p.ladoMxb != 0 && sentido != p.ladoMxb) continue;
+                hay = true;
                 if (c.length == 3) { min = Math.min(min, Linea.distancia(new LatLng(c[1], c[2]), u)); continue; }
+                if (soloTecho) { min = Math.min(min, distanciaDentroCorredor(c, u)); continue; }
                 for (int k = 1; k + 3 < c.length; k += 2)
                     min = Math.min(min, Linea.distancia(proyecta(new LatLng(c[k], c[k + 1]),
                             new LatLng(c[k + 2], c[k + 3]), u), u));
             }
             if (min < Double.MAX_VALUE) return min;
+            // Con techo: si ya hubo andenes de tu sentido/servicio y quedas fuera de sus puntas, no se
+            // cae a los de OTRO sentido (contaría el techo de enfrente).
+            if (soloTecho && hay) return 9999.0;
         }
-        return -1;
+        return soloTecho ? 9999.0 : -1;
     }
 
     public static boolean esCedaEcatepec(Parada p) {

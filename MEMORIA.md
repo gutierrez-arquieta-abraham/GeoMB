@@ -179,6 +179,19 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   descargada. **Ximena** usa sus conectores propios (`Locuciones.prefijoProxima/prefijoLlegada`: "Próxima estación…
   terminal", "Llegando a…") y su transferencia "… transbordo con…" (sin los "…" iniciales vía `tfFragmento`).
 - Números de línea en la voz con palabras (`Locuciones.numHablado`, `R.array.voz_numeros`): Fish se comía el dígito final.
+- **Accesibilidad (dic-2026):**
+  - Llegada en Mexibús **de punta a punta del techo**: `Planificador.distanciaTechoMxb` solo cuenta si la proyección cae
+    entre las puntas del andén de tu sentido/servicio (AndenesMxb), con `RADIO_TECHO_MXB_M` = 20 m de margen lateral
+    (`RecorridoService.llegaste`, también para el fin). Próxima/cruce/correspondencias siguen con `distanciaAndenMxb` + 40 m.
+    Metrobús sin cambios (círculo de 50 m; sus techos no están medidos).
+  - "Faltan unos 500 / 200 metros para llegar a X. Ahí bajas / Es tu destino" hacia la estación donde bajas
+    (`DIST_AVISO_M`, `esBajada`); solo si al anunciar la próxima faltaba > umbral + 100 m.
+  - Orientación a pie al llegar a un cambio de LÍNEA (`guiaCaminar`): "el andén de {línea} está a unos N metros hacia el
+    frente/atrás/la derecha/la izquierda, según el avance de la unidad" (rumbo de la parada anterior a la actual contra el
+    rumbo al otro andén; `Planificador.centroAndenMxb` en Mexibús). Se omite a < 25 m.
+  - Lado de las puertas: NO se avisa (los andenes de AndenesMxb están sobre el trazo; no dicen de qué lado queda el techo).
+  - Subtítulos: el texto de cada aviso de voz (`registrarSubtitulo`, `Locuciones.paraMostrar` deshace "Meksibús" etc.) se
+    muestra 60 s en la notificación del recorrido (texto colapsado + `nr_aviso` en la expandida).
 
 ## Afectaciones + notificaciones (evitar duplicados)
 - **EC2 push** → `MensajesService.notificarAfectacion` (topic `afectaciones`), autoritativo cuando el EC2 vive.

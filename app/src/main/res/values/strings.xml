@@ -888,4 +888,16 @@
     <string name="creditos_desarrollado_por">Desarrollado por</string>
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
     <string name="config_terminos">Términos y condiciones</string>
+    <!-- Aviso de distancia que falta a la estación donde bajas (RecorridoService, accesibilidad). -->
+    <string name="voz_distancia_prefijo">Faltan unos %1$d metros para llegar a</string>
+    <string name="voz_distancia_bajas">Ahí bajas.</string>
+    <string name="voz_distancia_destino">Es tu destino.</string>
+    <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
+    <string name="voz_guia_caminar">Para orientarte: el andén de %1$s está a unos %2$d metros %3$s, según el avance de la unidad.</string>
+    <string name="voz_guia_frente">hacia el frente</string>
+    <string name="voz_guia_atras">hacia atrás</string>
+    <string name="voz_guia_derecha">a la derecha</string>
+    <string name="voz_guia_izquierda">a la izquierda</string>
+    <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
+    <string name="notif_aviso_fmt">Aviso: %1$s</string>
 </resources>
