@@ -295,6 +295,14 @@ public class RecorridoService extends Service {
 
     /** ¿Ya llegaste a la parada? En Mexibús con andén medido: estás entre las puntas del techo de tu
      *  andén (a ≤{@link #RADIO_TECHO_MXB_M} de él a los lados); en el resto, el radio de siempre. */
+    /** Estación de ABORDAJE (la primera del recorrido) a la que no se le anunció llegada -- empezaste ya
+     *  en la unidad, o el GPS no cayó sobre el techo --, pero sí estuviste en ella: al salir se anuncia
+     *  la próxima igual. Antes las primeras estaciones quedaban en silencio hasta la siguiente llegada. */
+    private boolean origenSinLlegada(List<Planificador.Parada> seq, int best) {
+        return best == 0 && ultLlegando < 0 && estSeguida == 0
+                && distMin <= radioCerca(seq.get(0)) + COBERTURA_EXTRA_M;
+    }
+
     private static boolean llegaste(android.location.Location l, Planificador.Parada p, double bd) {
         if (Planificador.tieneAndenMxb(p))
             return Planificador.distanciaTechoMxb(p, l.getLatitude(), l.getLongitude()) <= RADIO_TECHO_MXB_M;
@@ -1268,7 +1276,7 @@ public class RecorridoService extends Service {
         new Thread(() -> {
             Planificador.Ruta r = null;
             try {
-                r = Planificador.calcular(app, origenNombre, destino.nombre, real, destino.linea, pref);
+                r = Planificador.calcularPermitiendoCambioServicio(app, origenNombre, destino.nombre, real, destino.linea, pref);
             } catch (Throwable t) {
                 Telemetria.registrarError(app, Telemetria.ERR_EXCEPCION, "RecorridoService.recalcularPorServicio", String.valueOf(t));
             }
@@ -1662,7 +1670,8 @@ public class RecorridoService extends Service {
                 armarRespaldoFin();   // respaldo si el callback de fin de voz no llega
             }
             return;   // no se anuncian más estaciones tras el final
-        } else if (ultLlegando == best && ultProxima != proxIdx && bd > radioCerca(seq.get(best)) + COBERTURA_EXTRA_M
+        } else if ((ultLlegando == best || origenSinLlegada(seq, best)) && ultProxima != proxIdx
+                && bd > radioCerca(seq.get(best)) + COBERTURA_EXTRA_M
                 && !cambioMismaEstacionPendiente(seq, best)) {
             ultProxima = proxIdx;
             distAvisoIdx = proxIdx;                 // avisos de "faltan N metros" hacia esta parada

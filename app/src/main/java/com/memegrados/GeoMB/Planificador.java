@@ -1757,6 +1757,11 @@ public final class Planificador {
                     // D+E, FASE 1 (confinada): un transbordo que llegue a una base fuera de confinarBases
                     // queda bloqueado; Exprés<->Ordinario de la MISMA base nunca se bloquea (comparten
                     // baseLinea), así que la preferencia de servicio sigue siendo suave, no una restricción.
+                    // UNA SOLA UNIDAD POR SENTIDO (Mexibús troncal): no se combina ordinario con exprés
+                    // (ni dos exprés distintos, p. ej. TR3↔TR4) de la misma línea para agilizar el viaje;
+                    // si el servicio elegido no cubre el tramo, se hace completo en el otro.
+                    if (transbordo && UNA_UNIDAD.get() && mismaTroncalOtraUnidad(node.get(u), node.get(v),
+                            stopDe(rutas, node.get(u)).linea, stopDe(rutas, node.get(v)).linea)) continue;
                     if (transbordo && confinarBases != null && !confinarBases.isEmpty()
                             && !confinarBases.contains(baseLinea(stopDe(rutas, node.get(v)).linea))) continue;
                     double nd = dist[u] + ar[1];
@@ -1953,6 +1958,30 @@ public final class Planificador {
         motivoFallo = MOTIVO_OK; estacionCerrada = null; lineaHorarioCerrado = 0;
 
         return new Ruta(pasos, instrucciones, paradasTot, transbordos, minutos, trazo, secuencia);
+    }
+
+    /** Regla de una sola unidad por sentido: el planificador no combina dos unidades de la misma
+     *  línea troncal de Mexibús (ordinario↔exprés, o dos variantes exprés). Se desactiva solo al
+     *  recalcular por servicio equivocado: ahí la persona YA va a bordo de la otra unidad. */
+    private static final ThreadLocal<Boolean> UNA_UNIDAD = ThreadLocal.withInitial(() -> Boolean.TRUE);
+
+    static boolean mismaTroncalOtraUnidad(int[] nu, int[] nv, int lu, int lv) {
+        if (!esTroncalMxb(lu) || !esTroncalMxb(lv)) return false;
+        if (baseLinea(lu) != baseLinea(lv)) return false;
+        return lu != lv || nu[0] != nv[0];
+    }
+
+    private static boolean esTroncalMxb(int l) {
+        return (l >= 101 && l <= 104) || (l >= 121 && l <= 124);
+    }
+
+    /** Como calcular(...) con preferencia de servicio, pero permitiendo cambiar de unidad dentro de la
+     *  misma línea (para el recálculo cuando ya vas a bordo del otro servicio). */
+    public static Ruta calcularPermitiendoCambioServicio(Context ctx, String origen, String destino, int lineaO,
+                                                         int lineaD, java.util.Map<Integer, Boolean> pref) {
+        UNA_UNIDAD.set(Boolean.FALSE);
+        try { return calcular(ctx, origen, destino, lineaO, lineaD, pref); }
+        finally { UNA_UNIDAD.set(Boolean.TRUE); }
     }
 
     private static Stop stopDe(List<Route> rutas, int[] nd) {
@@ -2503,7 +2532,9 @@ public final class Planificador {
             if (min < Double.MAX_VALUE) return min;
             // Con techo: si ya hubo andenes de tu sentido/servicio y quedas fuera de sus puntas, no se
             // cae a los de OTRO sentido (contaría el techo de enfrente).
-            if (soloTecho && hay) return 9999.0;
+            // El techo del OTRO servicio en tu mismo sentido sí cuenta (intento 1): si vas en la unidad
+            // del otro servicio para en su techo, y la llegada a la estación debe sonar igual.
+            if (soloTecho && hay && (intento >= 1 || p.ladoMxb == 0)) return 9999.0;
         }
         return soloTecho ? 9999.0 : -1;
     }
