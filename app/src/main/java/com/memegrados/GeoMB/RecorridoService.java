@@ -329,7 +329,8 @@ public class RecorridoService extends Service {
     /** Lo que se movió la estación al centrarla entre los dos carriles de su línea (tramos separados
      *  por sentido de L5, ver {@link CentradoSentidos}): su radio crece eso mismo. 0 en el resto. */
     private static float extraCentrado(Planificador.Parada p) {
-        return p == null ? 0f : CentradoSentidos.coberturaExtra(p.linea, p.nombre);
+        if (p == null || AndenesMb.tiene(p.linea, p.nombre)) return 0f;   // ya apunta al andén de su sentido
+        return CentradoSentidos.coberturaExtra(p.linea, p.nombre);
     }
 
     /** Como {@link #radioCerca}, pero ampliando TAMBIÉN para Puente de Fierro L2 (ver

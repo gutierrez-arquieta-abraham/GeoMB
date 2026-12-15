@@ -1843,6 +1843,13 @@ public final class Planificador {
             LatLng prevPos = (k > 0) ? secuencia.get(secuencia.size() - 1).pos : null;
             LatLng nextPos = (k + 1 < camino.size()) ? stopDe(rutas, node.get(camino.get(k + 1))).pos : null;
             LatLng pos = plataformaIndiosVerdes(s.linea, s.nombre, s.pos, prevLin, nextLin, prevPos, nextPos);
+            // Metrobús con un andén por sentido (L5 en Eduardo Molina, ver AndenesMb): el punto de la
+            // estación es el techo del sentido de viaje, no el punto único del catálogo.
+            if (AndenesMb.tiene(s.linea, s.nombre)) {
+                LatLng d = (prevLin == s.linea) ? stopDe(rutas, node.get(camino.get(k - 1))).pos : null;
+                LatLng h = (nextLin == s.linea) ? nextPos : null;
+                pos = AndenesMb.anden(s.linea, s.nombre, s.pos, d, h);
+            }
             int lado = ladoMxb(s.linea, s.pos, prevLin, nextLin, prevPos, nextPos);
             secuencia.add(new Parada(s.nombre, s.linea, s.color, trans, cambioServicio, pos, s.icono, lado));
         }
