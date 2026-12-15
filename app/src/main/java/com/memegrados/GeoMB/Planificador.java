@@ -204,6 +204,11 @@ public final class Planificador {
     private static final String[][] CORRESP_MANUAL = {
             {"7", "paris",                 "1", "reforma"},
             {"4", "delegacion cuauhtemoc", "1", "el chopo"},
+            // Confirmadas por el usuario (dic 2026), a distancia caminable:
+            {"4", "alcaldia cuauhtemoc",   "1", "el chopo"},              // 239 m (la estación ya no se llama "Delegación")
+            {"4", "san lazaro l4 pte",     "5", "san lazaro sur"},        // 38 m
+            {"2", "viaducto",              "1", "nuevo leon"},            // 186 m
+            {"7", "el caballito",          "3", "hidalgo"},               // 327 m
             {"1", "revolucion",            "4", "mexico tenochtitlan"},
             {"101", "mxb 1ro de mayo",     "102", "mxb las americas"},   // transbordo real Mexibús L1 (1ro de Mayo) – L2 (Las Américas), 288 m
             {"101", "mxb 1ro de mayo",     "112", "mxb las americas"},   // transbordo real Mexibús L1 (1ro de Mayo) – L2A (Las Américas)
