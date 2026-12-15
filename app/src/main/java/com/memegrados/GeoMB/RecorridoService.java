@@ -417,6 +417,28 @@ public class RecorridoService extends Service {
      *  llamaba colaVoz.clear()+tts.shutdown() -- el aviso final nunca llegaba a sonar completo (o ni
      *  llegaba a empezar). Por eso se notaba sobre todo en la última estación: es el único lugar del
      *  archivo donde se fija alFinVoz. */
+    /** Respaldo del cierre al llegar a la última estación, por si el aviso de fin de voz no llega.
+     *  Antes era un stopSelf() fijo a los 15 s: el aviso final (tururu + "Llegando a estación X" +
+     *  "Última estación de tu recorrido…", ~13 s) más la descarga de la voz o los avisos que iban antes
+     *  en la cola (p. ej. "faltan unos 200 metros") pasaban de 15 s y el servicio se cerraba A MEDIA
+     *  FRASE: el audio se oía cortado. Ahora solo cierra cuando ya no suena nada (o tras un tope). */
+    private static final long RESPALDO_FIN_REVISION_MS = 3000L, RESPALDO_FIN_TOPE_MS = 90_000L;
+    private long respaldoFinDesde = 0;
+    private void armarRespaldoFin() {
+        respaldoFinDesde = android.os.SystemClock.elapsedRealtime();
+        handler.postDelayed(this::revisarRespaldoFin, 15000);
+    }
+    private void revisarRespaldoFin() {
+        if (destruido) return;
+        boolean sonando = vozOcupada || !colaVoz.isEmpty();
+        long transcurrido = android.os.SystemClock.elapsedRealtime() - respaldoFinDesde;
+        if (sonando && transcurrido < RESPALDO_FIN_TOPE_MS) {
+            handler.postDelayed(this::revisarRespaldoFin, RESPALDO_FIN_REVISION_MS);
+            return;
+        }
+        stopSelf();
+    }
+
     private void vozTerminada() {
         procesarSiguienteVoz();
         if (!vozOcupada) dispararFinVoz();
@@ -1637,7 +1659,7 @@ public class RecorridoService extends Service {
                 alFinVoz = this::stopSelf;   // finaliza cuando acabe la voz del aviso final
                 // Mismo aviso combinado de llegada (incluye "última estación de tu recorrido").
                 sonarYHablarFragmentos(vozLlegada(seq, best), seq.get(best).linea);
-                handler.postDelayed(this::stopSelf, 15000);   // respaldo si el callback no llega
+                armarRespaldoFin();   // respaldo si el callback de fin de voz no llega
             }
             return;   // no se anuncian más estaciones tras el final
         } else if (ultLlegando == best && ultProxima != proxIdx && bd > radioCerca(seq.get(best)) + COBERTURA_EXTRA_M
@@ -1678,7 +1700,7 @@ public class RecorridoService extends Service {
                 Telemetria.finalizarRecorrido(this);
                 alFinVoz = this::stopSelf;
                 sonarYHablarFragmentos(vozLlegada(seq, best), seq.get(best).linea);
-                handler.postDelayed(this::stopSelf, 15000);   // respaldo si el callback no llega
+                armarRespaldoFin();   // respaldo si el callback de fin de voz no llega
                 return;
             }
             hablarLlegadaConSufijo(seq, best);   // "Llegando a X" (+ cambio de dirección/unidad/ruta)
