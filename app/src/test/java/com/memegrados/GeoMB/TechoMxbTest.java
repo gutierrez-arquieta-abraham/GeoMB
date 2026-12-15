@@ -21,17 +21,21 @@ public class TechoMxbTest {
         assertTrue("a la mitad del techo cuenta: " + d, d < 5);
     }
 
-    @Test public void antesDelTechoNoCuenta() {
-        // 15 m antes de la punta sur del techo, sobre el mismo eje.
+    @Test public void unosMetrosAntesDelTechoYaCuenta() {
+        // 15 m antes de la punta sur del techo, sobre el mismo eje: dentro de los 30 m extra.
         double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5392030, -99.0252530);
-        assertEquals(9999.0, d, 0.0);
-        // Con el criterio anterior (40 m alrededor del corredor) sí contaba.
-        assertTrue(Planificador.distanciaAndenMxb(quintoSol(1), 19.5392030, -99.0252530) < 40);
+        assertTrue("15 m antes de la punta ya avisa: " + d, d < 5);
     }
 
-    @Test public void despuesDelTechoNoCuenta() {
-        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5397200, -99.0249900);
+    @Test public void lejosAntesDelTechoNoCuenta() {
+        // 45 m antes de la punta sur, sobre el eje: fuera de los 30 m extra.
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5389725, -99.0253695);
         assertEquals(9999.0, d, 0.0);
+    }
+
+    @Test public void despuesDelTechoDentroDelExtra() {
+        double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5397200, -99.0249900);
+        assertTrue("15 m después de la punta: " + d, d < 5);
     }
 
     @Test public void elTechoDeEnfrenteNoCuenta() {

@@ -2478,6 +2478,9 @@ public final class Planificador {
 
     /** Distancia lateral de u al corredor c (vértices desde el índice 1) sin salirse de sus puntas;
      *  MAX_VALUE si la proyección queda antes del primer vértice o después del último. */
+    /** Metros que se alarga cada punta del techo para el aviso de llegada de Mexibús. */
+    static final double EXTRA_PUNTAS_TECHO_M = 30.0;
+
     private static double distanciaDentroCorredor(double[] c, LatLng u) {
         double min = Double.MAX_VALUE;
         int n = (c.length - 1) / 2;   // número de vértices
@@ -2493,7 +2496,11 @@ public final class Planificador {
             // Del lado exterior de un quiebre interior, la proyección se sale de ambos tramos: cuenta el vértice.
             if (i > 0 && tPrev > 1 && t < 0) min = Math.min(min, Linea.distancia(new LatLng(c[1 + 2 * i], c[1 + 2 * i + 1]), u));
             tPrev = t;
-            if (t < 0 || t > 1) continue;
+            // Las puntas del techo se alargan EXTRA_PUNTAS_TECHO_M: el aviso de llegada suena a tiempo,
+            // con la unidad entrando al andén, y no hasta que ya está bajo el techo.
+            double ext = EXTRA_PUNTAS_TECHO_M / (Math.sqrt(len2) * 111320.0);
+            double tMin = i == 0 ? -ext : 0, tMax = i + 2 == n ? 1 + ext : 1;
+            if (t < tMin || t > tMax) continue;
             min = Math.min(min, Math.abs((px - ax) * dy - (py - ay) * dx) / Math.sqrt(len2) * 111320.0);
         }
         return min;
