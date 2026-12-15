@@ -49,6 +49,11 @@ public final class Modos {
     private static final String K_CITI = "estilo_citi";
     private static final String K_UNIDADES_PATIO = "ver_unidades_patio";   // función "unidades en patio"
     private static final String K_INTERP_LOCAL = "interpretacion_local";    // función "interpretación local"
+    // "Desbloqueado" por frase: el switch sigue en el panel aunque la función se apague (no se pierde).
+    private static final String K_CACHONDO_DESB = "cachondo_desb";
+    private static final String K_PBS_DESB = "pbs_desb";
+    private static final String K_PATIO_DESB = "ver_unidades_patio_desb";
+    private static final String K_INTERP_DESB = "interpretacion_local_desb";
 
     /** Frases secretas EXACTAS (se comparan tal cual, con mayúsculas y acentos). */
     public static final String FRASE_CACHONDO = "CUMsultando a la patrona";
@@ -133,16 +138,55 @@ public final class Modos {
 
     public static void setPersonalizado(Context c, boolean v) {
         p(c).edit().putBoolean(K_PERSON, v).apply();
-        // apagar todo con él
-        if (!v) { setCachondo(c, false); setPbs(c, false); setVozXimenaDisponible(c, false); setEstiloCitiDisponible(c, false); setVerUnidadesPatio(c, false); setInterpretacionLocal(c, false); }
+        // Apaga todas las funciones con él, pero NO borra las frases ya desbloqueadas: al volver a
+        // entrar al modo personalizado sus switches siguen en el panel (apagados).
+        if (!v) {
+            desbloquearActivos(c);
+            setCachondo(c, false); setPbs(c, false); setEstiloCiti(c, false);
+            setVozXimenaMetrobus(c, false); setVozXimenaMexibus(c, false); setVozXimenaMexicable(c, false);
+            setVerUnidadesPatio(c, false); setInterpretacionLocal(c, false);
+        }
+    }
+
+    /** Las funciones activadas antes de existir el registro de desbloqueo cuentan como desbloqueadas. */
+    private static void desbloquearActivos(Context c) {
+        android.content.SharedPreferences sp = p(c);
+        android.content.SharedPreferences.Editor e = sp.edit();
+        if (sp.getBoolean(K_CACHONDO, false)) e.putBoolean(K_CACHONDO_DESB, true);
+        if (sp.getBoolean(K_PBS, false)) e.putBoolean(K_PBS_DESB, true);
+        if (sp.getBoolean(K_UNIDADES_PATIO, false)) e.putBoolean(K_PATIO_DESB, true);
+        if (sp.getBoolean(K_INTERP_LOCAL, false)) e.putBoolean(K_INTERP_DESB, true);
+        e.apply();
+    }
+
+    // --- Frases ya desbloqueadas: su switch se queda en el panel aunque la función esté apagada. ---
+
+    public static boolean cachondoDesbloqueado(Context c) {
+        return personalizado(c) && (p(c).getBoolean(K_CACHONDO_DESB, false) || p(c).getBoolean(K_CACHONDO, false));
+    }
+
+    public static boolean pbsDesbloqueado(Context c) {
+        return personalizado(c) && (p(c).getBoolean(K_PBS_DESB, false) || p(c).getBoolean(K_PBS, false));
+    }
+
+    public static boolean patioDesbloqueado(Context c) {
+        return personalizado(c) && (p(c).getBoolean(K_PATIO_DESB, false) || p(c).getBoolean(K_UNIDADES_PATIO, false));
+    }
+
+    public static boolean interpretacionLocalDesbloqueada(Context c) {
+        return personalizado(c) && (p(c).getBoolean(K_INTERP_DESB, false) || p(c).getBoolean(K_INTERP_LOCAL, false));
     }
 
     public static void setCachondo(Context c, boolean v) {
-        p(c).edit().putBoolean(K_CACHONDO, v).apply();
+        android.content.SharedPreferences.Editor e = p(c).edit().putBoolean(K_CACHONDO, v);
+        if (v) e.putBoolean(K_CACHONDO_DESB, true);   // al activarla queda desbloqueada para siempre
+        e.apply();
     }
 
     public static void setPbs(Context c, boolean v) {
-        p(c).edit().putBoolean(K_PBS, v).apply();
+        android.content.SharedPreferences.Editor e = p(c).edit().putBoolean(K_PBS, v);
+        if (v) e.putBoolean(K_PBS_DESB, true);   // al activarla queda desbloqueada para siempre
+        e.apply();
     }
 
     public static void setVozXimenaDisponible(Context c, boolean v) {
@@ -185,7 +229,9 @@ public final class Modos {
     }
 
     public static void setInterpretacionLocal(Context c, boolean v) {
-        p(c).edit().putBoolean(K_INTERP_LOCAL, v).apply();
+        android.content.SharedPreferences.Editor e = p(c).edit().putBoolean(K_INTERP_LOCAL, v);
+        if (v) e.putBoolean(K_INTERP_DESB, true);   // al activarla queda desbloqueada para siempre
+        e.apply();
     }
 
     public static boolean verUnidadesPatio(Context c) {
@@ -193,7 +239,9 @@ public final class Modos {
     }
 
     public static void setVerUnidadesPatio(Context c, boolean v) {
-        p(c).edit().putBoolean(K_UNIDADES_PATIO, v).apply();
+        android.content.SharedPreferences.Editor e = p(c).edit().putBoolean(K_UNIDADES_PATIO, v);
+        if (v) e.putBoolean(K_PATIO_DESB, true);   // al activarla queda desbloqueada para siempre
+        e.apply();
     }
 
     public static void setVozXimenaMetrobus(Context c, boolean v) {

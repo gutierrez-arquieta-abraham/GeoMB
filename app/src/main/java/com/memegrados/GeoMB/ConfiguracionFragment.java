@@ -224,7 +224,7 @@ public class ConfiguracionFragment extends Fragment {
             inputFrase.setText("");
         });
 
-        // Los switches solo aparecen si el modo está activo; tocarlos lo apaga.
+        // Cada switch aparece al desbloquear su frase y se queda en el panel: se apaga y se vuelve a prender.
         swCachondo.setOnClickListener(v2 -> {
             Modos.setCachondo(requireContext(), swCachondo.isChecked());
             refrescar();
@@ -558,18 +558,19 @@ public class ConfiguracionFragment extends Fragment {
         boolean cach = Modos.cachondo(requireContext());
         boolean pbs = Modos.pbs(requireContext());
         boolean vozXimenaDisp = Modos.vozXimenaDisponible(requireContext());
-        swCachondo.setVisibility(cach ? View.VISIBLE : View.GONE);
+        // Cada switch aparece en cuanto su frase se desbloquea y SE QUEDA aunque se apague.
+        swCachondo.setVisibility(Modos.cachondoDesbloqueado(requireContext()) ? View.VISIBLE : View.GONE);
         swCachondo.setChecked(cach);
-        swPbs.setVisibility(pbs ? View.VISIBLE : View.GONE);
+        swPbs.setVisibility(Modos.pbsDesbloqueado(requireContext()) ? View.VISIBLE : View.GONE);
         swPbs.setChecked(pbs);
         boolean citiDisp = Modos.estiloCitiDisponible(requireContext());
         swEstiloCiti.setVisibility(citiDisp ? View.VISIBLE : View.GONE);
         swEstiloCiti.setChecked(Modos.estiloCiti(requireContext()));
         boolean patio = Modos.verUnidadesPatio(requireContext());
-        swUnidadesPatio.setVisibility(patio ? View.VISIBLE : View.GONE);   // tocarlo la apaga
+        swUnidadesPatio.setVisibility(Modos.patioDesbloqueado(requireContext()) ? View.VISIBLE : View.GONE);
         swUnidadesPatio.setChecked(patio);
         boolean interp = Modos.interpretacionLocal(requireContext());
-        swInterpLocal.setVisibility(interp ? View.VISIBLE : View.GONE);   // tocarlo la apaga
+        swInterpLocal.setVisibility(Modos.interpretacionLocalDesbloqueada(requireContext()) ? View.VISIBLE : View.GONE);
         swInterpLocal.setChecked(interp);
         int visXimena = vozXimenaDisp ? View.VISIBLE : View.GONE;
         swVozXimenaMetrobus.setVisibility(visXimena);
