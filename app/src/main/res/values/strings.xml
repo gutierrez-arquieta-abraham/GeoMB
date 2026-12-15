@@ -895,15 +895,24 @@
     <string name="voz_distancia_bajas">Ahí bajas.</string>
     <string name="voz_distancia_destino">Es tu destino.</string>
     <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
-    <string name="voz_guia_caminar">Para orientarte: el andén de %1$s está a unos %2$d metros %3$s, según el avance de la unidad.</string>
-    <string name="voz_guia_frente">hacia el frente</string>
-    <string name="voz_guia_atras">hacia atrás</string>
-    <string name="voz_guia_derecha">a la derecha</string>
-    <string name="voz_guia_izquierda">a la izquierda</string>
+    <string name="voz_guia_caminar">Para orientarte: el andén de %1$s está a unos %2$d metros %3$s.</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
     <string name="notif_aviso_fmt">Aviso: %1$s</string>
     <string name="bateria_titulo">Quita la restricción de batería</string>
     <string name="bateria_mensaje">Para que los avisos de estación no se detengan a medio recorrido, deja GeoMB sin restricción de batería: en Ajustes, entra a Batería y elige «Sin restricciones». En algunos teléfonos (Xiaomi, Huawei, Oppo) activa también el inicio automático.</string>
     <string name="bateria_abrir_ajustes">Abrir ajustes</string>
     <string name="bateria_ahora_no">Ahora no</string>
+    <string name="voz_guia_norte">al norte</string>
+    <string name="voz_guia_nororiente">al nororiente</string>
+    <string name="voz_guia_oriente">al oriente</string>
+    <string name="voz_guia_suroriente">al suroriente</string>
+    <string name="voz_guia_sur">al sur</string>
+    <string name="voz_guia_surponiente">al surponiente</string>
+    <string name="voz_guia_poniente">al poniente</string>
+    <string name="voz_guia_norponiente">al norponiente</string>
+    <string name="voz_consejo_pertenencias">Guarda bien tus pertenencias.</string>
+    <string name="voz_consejo_alerta">Mantente alerta a lo largo de tu trayecto.</string>
+    <string name="voz_consejo_mochila">Lleva tu mochila al frente.</string>
+    <string name="voz_consejo_bajar">Al bajar, cuida el espacio entre la unidad y el andén.</string>
+    <string name="voz_consejo_cruzar">Si cruzas la calle, hazlo por las esquinas y respeta el semáforo.</string>
 </resources>

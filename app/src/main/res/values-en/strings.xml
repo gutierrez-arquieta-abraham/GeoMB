@@ -866,15 +866,24 @@
     <string name="voz_distancia_bajas">That is where you get off.</string>
     <string name="voz_distancia_destino">That is your destination.</string>
     <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
-    <string name="voz_guia_caminar">To find your way: the %1$s platform is about %2$d meters %3$s, relative to the direction the bus was moving.</string>
-    <string name="voz_guia_frente">ahead</string>
-    <string name="voz_guia_atras">behind</string>
-    <string name="voz_guia_derecha">to the right</string>
-    <string name="voz_guia_izquierda">to the left</string>
+    <string name="voz_guia_caminar">To find your way: the %1$s platform is about %2$d meters %3$s.</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
     <string name="notif_aviso_fmt">Announcement: %1$s</string>
     <string name="bateria_titulo">Remove the battery restriction</string>
     <string name="bateria_mensaje">So station announcements do not stop mid-trip, leave GeoMB without battery restriction: in Settings, open Battery and choose “Unrestricted”. On some phones (Xiaomi, Huawei, Oppo) also turn on auto-start.</string>
     <string name="bateria_abrir_ajustes">Open settings</string>
     <string name="bateria_ahora_no">Not now</string>
+    <string name="voz_guia_norte">to the north</string>
+    <string name="voz_guia_nororiente">to the northeast</string>
+    <string name="voz_guia_oriente">to the east</string>
+    <string name="voz_guia_suroriente">to the southeast</string>
+    <string name="voz_guia_sur">to the south</string>
+    <string name="voz_guia_surponiente">to the southwest</string>
+    <string name="voz_guia_poniente">to the west</string>
+    <string name="voz_guia_norponiente">to the northwest</string>
+    <string name="voz_consejo_pertenencias">Keep your belongings safe.</string>
+    <string name="voz_consejo_alerta">Stay alert throughout your trip.</string>
+    <string name="voz_consejo_mochila">Carry your backpack in front of you.</string>
+    <string name="voz_consejo_bajar">When getting off, mind the gap between the bus and the platform.</string>
+    <string name="voz_consejo_cruzar">If you cross the street, use the corners and follow the traffic light.</string>
 </resources>

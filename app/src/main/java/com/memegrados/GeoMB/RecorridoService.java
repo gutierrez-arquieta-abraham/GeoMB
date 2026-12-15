@@ -260,15 +260,16 @@ public class RecorridoService extends Service {
         if (a == null || b == null) return null;
         double d = haversine(a.latitude, a.longitude, b.latitude, b.longitude);
         if (d < 25) return null;
-        double rumboUnidad = rumbo(ant.pos, aqui.pos), rumboAnden = rumbo(a, b);
-        double rel = ((rumboAnden - rumboUnidad) % 360 + 540) % 360 - 180;   // -180..180, + = derecha
-        int dir = Math.abs(rel) <= 45 ? R.string.voz_guia_frente
-                : Math.abs(rel) >= 135 ? R.string.voz_guia_atras
-                : rel > 0 ? R.string.voz_guia_derecha : R.string.voz_guia_izquierda;
+        int dir = CARDINALES[(int) Math.round(rumbo(a, b) / 45.0) % 8];   // por puntos cardinales
         int metros = (int) (Math.round(d / 10.0) * 10);
         return getString(R.string.voz_guia_caminar,
                 Locuciones.etiquetaLinea(this, sig.linea, sig.nombre), metros, getString(dir));
     }
+
+    /** Rumbo en 8 puntos cardinales (0 = norte, sentido horario), con el uso de la CDMX (oriente/poniente). */
+    static final int[] CARDINALES = {R.string.voz_guia_norte, R.string.voz_guia_nororiente,
+            R.string.voz_guia_oriente, R.string.voz_guia_suroriente, R.string.voz_guia_sur,
+            R.string.voz_guia_surponiente, R.string.voz_guia_poniente, R.string.voz_guia_norponiente};
 
     /** Rumbo (grados desde el norte, sentido horario) de a hacia b. */
     static double rumbo(LatLng a, LatLng b) {
@@ -1363,7 +1364,7 @@ public class RecorridoService extends Service {
             aqui.setLongitude(ultimaPos.longitude);
             distAlAnunciarProx = distParada(aqui, seq.get(proxIdx));
         } else distAlAnunciarProx = 0;
-        sonarYHablarFragmentos(vozProxima(seq, proxIdx, prepararse), seq.get(proxIdx).linea);
+        sonarYHablarFragmentos(conConsejo(vozProxima(seq, proxIdx, prepararse), seq, proxIdx), seq.get(proxIdx).linea);
     }
 
     private void procesarInterno(android.location.Location l) {
@@ -1532,7 +1533,7 @@ public class RecorridoService extends Service {
                     if (!yaAvisado) {
                         // Sin "favor de irte preparando" si ya llegaste al andén anterior: ese aviso ya
                         // dijo qué hacer y aquí vas caminando el cruce (sonaba fuera de lugar).
-                        sonarYHablarFragmentos(vozProxima(seq, i, ultLlegando < best), seq.get(best).linea);
+                        sonarYHablarFragmentos(conConsejo(vozProxima(seq, i, ultLlegando < best), seq, i), seq.get(best).linea);
                     }
                     ultProxima = i;
                     // Caso real confirmado (Indios Verdes, Mexibús→Metrobús): cuando es el camino de
@@ -1689,7 +1690,7 @@ public class RecorridoService extends Service {
             // El jingle usa la línea que VAS VIAJANDO (la actual), no la de la próxima parada: así en
             // correspondencias co-ubicadas (p. ej. Indios Verdes) no suena el tururu de Metrobús mientras
             // sigues en Mexibús.
-            sonarYHablarFragmentos(vozProxima(seq, proxIdx, prepararse), seq.get(best).linea);   // "Próxima estación X" (+ correspondencia / prep)
+            sonarYHablarFragmentos(conConsejo(vozProxima(seq, proxIdx, prepararse), seq, proxIdx), seq.get(best).linea);   // "Próxima estación X" (+ correspondencia / prep)
         // REVERTIDO: llegandoPorSalidaDeZona() (respaldo "entró a la zona ancha y ya se aleja del
         // mínimo") se quitó -- confirmado con video real que seguía disparando PREMATURO en el mismo
         // punto de siempre (el mínimo local se alcanza mucho antes de llegar al andén real), y ese
@@ -2163,7 +2164,43 @@ public class RecorridoService extends Service {
         if (!sufijo.isEmpty()) frags.add(Fragmento.comun(sufijo.substring(2)));
         String guia = guiaCaminar(seq, best);
         if (guia != null) frags.add(Fragmento.legacy(guia, seq.get(best).linea, nom(seq.get(best))));
+        // Bajas para transbordar / conexión / correspondencia: un consejo de seguridad al final.
+        if (best + 1 < seq.size() && tipoCambio(seq, best + 1) == 1) frags.add(Fragmento.comun(consejo()));
         sonarYHablarFragmentos(frags, seq.get(best).linea);
+    }
+
+    /** Consejos generales de seguridad, en rotación. Cada frase se sintetiza una sola vez (caché). */
+    private static final int[] CONSEJOS = {R.string.voz_consejo_pertenencias, R.string.voz_consejo_alerta,
+            R.string.voz_consejo_mochila, R.string.voz_consejo_bajar, R.string.voz_consejo_cruzar};
+    private int consejoIdx = 0;
+    private boolean consejoInicioDado = false;
+    private final java.util.Set<Integer> consejoTramoDado = new java.util.HashSet<>();
+    /** Un tramo entre estaciones de más de esto (m) recibe un consejo tras su "próxima estación". */
+    private static final double TRAMO_LARGO_M = 1500;
+
+    private String consejo() {
+        String c = getString(CONSEJOS[consejoIdx % CONSEJOS.length]);
+        consejoIdx++;
+        return c;
+    }
+
+    /** Agrega un consejo al aviso de "próxima estación" si es el PRIMER aviso del recorrido o si el
+     *  tramo hacia esa estación es largo (L1A, L2A, Hidalgo–Alameda Oriente...), una vez por tramo. */
+    private java.util.List<Fragmento> conConsejo(java.util.List<Fragmento> frags, List<Planificador.Parada> seq, int idx) {
+        boolean dar = false;
+        if (!consejoInicioDado) { consejoInicioDado = true; dar = true; }
+        else if (idx > 0 && idx < seq.size() && !consejoTramoDado.contains(idx)) {
+            Planificador.Parada a = seq.get(idx - 1), b = seq.get(idx);
+            if (a.pos != null && b.pos != null && baseLinea(a.linea) == baseLinea(b.linea)
+                    && haversine(a.pos.latitude, a.pos.longitude, b.pos.latitude, b.pos.longitude) > TRAMO_LARGO_M) {
+                consejoTramoDado.add(idx);
+                dar = true;
+            }
+        }
+        if (!dar) return frags;
+        java.util.List<Fragmento> out = new java.util.ArrayList<>(frags);
+        out.add(Fragmento.comun(consejo()));
+        return out;
     }
 
     /** Envuelve un texto completo (armado como SIEMPRE) en un aviso de un solo fragmento LEGACY --
