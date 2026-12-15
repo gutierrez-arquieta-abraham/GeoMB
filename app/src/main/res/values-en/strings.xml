@@ -377,6 +377,7 @@
     <string name="voz_palabra_transbordo">transfer</string>
     <string name="voz_baja_realiza">Get off and make your %1$s</string>
     <string name="voz_servicio_equivocado">Attention: it looks like you are on a %1$s bus. Adjusting your trip.</string>
+    <string name="voz_baja_ramal">Get off and take the %1$s unit heading to %2$s</string>
     <string name="voz_baja_unidad_dir">Get off and take the unit heading to %1$s</string>
     <string name="voz_baja_cabina_dir">Get off and take the cabin heading to %1$s</string>
     <string name="voz_camina_conexion">Walk to the connection with %1$s</string>

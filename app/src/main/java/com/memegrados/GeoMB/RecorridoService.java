@@ -1036,7 +1036,7 @@ public class RecorridoService extends Service {
     private boolean cambioMismaEstacionPendiente(List<Planificador.Parada> seq, int best) {
         if (best + 1 >= seq.size()) return false;
         int tc = tipoCambio(seq, best + 1);
-        return (tc == 2 || tc == 3) && mismaEstacion(seq.get(best), seq.get(best + 1));
+        return cambioDeUnidad(tc) && mismaEstacion(seq.get(best), seq.get(best + 1));
     }
 
     /** Distancia recorrida (m) sumando los tramos entre paradas consecutivas de 'inicio' a 'j'. */
@@ -1403,7 +1403,7 @@ public class RecorridoService extends Service {
                 // Cambio de servicio en la MISMA estación: solo tras PERMANENCIA_CAMBIO_MS seguidos en
                 // ella desde el aviso de llegada (ver su declaración). Mientras tanto te quedas en 'best'.
                 int tcEst = tipoCambio(seq, i);
-                if ((tcEst == 2 || tcEst == 3) && mismaEstacion(seq.get(best), pi)) {
+                if (cambioDeUnidad(tcEst) && mismaEstacion(seq.get(best), pi)) {
                     boolean dentro = bd <= radioCerca(seq.get(best)) + COBERTURA_EXTRA_M;
                     if (ultLlegando < best) {
                         permanenciaIdx = -1; permanenciaRota = false;
@@ -1524,7 +1524,7 @@ public class RecorridoService extends Service {
                     // estás ahí y la llegada a 'best' ya dijo qué tomar. Antes sonaban además "Próxima
                     // estación: Ecatepec… preparando" y "Llegando a estación: Ecatepec" (3 avisos seguidos).
                     int tcAqui = tipoCambio(seq, i);
-                    if ((tcAqui == 2 || tcAqui == 3) && mismaEstacion(seq.get(best), pi) && ultLlegando >= best) {
+                    if (cambioDeUnidad(tcAqui) && mismaEstacion(seq.get(best), pi) && ultLlegando >= best) {
                         yaAvisado = true;
                         ultLlegando = i;
                     }
@@ -2306,12 +2306,24 @@ public class RecorridoService extends Service {
     /** Tipo de cambio de trazo al ENTRAR a la parada i (respecto de la anterior):
      *  1 = cambio de línea (dirección), 2 = cambio de unidad (ordinario↔exprés), 3 = cambio de ruta
      *  (L4 Norte↔Sur), 0 = sin cambio. */
+    /** Ramal Mexibús (L1A, L2A, L3A): comparte línea base con su troncal pero es otra unidad. */
+    static boolean esRamal(int linea) { return linea >= 111 && linea <= 119; }
+
+    /** ¿Misma unidad de viaje para agrupar un tramo? Misma línea base y ambas troncal o ambas ramal. */
+    private static boolean mismoTramo(int a, int b) {
+        return baseLinea(a) == baseLinea(b) && esRamal(a) == esRamal(b);
+    }
+
+    /** Cambios de unidad SIN cambiar de línea (se bajan y suben en la misma estación). */
+    private static boolean cambioDeUnidad(int tc) { return tc == 2 || tc == 3 || tc == 4; }
+
     private int tipoCambio(List<Planificador.Parada> seq, int i) {
         if (i <= 0 || i >= seq.size()) return 0;
         Planificador.Parada a = seq.get(i - 1), b = seq.get(i);
         if (baseLinea(a.linea) != baseLinea(b.linea)) return 1;                 // otra línea → dirección
         boolean exprA = a.linea >= 121 && a.linea <= 124, exprB = b.linea >= 121 && b.linea <= 124;
         if (exprA != exprB) return 2;                                            // ordinario↔exprés → unidad
+        if (esRamal(a.linea) != esRamal(b.linea)) return 4;                      // troncal↔ramal (L1↔L1A…) → unidad
         if (baseLinea(b.linea) == 4) {
             int ra = RutasMixtas.rutaL4(a.nombre), rb = RutasMixtas.rutaL4(b.nombre);
             if (ra != 0 && rb != 0 && ra != rb) return 3;                        // Norte↔Sur → ruta
@@ -2402,6 +2414,7 @@ public class RecorridoService extends Service {
         if (i >= seq.size()) return "";
         String terminal = vozDireccion(seq, i);
         if (tc == 2) return getString(R.string.voz_baja_servicio, servicioNombre(seq, i, esRosa()), terminal);
+        if (tc == 4) return getString(R.string.voz_baja_ramal, etiquetaLinea(seq.get(i).linea, seq.get(i).nombre), terminal);
         if (tc == 3) return getString(seq.get(i).linea >= 200   // Mexicable: cabina, no unidad
                 ? R.string.voz_baja_cabina_dir : R.string.voz_baja_unidad_dir, terminal);
         int palabra = palabraTransferencia(seq.get(best).linea, seq.get(i).linea);
@@ -2457,7 +2470,7 @@ public class RecorridoService extends Service {
         Planificador.Parada p = seq.get(i);
         int base = baseLinea(p.linea);
         int fin = i;
-        while (fin + 1 < seq.size() && baseLinea(seq.get(fin + 1).linea) == base) fin++;
+        while (fin + 1 < seq.size() && mismoTramo(seq.get(fin + 1).linea, p.linea)) fin++;
         String t = null;
         // Metrobús de ORDEN LINEAL (1,3,5,6): el extremo de la línea en tu sentido, por el orden del
         // catálogo (no por Planificador.terminales(), cuyo orden en Metrobús es solo cosmético: en L3 y
@@ -2475,6 +2488,8 @@ public class RecorridoService extends Service {
         // Couplets de Metrobús (L2/L4/L7): su línea base no es lineal, así que se usa la terminal que ya
         // calculó el planificador para este tramo (el conteo por transbordos casa con sus tramos).
         else if (base == 2 || base == 4 || base == 7) t = terminalPlanificador(seq, i);
+        // Circuitos L2A/L3A: hacia su estación de retorno a la ida, hacia la de salida a la vuelta.
+        if (t == null) t = Planificador.terminalCircuito(this, p.linea, seq.get(i).nombre);
         if (t == null) t = terminalSentido(seq, i);
         // Salvaguarda: la dirección nunca debe ser la MISMA estación donde vas/abordas; si lo fuera
         // (datos raros), usa el final del tramo (tu destino en esta línea).
@@ -2489,7 +2504,7 @@ public class RecorridoService extends Service {
         Planificador.Parada p = seq.get(i);
         int base = baseLinea(p.linea);
         int fin = i;
-        while (fin + 1 < seq.size() && baseLinea(seq.get(fin + 1).linea) == base) fin++;
+        while (fin + 1 < seq.size() && mismoTramo(seq.get(fin + 1).linea, p.linea)) fin++;
         Linea l = GtfsRepository.porNumero(this, p.linea);
         // ia/ib se resuelven contra el ORDINARIO del mismo claveTerminal (Planificador.claveTerminal,
         // que a diferencia de baseLinea() de ARRIBA NO colapsa ramales -- solo ordinario↔exprés), no

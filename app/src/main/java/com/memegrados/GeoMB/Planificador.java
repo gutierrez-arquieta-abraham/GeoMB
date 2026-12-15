@@ -947,6 +947,7 @@ public final class Planificador {
             case 111: return new String[]{"MXB Ojo de Agua", "MXB Terminal de Pasajeros"};                    // L1A (AIFA)
             case 102: return new String[]{"MXB Las Américas", "MXB La Quebrada"};                             // L2
             case 103: return new String[]{"Pantitlán (conexión Metrobús L4)", "MXB Chimalhuacán"};           // L3
+            case 112: return new String[]{"MXB Las Américas", "MXB Río de los Remedios"};                     // L2A (circuito; retorno en Río de los Remedios)
             case 113: return new String[]{"MXB Acuitlapilco", "MXB Central de Abastos Chicoloapan"};           // L3A (circuito; retorno en CEDA Chicoloapan)
             case 104: return new String[]{"MXB La Raza", "MXB Universidad Mexiquense del Bicentenario"};      // L4
             // Mexibús exprés (span principal; algunos servicios tienen terminal intermedia)
@@ -1053,6 +1054,19 @@ public final class Planificador {
     /** Terminal OFICIAL de una línea Mexibús (base) en el sentido cuyo extremo de línea está en
      *  {@code finPos}. Ancla los nombres oficiales a los extremos reales de la línea ORDINARIA y
      *  devuelve el que corresponde al sentido de viaje (sirve igual para ordinario y exprés). */
+    /** Dirección en los circuitos L2A y L3A: de la salida (Las Américas / Acuitlapilco) hasta la estación
+     *  de retorno (Río de los Remedios / Central de Abastos Chicoloapan) la dirección es el retorno; de
+     *  ahí en adelante, de vuelta a la salida. null si la línea no es circuito o no se ubica la estación. */
+    public static String terminalCircuito(Context ctx, int linea, String abordaje) {
+        if (linea != 112 && linea != 113) return null;
+        String[] t = terminales(linea);
+        Linea l = GtfsRepository.porNumero(ctx, linea);
+        if (t == null || l == null || l.estaciones == null || l.estaciones.isEmpty()) return null;
+        int ia = Horarios.idxEnLinea(l, abordaje), ir = Horarios.idxEnLinea(l, t[1]);
+        if (ia < 0 || ir < 0) return null;
+        return Horarios.nomNombre(ia < ir ? t[1] : t[0]);
+    }
+
     private static String terminalMexibus(Context ctx, int lineaNum, LatLng finPos) {
         int base = claveTerminal(lineaNum);
         String[] par = TERMINALES_MXB.get(base);
@@ -1918,6 +1932,11 @@ public final class Planificador {
             if (r.linea != null && r.linea.numero >= 100) {
                 String tm = terminalMexibus(ctx, r.linea.numero, finStop.pos);
                 if (tm != null) terminal = tm;
+            }
+            // Circuitos L2A/L3A: dirección = estación de retorno (ida) o de salida (vuelta).
+            if (r.linea != null) {
+                String tCirc = terminalCircuito(ctx, r.linea.numero, a.nombre);
+                if (tCirc != null) terminal = tCirc;
             }
             // La dirección nunca es la estación donde abordas (mismo resguardo que la voz del recorrido,
             // RecorridoService.direccionTerminal): en el circuito L2A, subiendo en Río de los Remedios
