@@ -902,4 +902,8 @@
     <string name="voz_guia_izquierda">a la izquierda</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
     <string name="notif_aviso_fmt">Aviso: %1$s</string>
+    <string name="bateria_titulo">Quita la restricción de batería</string>
+    <string name="bateria_mensaje">Para que los avisos de estación no se detengan a medio recorrido, deja GeoMB sin restricción de batería: en Ajustes, entra a Batería y elige «Sin restricciones». En algunos teléfonos (Xiaomi, Huawei, Oppo) activa también el inicio automático.</string>
+    <string name="bateria_abrir_ajustes">Abrir ajustes</string>
+    <string name="bateria_ahora_no">Ahora no</string>
 </resources>

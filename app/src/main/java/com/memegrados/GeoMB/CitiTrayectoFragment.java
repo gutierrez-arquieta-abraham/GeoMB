@@ -285,6 +285,10 @@ public class CitiTrayectoFragment extends CitiPantalla {
             citi().aviso(getString(R.string.recorrido_sin_permiso));
             return;
         }
+        Bateria.revisarAntesDeRecorrido(requireActivity(), () -> { if (isAdded()) arrancarCiti(r); });
+    }
+
+    private void arrancarCiti(Planificador.Ruta r) {
         // Igual que MapFragment.arrancarRecorrido(): avisos con voz (Ximena en estilo CITI) y el
         // mapa siguiendo al usuario sobre el trayecto.
         RecorridoService.servicioTexto = null;

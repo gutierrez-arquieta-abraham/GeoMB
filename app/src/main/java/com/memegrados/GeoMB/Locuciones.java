@@ -234,11 +234,16 @@ public final class Locuciones {
      *  Mexibús L3 → "(conexión Metrobús L4)"). */
     private static void correspManuales(String nombre, int linea, TreeSet<Integer> bases) {
         String nn = Planificador.norm(nombre);
+        // "Metrobús L1 y L7": también las líneas que siguen a la primera con "y"/"," (antes solo se
+        // tomaba L1 y el Mexicable L2 de Indios Verdes no anunciaba la correspondencia con L7).
         java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("(metrobus|mexibus|mexicable)\\s+l\\s*([0-9]+)").matcher(nn);
+                .compile("(metrobus|mexibus|mexicable)\\s+(l\\s*[0-9]+(?:\\s*(?:y|,)?\\s*l\\s*[0-9]+)*)").matcher(nn);
         while (m.find()) {
             int off = m.group(1).equals("metrobus") ? 0 : (m.group(1).equals("mexibus") ? 100 : 200);
-            try { bases.add(off + Integer.parseInt(m.group(2))); } catch (NumberFormatException ignore) {}
+            java.util.regex.Matcher num = java.util.regex.Pattern.compile("l\\s*([0-9]+)").matcher(m.group(2));
+            while (num.find()) {
+                try { bases.add(off + Integer.parseInt(num.group(1))); } catch (NumberFormatException ignore) {}
+            }
         }
         bases.remove(baseLinea(linea));
     }

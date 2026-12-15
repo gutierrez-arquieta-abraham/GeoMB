@@ -3885,7 +3885,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             return;
         }
         // El servicio (Ordinario/Express) por línea ya se eligió en el trazado; la ruta activa lo refleja.
-        arrancarRecorrido();
+        // Antes: pedir que la app no tenga restricción de batería (si no, Android puede matar los avisos).
+        Bateria.revisarAntesDeRecorrido(requireActivity(), () -> { if (isAdded()) arrancarRecorrido(); });
     }
 
     private void arrancarRecorrido() {
