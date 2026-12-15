@@ -234,6 +234,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private final List<Polyline> mexibusLineas = new ArrayList<>();
     private final List<EstMapa> mexibusEst = new ArrayList<>();
     private LatLng centroCarga = null;   // centro del área cargada (null = aún sin ubicar)
+    // CARGA POR FASES de la pantalla inicial: 1) trazos de las líneas, 2) íconos de estación,
+    // 3) unidades -- estas solo cuando el mapa ya se centró (estación más cercana, ±500 m) y solo
+    // las de la zona visible. Mientras tanto se muestra "Cargando mapa…" en el banner superior.
+    private boolean trazosMbListos = false, trazosMxbListos = false, estacionesListas = false;
+    private boolean cargandoMapa = false;
+    private static final long TOPE_CARGA_MS = 8000L;   // por si alguna fase no avisa (sin GPS, sin datos)
     private com.google.android.gms.maps.model.Circle destelloResidual;   // aro tenue que deja destelloEstacion()
     private boolean trafico = false;
     private boolean mostrarEstaciones = true;
@@ -333,11 +339,16 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                         if (RealtimeRepository.ultimoCaminoLocal) {
                             bannerServidor.setText(R.string.mapa_interpretado_telefono);
                             bannerServidor.setVisibility(View.VISIBLE);
+                        } else if (cargandoMapa) {
+                            avisoCarga(true);   // sigue la carga inicial: el banner dice "Cargando mapa…"
                         } else {
                             bannerServidor.setVisibility(View.GONE);
                         }
                     }
-                    if (mapa != null) actualizarUnidades(unidades);
+                    if (mapa != null) {
+                        if (listoParaUnidades()) actualizarUnidades(unidades);
+                        else programarCarga(PASO_CARGA_MS);   // las dibuja cargarLote al terminar las fases
+                    }
                     if (mapa != null) actualizarEstadoEstaciones();
                     revisarUnidad(unidades);
                 }
@@ -979,6 +990,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // requireContext()/getViewLifecycleOwner() más abajo lanzarían IllegalStateException.
         if (!isAdded() || getView() == null) return;   // en CITI sigue agregado sin vista
         mapa = googleMap;
+        trazosMbListos = false; trazosMxbListos = false; estacionesListas = false;
+        avisoCarga(true);
+        handler.removeCallbacks(topeCarga);
+        handler.postDelayed(topeCarga, TOPE_CARGA_MS);
         mapa.getUiSettings().setZoomControlsEnabled(false);   // usamos botones propios
         mapa.getUiSettings().setCompassEnabled(false);        // reemplazada por btn_norte (brújula propia)
         mapa.getUiSettings().setMapToolbarEnabled(false);
@@ -1080,6 +1095,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 dibujarRed();
                 aplicarSeleccionLinea();
             } catch (Exception ignore) {}
+            trazosMbListos = true;
             programarCarga(PASO_CARGA_MS);
         });
         red.getMexibus().observe(getViewLifecycleOwner(), lineas -> handler.postDelayed(() -> {
@@ -1087,6 +1103,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             try {
                 dibujarMexibus();
             } catch (Exception ignore) {}
+            trazosMxbListos = true;
             programarCarga(PASO_CARGA_MS);
         }, 3 * PASO_CARGA_MS));
         if (RealtimeRepository.unidadSeleccionada != null) {
@@ -1238,6 +1255,37 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private static final long PASO_CARGA_MS = 48;
     private final Runnable cargaPendiente = this::cargarLote;
 
+    /** ¿Ya se pueden dibujar unidades? Trazos y estaciones listos y el mapa ya centrado. */
+    private boolean listoParaUnidades() {
+        return trazosMbListos && trazosMxbListos && estacionesListas && (citi || centroCarga != null);
+    }
+
+    /** Muestra u oculta el aviso de carga en el mismo banner del aviso de conexión. Un aviso de
+     *  conexión (rojo) tiene prioridad: no se tapa con el de carga. */
+    private void avisoCarga(boolean cargando) {
+        cargandoMapa = cargando;
+        if (bannerServidor == null) return;
+        CharSequence txtCarga = getString(R.string.mapa_cargando);
+        if (cargando) {
+            if (bannerServidor.getVisibility() != View.VISIBLE || txtCarga.equals(bannerServidor.getText())) {
+                bannerServidor.setText(txtCarga);
+                bannerServidor.setVisibility(View.VISIBLE);
+            }
+        } else if (txtCarga.equals(bannerServidor.getText())) {
+            bannerServidor.setVisibility(View.GONE);
+        }
+    }
+
+    /** Tope de la carga: si a los TOPE_CARGA_MS alguna fase no avisó (sin ubicación, sin datos de
+     *  Mexibús…), se da por lista para no dejar el mapa sin unidades. */
+    private final Runnable topeCarga = () -> {
+        if (mapa == null || !isAdded() || getView() == null) return;
+        trazosMbListos = true; trazosMxbListos = true; estacionesListas = true;
+        if (centroCarga == null) centroCarga = mapa.getCameraPosition().target;
+        programarCarga(0);
+        if (cargandoMapa) avisoCarga(false);
+    };
+
     /** Programa (una sola vez, sin acumular) el siguiente lote de la carga. */
     private void programarCarga(long ms) {
         handler.removeCallbacks(cargaPendiente);
@@ -1256,9 +1304,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 faltan = crearMexibusVisibles();
                 aplicarMexibus();
             }
-            if (!faltan) {
+            if (!faltan && trazosMbListos && trazosMxbListos) estacionesListas = true;
+            // Unidades al final, y solo con el mapa ya centrado (ver listoParaUnidades).
+            if (!faltan && listoParaUnidades()) {
                 List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
                 if (ultimo != null) faltan = actualizarUnidadesLote(ultimo);
+                if (!faltan && ultimo != null && cargandoMapa) avisoCarga(false);
             }
         } catch (Exception ignore) {}
         if (faltan) programarCarga(PASO_CARGA_MS);
@@ -4384,6 +4435,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         btnResultadoMin = null;
         estadoIconoResultado = -1;
         centroCarga = null;
+        trazosMbListos = false; trazosMxbListos = false; estacionesListas = false;
+        handler.removeCallbacks(topeCarga);
         coloresLinea.clear();
         mapa = null;
         cartaContainer = null;

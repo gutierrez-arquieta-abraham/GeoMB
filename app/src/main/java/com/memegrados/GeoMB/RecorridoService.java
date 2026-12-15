@@ -1562,6 +1562,11 @@ public class RecorridoService extends Service {
                 }
                 break;
             } else if (d < bd) {
+                // Solo se avanza a la SIGUIENTE parada por cercanía. Una más adelante solo si ya estás
+                // en ella (dentro de su radio). En tramos largos (L1A, circuito L2A, L4 Hidalgo–Alameda
+                // Oriente) el camino pasa cerca de estaciones de más adelante o del regreso del circuito:
+                // el avance saltaba hasta allá, sin anunciar llegada ni próxima, y los avisos callaban.
+                if (i > best + 1 && d > radioCerca(pi)) continue;
                 bd = d; best = i;
             }
         }

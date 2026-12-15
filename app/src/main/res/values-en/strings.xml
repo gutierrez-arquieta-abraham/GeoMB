@@ -99,6 +99,7 @@
     <string name="mapa_tipo_normal">Normal map</string>
     <string name="mapa_tipo_satelite">Satellite</string>
     <string name="mapa_tipo_hibrido">Hybrid</string>
+    <string name="mapa_cargando">Loading map…</string>
     <string name="mapa_servidor_sin_respuesta">Server not responding — showing saved data</string>
     <string name="mapa_interpretado_telefono">Interpreting data on the phone — may be less accurate and notifications more delayed</string>
     <string name="mapa_servidor_caido">The server is down — the issue is being resolved</string>
