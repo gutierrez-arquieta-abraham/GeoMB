@@ -1784,8 +1784,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  L4 ≈353 m -- misma zona de la ciudad, calles distintas, NO la misma parada): se usa 100 m,
      *  por debajo de la menor de ellas, para excluir las 3 sin inventar una excepción por nombre.
      *  No hay en este audit ningún caso real DEMOSTRADO que necesite un radio mayor -- si aparece
-     *  uno, debe documentarse con sus coordenadas antes de ampliar este valor, no a ciegas. */
-    static final double RADIO_MISMA_PARADA_M = 100.0;   // paquete-visible: reutilizada por las pruebas JUnit
+     *  uno, debe documentarse con sus coordenadas antes de ampliar este valor, no a ciegas.
+     *  Bajado a 30 m: con 100 m entraban andenes de corredores distintos a 40-90 m ("Hidalgo" L3 vs
+     *  L7 ≈80 m, "Amajac" L4 vs L7 ≈89 m, "Circuito" L1 vs L3 ≈88 m, "Juárez" L3 vs L4 ≈40 m), y un
+     *  cierre por manifestación en Hidalgo L7 dejaba su marcador sin gris porque la secuencia mixta
+     *  de L3 "servía" Hidalgo. El único andén realmente compartido del catálogo (Etiopía L2/L3) está
+     *  a 0 m. */
+    static final double RADIO_MISMA_PARADA_M = 30.0;   // paquete-visible: reutilizada por las pruebas JUnit
 
     /** ¿Hay un recorrido mixto (RutasMixtas.SECUENCIAS) que sirva esta MISMA estación por OTRA línea
      *  que sigue en servicio ahí? Ver {@link #fueraDeServicio}.

@@ -39,19 +39,19 @@ public class MapFragmentRutaMixtaDistanciaTest {
     @Test
     public void reforma_L1vsL7_estanALaMismaDistancia_mayorQueElRadio() {
         double d = MapFragment.distanciaMismaParada(L1_REFORMA, L7_REFORMA);
-        assertTrue("distancia real ~153 m, debe superar el radio de 100 m", d > MapFragment.RADIO_MISMA_PARADA_M);
+        assertTrue("distancia real ~153 m, debe superar el radio de 30 m", d > MapFragment.RADIO_MISMA_PARADA_M);
     }
 
     @Test
     public void hamburgo_L1vsL7_superaElRadio() {
         double d = MapFragment.distanciaMismaParada(L1_HAMBURGO, L7_HAMBURGO);
-        assertTrue("distancia real ~253 m, debe superar el radio de 100 m", d > MapFragment.RADIO_MISMA_PARADA_M);
+        assertTrue("distancia real ~253 m, debe superar el radio de 30 m", d > MapFragment.RADIO_MISMA_PARADA_M);
     }
 
     @Test
     public void plazaDeLaRepublica_L1vsL4_superaElRadio() {
         double d = MapFragment.distanciaMismaParada(L1_PLAZA_REPUBLICA, L4_PLAZA_REPUBLICA);
-        assertTrue("distancia real ~353 m, debe superar el radio de 100 m", d > MapFragment.RADIO_MISMA_PARADA_M);
+        assertTrue("distancia real ~353 m, debe superar el radio de 30 m", d > MapFragment.RADIO_MISMA_PARADA_M);
     }
 
     // Caso de control: una estación real y SU MISMA posición (correspondencia física legítima,
@@ -72,5 +72,13 @@ public class MapFragmentRutaMixtaDistanciaTest {
         double d = MapFragment.distanciaMismaParada(L1_REFORMA, cercaMismoAnden);
         assertTrue("una diferencia de pocos metros no debe tratarse como estación distinta",
                 d <= MapFragment.RADIO_MISMA_PARADA_M);
+    }
+
+    // Hidalgo L3 vs L7 (~80 m): andenes de corredores distintos, NO la misma parada. Con el radio
+    // viejo (100 m) un cierre de L7 Hidalgo no se pintaba en el mapa.
+    @Test
+    public void hidalgoL3vsL7_noEsMismaParada() {
+        double d = MapFragment.distanciaMismaParada(new LatLng(19.43599, -99.14727), new LatLng(19.43666, -99.14755));
+        assertTrue("distancia real ~80 m, debe superar el radio", d > MapFragment.RADIO_MISMA_PARADA_M);
     }
 }
