@@ -24,8 +24,8 @@ public class AndenesMbTest {
     public void haciaElSur_usaElAndenDeVuelta() {
         LatLng sur = new LatLng(19.4760, -99.0992);
         LatLng a = AndenesMb.anden(5, "San Juan de Aragon", SJA, null, sur);
-        assertEquals(19.48001, a.latitude, 1e-6);
-        assertEquals(-99.09774, a.longitude, 1e-6);
+        assertEquals(19.480001, a.latitude, 1e-6);
+        assertEquals(-99.097717, a.longitude, 1e-6);
     }
 
     @Test

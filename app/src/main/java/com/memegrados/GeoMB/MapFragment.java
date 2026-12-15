@@ -221,6 +221,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // dirección..." no existen así en ningún catálogo real, así que el planificador nunca
         // encontraba ruta -- null = usar e.nombre tal cual (el caso normal).
         String nombreRuta;
+        // Andén de un solo sentido (AndenesMb): terminal normalizada hacia la que va. null = la
+        // estación completa. Se pinta gris si ESE sentido está cerrado (no solo con cierre total).
+        String terminalNn;
         EstMapa(Estacion e, int linea, int color) {
             this.e = e; this.linea = linea; this.color = color;
             this.pos = e.posicion; this.titulo = e.nombre;
@@ -1206,6 +1209,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     estaciones.add(a); estaciones.add(b);
                     continue;
                 }
+                if (agregarAndenesMb(linea, e)) continue;
                 EstMapa em = new EstMapa(e, linea.numero, linea.color);
                 // "Tacubaya"/"De la Salle" de L2 son el extremo real de H72 hacia L7 -- llevan el
                 // mismo ícono diagonal que los 3 puntos propios de H72 (agregarEstacionesH72()), a
@@ -1219,6 +1223,47 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         }
         dibujarMixtas();
         dibujarZonasIndiosVerdes();
+    }
+
+    /** Estación con un andén por sentido (ver {@link AndenesMb}): un ícono por andén, en el MISMO
+     *  punto que usa el aviso de llegada del recorrido, con el mismo radio cada uno. En terminales
+     *  de un solo techo (los dos puntos iguales) es un solo ícono, movido al techo real. */
+    private boolean agregarAndenesMb(Linea linea, Estacion e) {
+        double[] d = AndenesMb.datos(linea.numero, e.nombre);
+        if (d == null) return false;
+        LatLng ida = new LatLng(d[0], d[1]), vue = new LatLng(d[2], d[3]);
+        if (Linea.distancia(ida, vue) < 5) {
+            EstMapa em = new EstMapa(e, linea.numero, linea.color);
+            em.pos = ida;
+            estaciones.add(em);
+            return true;
+        }
+        String[] t = Planificador.terminales(linea.numero);
+        String tIda = null, tVue = null;
+        if (t != null && t.length >= 2) {
+            LatLng p0 = null, p1 = null;
+            for (Estacion x : linea.estaciones) {
+                if (p0 == null && x.nombre.equals(t[0])) p0 = x.posicion;
+                if (p1 == null && x.nombre.equals(t[1])) p1 = x.posicion;
+            }
+            if (p0 != null && p1 != null) {
+                double c = Math.cos(Math.toRadians(e.posicion.latitude));
+                // Dirección terminal 0 → terminal 1 (no estación → terminal: en una terminal ese vector es 0).
+                double v1 = (p1.latitude - p0.latitude) * d[4] + (p1.longitude - p0.longitude) * c * d[5];
+                tIda = v1 >= 0 ? t[1] : t[0];
+                tVue = v1 >= 0 ? t[0] : t[1];
+            }
+        }
+        EstMapa a = new EstMapa(e, linea.numero, linea.color);
+        a.pos = ida;
+        a.titulo = tIda != null ? e.nombre + " · andén dirección " + tIda : e.nombre;
+        a.terminalNn = tIda != null ? Planificador.norm(tIda) : null;
+        EstMapa b = new EstMapa(e, linea.numero, linea.color);
+        b.pos = vue;
+        b.titulo = tVue != null ? e.nombre + " · andén dirección " + tVue : e.nombre;
+        b.terminalNn = tVue != null ? Planificador.norm(tVue) : null;
+        estaciones.add(a); estaciones.add(b);
+        return true;
     }
 
     /** Dibuja los 4 corredores de cobertura de Indios Verdes (Planificador.Z_IV_*) como líneas
@@ -1768,6 +1813,12 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
 
     private boolean fueraDeServicio(EstMapa em, java.util.Set<String> bloqueadas) {
         String k = Planificador.claveTerminal(em.linea) + "|" + Planificador.norm(em.e.nombre);
+        if (em.terminalNn != null && !bloqueadas.contains(k)) {
+            // Andén de un solo sentido: gris también si solo SU sentido está cerrado.
+            java.util.Set<String> s = Manifestaciones.sentidosBloqueados(em.linea, Planificador.norm(em.e.nombre), false);
+            if (!s.contains(em.terminalNn)) return false;
+            return !sirveRutaMixtaAlterna(em.linea, em.e.nombre, em.pos, bloqueadas);
+        }
         if (!bloqueadas.contains(k)) return false;
         // Aunque la troncal (p. ej. L1) no pare ahí, un recorrido MIXTO real (RutasMixtas: A31, H72…)
         // puede seguir sirviendo la MISMA estación por su tramo de la OTRA línea (p. ej. H72 llega a
