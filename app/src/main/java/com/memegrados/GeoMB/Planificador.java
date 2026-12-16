@@ -2512,7 +2512,31 @@ public final class Planificador {
     /** Metros que se alarga cada punta del techo para el aviso de llegada de Mexibús. */
     static final double EXTRA_PUNTAS_TECHO_M = 30.0;
 
-    private static double distanciaDentroCorredor(double[] c, LatLng u) {
+    /** Posición (m) de un punto a lo largo del eje de la estación (dirección del sentido A). */
+    private static double ejeEstacion(double[] cab, double lat, double lon) {
+        return (lon - cab[2]) * Math.cos(Math.toRadians(cab[1])) * 111320.0 * cab[3]
+                + (lat - cab[1]) * 111320.0 * cab[4];
+    }
+
+    /** Distancia lateral de u al corredor c extendido para cubrir la estación COMPLETA de techo a techo:
+     *  cada punta se alarga hasta el extremo más lejano de cualquier techo de la estación (los dos
+     *  sentidos y servicios, con el hueco entre plataformas escalonadas) más EXTRA_PUNTAS_TECHO_M. */
+    private static double distanciaTechoACorredor(double[][] e, double[] c, LatLng u) {
+        double sMin = Double.MAX_VALUE, sMax = -Double.MAX_VALUE;
+        for (int i = 1; i < e.length; i++)
+            for (int k = 1; k + 1 < e[i].length; k += 2) {
+                double s = ejeEstacion(e[0], e[i][k], e[i][k + 1]);
+                sMin = Math.min(sMin, s); sMax = Math.max(sMax, s);
+            }
+        double s0 = ejeEstacion(e[0], c[1], c[2]), sN = ejeEstacion(e[0], c[c.length - 2], c[c.length - 1]);
+        double extIni, extFin;
+        if (s0 <= sN) { extIni = s0 - sMin; extFin = sMax - sN; }
+        else { extIni = sMax - s0; extFin = sN - sMin; }
+        return distanciaDentroCorredor(c, u, Math.max(0, extIni) + EXTRA_PUNTAS_TECHO_M,
+                Math.max(0, extFin) + EXTRA_PUNTAS_TECHO_M);
+    }
+
+    private static double distanciaDentroCorredor(double[] c, LatLng u, double extIniM, double extFinM) {
         double min = Double.MAX_VALUE;
         int n = (c.length - 1) / 2;   // número de vértices
         double cosLat = Math.cos(Math.toRadians(c[1]));
@@ -2529,8 +2553,8 @@ public final class Planificador {
             tPrev = t;
             // Las puntas del techo se alargan EXTRA_PUNTAS_TECHO_M: el aviso de llegada suena a tiempo,
             // con la unidad entrando al andén, y no hasta que ya está bajo el techo.
-            double ext = EXTRA_PUNTAS_TECHO_M / (Math.sqrt(len2) * 111320.0);
-            double tMin = i == 0 ? -ext : 0, tMax = i + 2 == n ? 1 + ext : 1;
+            double tMin = i == 0 ? -extIniM / (Math.sqrt(len2) * 111320.0) : 0;
+            double tMax = i + 2 == n ? 1 + extFinM / (Math.sqrt(len2) * 111320.0) : 1;
             if (t < tMin || t > tMax) continue;
             min = Math.min(min, Math.abs((px - ax) * dy - (py - ay) * dx) / Math.sqrt(len2) * 111320.0);
         }
@@ -2562,7 +2586,7 @@ public final class Planificador {
                 if (intento <= 1 && p.ladoMxb != 0 && sentido != p.ladoMxb) continue;
                 hay = true;
                 if (c.length == 3) { min = Math.min(min, Linea.distancia(new LatLng(c[1], c[2]), u)); continue; }
-                if (soloTecho) { min = Math.min(min, distanciaDentroCorredor(c, u)); continue; }
+                if (soloTecho) { min = Math.min(min, distanciaTechoACorredor(e, c, u)); continue; }
                 for (int k = 1; k + 3 < c.length; k += 2)
                     min = Math.min(min, Linea.distancia(proyecta(new LatLng(c[k], c[k + 1]),
                             new LatLng(c[k + 2], c[k + 3]), u), u));

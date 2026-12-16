@@ -38,6 +38,28 @@ public class TechoMxbTest {
         assertTrue("15 m después de la punta: " + d, d < 5);
     }
 
+    // Martín Carrera (L4): plataformas escalonadas, el techo hacia UMB (A) al noreste y el de hacia
+    // La Raza (B) al suroeste, con un hueco entre ellos.
+    private static Planificador.Parada martinCarrera(int lado) {
+        return new Planificador.Parada("MXB Martín Carrera", 104, 0, false, false,
+                new LatLng(19.520977, -99.092839), "", lado);
+    }
+
+    @Test public void cubreDeTechoATechoConElHuecoEntrePlataformas() {
+        // Sentido A, 45 m antes de su techo (a la altura del hueco), sobre su carril: ya cuenta.
+        double d = Planificador.distanciaTechoMxb(martinCarrera(1), 19.5207823, -99.0930745);
+        assertTrue("sentido A a la altura del hueco: " + d, d < 5);
+        // Sentido B, 40 m antes de su techo (a la altura del techo A), sobre su carril: ya cuenta.
+        double d2 = Planificador.distanciaTechoMxb(martinCarrera(2), 19.5210898, -99.0926839);
+        assertTrue("sentido B a la altura del techo A: " + d2, d2 < 5);
+    }
+
+    @Test public void masAllaDeTodaLaEstacionNoCuenta() {
+        // Sentido A, 130 m antes de su techo: más allá del techo B (el extremo suroeste) + 30 m.
+        double d = Planificador.distanciaTechoMxb(martinCarrera(1), 19.5203702, -99.0937565);
+        assertEquals(9999.0, d, 0.0);
+    }
+
     @Test public void elTechoDeEnfrenteNoCuenta() {
         // A la mitad del techo del sentido B, viajando en el sentido A: no es tu andén.
         double d = Planificador.distanciaTechoMxb(quintoSol(1), 19.5396785, -99.0257285);
