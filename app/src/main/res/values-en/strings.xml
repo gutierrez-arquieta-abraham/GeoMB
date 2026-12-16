@@ -385,8 +385,8 @@
     <string name="voz_toma_autobus">Take the bus heading to %1$s</string>
     <string name="voz_toma_unidad">Take the unit heading to %1$s</string>
     <string name="voz_toma_cabina">Take the cabin heading to %1$s</string>
-    <string name="voz_ultima_est">Last station of your route. Get off the unit to continue on your way, and have a great trip</string>
-    <string name="voz_ultima_est_cabina">Last station of your route. Get off the cabin to continue on your way, and have a great trip</string>
+    <string name="voz_ultima_est">You have arrived at your destination. Please get off the unit carefully. Have a pleasant trip.</string>
+    <string name="voz_ultima_est_cabina">You have arrived at your destination. Please get off the cabin carefully. Have a pleasant trip.</string>
     <string name="voz_aborda_prefijo">Board a unit heading to</string>
     <string name="voz_aborda_cabina_prefijo">Board a cabin heading to</string>
     <string name="voz_aborda_servicio">, %1$s service</string>
@@ -862,9 +862,9 @@
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
     <string name="config_terminos">Terms and conditions</string>
     <!-- Aviso de distancia que falta a la estación donde bajas (RecorridoService, accesibilidad). -->
-    <string name="voz_distancia_prefijo">About %1$d meters to</string>
-    <string name="voz_distancia_bajas">That is where you get off.</string>
-    <string name="voz_distancia_destino">That is your destination.</string>
+    <string name="voz_distancia_prefijo">We are %1$d meters from the station</string>
+    <string name="voz_distancia_prepara">Please get ready for your %1$s.</string>
+    <string name="voz_palabra_descenso">exit</string>
     <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
     <string name="voz_guia_caminar">To find your way: the %1$s platform is about %2$d meters %3$s.</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
@@ -886,4 +886,8 @@
     <string name="voz_consejo_mochila">Carry your backpack in front of you.</string>
     <string name="voz_consejo_bajar">When getting off, mind the gap between the bus and the platform.</string>
     <string name="voz_consejo_cruzar">If you cross the street, use the corners and follow the traffic light.</string>
+    <string name="voz_recarga_transbordo">During your %1$s, avoid topping up or checking the balance of your MI or Movimex card.</string>
+    <string name="voz_consejo_acoso">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer.</string>
+    <string name="voz_consejo_acoso_911">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer, or call 9 1 1.</string>
+    <string name="voz_consejo_acoso_cdmx">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer, or call 9 1 1. In Mexico City you can also dial star 7 6 5, the SOS Women hotline.</string>
 </resources>

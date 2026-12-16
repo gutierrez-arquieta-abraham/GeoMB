@@ -372,7 +372,7 @@
          por separado, así el nombre se cachea una sola vez sin importar en qué aviso vuelva a salir. -->
     <string name="voz_proxima_prefijo">Próxima estación:</string>
     <string name="voz_proxima_ximena_prefijo">Próxima estación…</string>
-    <string name="voz_afectacion">Atención: hay afectaciones en el servicio. Verifica tu ruta.</string>
+    <string name="voz_afectacion">Atención: hay afectaciones en el servicio. Verifique su ruta.</string>
     <string name="voz_llegando_est">Llegando a estación: %1$s</string>
     <!-- Mismo texto que voz_llegando_est/voz_llegando_est_ximena pero SIN el %s final: para el caso
          SIMPLE (sin terminal ni correspondencia/bajada) de vozLlegada(), igual que voz_proxima_prefijo. -->
@@ -387,41 +387,41 @@
     <string name="voz_palabra_conexion">conexión</string>
     <string name="voz_palabra_transbordo">transbordo</string>
     <!-- Al llegar a la estación donde bajas a transbordar (%1$s = transbordo/correspondencia/conexión). -->
-    <string name="voz_baja_realiza">Baja y realiza tu %1$s</string>
+    <string name="voz_baja_realiza">Baje y realice su %1$s</string>
     <!-- Mensaje de despedida al llegar a la ÚLTIMA estación del recorrido: se agrega al final
          de "Llegaste a X"/"Llegando a estación terminal, X", etc. Se mantiene neutral respecto a
          la hora del día (nada de "buenos días/tardes") porque este mismo texto es también el que
          se descarga como voz Mia pregrabada (ver DescargaVoz.textosLinea()): un solo audio fijo,
          no puede variar según cuándo termine el viaje. -->
-    <string name="voz_ultima_est">Última estación de tu recorrido. Baja de la unidad para continuar tu camino y que tengas un buen viaje</string>
+    <string name="voz_ultima_est">Ha llegado a su destino. Baje de la unidad con precaución para continuar su camino. Que tenga un buen viaje.</string>
     <!-- Mexicable (teleférico): se viaja en CABINA, no "unidad" (variantes de voz_ultima_est/voz_terminal/
          voz_aborda/voz_toma_unidad/voz_baja_unidad_dir para línea >= 200). -->
-    <string name="voz_ultima_est_cabina">Última estación de tu recorrido. Baja de la cabina para continuar tu camino y que tengas un buen viaje</string>
+    <string name="voz_ultima_est_cabina">Ha llegado a su destino. Baje de la cabina con precaución para continuar su camino. Que tenga un buen viaje.</string>
     <!-- Aviso de abordaje inicial, sin el nombre de la terminal: para hablarlo como
          fragmento aparte seguido del nombre de la terminal (ver avisoAbordajeFragmentos()), que así
          se cachea una sola vez sin importar cuántas veces/terminales distintas se usen. -->
-    <string name="voz_aborda_prefijo">Aborda una unidad con destino a</string>
-    <string name="voz_aborda_cabina_prefijo">Aborda una cabina con destino a</string>
+    <string name="voz_aborda_prefijo">Aborde una unidad con destino a</string>
+    <string name="voz_aborda_cabina_prefijo">Aborde una cabina con destino a</string>
     <string name="voz_aborda_servicio">, servicio %1$s</string>
     <string name="voz_unidad_rosa">, en unidad rosa exclusiva para mujeres, niñas y niños</string>
     <string name="voz_n_estaciones">%1$d estaciones</string>
     <!-- Cambios de tramo: bajada (instrucción) y abordaje (dirección). -->
-    <string name="voz_baja_servicio">Baja y toma el servicio %1$s con dirección a %2$s</string>
-    <string name="voz_servicio_equivocado">Atención: parece que vas en una unidad de servicio %1$s. Ajustando tu recorrido.</string>
-    <string name="voz_baja_ramal">Baja y toma la unidad de %1$s con dirección a %2$s</string>
-    <string name="voz_baja_unidad_dir">Baja y toma la unidad con dirección a %1$s</string>
-    <string name="voz_baja_cabina_dir">Baja y toma la cabina con dirección a %1$s</string>
-    <string name="voz_camina_conexion">Camina hasta llegar a la conexión con %1$s</string>
-    <string name="voz_toma_autobus">Toma el autobús con dirección %1$s</string>
-    <string name="voz_toma_unidad">Toma la unidad con dirección %1$s</string>
-    <string name="voz_toma_cabina">Toma la cabina con dirección %1$s</string>
+    <string name="voz_baja_servicio">Baje y tome el servicio %1$s con dirección a %2$s</string>
+    <string name="voz_servicio_equivocado">Atención: parece que viaja en una unidad de servicio %1$s. Ajustando su recorrido.</string>
+    <string name="voz_baja_ramal">Baje y tome la unidad de %1$s con dirección a %2$s</string>
+    <string name="voz_baja_unidad_dir">Baje y tome la unidad con dirección a %1$s</string>
+    <string name="voz_baja_cabina_dir">Baje y tome la cabina con dirección a %1$s</string>
+    <string name="voz_camina_conexion">Camine hasta llegar a la conexión con %1$s</string>
+    <string name="voz_toma_autobus">Tome el autobús con dirección %1$s</string>
+    <string name="voz_toma_unidad">Tome la unidad con dirección %1$s</string>
+    <string name="voz_toma_cabina">Tome la cabina con dirección %1$s</string>
     <!-- Estación TERMINAL de línea: "estación terminal, X, transbordo con {Metrobús}. conexión con {Mexibús/Mexicable}".
          El bloque de conexión solo aparece si el usuario tiene habilitada la capa Mexibús/Mexicable. -->
     <string name="voz_term_lleg">Llegando a estación terminal, %1$s</string>
     <string name="voz_term_prox">Próxima estación terminal, %1$s</string>
     <string name="voz_term_prox_prefijo">Próxima estación terminal:</string>
     <string name="voz_term_lleg_prefijo">Llegando a estación terminal:</string>
-    <string name="voz_camina_conexion_prefijo">Camina hasta llegar a la conexión con</string>
+    <string name="voz_camina_conexion_prefijo">Camine hasta llegar a la conexión con</string>
     <string name="voz_lleg_base">Llegando a estación, %1$s</string>
     <string name="voz_prox_base">Próxima estación, %1$s</string>
     <string name="voz_term_lleg_ximena">Llegando a… terminal %1$s</string>
@@ -445,10 +445,10 @@
     <string name="voz_sis_lineas">%1$s Líneas %2$s</string>
     <string name="voz_ruta_norte">Ruta Norte</string>
     <string name="voz_ruta_sur">Ruta Sur</string>
-    <string name="voz_tip_espacios">Respeta los espacios exclusivos de la unidad</string>
-    <string name="voz_tip_objetos">Mantén tus objetos de valor en un lugar seguro</string>
-    <string name="voz_tip_correr">Evita correr en la estación para abordar la unidad</string>
-    <string name="voz_tip_rosa">Recuerda que las unidades rosas son exclusivas para mujeres, niñas y niños</string>
+    <string name="voz_tip_espacios">Respete los espacios exclusivos de la unidad</string>
+    <string name="voz_tip_objetos">Mantenga sus objetos de valor en un lugar seguro</string>
+    <string name="voz_tip_correr">Evite correr en la estación para abordar la unidad</string>
+    <string name="voz_tip_rosa">Recuerde que las unidades rosas son exclusivas para mujeres, niñas y niños</string>
     <string name="ruta_alterna">⚠ Ruta alterna por afectaciones en el servicio (toca para ver detalle)</string>
     <string name="afectaciones_carta_titulo">Afectaciones en esta ruta</string>
     <string name="afectaciones_carta_vacio">Hay afectaciones activas en el servicio, pero ninguna coincide con esta ruta en particular.</string>
@@ -812,7 +812,7 @@
     <string name="citi_reportar">Reportar irregularidad</string>
     <string name="citi_mis_unidades">Mis unidades</string>
     <string name="citi_configuracion">Configuración</string>
-    <string name="voz_prep_transferencia">Atención: estás llegando a la estación donde vas a realizar tu %1$s. Favor de irte preparando.</string>
+    <string name="voz_prep_transferencia">Atención: está llegando a la estación donde realizará su %1$s. Favor de irse preparando.</string>
 
     <!-- Créditos: pantalla de carga (SplashActivity) y Configuración → Acerca -->
     <string name="creditos_titulo">Colaboradores y redes</string>
@@ -891,11 +891,12 @@
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
     <string name="config_terminos">Términos y condiciones</string>
     <!-- Aviso de distancia que falta a la estación donde bajas (RecorridoService, accesibilidad). -->
-    <string name="voz_distancia_prefijo">Faltan unos %1$d metros para llegar a</string>
-    <string name="voz_distancia_bajas">Ahí bajas.</string>
-    <string name="voz_distancia_destino">Es tu destino.</string>
+    <string name="voz_distancia_prefijo">Estamos a %1$d metros de la estación</string>
+    <!-- %1$s = descenso / transbordo / correspondencia / conexión. -->
+    <string name="voz_distancia_prepara">Vaya preparándose para realizar su %1$s.</string>
+    <string name="voz_palabra_descenso">descenso</string>
     <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
-    <string name="voz_guia_caminar">Para orientarte: el andén de %1$s está a unos %2$d metros %3$s.</string>
+    <string name="voz_guia_caminar">Para orientarse: el andén de %1$s está a unos %2$d metros %3$s.</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
     <string name="notif_aviso_fmt">Aviso: %1$s</string>
     <string name="bateria_titulo">Quita la restricción de batería</string>
@@ -910,9 +911,15 @@
     <string name="voz_guia_surponiente">al surponiente</string>
     <string name="voz_guia_poniente">al poniente</string>
     <string name="voz_guia_norponiente">al norponiente</string>
-    <string name="voz_consejo_pertenencias">Guarda bien tus pertenencias.</string>
-    <string name="voz_consejo_alerta">Mantente alerta a lo largo de tu trayecto.</string>
-    <string name="voz_consejo_mochila">Lleva tu mochila al frente.</string>
-    <string name="voz_consejo_bajar">Al bajar, cuida el espacio entre la unidad y el andén.</string>
-    <string name="voz_consejo_cruzar">Si cruzas la calle, hazlo por las esquinas y respeta el semáforo.</string>
+    <string name="voz_consejo_pertenencias">Guarde bien sus pertenencias.</string>
+    <string name="voz_consejo_alerta">Manténgase alerta a lo largo de su trayecto.</string>
+    <string name="voz_consejo_mochila">Lleve su mochila al frente.</string>
+    <string name="voz_consejo_bajar">Al bajar, cuide el espacio entre la unidad y el andén.</string>
+    <string name="voz_consejo_cruzar">Si cruza la calle, hágalo por las esquinas y respete el semáforo.</string>
+    <!-- Al bajar para cambiar de línea (transbordo/correspondencia/conexión). -->
+    <string name="voz_recarga_transbordo">Durante su %1$s, evite recargar o consultar el saldo de su tarjeta MI o Movimex.</string>
+    <!-- Seguridad y prevención de acoso (rotación de consejos). 911 y *765 se escriben como se leen. -->
+    <string name="voz_consejo_acoso">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación.</string>
+    <string name="voz_consejo_acoso_911">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno.</string>
+    <string name="voz_consejo_acoso_cdmx">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno. En la Ciudad de México también puede marcar asterisco siete, seis, cinco: Línea S O S Mujeres.</string>
 </resources>

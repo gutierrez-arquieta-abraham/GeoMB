@@ -1734,8 +1734,7 @@ public class RecorridoService extends Service {
                 java.util.List<Fragmento> fr = new java.util.ArrayList<>();
                 fr.add(Fragmento.comun(getString(R.string.voz_distancia_prefijo, t)));
                 fr.add(Fragmento.estacion(nom(prox)));
-                fr.add(Fragmento.comun(getString(proxIdx >= last ? R.string.voz_distancia_destino
-                        : R.string.voz_distancia_bajas)));
+                fr.add(Fragmento.comun(getString(R.string.voz_distancia_prepara, getString(palabraBajada(seq, proxIdx)))));
                 sonarYHablarFragmentos(fr, seq.get(best).linea);
                 break;
             }
@@ -2165,23 +2164,44 @@ public class RecorridoService extends Service {
         String guia = guiaCaminar(seq, best);
         if (guia != null) frags.add(Fragmento.legacy(guia, seq.get(best).linea, nom(seq.get(best))));
         // Bajas para transbordar / conexión / correspondencia: un consejo de seguridad al final.
-        if (best + 1 < seq.size() && tipoCambio(seq, best + 1) == 1) frags.add(Fragmento.comun(consejo()));
+        if (best + 1 < seq.size() && tipoCambio(seq, best + 1) == 1) {
+            frags.add(Fragmento.comun(getString(R.string.voz_recarga_transbordo, getString(palabraBajada(seq, best)))));
+            frags.add(Fragmento.comun(consejo(seq.get(best).linea)));
+        }
         sonarYHablarFragmentos(frags, seq.get(best).linea);
     }
 
     /** Consejos generales de seguridad, en rotación. Cada frase se sintetiza una sola vez (caché). */
-    private static final int[] CONSEJOS = {R.string.voz_consejo_pertenencias, R.string.voz_consejo_alerta,
-            R.string.voz_consejo_mochila, R.string.voz_consejo_bajar, R.string.voz_consejo_cruzar};
+    private static final int[] CONSEJOS = {R.string.voz_consejo_pertenencias, R.string.voz_consejo_acoso,
+            R.string.voz_consejo_alerta, R.string.voz_consejo_mochila, R.string.voz_consejo_bajar,
+            R.string.voz_consejo_cruzar};
+    private int acosoN = 0;
     private int consejoIdx = 0;
     private boolean consejoInicioDado = false;
     private final java.util.Set<Integer> consejoTramoDado = new java.util.HashSet<>();
     /** Un tramo entre estaciones de más de esto (m) recibe un consejo tras su "próxima estación". */
     private static final double TRAMO_LARGO_M = 1500;
 
-    private String consejo() {
-        String c = getString(CONSEJOS[consejoIdx % CONSEJOS.length]);
+    /** Siguiente consejo de la rotación. El de violencia/acoso alterna: con número (Metrobús, en la
+     *  CDMX: 911 y *765 Línea SOS Mujeres; Mexibús/Mexicable, en el Edomex: 911) y sin número. */
+    private String consejo(int linea) {
+        int id = CONSEJOS[consejoIdx % CONSEJOS.length];
         consejoIdx++;
-        return c;
+        if (id == R.string.voz_consejo_acoso && acosoN++ % 2 == 0)
+            id = linea >= 1 && linea < 100 ? R.string.voz_consejo_acoso_cdmx : R.string.voz_consejo_acoso_911;
+        return getString(id);
+    }
+
+    /** Palabra para "vaya preparándose para realizar su ___" y "durante su ___": descenso si ahí
+     *  terminas o cambias de unidad en la misma línea; transbordo/correspondencia/conexión si cambias
+     *  de línea (misma regla que prepTransferencia). */
+    private int palabraBajada(List<Planificador.Parada> seq, int idx) {
+        if (idx + 1 >= seq.size() || tipoCambio(seq, idx + 1) != 1) return R.string.voz_palabra_descenso;
+        Planificador.Parada p = seq.get(idx);
+        int base = baseLinea(p.linea);
+        for (int k = idx + 1; k < seq.size(); k++)
+            if (baseLinea(seq.get(k).linea) != base) return palabraTransferencia(p.linea, seq.get(k).linea);
+        return R.string.voz_palabra_correspondencia;
     }
 
     /** Agrega un consejo al aviso de "próxima estación" si es el PRIMER aviso del recorrido o si el
@@ -2199,7 +2219,7 @@ public class RecorridoService extends Service {
         }
         if (!dar) return frags;
         java.util.List<Fragmento> out = new java.util.ArrayList<>(frags);
-        out.add(Fragmento.comun(consejo()));
+        out.add(Fragmento.comun(consejo(seq.get(idx).linea)));
         return out;
     }
 
