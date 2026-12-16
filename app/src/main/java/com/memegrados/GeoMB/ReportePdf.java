@@ -100,10 +100,10 @@ public final class ReportePdf {
                     : rasterizarVector(ctx, R.drawable.logo_mb_v, RENDER_H);
             lx = dibujarLogo(cv, logoSistema, lx, bandH, logoH);
             if (esMxb || esMxc) {
-                // Nombre del sistema junto a su logo, en la tipografía de su señalética (MOVIMEX: Gotham).
+                // Nombre del sistema junto a su logo, en la tipografía de su señalética (MOVIMEX: Montserrat Black, sustituto libre de su letra comercial).
                 Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
                 tp.setColor(Color.WHITE);
-                tp.setTypeface(Tipografia.gothamBlack(ctx));
+                tp.setTypeface(Tipografia.movimex(ctx));
                 tp.setTextSize(26);
                 String sistema = esMxb ? "Mexibús" : "Mexicable";
                 Paint.FontMetrics fm = tp.getFontMetrics();

@@ -2912,11 +2912,11 @@ public class RecorridoService extends Service {
         // Mexicable; Mexibús imita su señalética real según línea y modo de iconografía (ver
         // Tipografia.fuenteEstacion()), igual en el nombre grande de arriba y en las 3 etiquetas
         // anterior/próxima/posterior bajo cada pictograma -- así el nombre siempre combina con
-        // el icono que tiene encima. SIN negrita: Gotham Black ya es un peso muy grueso de por
+        // el icono que tiene encima. SIN negrita: Montserrat Black ya es un peso muy grueso de por
         // sí, y pedirle además la negrita SINTÉTICA de Android (Typeface.create(tf, BOLD) sobre
         // una fuente que no trae una variante "bold" propia) hace que algunos fabricantes
         // (Xiaomi/MIUI en particular) descarten la tipografía personalizada y caigan de vuelta a
-        // su propia fuente del sistema -- de ahí que se viera "MI" en vez de Gotham/Rounded Elegance.
+        // su propia fuente del sistema -- de ahí que se viera "MI" en vez de Montserrat/Rounded Elegance.
         Bitmap nombreBmp = Tipografia.render(this, proxima, 20f, 0xFFC8103E, false, lineaProxima);
         if (nombreBmp != null) {
             rv.setImageViewBitmap(R.id.nr_estacion, nombreBmp);

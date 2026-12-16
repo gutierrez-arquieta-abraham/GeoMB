@@ -497,3 +497,11 @@ Pantitlán L4 y Calle 6 L4 (cama baja; un andén por sentido sacado del GTFS est
 al poniente, "Pantitlán"/"Calle 6 (ret)" al oriente). `Planificador.plataformaL4Oriente` mueve la parada al andén del
 sentido y `corredorZona` les da zona: llegada angosta (20 m) y la correspondencia se anuncia ya caminando al otro sistema.
 Test: `CorrespondenciasMetrobusZonaTest`.
+
+## Tipografías y licencias (dic 2026)
+- **Movimex (Mexibús/Mexicable, iconografía nueva):** `res/font/montserrat_black.ttf` = Montserrat 900 estática (SIL OFL 1.1,
+  licencia en `assets/licencias/OFL_Montserrat.txt`, crédito en Agradecimientos). Sustituye a Gotham Black (comercial de
+  Hoefler&Co: NO volver a meterla). `Tipografia.movimex()`; va sin letter-spacing (es ~5 % más ancha que Gotham).
+- **Tipo Metro** (`tipo_metro.otf`): metadatos dicen "propiedad de SEMOVI / Lance Wyman". **Rounded Elegance**: Douglas Charles Cunha.
+  Uso de logos/pictogramas oficiales solo nominativo; permisos pendientes (CDMX: autorizacionimagen@cdmx.gob.mx, Dirección de
+  Identidad Gráfica, CGCC; Edomex: dictamen técnico de la Dirección General de Mercadotecnia / Coord. Gral. de Comunicación Social).

@@ -32,7 +32,7 @@ import androidx.core.content.res.ResourcesCompat;
 public final class Tipografia {
 
     private static volatile Typeface metro;
-    private static volatile Typeface gothamBlack;
+    private static volatile Typeface movimexFuente;
     private static volatile Typeface roundedElegance;
 
     private Tipografia() {}
@@ -50,17 +50,18 @@ public final class Tipografia {
         return metro;
     }
 
-    /** Gotham Black: señalética de la iconografía nueva (Movimex) del Mexibús. */
-    public static Typeface gothamBlack(Context c) {
-        if (gothamBlack == null) {
+    /** Montserrat Black (licencia SIL OFL, libre): sustituye a la letra de la señalética nueva (Movimex) del
+     *  Mexibús, que es comercial y no se puede incluir en la app sin licencia. */
+    public static Typeface movimex(Context c) {
+        if (movimexFuente == null) {
             synchronized (Tipografia.class) {
-                if (gothamBlack == null) {
-                    try { gothamBlack = ResourcesCompat.getFont(c.getApplicationContext(), R.font.gotham_black); }
-                    catch (Throwable t) { gothamBlack = Typeface.DEFAULT_BOLD; }
+                if (movimexFuente == null) {
+                    try { movimexFuente = ResourcesCompat.getFont(c.getApplicationContext(), R.font.montserrat_black); }
+                    catch (Throwable t) { movimexFuente = Typeface.DEFAULT_BOLD; }
                 }
             }
         }
-        return gothamBlack;
+        return movimexFuente;
     }
 
     /** Rounded Elegance: señalética original de Mexibús L1/L2 (iconografía antigua). */
@@ -80,7 +81,7 @@ public final class Tipografia {
      * Tipografía de nombre de estación según línea y modo de iconografía. Solo distingue
      * dentro de Mexibús/Mexicable (imitan su señalética real, distinta por época/línea);
      * Metrobús sigue con Tipo Metro, sin cambios.
-     *  - Iconografía nueva (Movimex, toda la red Mexibús/Mexicable): Gotham Black.
+     *  - Iconografía nueva (Movimex, toda la red Mexibús/Mexicable): Montserrat Black.
      *  - Iconografía antigua, L1 (101) / L2 (102): Rounded Elegance (su tipografía original).
      *  - Iconografía antigua, resto (ramales L1A/L2A/L3A = 111/112/113, L3/L4 = 103/104,
      *    exprés L1–L4 = 121–124, y Mexicable 201+): Arial — Android no trae esa fuente, se usa
@@ -91,21 +92,24 @@ public final class Tipografia {
                 || (linea >= 121 && linea <= 124);
         boolean esMexicable = linea >= 200;
         if (!esMexibus && !esMexicable) return metro(c);
-        if (Modos.iconosNuevos(c)) return gothamBlack(c);
+        if (Modos.iconosNuevos(c)) return movimex(c);
         if (linea == 101 || linea == 102) return roundedElegance(c);
         return Typeface.SANS_SERIF;
     }
 
-    /** Espaciado entre letras (en EM) para nombres de estación: sin esto, Gotham Black y Rounded
-     *  Elegance se ven amontonados a los tamaños chicos en que se usan (filas de lista, notificación). */
+    /** Espaciado entre letras (en EM) para nombres de estación: sin esto, Rounded Elegance se ve
+     *  amontonada a los tamaños chicos en que se usa (filas de lista, notificación). Montserrat Black ya es
+     *  ~5 % más ancha que la letra original de Movimex, así que va sin espaciado extra para ocupar lo mismo. */
     private static final float ESPACIADO_ESTACION = 0.03f;
+    private static final float ESPACIADO_MOVIMEX = 0f;
 
     /** Aplica {@link #fuenteEstacion} a un TextView de nombre de estación, respetando su estilo actual. */
     public static void aplicarEstacion(TextView v, int linea) {
         if (v == null) return;
         int estilo = v.getTypeface() != null ? v.getTypeface().getStyle() : Typeface.NORMAL;
-        v.setTypeface(fuenteEstacion(v.getContext(), linea), estilo);
-        v.setLetterSpacing(ESPACIADO_ESTACION);
+        Typeface f = fuenteEstacion(v.getContext(), linea);
+        v.setTypeface(f, estilo);
+        v.setLetterSpacing(f == movimexFuente ? ESPACIADO_MOVIMEX : ESPACIADO_ESTACION);
     }
 
     /** Aplica Tipo Metro a uno o más TextView, respetando el estilo (normal/negrita) actual. */
