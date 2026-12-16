@@ -2437,13 +2437,39 @@ public final class Planificador {
 
     /** Estación de AndenesMxb que corresponde a la línea y punto dados; null si no hay. */
     private static double[][] estacionMxb(int linea, LatLng pos) {
-        if (pos == null || linea < 100 || linea >= 200) return null;
+        if (pos == null) return null;
+        if (linea >= 1 && linea < 100) return estacionMetrobus(linea, pos);
+        if (linea < 100 || linea >= 200) return null;
         int ord = linea >= 120 ? linea - 20 : linea;     // el exprés comparte estación con su ordinario
         double[][] mejor = null; double dMin = 25.0;
         for (double[][] e : AndenesMxb.DATOS) {
             if ((int) e[0][0] != ord) continue;
             double d = Linea.distancia(pos, new LatLng(e[0][1], e[0][2]));
             if (d <= dMin) { dMin = d; mejor = e; }
+        }
+        return mejor;
+    }
+
+    /** Distancia máxima (m) del punto de la parada a algún techo de AndenesMetrobus para tomarla como esa
+     *  estación. El punto de la estación (estaciones.json, o el andén de AndenesMb/Indios Verdes) suele caer
+     *  sobre el techo o entre los dos techos; más lejos se deja el radio de siempre (San Lázaro L5). */
+    static final double MAX_PUNTO_A_TECHO_MB_M = 35.0;
+
+    /** Techos de Metrobús (AndenesMetrobus) de la estación de esa línea más cercana al punto; null si no hay. */
+    private static double[][] estacionMetrobus(int linea, LatLng pos) {
+        int base = baseLinea(linea);
+        double[][] mejor = null; double dMin = MAX_PUNTO_A_TECHO_MB_M;
+        for (double[][] e : AndenesMetrobus.DATOS) {
+            if ((int) e[0][0] != base) continue;
+            if (Linea.distancia(pos, new LatLng(e[0][1], e[0][2])) > 250.0) continue;
+            for (int i = 1; i < e.length; i++) {
+                double[] c = e[i];
+                for (int k = 1; k + 3 < c.length; k += 2) {
+                    double d = Linea.distancia(proyecta(new LatLng(c[k], c[k + 1]),
+                            new LatLng(c[k + 2], c[k + 3]), pos), pos);
+                    if (d <= dMin) { dMin = d; mejor = e; }
+                }
+            }
         }
         return mejor;
     }

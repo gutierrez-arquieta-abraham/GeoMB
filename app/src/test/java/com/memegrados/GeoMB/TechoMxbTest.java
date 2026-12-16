@@ -67,8 +67,9 @@ public class TechoMxbTest {
     }
 
     @Test public void estacionSinAndenMedido() {
-        Planificador.Parada mb = new Planificador.Parada("Insurgentes", 1, 0, false, new LatLng(19.4234, -99.1631), "");
-        assertEquals(-1.0, Planificador.distanciaTechoMxb(mb, 19.4234, -99.1631), 0.0);
+        // Metrobús L7 todavía no tiene techos medidos: radio de siempre.
+        Planificador.Parada mb = new Planificador.Parada("Campo Marte", 7, 0, false, new LatLng(19.42703, -99.19946), "");
+        assertEquals(-1.0, Planificador.distanciaTechoMxb(mb, 19.42703, -99.19946), 0.0);
     }
 
     @Test public void centroDelAndenDeTuSentido() {
@@ -77,6 +78,35 @@ public class TechoMxbTest {
         // Sentido A: promedio de sus 3 vértices; sentido B: de sus 2.
         assertEquals(19.5394659, a.latitude, 1e-6);
         assertEquals(19.5396785, b.latitude, 1e-6);
+    }
+
+    // ---- Metrobús (AndenesMetrobus) ----
+    private static Planificador.Parada mb(String n, int linea, double lat, double lon, int lado) {
+        return new Planificador.Parada(n, linea, 0, false, false, new LatLng(lat, lon), "", lado);
+    }
+
+    @Test public void metrobusFelixCuevasCubreLosDosTechosYElCruce() {
+        // Dos estaciones (sur y norte) separadas por servicio; por ahora las dos cuentan en ambos sentidos.
+        Planificador.Parada p = mb("Felix Cuevas", 1, 19.37366, -99.17897, 1);
+        assertTrue(Planificador.distanciaTechoMxb(p, 19.374091, -99.178880) < 5);   // techo norte
+        assertTrue(Planificador.distanciaTechoMxb(p, 19.373096, -99.179189) < 5);   // techo sur
+        assertTrue(Planificador.distanciaTechoMxb(p, 19.37366, -99.17897) < 20);    // el cruce, entre los dos
+    }
+
+    @Test public void metrobusCircuitoTechoDeTuSentido() {
+        Planificador.Parada p = mb("Circuito", 1, 19.46262, -99.14387, 1);
+        assertTrue(Planificador.distanciaTechoMxb(p, 19.462682, -99.144050) < 5);
+    }
+
+    @Test public void metrobusLejosDeLaEstacionNoCuenta() {
+        Planificador.Parada p = mb("Circuito", 1, 19.46262, -99.14387, 1);
+        assertEquals(9999.0, Planificador.distanciaTechoMxb(p, 19.4600, -99.1460), 0.0);
+    }
+
+    @Test public void metrobusPuntoLejosDelTechoUsaElRadioDeSiempre() {
+        // San Lázaro L5: el punto de la app queda a ~73 m del techo medido; no se usa el techo.
+        Planificador.Parada p = mb("San Lázaro", 5, 19.43122, -99.11515, 0);
+        assertEquals(-1.0, Planificador.distanciaTechoMxb(p, 19.43122, -99.11515), 0.0);
     }
 
     @Test public void rumbos() {

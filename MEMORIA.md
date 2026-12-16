@@ -87,6 +87,13 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - **Radios (Haversine), valores actuales:** `CERCA_M=50`/`PASO_M=100` (Metrobús) y `CERCA_MXB_M=50`/`PASO_MXB_M=100` (Mexibús),
   `COBERTURA_EXTRA_M=50`, `CAMBIO_LINEA_M=15`, `FIN_M=30`; Indios Verdes usa ZONA (corredor de andén `ZONA_CERCA_M=70`) y andenes
   largos `ANDEN_LARGO_M=55`. (Los valores viejos 60/20 y 500/80 quedaron obsoletos.)
+- **Techos de Metrobús L1/L2/L3/L5/L6** (`AndenesMetrobus`, generado con `java_mb.py` desde las mediciones satelitales +
+  historial Esri Wayback, dic-2026; hojas en `docs/techos_metrobus/`): mismo formato y mismo mecanismo que `AndenesMxb`
+  (lado 1 = ida de lineas.json, 2 = vuelta; central = ambos). `estacionMetrobus` toma la estación cuyo techo esté a
+  ≤35 m del punto de la parada (`MAX_PUNTO_A_TECHO_MB_M`); si no, radio de siempre (Indios Verdes, San Lázaro L5 y las
+  estaciones de un solo sentido que solo están en estaciones.json). La llegada cuenta de techo a techo de TODA la estación
+  (ambos sentidos y el hueco entre plataformas) +30 m por punta (`distanciaTechoACorredor`), igual que en Mexibús.
+  Félix Cuevas y Hamburgo L1 separan andenes por servicio: por ahora ambos techos cuentan para los dos sentidos.
 - **Andenes de Mexibús por sentido y servicio** (`AndenesMxb`, generado; dic-2026, medidos a ojo sobre satélite): cada estación
   (salvo Indios Verdes y CEDA, que tienen su mecanismo) trae corredores de andén por sentido A/B (A = trazo `ruta`) y por servicio
   (ordinario/exprés). `Planificador.ladoMxb` saca el sentido de la estación vecina al armar la secuencia (`Parada.ladoMxb`) y
