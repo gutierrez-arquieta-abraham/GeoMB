@@ -403,9 +403,7 @@ public class MainActivity extends AppCompatActivity {
                 // Se reemplaza aunque Servicio ya estuviera abierto: trae lo que hay que mostrar.
                 seleccionadoId = R.id.nav_llegadas;   // el listener de la barra no vuelve a cargarla
                 bottomNav.setSelectedItemId(R.id.nav_llegadas);
-                fm.beginTransaction()
-                        .replace(R.id.fragment_container, ServicioFragment.nueva(p.argsLlegadas()))
-                        .commitAllowingStateLoss();
+                mostrarPestana(ServicioFragment.nueva(p.argsLlegadas()));
                 break;
             case DestinoNotif.MIS_UNIDADES:
                 navegarA(R.id.nav_mapa);
@@ -428,10 +426,44 @@ public class MainActivity extends AppCompatActivity {
     private void seleccionar(int id) {
         if (id == seleccionadoId) return;
         seleccionadoId = id;
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, fragmentDe(id))
-                .commitAllowingStateLoss();
+        mostrarPestana(id == R.id.nav_mapa ? null : fragmentDe(id));
+    }
+
+    /** Etiqueta del mapa general: se crea UNA vez y luego solo se oculta/muestra. */
+    private static final String TAG_MAPA = "mapa_general";
+
+    /** Muestra una pestaña. El mapa NO se destruye al ir a otra pestaña: se oculta y conserva todo
+     *  lo ya cargado (trazos, estaciones, unidades, zoom); al volver solo se vuelve a mostrar, sin
+     *  repetir la carga. Las demás pestañas se crean nuevas cada vez, como antes.
+     *  @param otra fragmento de la pestaña a mostrar; null = el mapa. */
+    private void mostrarPestana(Fragment otra) {
+        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+        // Cierra primero las pantallas apiladas (rutas, estaciones, Mis unidades...): quitarlas a
+        // mano dejaría su entrada en la pila y el botón atrás intentaría deshacer algo que ya no está.
+        if (!fm.isStateSaved() && fm.getBackStackEntryCount() > 0)
+            fm.popBackStackImmediate(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        androidx.fragment.app.FragmentTransaction t = fm.beginTransaction();
+        Fragment mapa = fm.findFragmentByTag(TAG_MAPA);
+        for (Fragment f : fm.getFragments())
+            if (f != mapa && f.getId() == R.id.fragment_container) t.remove(f);
+        if (otra == null) {
+            if (mapa == null) t.add(R.id.fragment_container, new MapFragment(), TAG_MAPA);
+            else t.show(mapa);
+        } else {
+            if (mapa != null) t.hide(mapa);
+            t.add(R.id.fragment_container, otra);
+        }
+        t.commitAllowingStateLoss();
+    }
+
+    /** Abre una pantalla apilada (con botón atrás) SIN destruir lo que está abajo: lo oculta. Al
+     *  regresar, el mapa (o la pestaña de abajo) reaparece tal como estaba. */
+    private void apilar(Fragment f, String nombre) {
+        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+        androidx.fragment.app.FragmentTransaction t = fm.beginTransaction();
+        for (Fragment x : fm.getFragments())
+            if (x.getId() == R.id.fragment_container && !x.isHidden()) t.hide(x);
+        t.add(R.id.fragment_container, f).addToBackStack(nombre).commitAllowingStateLoss();
     }
 
     /** Si el Intent trae el aviso de exceso de velocidad (ver RecorridoService.
@@ -456,56 +488,32 @@ public class MainActivity extends AppCompatActivity {
 
     /** Abre las rutas (servicios de horarios.json) de una línea (con botón atrás). */
     public void mostrarRutas(int linea) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, RutasFragment.nueva(linea))
-                .addToBackStack("rutas")
-                .commitAllowingStateLoss();
+        apilar(RutasFragment.nueva(linea), "rutas");
     }
 
     /** Abre las estaciones de un servicio de la línea, en su orden (con botón atrás). */
     public void mostrarEstacionesServicio(int linea, String clave, String titulo) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, EstacionesLineaFragment.nuevaServicio(linea, clave, titulo))
-                .addToBackStack("estaciones_servicio")
-                .commitAllowingStateLoss();
+        apilar(EstacionesLineaFragment.nuevaServicio(linea, clave, titulo), "estaciones_servicio");
     }
 
     /** Abre el listado de estaciones de una línea (con botón atrás). */
     public void mostrarEstaciones(int linea) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, EstacionesLineaFragment.nueva(linea))
-                .addToBackStack("estaciones")
-                .commitAllowingStateLoss();
+        apilar(EstacionesLineaFragment.nueva(linea), "estaciones");
     }
 
     /** Abre el listado de unidades de un servicio de la línea (con botón atrás). */
     public void mostrarUnidadesServicio(int linea, String clave, String titulo) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, UnidadesFragment.nuevaServicio(linea, clave, titulo))
-                .addToBackStack("unidades_ruta")
-                .commitAllowingStateLoss();
+        apilar(UnidadesFragment.nuevaServicio(linea, clave, titulo), "unidades_ruta");
     }
 
     /** Abre el listado de unidades de una línea (con botón atrás). */
     public void mostrarUnidades(int linea) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, UnidadesFragment.nueva(linea))
-                .addToBackStack("unidades")
-                .commitAllowingStateLoss();
+        apilar(UnidadesFragment.nueva(linea), "unidades");
     }
 
     /** Abre "Mis unidades" (unidades guardadas + alertas de proximidad, con botón atrás). */
     public void mostrarUnidadesGuardadas() {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, new UnidadesGuardadasFragment())
-                .addToBackStack("unidades_guardadas")
-                .commitAllowingStateLoss();
+        apilar(new UnidadesGuardadasFragment(), "unidades_guardadas");
     }
 
     @Override

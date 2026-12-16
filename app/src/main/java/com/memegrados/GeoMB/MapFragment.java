@@ -4456,6 +4456,19 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         aplicarMexibus();   // refleja el ajuste "Mostrar Mexibús" al volver al mapa
     }
 
+    /** El mapa general ya no se destruye al cambiar de pestaña (MainActivity lo oculta): oculto no
+     *  pide el feed en vivo; al volver a mostrarse retoma el poll al momento, con todo lo dibujado. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (getView() == null) return;
+        handler.removeCallbacks(poll);
+        if (!hidden) {
+            aplicarMexibus();
+            handler.post(poll);
+        }
+    }
+
     @Override
     public void onDestroyView() {
         View raizVista = getView();
