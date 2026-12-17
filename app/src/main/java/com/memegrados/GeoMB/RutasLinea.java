@@ -37,6 +37,14 @@ public final class RutasLinea {
             this.estaciones = estaciones; this.completa = completa;
         }
 
+        /** L2A/L3A: circuito de una sola vía (sale de la terminal y regresa a ella). */
+        public boolean circuito() { return esCircuito(ruta); }
+
+        /** "Origen → Destino" ("Origen → Destino → Origen" en los circuitos). */
+        public String trayecto() {
+            return ruta.origen + " → " + ruta.destino + (circuito() ? " → " + ruta.origen : "");
+        }
+
         public boolean rosa() { return tipo == ROSA_ORDINARIO || tipo == ROSA_EXPRES; }
         public boolean expres() { return tipo == EXPRES || tipo == ROSA_EXPRES; }
 
@@ -140,6 +148,10 @@ public final class RutasLinea {
         return null;
     }
 
+    static boolean esCircuito(Horarios.Ruta r) {
+        return !r.mixta && (r.linea == 112 || r.linea == 113) && r.lineas.length <= 1;
+    }
+
     private static boolean esRosa(Horarios.Ruta r) {
         return r.variante != null && r.variante.toLowerCase(Locale.ROOT).contains("rosa");
     }
@@ -154,7 +166,9 @@ public final class RutasLinea {
             int ult = l.ultimaReal();
             completa = (a == 0 && b == ult) || (a == ult && b == 0) || ps.size() >= distintas(l);
         }
-        res.add(new Item(r, linea, tipo, ps.size(), completa));
+        // Circuito: la terminal de salida se repite al final (cierre del bucle); no cuenta dos veces.
+        int n = esCircuito(r) && ps.size() > 1 ? ps.size() - 1 : ps.size();
+        res.add(new Item(r, linea, tipo, n, completa));
     }
 
     private static int distintas(Linea l) {
@@ -181,6 +195,20 @@ public final class RutasLinea {
             return dedupe(res);
         }
         // 2) Exprés de Mexibús con paradas propias en servicios_mexibus.json.
+        if (esCircuito(r)) {
+            // Circuito (L2A/L3A): los datos de la línea ya vienen en el orden del bucle (ida y
+            // regreso), así que se listan TODAS sus estaciones y se cierra en la terminal de salida.
+            Linea l = GtfsRepository.porNumero(ctx, r.linea);
+            if (l != null && !l.estaciones.isEmpty()) {
+                int i0 = Math.max(0, Horarios.idxEnLinea(l, r.origen));
+                int n = l.estaciones.size();
+                for (int k = 0; k <= n; k++) {
+                    Estacion e = l.estaciones.get((i0 + k) % n);
+                    res.add(new Parada(Planificador.nombreMostrar(ctx, e.nombre, r.linea), r.linea, e.icono, e.posicion));
+                }
+                return dedupe(res);
+            }
+        }
         boolean exp = tipo == EXPRES || tipo == ROSA_EXPRES;
         int base = lineaBase >= 101 && lineaBase <= 104 ? lineaBase : (r.linea >= 121 ? r.linea - 20 : r.linea);
         if (exp && base >= 101 && base <= 104) {

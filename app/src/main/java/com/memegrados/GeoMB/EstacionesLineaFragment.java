@@ -87,7 +87,7 @@ public class EstacionesLineaFragment extends Fragment {
             RutasLinea.Item it = RutasLinea.buscar(requireContext(), num, clave);
             if (it != null)
                 for (RutasLinea.Parada p : RutasLinea.paradas(requireContext(), num, it.ruta, it.tipo))
-                    items.add(itemEstacion(p.nombre, p.icono, colorDe(p.linea), p.linea, p.posicion, false));
+                    items.add(itemEstacion(sinPrefijo(p.nombre), p.icono, colorDe(p.linea), p.linea, p.posicion, false));
             adapter.set(items);
             return;
         }
@@ -172,8 +172,8 @@ public class EstacionesLineaFragment extends Fragment {
             // Sin nombre visible (A31, C2, C3…): NO se muestra la clave, sino las líneas que conecta
             // en formato "L# ↔ L#" (flecha bidireccional).
             String visible = sm.nombreVisible != null ? sm.nombreVisible : lineasLabel(sm);
-            String cabecera = visible + " · " + sm.estaciones[0] + " → "
-                    + sm.estaciones[sm.estaciones.length - 1];
+            String cabecera = visible + " · " + sinPrefijo(sm.estaciones[0]) + " → "
+                    + sinPrefijo(sm.estaciones[sm.estaciones.length - 1]);
             int color = colorDe(sm.lineas.length > 0 ? sm.lineas[0] : 4);
             items.add(EstacionesAdapter.Item.header(cabecera, color));
             for (int k = 0; k < sm.estaciones.length; k++) {
@@ -187,7 +187,7 @@ public class EstacionesLineaFragment extends Fragment {
                     Estacion e = buscar(sm.lineas[k], sm.estaciones[k]);
                     icono = e != null ? e.icono : ""; pos = e != null ? e.posicion : null;
                 }
-                items.add(itemEstacion(sm.estaciones[k], icono, colorDe(sm.lineas[k]),
+                items.add(itemEstacion(sinPrefijo(sm.estaciones[k]), icono, colorDe(sm.lineas[k]),
                         sm.lineas[k], pos, lineaTocada == 7));
             }
         }
@@ -208,6 +208,11 @@ public class EstacionesLineaFragment extends Fragment {
             }
         }
         return b.length() > 0 ? b.toString() : sm.nombre;
+    }
+
+    /** Quita el prefijo interno "MXB "/"MXC " (no se muestra al usuario); deja el resto igual. */
+    static String sinPrefijo(String n) {
+        return n != null && (n.startsWith("MXB ") || n.startsWith("MXC ")) ? n.substring(4) : n;
     }
 
     /** ¿La secuencia pasa por la línea indicada? */

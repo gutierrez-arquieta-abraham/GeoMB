@@ -102,7 +102,7 @@ public class RutasFragment extends Fragment {
                     det.append(det.length() > 0 ? " · " : "").append(getString(R.string.ruta_unidades_formato, n));
                 }
                 filas.add(RutasAdapter.Fila.ruta(RutasLinea.color(ctx, it, l.color), l.color, etiqueta,
-                        it.ruta.origen + " → " + it.ruta.destino, det.toString(), it));
+                        it.trayecto(), det.toString(), it));
             }
         }
 
@@ -118,7 +118,7 @@ public class RutasFragment extends Fragment {
     /** Metrobús: ¿unidades o estaciones? Mexibús/Mexicable: directo a estaciones (sin GTFS en vivo). */
     private void elegir(RutasLinea.Item it) {
         MainActivity a = (MainActivity) requireActivity();
-        String titulo = it.ruta.origen + " → " + it.ruta.destino
+        String titulo = it.trayecto()
                 + (it.etiqueta() != null ? " (" + it.etiqueta() + ")" : "");
         if (it.lineaBase >= 100) {
             a.mostrarEstacionesServicio(it.lineaBase, it.clave(), titulo);
