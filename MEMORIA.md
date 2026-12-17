@@ -514,6 +514,6 @@ Test: `CorrespondenciasMetrobusZonaTest`.
 - Sección "Empresas operadoras de Metrobús" (`ConfiguracionFragment.empresaMb`): 17 empresas según el directorio que publica
   Metrobús (convocatoria de conductores), con razón social y líneas. Se listan aunque no tengan redes (`Cuenta.fija`).
 - Solo se enlaza lo que publica la propia empresa: CE4-17M y CITEMSA (sitio web), MIV (sitio y redes de su grupo, Mobility ADO).
-  RTP: logo oficial, sin enlace (su sitio no respondió al verificar). No se ponen correos ni teléfonos personales del directorio.
+  RTP: logo del Manual MI (cap. 07, logotipo verde Pantone 368 C sobre blanco), sin enlace (su sitio no respondió al verificar). No se ponen correos ni teléfonos personales del directorio.
 - Logos `drawable-nodpi/emp_*.png` (192 px, fondo blanco, en positivo): del directorio PDF; CE4-17M y CITEMSA del sitio de cada una.
 - Mexicable (mexicable.com) se agregó a "Operadoras de Mexibús y Mexicable".
