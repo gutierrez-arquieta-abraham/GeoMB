@@ -1060,7 +1060,7 @@ public class ConfiguracionFragment extends Fragment {
                 empresaMb("CITEMSA", "Corredor Integral de Transporte Eduardo Molina, S.A. de C.V.", "L5", R.drawable.emp_citemsa,
                         web("https://citemsa.com.mx/")),
                 empresaMb("CORENSA", "Corredor Eje 3 Oriente Norte-Sur", "L5", R.drawable.emp_corensa),
-                empresaMb("CURVIX", "Curva Villa Ixtacala, S.A.", "L6", R.drawable.emp_curvix),
+                empresaMb("CURVIX", "Curva Villa Ixtacala, S.A.", "L6", R.drawable.emp_curvix, ig("curvix_mb")),
                 empresaMb("CARSA", "Corredor Antenas-Rosario, S.A. de C.V.", "L6", R.drawable.emp_carsa),
                 empresaMb("Skybus", "Skybus Reforma, S.A. de C.V.", "L7", R.drawable.emp_skybus),
                 empresaMb("OL7", "Operadora Línea 7", "L7", R.drawable.emp_ol7)});
