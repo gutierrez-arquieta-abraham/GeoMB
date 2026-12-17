@@ -217,32 +217,62 @@
             android:textSize="14sp"
             android:alpha="0.85" />
 
-        <!-- Logos en blanco directo sobre el rojo, como pide el Manual MI 2025 para fondos
-             monocromáticos (firma CDMX | SEMOVI | MI + MB; el mapa-corazón va a color). -->
-        <ImageView
-            android:layout_width="match_parent"
+        <!-- Sin escudos ni firmas de gobierno (son imagen institucional, no de una app independiente):
+             por entidad, la dependencia en texto y debajo los logos de sus sistemas de transporte. -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/creditos_semovi_cdmx_mb"
-            android:src="@drawable/logo_gob_cdmx_mb_blanco" />
+            android:gravity="center"
+            android:text="@string/creditos_entidad_cdmx"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-        <ImageView
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/creditos_semov_edomex"
-            android:src="@drawable/logo_semov_edomex_blanco" />
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="@string/creditos_dep_semovi"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
 
-        <!-- Jerarquía del Manual MOVIMEX: MOVIMEX y luego los sistemas (Mexibús, Mexicable). -->
         <ImageView
             android:layout_width="wrap_content"
             android:layout_height="44dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="10dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/creditos_mi_mb"
+            android:src="@drawable/logo_mi_mb_blanco" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:gravity="center"
+            android:text="@string/creditos_entidad_edomex"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="@string/creditos_dep_semov"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
             android:adjustViewBounds="true"
             android:contentDescription="@string/creditos_movimex"
             android:src="@drawable/logo_movimex_sistemas_blanco" />
+
 
         <TextView
             android:layout_width="wrap_content"

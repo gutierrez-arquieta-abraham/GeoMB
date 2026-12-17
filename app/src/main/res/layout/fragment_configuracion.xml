@@ -522,25 +522,56 @@
                 android:orientation="vertical"
                 android:padding="12dp">
 
-                <ImageView
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_semovi_cdmx_mb"
-                    android:src="@drawable/logo_gob_cdmx_mb" />
+                    android:layout_marginTop="0dp"
+                    android:gravity="center"
+                    android:text="@string/creditos_entidad_cdmx"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
-                <ImageView
-                    android:layout_marginTop="12dp"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/creditos_semov_edomex"
-                    android:src="@drawable/logo_semov_edomex" />
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:text="@string/creditos_dep_semovi"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
 
                 <ImageView
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/creditos_mi_mb"
+                    android:src="@drawable/logo_mi_mb" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center"
+                    android:text="@string/creditos_entidad_edomex"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:text="@string/creditos_dep_semov"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
                     android:adjustViewBounds="true"
                     android:contentDescription="@string/creditos_movimex"
                     android:src="@drawable/logo_movimex_sistemas" />

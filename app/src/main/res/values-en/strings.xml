@@ -816,9 +816,12 @@
     <string name="creditos_abt_nombre">Augusto Neri (@augusto_byt)</string>
     <string name="creditos_oficial_titulo">Official information from</string>
     <string name="creditos_semovi_cdmx">Logo of the Mexico City Ministry of Mobility</string>
-    <string name="creditos_semovi_cdmx_mb">Logos of the Mexico City Government, its Ministry of Mobility (SEMOVI), Movilidad Integrada and Metrobús</string>
+    <string name="creditos_entidad_cdmx">Mexico City</string>
+    <string name="creditos_dep_semovi">Ministry of Mobility (SEMOVI)</string>
+    <string name="creditos_entidad_edomex">State of Mexico</string>
+    <string name="creditos_dep_semov">Ministry of Mobility (SEMOV)</string>
+    <string name="creditos_mi_mb">Logos of Movilidad Integrada and Metrobús</string>
     <string name="creditos_movimex">Logos of MOVIMEX (State of Mexico Mobility System), Mexibús and Mexicable</string>
-    <string name="creditos_semov_edomex">Logo of the State of Mexico Ministry of Mobility</string>
     <string name="creditos_metrobus">Metrobús logo</string>
     <string name="creditos_oficial_cuentas">SEMOVI CDMX (@semovicdmx) · Metrobús (@metrobusdela_cdmx)\nSEMOV Edomex (@semov.edomex)</string>
     <string name="creditos_no_oficial">GeoMB is an independent app; it is not official or affiliated with these agencies.</string>

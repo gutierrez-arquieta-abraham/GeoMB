@@ -472,6 +472,10 @@ horneados (BYD B87S01, Volvo 7800, Zhongtong LCK6270) conservan su posición. Lo
   `logo_movimex_sistemas_blanco` (MOVIMEX → Mexibús → Mexicable, jerarquía del manual). Configuración:
   mismas firmas a color en claro y en blanco en `-night`. Logo AG Developments: versión blanca en el
   splash y `drawable-night/logo_ag_developments` (sin tarjeta).
+  - **Dic 2026: ya NO hay escudos ni firmas de gobierno** (son imagen institucional; GeoMB es independiente).
+    «Información oficial de» va por entidad: nombre de la dependencia en texto + logos de transporte
+    (`logo_mi_mb[_blanco]` = MI + MB recortados; `logo_movimex_sistemas[_blanco]`). Se borraron
+    `logo_gob_cdmx_mb*` y `logo_semov_edomex*`. Permiso de iconografía pedido por correo a Metrobús y SEMOV.
 - **Mexibús y Mexicable siempre activos**: `Modos.mostrarMexibus/mostrarMexicable` devuelven true; se
   quitaron los interruptores de Configuración (las preferencias viejas se ignoran).
 - **Estado del servicio**: el panel del EC2 manda `partes` en las filas combinadas; la app pinta una
