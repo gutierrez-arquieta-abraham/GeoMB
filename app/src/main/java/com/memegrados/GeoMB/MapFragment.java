@@ -215,6 +215,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private static final class EstMapa {
         final Estacion e; final int linea; final int color; Marker marker;
         LatLng pos; String titulo;   // posición/título propios (p. ej. andenes sur/norte de Indios Verdes)
+        // Punto LÓGICO de la estación (catálogo o andén de AndenesMb/Indios Verdes), ANTES de mover
+        // el pictograma al centro de la plataforma: lo usan las comparaciones por distancia con otros
+        // catálogos (rutas mixtas, listas CITI). null = igual a pos.
+        LatLng posLogica;
         boolean transbordo;   // true = punto real de una ruta mixta (ver dibujarMixtas()): ícono diagonal
         // Nombre a mandar al planificador en "Cómo llegar aquí" cuando DIFIERE del nombre mostrado
         // (p. ej. los 3 puntos de H72 en agregarEstacionesH72(): "Alameda Tacubaya"/"De la Salle ·
@@ -594,7 +598,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             busCiti = null;
             seleccionarRutaCiti(ruta);
         } else if (RealtimeRepository.estacionSeleccionadaPos != null) {
-            LatLng pos = RealtimeRepository.estacionSeleccionadaPos;
+            LatLng pos = posicionPintada(RealtimeRepository.estacionSeleccionadaPos,
+                    RealtimeRepository.estacionSeleccionadaLinea);
             RealtimeRepository.estacionSeleccionadaPos = null;
             RealtimeRepository.estacionSeleccionadaLinea = -1;
             mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f));
@@ -740,7 +745,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         ((CitiActivity) requireActivity()).menuEstacionMapa(new CitiDatos.Est(
                 CitiDatos.nombreDe(requireContext(), em.e, em.linea),
                 em.nombreRuta != null ? em.nombreRuta : em.e.nombre, em.e.icono, em.linea, em.color,
-                em.pos.latitude, em.pos.longitude));
+                logica(em).latitude, logica(em).longitude));
     }
 
     /** Cuadro de ruta (box_route): radio 3dp en el color de la línea. */
@@ -1277,8 +1282,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private static void centrarEnPlataforma(EstMapa em, int lado) {
         if (em.pos == null) return;
         LatLng c = Planificador.centroPlataforma(em.linea, em.pos, lado);
-        if (c != null && Linea.distancia(c, em.pos) <= 60) em.pos = c;
+        if (c != null && Linea.distancia(c, em.pos) <= 60) { em.posLogica = em.pos; em.pos = c; }
     }
+
+    private static LatLng logica(EstMapa em) { return em.posLogica != null ? em.posLogica : em.pos; }
 
     /** Punto donde se PINTA la estación (centro de su plataforma), para centrar y destellar ahí al
      *  llegar desde otro módulo (listas de Líneas/Rutas, que mandan la posición del catálogo). */
@@ -1841,7 +1848,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             // Andén de un solo sentido: gris también si solo SU sentido está cerrado.
             java.util.Set<String> s = Manifestaciones.sentidosBloqueados(em.linea, Planificador.norm(em.e.nombre), false);
             if (!s.contains(em.terminalNn)) return false;
-            return !sirveRutaMixtaAlterna(em.linea, em.e.nombre, em.pos, bloqueadas);
+            return !sirveRutaMixtaAlterna(em.linea, em.e.nombre, logica(em), bloqueadas);
         }
         if (!bloqueadas.contains(k)) return false;
         // Aunque la troncal (p. ej. L1) no pare ahí, un recorrido MIXTO real (RutasMixtas: A31, H72…)
@@ -1849,7 +1856,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // "Reforma"/"Hamburgo" por L7, aunque L1 las tenga fuera por un circuito de emergencia) -- ahí
         // no está realmente fuera de servicio, solo la troncal pura. Si esa otra línea TAMBIÉN está
         // bloqueada en esta estación, no se exime (ambos caminos están cortados).
-        return !sirveRutaMixtaAlterna(em.linea, em.e.nombre, em.pos, bloqueadas);
+        return !sirveRutaMixtaAlterna(em.linea, em.e.nombre, logica(em), bloqueadas);
     }
 
     /** Distancia máxima (m) para considerar que una estación de OTRA línea, con el MISMO nombre
@@ -2605,7 +2612,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         todas.addAll(mexibusEst);
         for (EstMapa em : todas) {
             if (em.linea != e.linea || em.pos == null) continue;
-            double d = Linea.distancia(em.pos, e.pos);
+            double d = Linea.distancia(logica(em), e.pos);
             if (d < dMejor) { dMejor = d; mejor = em; }
         }
         if (mejor == null) return;
