@@ -509,3 +509,11 @@ Test: `CorrespondenciasMetrobusZonaTest`.
 - **Tipo Metro** (`tipo_metro.otf`): metadatos dicen "propiedad de SEMOVI / Lance Wyman". **Rounded Elegance**: Douglas Charles Cunha.
   Uso de logos/pictogramas oficiales solo nominativo; permisos pendientes (CDMX: autorizacionimagen@cdmx.gob.mx, Dirección de
   Identidad Gráfica, CGCC; Edomex: dictamen técnico de la Dirección General de Mercadotecnia / Coord. Gral. de Comunicación Social).
+
+### Empresas operadoras (Configuración → Más información)
+- Sección "Empresas operadoras de Metrobús" (`ConfiguracionFragment.empresaMb`): 17 empresas según el directorio que publica
+  Metrobús (convocatoria de conductores), con razón social y líneas. Se listan aunque no tengan redes (`Cuenta.fija`).
+- Solo se enlaza lo que publica la propia empresa: CE4-17M y CITEMSA (sitio web), MIV (sitio y redes de su grupo, Mobility ADO).
+  RTP: logo oficial, sin enlace (su sitio no respondió al verificar). No se ponen correos ni teléfonos personales del directorio.
+- Logos `drawable-nodpi/emp_*.png` (192 px, fondo blanco, en positivo): del directorio PDF; CE4-17M y CITEMSA del sitio de cada una.
+- Mexicable (mexicable.com) se agregó a "Operadoras de Mexibús y Mexicable".

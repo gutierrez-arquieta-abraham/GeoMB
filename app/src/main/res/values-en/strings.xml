@@ -799,7 +799,12 @@
     <string name="links_siguenos">Follow us</string>
     <string name="links_oficial">Official transit accounts</string>
     <string name="links_abrir_en">Open %1$s on %2$s</string>
-    <string name="links_operadoras">Mexibús operators</string>
+    <string name="links_operadoras">Mexibús and Mexicable operators</string>
+    <string name="links_operadoras_mb">Metrobús operating companies</string>
+    <string name="links_operadoras_mb_nota">Based on the operator directory published by Metrobús. Only websites and accounts the company itself publishes are linked.</string>
+    <string name="links_desc_mb">Metrobús %1$s</string>
+    <string name="links_desc_mxc">Mexicable Lines 1 and 2</string>
+    <string name="links_desc_grupo">%1$s · %2$s accounts</string>
     <string name="links_desc_semovi">Mexico City Ministry of Mobility</string>
     <string name="links_desc_semov">State of Mexico Ministry of Mobility</string>
     <string name="links_desc_metrobus">Mexico City Metrobús</string>

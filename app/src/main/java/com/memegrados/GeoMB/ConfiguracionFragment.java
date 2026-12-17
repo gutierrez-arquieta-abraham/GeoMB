@@ -989,6 +989,8 @@ public class ConfiguracionFragment extends Fragment {
      */
     private static final class Cuenta {
         final String nombre, subtitulo, iniciales; final int logo; final Enlace[] enlaces;
+        /** Se muestra aunque no tenga enlaces (empresas operadoras: el nombre y sus líneas ya informan). */
+        boolean fija;
         Cuenta(String nombre, String subtitulo, int logo, String iniciales, Enlace... enlaces) {
             this.nombre = nombre; this.subtitulo = subtitulo; this.logo = logo; this.iniciales = iniciales;
             this.enlaces = enlaces;
@@ -1034,12 +1036,51 @@ public class ConfiguracionFragment extends Fragment {
                         web("https://mexibusiii.mx/"), fb("Mexibus3"), x("Mexibuslll"), ig("mexibusiii"),
                         youtube("channel/UCOc3cxbfQXoBaBaUIiiwmtA")),
                 new Cuenta("MexiBus 4", getString(R.string.links_desc_linea, "4"), R.drawable.avatar_mx4, null,
-                        x("MexiBus_4"))});
+                        x("MexiBus_4")),
+                new Cuenta("Mexicable", getString(R.string.links_desc_mxc), 0, "MXC", web("https://www.mexicable.com/"))});
+        // Directorio de empresas operadoras que publica Metrobús (convocatoria de conductores). Ninguna de estas
+        // empresas publica redes en su sitio, salvo MIV, que enlaza las de su grupo (Mobility ADO). Logos tal cual
+        // vienen en el directorio o en el sitio de la empresa, en positivo.
+        seccionLinks(oficial, getString(R.string.links_operadoras_mb), getString(R.string.links_operadoras_mb_nota), new Cuenta[]{
+                empresaMb("CISA", "Corredor Insurgentes, S.A. de C.V.", "L1", R.drawable.emp_cisa),
+                empresaMb("Vanguardia y Cambio", "Vanguardia y Cambio, S.A. de C.V.", "L1", R.drawable.emp_vycsa),
+                empresaMb("RECSA", "Corredor Insurgentes Sur Rey Cuauhtémoc, S.A. de C.V.", "L1", R.drawable.emp_recsa),
+                empresaMb("RTP", "Red de Transporte de Pasajeros de la CDMX", "L1 · L2 · L5", R.drawable.emp_rtp),
+                empresaMb("CE4-17M", "Corredor Eje 4-17M, S.A. de C.V.", "L2 · L6", R.drawable.emp_ce417m,
+                        web("https://ce4-17m.com.mx/")),
+                empresaMb("COPSA", "Corredor Oriente Poniente, S.A. de C.V.", "L2", R.drawable.emp_copsa),
+                empresaMb("CTT", "Corredor Tepalcates-Tacubaya, S.A. de C.V.", "L2", R.drawable.emp_ctt),
+                empresaMb("Transportes SAJJ", "Transportes SAJJ, S.A. de C.V.", "L2", R.drawable.emp_tsajj),
+                new Cuenta("MIV", getString(R.string.links_desc_grupo, "Movilidad Integral de Vanguardia, S.A.P.I. de C.V.\n"
+                        + getString(R.string.links_desc_mb, "L3"), "Mobility ADO"), R.drawable.emp_miv, null,
+                        web("https://mobilityado.com/"), fb("mobilityado"), x("mobilityado"), ig("mobilityado"),
+                        youtube("channel/UCSuZK9RLbXOl9b1XCafojkg")),
+                empresaMb("CCA", "Conexión Centro Aeropuerto, S.A. de C.V.", "L4", R.drawable.emp_cca),
+                empresaMb("COPATTSA", "Corredor Pantitlán Tepito Toreo, S.A. de C.V.", "L4", R.drawable.emp_copattsa),
+                empresaMb("CITEMSA", "Corredor Integral de Transporte Eduardo Molina, S.A. de C.V.", "L5", R.drawable.emp_citemsa,
+                        web("https://citemsa.com.mx/")),
+                empresaMb("CORENSA", "Corredor Eje 3 Oriente Norte-Sur", "L5", R.drawable.emp_corensa),
+                empresaMb("CURVIX", "Curva Villa Ixtacala, S.A.", "L6", R.drawable.emp_curvix),
+                empresaMb("CARSA", "Corredor Antenas-Rosario, S.A. de C.V.", "L6", R.drawable.emp_carsa),
+                empresaMb("Skybus", "Skybus Reforma, S.A. de C.V.", "L7", R.drawable.emp_skybus),
+                empresaMb("OL7", "Operadora Línea 7", "L7", R.drawable.emp_ol7)});
+    }
+
+    /** Empresa operadora de Metrobús: razón social y líneas; se lista aunque no publique redes. */
+    private Cuenta empresaMb(String nombre, String razonSocial, String lineas, int logo, Enlace... enlaces) {
+        Cuenta k = new Cuenta(nombre, razonSocial + "\n" + getString(R.string.links_desc_mb, lineas), logo,
+                logo == 0 ? nombre : null, enlaces);
+        k.fija = true;
+        return k;
     }
 
     private void seccionLinks(android.widget.LinearLayout destino, String titulo, Cuenta[] todas) {
+        seccionLinks(destino, titulo, null, todas);
+    }
+
+    private void seccionLinks(android.widget.LinearLayout destino, String titulo, String nota, Cuenta[] todas) {
         java.util.List<Cuenta> cuentas = new java.util.ArrayList<>();
-        for (Cuenta k : todas) if (k.enlaces.length > 0) cuentas.add(k);
+        for (Cuenta k : todas) if (k.enlaces.length > 0 || k.fija) cuentas.add(k);
         if (cuentas.isEmpty()) return;
         Context c = requireContext();
         float dp = getResources().getDisplayMetrics().density;
@@ -1054,6 +1095,12 @@ public class ConfiguracionFragment extends Fragment {
         t.setText(titulo); t.setTextColor(cPrim); t.setTextSize(14); t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         t.setPadding((int) (4 * dp), (int) (12 * dp), 0, (int) (4 * dp));
         destino.addView(t);
+        if (nota != null) {
+            TextView tn = new TextView(c);
+            tn.setText(nota); tn.setTextColor(cSub); tn.setTextSize(12);
+            tn.setPadding((int) (4 * dp), 0, (int) (4 * dp), (int) (6 * dp));
+            destino.addView(tn);
+        }
 
         android.util.TypedValue tv = new android.util.TypedValue();
         c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
