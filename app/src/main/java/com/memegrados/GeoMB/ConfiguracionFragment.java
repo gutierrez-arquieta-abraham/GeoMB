@@ -1119,6 +1119,15 @@ public class ConfiguracionFragment extends Fragment {
                 iv.setImageResource(k.logo); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 // El logo de GeoMB es blanco puro: se tiñe con el color del tema para que se vea en modo claro.
                 if (k.logo == R.drawable.logo_geomb) iv.setColorFilter(cPrim, android.graphics.PorterDuff.Mode.SRC_IN);
+                // Logos de empresas: sin fondo y en positivo. En modo oscuro llevan una placa clara para que su
+                // texto oscuro se lea (no se invierten los colores de la marca).
+                if (k.fija && (getResources().getConfiguration().uiMode
+                        & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                    android.graphics.drawable.GradientDrawable placa = new android.graphics.drawable.GradientDrawable();
+                    placa.setColor(0xFFF4F4F4); placa.setCornerRadius(8 * dp);
+                    iv.setBackground(placa);
+                    int pad = (int) (3 * dp); iv.setPadding(pad, pad, pad, pad);
+                }
                 iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 fila.addView(iv, lpLogo);
             } else {
