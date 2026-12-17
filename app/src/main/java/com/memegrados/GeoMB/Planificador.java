@@ -2474,6 +2474,71 @@ public final class Planificador {
         return mejor;
     }
 
+    /**
+     * Centro de la plataforma de una estación para PINTARLA en el mapa: el punto medio (a lo largo) de
+     * cada techo medido en {@link AndenesMxb}/{@link AndenesMetrobus} y, si son varios (un andén por
+     * sentido o por servicio), el promedio de esos puntos medios. {@code lado}: 0 = toda la estación;
+     * 1/2 = solo el andén de ese sentido. El exprés de Mexibús (12X) usa sus techos (11/12) si los hay.
+     * null si la estación no tiene techos medidos (se queda el punto del catálogo).
+     */
+    static LatLng centroPlataforma(int linea, LatLng pos, int lado) {
+        double[][] e = estacionMxb(linea, pos);
+        if (e == null) return null;
+        boolean expres = linea >= 121 && linea <= 124;
+        double lat = 0, lon = 0; int n = 0;
+        for (int pasada = 0; pasada < 2 && n == 0; pasada++) {
+            boolean usarExp = expres && pasada == 0;
+            java.util.Set<String> vistos = new java.util.HashSet<>();
+            for (int i = 1; i < e.length; i++) {
+                double[] c = e[i];
+                int l = (int) c[0];
+                boolean esExp = l >= 11;
+                if (esExp != usarExp) continue;
+                int s = esExp ? l - 10 : l;
+                if (lado != 0 && s != lado) continue;
+                if (c.length < 5) continue;
+                // El mismo techo repetido para los dos sentidos (plataforma central) cuenta una vez.
+                StringBuilder k = new StringBuilder();
+                double[] pts = java.util.Arrays.copyOfRange(c, 1, c.length);
+                double[] ord = pts.clone();
+                if (ord[0] > ord[ord.length - 2] || (ord[0] == ord[ord.length - 2] && ord[1] > ord[ord.length - 1])) {
+                    for (int a = 0, b = ord.length - 2; a < b; a += 2, b -= 2) {
+                        double t0 = ord[a], t1 = ord[a + 1];
+                        ord[a] = ord[b]; ord[a + 1] = ord[b + 1]; ord[b] = t0; ord[b + 1] = t1;
+                    }
+                }
+                for (double v : ord) k.append(Math.round(v * 1e6)).append(',');
+                if (!vistos.add(k.toString())) continue;
+                LatLng m = puntoMedio(pts);
+                lat += m.latitude; lon += m.longitude; n++;
+            }
+            if (!expres) break;
+        }
+        return n == 0 ? null : new LatLng(lat / n, lon / n);
+    }
+
+    /** Punto a la mitad (por longitud) de una polilínea {lat1, lon1, lat2, lon2, ...}. */
+    private static LatLng puntoMedio(double[] p) {
+        int np = p.length / 2;
+        if (np == 1) return new LatLng(p[0], p[1]);
+        double total = 0;
+        double[] tramo = new double[np - 1];
+        for (int i = 0; i + 1 < np; i++) {
+            tramo[i] = Linea.distancia(new LatLng(p[2 * i], p[2 * i + 1]), new LatLng(p[2 * i + 2], p[2 * i + 3]));
+            total += tramo[i];
+        }
+        double mitad = total / 2;
+        for (int i = 0; i + 1 < np; i++) {
+            if (mitad <= tramo[i] || i == np - 2) {
+                double f = tramo[i] > 0 ? Math.min(1, mitad / tramo[i]) : 0;
+                return new LatLng(p[2 * i] + (p[2 * i + 2] - p[2 * i]) * f,
+                        p[2 * i + 1] + (p[2 * i + 3] - p[2 * i + 1]) * f);
+            }
+            mitad -= tramo[i];
+        }
+        return new LatLng(p[0], p[1]);
+    }
+
     private static double[][] andenMxb(Parada p) {
         return p == null ? null : estacionMxb(p.linea, p.pos);
     }

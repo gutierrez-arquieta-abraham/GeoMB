@@ -1118,7 +1118,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         } else if (RealtimeRepository.estacionSeleccionadaPos != null) {
             // Viene una estación del listado de Líneas: ya se conoce su posición exacta (no hace
             // falta esperar ningún feed), así que se vuela ahí directo y se destella para ubicarla.
-            LatLng pos = RealtimeRepository.estacionSeleccionadaPos;
+            LatLng pos = posicionPintada(RealtimeRepository.estacionSeleccionadaPos,
+                    RealtimeRepository.estacionSeleccionadaLinea);
             int color = colorDeLinea(RealtimeRepository.estacionSeleccionadaLinea);
             RealtimeRepository.estacionSeleccionadaPos = null;
             RealtimeRepository.estacionSeleccionadaLinea = -1;
@@ -1211,6 +1212,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 }
                 if (agregarAndenesMb(linea, e)) continue;
                 EstMapa em = new EstMapa(e, linea.numero, linea.color);
+                centrarEnPlataforma(em, 0);
                 // "Tacubaya"/"De la Salle" de L2 son el extremo real de H72 hacia L7 -- llevan el
                 // mismo ícono diagonal que los 3 puntos propios de H72 (agregarEstacionesH72()), a
                 // pedido explícito del usuario tras ver la comparación: unifica visualmente toda la
@@ -1235,6 +1237,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (Linea.distancia(ida, vue) < 5) {
             EstMapa em = new EstMapa(e, linea.numero, linea.color);
             em.pos = ida;
+            centrarEnPlataforma(em, 0);
             estaciones.add(em);
             return true;
         }
@@ -1262,9 +1265,29 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         b.pos = vue;
         b.titulo = tVue != null ? e.nombre + " · andén dirección " + tVue : e.nombre;
         b.terminalNn = tVue != null ? Planificador.norm(tVue) : null;
+        centrarEnPlataforma(a, 1);
+        centrarEnPlataforma(b, 2);
         estaciones.add(a); estaciones.add(b);
         return true;
     }
+
+    /** Mueve el pictograma al centro de su plataforma medida (techos de AndenesMetrobus/AndenesMxb):
+     *  lado 0 = toda la estación, 1/2 = el andén de ese sentido. Sin techos medidos, o si el centro
+     *  calculado queda a más de 60 m (otra estación homónima cercana), se queda donde estaba. */
+    private static void centrarEnPlataforma(EstMapa em, int lado) {
+        if (em.pos == null) return;
+        LatLng c = Planificador.centroPlataforma(em.linea, em.pos, lado);
+        if (c != null && Linea.distancia(c, em.pos) <= 60) em.pos = c;
+    }
+
+    /** Punto donde se PINTA la estación (centro de su plataforma), para centrar y destellar ahí al
+     *  llegar desde otro módulo (listas de Líneas/Rutas, que mandan la posición del catálogo). */
+    private LatLng posicionPintada(LatLng pos, int linea) {
+        if (pos == null || linea <= 0) return pos;
+        LatLng c = Planificador.centroPlataforma(linea, pos, 0);
+        return c != null && Linea.distancia(c, pos) <= 80 ? c : pos;
+    }
+
 
     /** Dibuja los 4 corredores de cobertura de Indios Verdes (Planificador.Z_IV_*) como líneas
      *  delgadas sobre el mapa -- la misma fuente de verdad que usa Planificador.distanciaZona() para
@@ -1596,6 +1619,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             }
             EstMapa em = new EstMapa(e, l.numero, l.color);
             em.titulo = Planificador.nombreMostrar(requireContext(), e.nombre, l.numero);
+            centrarEnPlataforma(em, 0);
             mexibusEst.add(em);
         }
     }
