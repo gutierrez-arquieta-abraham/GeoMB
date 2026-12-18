@@ -5,7 +5,7 @@ Archivo de datos: `app/src/main/assets/significados_estaciones.json`. Los textos
 
 ## Resumen por línea
 
-| Línea | Estaciones en la app | Estaciones en el sitio oficial | Sin significado en la app | Revisar |
+| Línea | Estaciones en la app | Estaciones en el sitio oficial | Oficiales sin par en la app | Textos a revisar |
 |---|---|---|---|---|
 | L1 | 46 | 46 | 1 oficiales sin par en la app | 2 |
 | L2 | 33 | 36 | 4 oficiales sin par en la app | 1 |
