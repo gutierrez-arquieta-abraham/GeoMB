@@ -83,6 +83,9 @@ public class CitiTiemposFragment extends CitiPantalla {
         barra(v, R.string.citi_estimaciones);
         iconoEstacion(v.findViewById(R.id.citi_tiempos_icono), est, 32);
         ((TextView) v.findViewById(R.id.citi_tiempos_estacion)).setText(est.nombre);
+        // CITI siempre es de fondo blanco: el recuadro va en colores de modo claro.
+        SignificadosEstacion.pintar(v.findViewById(R.id.citi_tiempos_significado),
+                SignificadosEstacion.de(requireContext(), est.linea, est.nombre), est.color, true);
         resultado = v.findViewById(R.id.citi_tiempos_resultado);
         lista = v.findViewById(R.id.citi_tiempos_lista);
         v.findViewById(R.id.citi_tiempos_refrescar).setOnClickListener(x -> descargar());

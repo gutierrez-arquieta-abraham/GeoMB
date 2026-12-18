@@ -146,28 +146,14 @@
                     app:chipSpacingHorizontal="6dp"
                     app:chipSpacingVertical="2dp" />
                 <!-- Significado del nombre y del pictograma, tal como lo publica Metrobús en sus mapas
-                     de línea (assets/significados_estaciones.json, ver SignificadosEstacion). Solo
-                     Metrobús L1-L7; GONE si la estación no tiene texto oficial. Completo: la carta tiene scroll. -->
-                <TextView
-                    android:id="@+id/txt_estacion_significado_titulo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/estacion_significado"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/txt_estacion_significado"
+                     de línea (assets/significados_estaciones.json): recuadro "¿Sabías que…?" con el
+                     color de la línea (SignificadosEstacion.pintar). Solo Metrobús L1-L7. -->
+                <include
+                    android:id="@+id/estacion_significado"
+                    layout="@layout/view_significado"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:lineSpacingExtra="2dp"
-                    android:textColor="@color/carta_texto_sec"
-                    android:textSize="13sp"
-                    android:visibility="gone" />
+                    android:layout_marginTop="12dp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

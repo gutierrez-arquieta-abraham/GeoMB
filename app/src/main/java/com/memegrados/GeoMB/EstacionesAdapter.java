@@ -146,7 +146,35 @@ public class EstacionesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             v.itemView.setOnClickListener(vw -> {
                 if (clickListener != null && it.posicion != null) clickListener.onClick(it);
             });
+
+            // Botón del significado oficial (Metrobús L1-L7): ícono del color de la línea.
+            String sig = SignificadosEstacion.de(v.itemView.getContext(), it.linea, it.titulo);
+            if (sig != null) {
+                v.sig.setVisibility(View.VISIBLE);
+                v.sig.setColorFilter(it.color, android.graphics.PorterDuff.Mode.SRC_IN);
+                v.sig.setContentDescription(v.itemView.getContext()
+                        .getString(R.string.estacion_ver_significado_de, it.titulo));
+                v.sig.setOnClickListener(b -> mostrarSignificado(b.getContext(), it, sig));
+            } else {
+                v.sig.setVisibility(View.GONE);
+                v.sig.setOnClickListener(null);
+            }
         }
+    }
+
+    /** Diálogo con el nombre de la estación y el recuadro "¿Sabías que…?". */
+    private static void mostrarSignificado(android.content.Context ctx, Item it, String sig) {
+        View bloque = LayoutInflater.from(ctx).inflate(R.layout.view_significado, null, false);
+        SignificadosEstacion.pintar(bloque, sig, it.color, false);
+        android.widget.FrameLayout marco = new android.widget.FrameLayout(ctx);
+        int pad = Math.round(20 * ctx.getResources().getDisplayMetrics().density);
+        marco.setPadding(pad, pad / 2, pad, 0);
+        marco.addView(bloque);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle(it.titulo)
+                .setView(marco)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     @Override
@@ -166,6 +194,7 @@ public class EstacionesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         final ImageView ic;
         final TextView nombre, sub;
         final View dot, barra;
+        final ImageView sig;
         EstVH(@NonNull View v) {
             super(v);
             ic = v.findViewById(R.id.est_ic);
@@ -173,6 +202,7 @@ public class EstacionesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             sub = v.findViewById(R.id.est_sub);
             dot = v.findViewById(R.id.est_correspondencia);
             barra = v.findViewById(R.id.est_barra);
+            sig = v.findViewById(R.id.est_significado);
         }
     }
 }
