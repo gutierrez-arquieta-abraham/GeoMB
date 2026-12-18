@@ -12,6 +12,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
+        <!-- Con scroll: el contenedor del mapa limita la carta a 300dp y con varias rutas +
+             correspondencias + significado se cortaba la información. -->
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fadeScrollbars="false"
+            android:scrollbars="vertical">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,7 +76,7 @@
                         android:marqueeRepeatLimit="marquee_forever"
                         android:focusable="true"
                         android:focusableInTouchMode="true"
-                        android:textColor="@color/mb_gray"
+                        android:textColor="@color/carta_texto_sec"
                         android:textSize="14sp" />
 
                     <TextView
@@ -78,7 +86,7 @@
                         android:layout_marginTop="4dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:textColor="@color/mb_red"
+                        android:textColor="@color/carta_alerta"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
@@ -117,7 +125,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="4"
                     android:ellipsize="end"
-                    android:textColor="@color/mb_gray"
+                    android:textColor="@color/carta_texto_sec"
                     android:textSize="12sp"
                     android:visibility="gone" />
 
@@ -139,7 +147,7 @@
                     app:chipSpacingVertical="2dp" />
                 <!-- Significado del nombre y del pictograma, tal como lo publica Metrobús en sus mapas
                      de línea (assets/significados_estaciones.json, ver SignificadosEstacion). Solo
-                     Metrobús L1-L7; GONE si la estación no tiene texto oficial. Tocar expande/contrae. -->
+                     Metrobús L1-L7; GONE si la estación no tiene texto oficial. Completo: la carta tiene scroll. -->
                 <TextView
                     android:id="@+id/txt_estacion_significado_titulo"
                     android:layout_width="wrap_content"
@@ -156,10 +164,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:ellipsize="end"
-                    android:maxLines="3"
-                    android:textColor="@color/mb_gray"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/carta_texto_sec"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -173,6 +179,7 @@
                 android:text="@string/como_llegar_aqui"
                 app:icon="@drawable/ic_direcciones" />
         </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
         <ImageButton
             android:id="@+id/btn_cerrar_carta_estacion"
@@ -184,6 +191,6 @@
             android:contentDescription="@android:string/cancel"
             android:padding="6dp"
             android:src="@drawable/ic_close_small"
-            app:tint="@color/mb_gray" />
+            app:tint="@color/carta_texto_sec" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

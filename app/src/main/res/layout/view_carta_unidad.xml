@@ -76,7 +76,7 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:text="Ruta"
-                    android:textColor="@color/mb_gray"
+                    android:textColor="@color/carta_texto_sec"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -99,7 +99,7 @@
                 android:layout_marginStart="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_chevron_right"
-                app:tint="@color/mb_gray" />
+                app:tint="@color/carta_texto_sec" />
         </LinearLayout>
 
         <!-- CONTENIDO EXPANDIDO: todo lo que ya existía antes de esta fase (ficha, ruta, foto,
@@ -153,7 +153,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Línea 1 · Indios Verdes → El Caminero"
-                    android:textColor="@color/mb_gray"
+                    android:textColor="@color/carta_texto_sec"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -194,7 +194,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Ruta"
-            android:textColor="@color/mb_gray"
+            android:textColor="@color/carta_texto_sec"
             android:textSize="13sp" />
 
         <!-- Origen -> destino del viaje ACTUAL de la unidad (UnidadReal.origen/destino): solo cuando
@@ -206,7 +206,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="Recorrido"
-            android:textColor="@color/mb_gray"
+            android:textColor="@color/carta_texto_sec"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -216,7 +216,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Actualizado hace 15 s"
-            android:textColor="@color/mb_gray"
+            android:textColor="@color/carta_texto_sec"
             android:textSize="12sp" />
 
         <ImageView
@@ -235,7 +235,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/mb_gray"
+            android:textColor="@color/carta_texto_sec"
             android:textSize="11sp"
             android:textStyle="italic"
             android:visibility="gone" />
@@ -282,7 +282,7 @@
                 android:padding="8dp"
                 android:src="@drawable/ic_more_vert"
                 android:visibility="gone"
-                app:tint="@color/mb_gray" />
+                app:tint="@color/carta_texto_sec" />
         </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -301,6 +301,6 @@
         android:padding="6dp"
         android:src="@drawable/ic_close_small"
         android:visibility="gone"
-        app:tint="@color/mb_gray" />
+        app:tint="@color/carta_texto_sec" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

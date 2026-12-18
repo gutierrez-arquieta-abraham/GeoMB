@@ -14,6 +14,11 @@
     <color name="mb_outline">#D8CDCE</color>
     <color name="white">#FFFFFFFF</color>
 
+    <!-- Texto secundario y de afectación en las cartas de estación/unidad. Con variante
+         en values-night: el gris fijo (mb_gray) casi no se leía sobre la carta oscura. -->
+    <color name="carta_texto_sec">#5C5455</color>
+    <color name="carta_alerta">#B00E37</color>
+
     <!-- Estilo CITI (app Metrobús de Indra, 2018): colores de su colors.xml -->
     <color name="citi_header">#FFFFFFFF</color>
     <color name="citi_gris_claro">#FFA09D9E</color>

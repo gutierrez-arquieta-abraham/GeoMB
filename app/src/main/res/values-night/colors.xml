@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo oscuro: versiones claras para que el texto contraste con la carta oscura. -->
+    <color name="carta_texto_sec">#D2C6C7</color>
+    <color name="carta_alerta">#FF8FA3</color>
+</resources>

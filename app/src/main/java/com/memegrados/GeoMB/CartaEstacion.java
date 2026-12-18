@@ -43,8 +43,6 @@ public final class CartaEstacion {
             txtSignificadoTitulo = raiz.findViewById(R.id.txt_estacion_significado_titulo);
             txtSignificado = raiz.findViewById(R.id.txt_estacion_significado);
             // Tocar el texto lo expande completo; otro toque lo vuelve a 3 renglones.
-            txtSignificado.setOnClickListener(t -> txtSignificado.setMaxLines(
-                    txtSignificado.getMaxLines() == 3 ? Integer.MAX_VALUE : 3));
         }
     }
 
@@ -127,7 +125,6 @@ public final class CartaEstacion {
         int visSig = sig != null ? View.VISIBLE : View.GONE;
         v.txtSignificadoTitulo.setVisibility(visSig);
         v.txtSignificado.setVisibility(visSig);
-        v.txtSignificado.setMaxLines(3);
         v.txtSignificado.setText(sig != null ? sig : "");
         v.card.setVisibility(View.VISIBLE);
     }
@@ -220,11 +217,30 @@ public final class CartaEstacion {
         v.chipsCorresp.setVisibility(vis);
     }
 
-    /** Etiqueta (no tocable) con fondo del color dado y texto blanco. */
+    /**
+     * Blanco o casi negro, el que más contraste dé sobre {@code fondo} (luminancia relativa WCAG).
+     * Con blanco fijo, los fondos claros (amarillos, verdes limón, rosa) quedaban ilegibles.
+     */
+    static int textoSobre(int fondo) {
+        double l = luminancia(fondo);
+        double conBlanco = 1.05 / (l + 0.05), conNegro = (l + 0.05) / (luminancia(0xFF1C1B1B) + 0.05);
+        return conBlanco >= conNegro ? 0xFFFFFFFF : 0xFF1C1B1B;
+    }
+
+    private static double luminancia(int c) {
+        return 0.2126 * canal((c >> 16) & 0xFF) + 0.7152 * canal((c >> 8) & 0xFF) + 0.0722 * canal(c & 0xFF);
+    }
+
+    private static double canal(int v) {
+        double x = v / 255.0;
+        return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    }
+
+    /** Etiqueta (no tocable) con fondo del color dado y texto blanco o oscuro según contraste. */
     private static com.google.android.material.chip.Chip chip(Context ctx, String texto, int fondo) {
         com.google.android.material.chip.Chip c = new com.google.android.material.chip.Chip(ctx);
         c.setText(texto);
-        c.setTextColor(0xFFFFFFFF);
+        c.setTextColor(textoSobre(fondo));
         c.setTextSize(12f);
         c.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(fondo));
         c.setChipStrokeWidth(0f);
