@@ -27,7 +27,7 @@ public final class CartaEstacion {
     public static final class Vistas {
         public final MaterialCardView card;
         public final ImageView imgEstacion;
-        public final TextView txtNombre, txtLinea, txtAfectacion, txtRutas, txtCorrespTitulo;
+        public final TextView txtNombre, txtLinea, txtAfectacion, txtRutas, txtCorrespTitulo, txtSignificadoTitulo, txtSignificado;
         public final com.google.android.material.chip.ChipGroup chipsServicios, chipsCorresp;
 
         public Vistas(View raiz) {
@@ -40,6 +40,11 @@ public final class CartaEstacion {
             txtCorrespTitulo = raiz.findViewById(R.id.txt_estacion_corresp_titulo);
             chipsServicios = raiz.findViewById(R.id.chips_estacion_servicios);
             chipsCorresp = raiz.findViewById(R.id.chips_estacion_corresp);
+            txtSignificadoTitulo = raiz.findViewById(R.id.txt_estacion_significado_titulo);
+            txtSignificado = raiz.findViewById(R.id.txt_estacion_significado);
+            // Tocar el texto lo expande completo; otro toque lo vuelve a 3 renglones.
+            txtSignificado.setOnClickListener(t -> txtSignificado.setMaxLines(
+                    txtSignificado.getMaxLines() == 3 ? Integer.MAX_VALUE : 3));
         }
     }
 
@@ -116,6 +121,14 @@ public final class CartaEstacion {
         }
 
         llenarServicios(ctx, v, e, linea, color);
+
+        // Significado oficial del nombre/pictograma (Metrobús L1-L7; sin texto oficial, oculto).
+        String sig = SignificadosEstacion.de(ctx, linea, e.nombre);
+        int visSig = sig != null ? View.VISIBLE : View.GONE;
+        v.txtSignificadoTitulo.setVisibility(visSig);
+        v.txtSignificado.setVisibility(visSig);
+        v.txtSignificado.setMaxLines(3);
+        v.txtSignificado.setText(sig != null ? sig : "");
         v.card.setVisibility(View.VISIBLE);
     }
 
