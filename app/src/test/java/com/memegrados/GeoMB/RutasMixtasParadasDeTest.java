@@ -19,11 +19,11 @@ public class RutasMixtasParadasDeTest {
     }
 
     @Test
-    public void a31ParaEnManuelGonzalezYEntraPorTlatelolco() {
+    public void a31NoParaEnManuelGonzalezYEntraPorTlatelolco() {
         List<Object[]> p = RutasMixtas.paradasDe("Indios Verdes", "Pueblo Sta. Cruz Atoyac", null, new int[]{1, 3});
         assertNotNull(p);
         assertTrue(para(p, 1, "San Simón"));
-        assertTrue(para(p, 1, "Manuel González"));
+        assertFalse(para(p, 1, "Manuel González"));
         assertTrue(para(p, 3, "Tlatelolco"));
         assertFalse(para(p, 3, "Tolnáhuac"));
         assertFalse(para(p, 3, "Circuito"));

@@ -299,7 +299,7 @@ public final class Horarios {
      *  Tenayuca–Buenavista), más sus extremos que estén en esta línea. Null si ninguna secuencia lo
      *  describe: entonces vale el rango entre extremos. Sin esto, en líneas cuyo catálogo no es una
      *  lista lineal (L4 es lazo, L7 lista sus 2 sentidos) el rango metía paradas de otro servicio, y
-     *  las mixtas entraban por el cruce más cercano (A31 omitía San Simón y Manuel González). Solo
+     *  las mixtas entraban por el cruce más cercano (A31 omitía San Simón). Solo
      *  Metrobús; se calcula una vez por ruta y línea. */
     static int[] paradasExactas(Linea l, Ruta r) {
         if (l == null || l.numero >= 100) return null;

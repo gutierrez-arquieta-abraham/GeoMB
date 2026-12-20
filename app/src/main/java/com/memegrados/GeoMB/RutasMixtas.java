@@ -143,8 +143,8 @@ public final class RutasMixtas {
     public static final List<SeqMixta> SECUENCIAS = new ArrayList<>();
     static {
         SECUENCIAS.add(new Seq("A31")
-                .linea(1, "Indios Verdes", "Deportivo 18 de Marzo", "Euzkaro", "Potrero", "La Raza", "Circuito", "San Simón",
-                        "Manuel González")   // da vuelta en Av. Manuel González hacia Tlatelolco (L3)
+                .linea(1, "Indios Verdes", "Deportivo 18 de Marzo", "Euzkaro", "Potrero", "La Raza", "Circuito", "San Simón")
+                // tras San Simón da vuelta hacia Tlatelolco (L3); NO para en Manuel González
                 .linea(3, "Tlatelolco", "Ricardo Flores Magón", "Guerrero", "Mina", "Hidalgo", "Juárez", "Balderas",
                         "Cuauhtémoc", "Jardín Pushkin", "Hospital General", "Dr. Márquez", "Centro Médico", "Obrero Mundial",
                         "Etiopía", "Luz Saviñón", "Eugenia", "División del Norte", "Miguel Laurent", "Pueblo Santa Cruz Atoyac")
@@ -342,7 +342,7 @@ public final class RutasMixtas {
      * que contiene ambos extremos (se prefieren las que empiezan y terminan justo ahí; si el servicio
      * tiene una secuencia por sentido salen las dos). Cada parada es {línea, nombre}. Null si ninguna
      * secuencia lo describe. Lo usa {@link Horarios} para saber en qué estaciones para una mixta (A31
-     * para en Manuel González y entra a L3 por Tlatelolco, no por el cruce más cercano entre líneas).
+     * para en San Simón, no en Manuel González, y entra a L3 por Tlatelolco, no por el cruce más cercano entre líneas).
      */
     public static List<Object[]> paradasDe(String origen, String destino, String variante, int[] lineasRuta) {
         if (origen == null || destino == null) return null;
