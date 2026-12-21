@@ -1917,7 +1917,14 @@ public final class Planificador {
             Stop finStop = siB >= siA ? r.stops.get(r.stops.size() - 1) : r.stops.get(0);
             String terminal = finStop.nombre;
             String tc = terminalCanonico(r.id);   // L2/L6/L7: terminal real (p. ej. Tacubaya, no Parque Lira)
-            if (tc != null) {
+            // Metrobús (salvo L4 y mixtas): la terminal del SERVICIO que te lleva sin bajarte y termina más
+            // cerca de tu destino (Horarios.terminalServicio), no el extremo de la línea. Si ninguno cubre el
+            // tramo, sigue la lógica de siempre (terminal canónica / extremo de la línea).
+            String tSvc = (a.linea == b.linea && !r.mixta)
+                    ? Horarios.terminalServicio(ctx, a.linea, a.nombre, b.nombre, Calendar.getInstance()) : null;
+            if (tSvc != null) {
+                terminal = tSvc;
+            } else if (tc != null) {
                 terminal = tc;
             } else if (a.linea == b.linea && esLinealSinCouplet(a.linea)) {
                 // Metrobús de troncal lineal SIN couplet (L1/L3/L5): la dirección es el extremo de la

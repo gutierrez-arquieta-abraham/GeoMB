@@ -3526,7 +3526,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         final String fom = origenMostrado; final String fdm = destinoMostrado; final LatLng fpos = posOrigen;
         // Preferencia SUAVE sembrada desde el servicio con el que origen/destino ya quedaron fijados:
         // sin esto, el cálculo queda pineado a exactamente esa línea (102 u 122, p. ej.) sin poder
-        // caer al servicio hermano de la MISMA base si justo ese cerró. La pregunta explícita
+        // caer al servicio hermano de la MISMA base si justo ese cerró. La elección automática
         // Ordinario/Exprés por cada troncal (si aplica) viene después de este primer cálculo.
         final java.util.Map<Integer, Boolean> prefInicial = new java.util.HashMap<>();
         sembrarPrefServicioRuta(prefInicial, flo);
@@ -3543,15 +3543,18 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             inDestino.setText(fld == 0 ? Planificador.sinMxb(fdm) : Planificador.nombreMostrar(requireContext(), fdm, fld));
             ultOrigenRuta = fo; ultDestinoRuta = fd; ultLineaORuta = flo; ultLineaDRuta = fld;
             ultPrefRuta = new java.util.HashMap<>(); ultOrigenPosRuta = fpos;
-            // Preferencia de servicio por CADA línea troncal Mexibús (10X) con exprés que use la
-            // ruta: si no hay ninguna, se dibuja directo (caso de siempre, Metrobús puro o sin
-            // troncales con exprés); si hay, se pregunta Ordinario/Exprés por cada una antes de
-            // dibujar la versión final (ver preguntarServicioPorLineaRuta más abajo).
-            java.util.List<Integer> bases = basesTroncalesConExpressRuta(r);
-            final java.util.Map<Integer, Boolean> prefForzado = new java.util.HashMap<>();
-            forzarOrdinarioSiExpresBloqueadoRuta(prefForzado);
-            if (bases.isEmpty()) { dibujarRuta(r); return; }
-            preguntarServicioPorLineaRuta(fo, flo, fd, fld, fpos, bases, prefForzado, 0);
+            // Servicio por CADA troncal Mexibús (10X) con exprés que use la ruta: sin ninguna, se dibuja
+            // directo (Metrobús puro o sin troncales con exprés).
+            // Ya no se pregunta: se elige solo el servicio que te lleve en menos unidades (y, a empate,
+            // el más rápido) -- ver mejorServicioMexibus.
+            if (basesTroncalesConExpressRuta(r).isEmpty()) { dibujarRuta(r); return; }
+            final Planificador.Ruta r0 = r;
+            final Context app = requireContext().getApplicationContext();
+            final java.util.Map<Integer, Boolean> elegido = new java.util.HashMap<>();
+            calcularRutaAsync(() -> mejorServicioMexibus(app, fo, fd, flo, fld, fpos, r0, prefInicial, elegido), rr -> {
+                ultPrefRuta = new java.util.HashMap<>(elegido);
+                dibujarRuta(rr != null ? rr : r0);
+            });
         });
     }
 
@@ -3568,48 +3571,50 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         return new java.util.ArrayList<>(bases);
     }
 
+    /** Máximo de troncales Mexibús con exprés que se combinan (2^n cálculos); más allá, el resto
+     *  queda con la preferencia sembrada. En la práctica un viaje toca 1 o 2. */
+    private static final int MAX_BASES_AUTO = 3;
+
+    /**
+     * Elige SOLO el servicio Mexibús (Ordinario/Exprés por troncal), sin preguntar (pedido del usuario):
+     * prueba las combinaciones y se queda con la que te lleva en MENOS unidades (instrucciones de
+     * abordaje) y, a empate, la más rápida. {@code inicial}: el primer cálculo (con la preferencia
+     * sembrada {@code prefBase}). La preferencia ganadora queda en {@code prefOut}. Corre en segundo plano.
+     */
+    static Planificador.Ruta mejorServicioMexibus(Context ctx, String o, String d, int lo, int ld, LatLng pos,
+                                                  Planificador.Ruta inicial, java.util.Map<Integer, Boolean> prefBase,
+                                                  java.util.Map<Integer, Boolean> prefOut) {
+        java.util.List<Integer> bases = inicial == null ? new java.util.ArrayList<>() : basesTroncalesConExpressRuta(inicial);
+        java.util.Map<Integer, Boolean> forzado = new java.util.HashMap<>(prefBase);
+        forzarOrdinarioSiExpresBloqueadoRuta(forzado);
+        if (bases.size() > MAX_BASES_AUTO) bases = bases.subList(0, MAX_BASES_AUTO);
+        Planificador.Ruta mejor = inicial;
+        java.util.Map<Integer, Boolean> mejorPref = new java.util.HashMap<>(forzado);
+        for (int m = 0; m < (1 << bases.size()); m++) {
+            java.util.Map<Integer, Boolean> p = new java.util.HashMap<>(forzado);
+            for (int k = 0; k < bases.size(); k++) p.put(bases.get(k), (m & (1 << k)) != 0);
+            Planificador.Ruta r = Planificador.calcular(ctx, o, d, lo, ld, p, pos);
+            if (r == null || r.pasos.isEmpty()) continue;
+            if (mejor == null || mejor == inicial || esMejorServicio(r, mejor)) { mejor = r; mejorPref = p; }
+        }
+        if (prefOut != null) prefOut.putAll(mejorPref);
+        return mejor;
+    }
+
+    /** Menos unidades (abordajes) gana; a empate, menos minutos; luego menos transbordos. */
+    static boolean esMejorServicio(Planificador.Ruta a, Planificador.Ruta b) {
+        int ua = a.instrucciones.size(), ub = b.instrucciones.size();
+        if (ua != ub) return ua < ub;
+        if (a.minutos != b.minutos) return a.minutos < b.minutos;
+        return a.transbordos < b.transbordos;
+    }
+
     /** Fuerza preferencia Ordinario (soft, cae de todos modos si no hubiera otra vía) para cualquier
      *  base troncal cuyo exprés esté fuera de servicio ahora mismo, según el feed de afectaciones
      *  Mexibús (ver AfectMexibusFeed/Manifestaciones.setMexibusExpresBloqueado). */
     static void forzarOrdinarioSiExpresBloqueadoRuta(java.util.Map<Integer, Boolean> pref) {
         for (int base = 101; base <= 104; base++)
             if (Manifestaciones.expresBloqueado(base)) pref.put(base, false);
-    }
-
-    /** Pregunta el servicio (Ordinario/Exprés) por cada base troncal, en secuencia; al terminar,
-     *  recalcula con la preferencia global (con fallback donde el exprés no llegue) y dibuja. */
-    private void preguntarServicioPorLineaRuta(String origen, int lineaO, String destino, int lineaD, LatLng posOrigen,
-                                                java.util.List<Integer> bases,
-                                                java.util.Map<Integer, Boolean> pref, int idx) {
-        if (idx >= bases.size()) {
-            final String fo = origen; final int flo = lineaO; final String fd = destino; final int fld = lineaD;
-            final LatLng fpos = posOrigen;
-            final java.util.Map<Integer, Boolean> fpref = pref;
-            ultLineaORuta = flo; ultLineaDRuta = fld; ultPrefRuta = new java.util.HashMap<>(fpref);
-            ultOrigenPosRuta = fpos;
-            calcularRutaAsync(() -> Planificador.calcular(requireContext(), fo, fd, flo, fld, fpref, fpos), r -> {
-                if (r == null) {
-                    Toast.makeText(requireContext(), mensajeFalloRuta(fd), Toast.LENGTH_LONG).show();
-                    return;
-                }
-                dibujarRuta(r);
-            });
-            return;
-        }
-        int base = bases.get(idx), exp = base + 20;
-        String et = Planificador.etiquetaLineaCortaPub(base);
-        int colorBase = CartaDesambiguacion.colorLinea(requireContext(), base);
-        int colorExp = CartaDesambiguacion.colorLinea(requireContext(), exp);
-        java.util.List<CartaDesambiguacion.Opcion> op = new java.util.ArrayList<>();
-        op.add(new CartaDesambiguacion.Opcion(0, CartaDesambiguacion.badgeLinea(requireContext(), colorBase, et), getString(R.string.servicio_ordinario), () -> {
-            pref.put(base, false);
-            preguntarServicioPorLineaRuta(origen, lineaO, destino, lineaD, posOrigen, bases, pref, idx + 1);
-        }).col(colorBase));
-        op.add(new CartaDesambiguacion.Opcion(0, CartaDesambiguacion.badgeLinea(requireContext(), colorExp, et), getString(R.string.servicio_express), () -> {
-            pref.put(base, true);
-            preguntarServicioPorLineaRuta(origen, lineaO, destino, lineaD, posOrigen, bases, pref, idx + 1);
-        }).col(colorExp));
-        CartaDesambiguacion.mostrar(requireContext(), getString(R.string.servicio_titulo_linea, "L" + et), op);
     }
 
     private static void sembrarPrefServicioRuta(java.util.Map<Integer, Boolean> pref, int linea) {

@@ -111,11 +111,17 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
 - **Avisos:** abordaje inicial "Aborda una unidad con destino a {terminal}, servicio {X}[, unidad rosa]. {N} estaciones";
   conexión "Camina hasta la conexión con {estación} {línea}" + "Toma el autobús con dirección {terminal}"; transbordo/
   correspondencia "Baja y realiza tu {palabra}" + dirección; unidad (ordinario↔exprés) "Baja y toma el servicio {X} con dirección a {terminal}".
-- **Dirección/terminal** (`direccionTerminal`): líneas lineales Metrobús (1,3,5,6) → `terminalHorario` que LISTA las terminales del
-  sentido ("IPN o El Rosario", más cercana→lejana; si >3 rutas cubren la parada, solo la más cercana). Couplets Metrobús (2,4,7)
-  → terminal del planificador (`terminalesTramo`, poblado desde `Ruta.instrucciones` en `arrancarRecorrido`; alineado por conteo de
-  transbordos). Mexibús/otros → `terminalSentido`. Salvaguarda: la dirección NUNCA es la estación donde vas. Alias de nombres:
-  IPN→"Instituto Politécnico Nacional", "Dep. 18 de marzo"→"Dep. 18 Mzo".
+- **Dirección/terminal** (`direccionTerminal` en la voz, `Planificador` en pantalla), dic 2026: Metrobús salvo L4 → la terminal del
+  **SERVICIO** que te lleva sin bajarte y termina más cerca de donde bajas (`Horarios.terminalServicio`: rutas no mixtas de
+  horarios.json que cubren a→b, prefiere las que circulan ahora). Deportivo→Hamburgo = "Insurgentes"; Chilpancingo→Circuito =
+  "Indios Verdes" (Buenavista–El Caminero no llega). Mixtas (A31…) → terminal de su ruta (`terminalesTramo`). Sin servicio que
+  cubra → lo de antes (terminal canónica L2/L6/L7, extremo de la línea en 1/3/5/6, planificador en couplets). Mexibús/otros →
+  `terminalSentido`. Salvaguarda: la dirección NUNCA es la estación donde vas. Alias: IPN→"Instituto Politécnico Nacional",
+  "Dep. 18 de marzo"→"Dep. 18 Mzo". Prueba: `HorariosTerminalServicioTest`.
+- **Servicio Mexibús automático** (dic 2026): ya NO se pregunta Ordinario/Exprés (mapa y CITI). `MapFragment.mejorServicioMexibus`
+  prueba las combinaciones por troncal con exprés (máx. 3) y elige la de menos unidades (`instrucciones`) y, a empate, menos
+  minutos. **L4 en la voz:** al abordar o transbordar a L4 se dice ", servicio Ruta Norte/Sur" (`rutaL4Tramo`, por la primera parada
+  exclusiva de una ruta; nada si todo el tramo es compartido).
 - **Indios Verdes:** andenes co-ubicados con nombres distintos por sistema. La "próxima" **salta andenes co-ubicados** (mismo
   núcleo + <350 m, `coUbicada`) para no repetir "próxima Indios Verdes" ni pisar el aviso de conexión.
 - **Puente de Fierro:** la llegada considera además el **acceso peatonal** (19.602869, −99.033683), usando el mínimo entre andén y acceso.

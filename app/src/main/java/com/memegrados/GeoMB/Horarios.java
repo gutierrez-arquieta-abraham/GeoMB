@@ -452,6 +452,50 @@ public final class Horarios {
         return -1;
     }
 
+    /**
+     * Dirección (terminal en tu sentido) del SERVICIO que de verdad te lleva de {@code a} a {@code b} en
+     * esta línea de Metrobús: entre los servicios de horarios.json que paran en las dos estaciones, el
+     * que termina MÁS CERCA de {@code b} (pedido del usuario: "terminales de la ruta que se está tomando y
+     * no de la línea general"). Deportivo 18 de Marzo → Hamburgo: "Insurgentes" (Indios Verdes–
+     * Insurgentes). Chilpancingo → Circuito: "Indios Verdes" (Buenavista–El Caminero se queda en
+     * Buenavista y no llega a Circuito). Se prefieren los servicios que circulan en {@code momento}
+     * (null = no filtra por horario); las mixtas no cuentan (su unidad sale de la línea: tienen su
+     * propia terminal en el planificador). Null si ninguno cubre el tramo o no se ubican las estaciones.
+     */
+    public static String terminalServicio(Context ctx, int linea, String a, String b, Calendar momento) {
+        if (linea <= 0 || linea >= 100 || linea == 4) return null;   // L4: rutas Norte/Sur con su propia lógica
+        Linea l = GtfsRepository.porNumero(ctx, linea);
+        return l == null ? null : terminalServicio(l, deLinea(ctx, linea), a, b, momento);
+    }
+
+    /** {@link #terminalServicio(Context, int, String, String, Calendar)} sin Context (pruebas). */
+    static String terminalServicio(Linea l, List<Ruta> rutas, String a, String b, Calendar momento) {
+        if (l == null || l.estaciones == null || l.estaciones.isEmpty() || rutas == null) return null;
+        int ia = idxEnLinea(l, a), ib = idxEnLinea(l, b);
+        if (ia < 0 || ib < 0 || ia == ib) return null;
+        boolean avanza = ib > ia;
+        int mejorTerm = -1, mejorDist = Integer.MAX_VALUE;
+        boolean mejorAbierta = false;
+        for (Ruta r : rutas) {
+            if (r.mixta || r.linea != l.numero) continue;
+            int io = idxEnLinea(l, r.origen), id = idxEnLinea(l, r.destino);
+            if (io < 0 || id < 0 || io == id) continue;
+            int lo = Math.min(io, id), hi = Math.max(io, id);
+            if (Math.min(ia, ib) < lo || Math.max(ia, ib) > hi) continue;
+            int[] ex = paradasExactas(l, r);   // servicios con secuencia propia: deben parar en ambas
+            if (ex != null && ex.length > 0
+                    && (java.util.Arrays.binarySearch(ex, ia) < 0 || java.util.Arrays.binarySearch(ex, ib) < 0)) continue;
+            int term = avanza ? hi : lo;
+            int dist = Math.abs(term - ib);
+            boolean abierta = momento == null || rutaAbierta(r, momento);
+            boolean mejor = mejorTerm < 0
+                    || (abierta && !mejorAbierta)
+                    || (abierta == mejorAbierta && dist < mejorDist);
+            if (mejor) { mejorTerm = term; mejorDist = dist; mejorAbierta = abierta; }
+        }
+        return mejorTerm < 0 ? null : nomNombre(l.estaciones.get(mejorTerm).nombre);
+    }
+
     /** Nombre para mostrar/hablar desde un String de estación (sin "MXB " ni el paréntesis de conexión). */
     public static String nomNombre(String nombre) {
         if (nombre == null) return "";

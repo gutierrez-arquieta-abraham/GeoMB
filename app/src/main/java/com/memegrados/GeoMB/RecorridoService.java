@@ -2451,6 +2451,7 @@ public class RecorridoService extends Service {
      *  "" para Metrobús/Mexicable. */
     private String servicioNombre(List<Planificador.Parada> seq, int i, boolean rosa) {
         int linea = seq.get(i).linea;
+        if (linea == 4) return rutaL4Tramo(seq, i);
         boolean express = linea >= 121 && linea <= 124;
         boolean ordinario = linea >= 101 && linea <= 104;
         if (!express && !ordinario) return "";
@@ -2516,11 +2517,18 @@ public class RecorridoService extends Service {
         return nom(p) + " " + etiquetaLinea(baseLinea(p.linea), p.nombre);
     }
 
-    /** Terminal de DIRECCIÓN del tramo que inicia en i: la terminal de la LÍNEA hacia donde vas (no la
-     *  de la ruta/servicio que tomes). Pedido del usuario: "manda la dirección de línea, no del
-     *  recorrido" -- antes, en L1/L3/L5/L6 se anunciaba la terminal de la vuelta corta del horario
-     *  (p. ej. "dirección Buenavista" o "Insurgentes"). L2/L4/L7 (couplets) usan la terminal canónica
-     *  que ya calculó el planificador; Mexibús/Mexicable, la terminal oficial del sentido. */
+    /** Metrobús L4: "Ruta Norte"/"Ruta Sur" del tramo que empieza en i, por la primera de sus paradas que
+     *  sirve UNA sola de las dos rutas (van por calles distintas: pedido del usuario, anunciarla al abordar
+     *  o transbordar a L4). "" si todo el tramo va por estaciones que comparten ambas (cualquiera sirve). */
+    private String rutaL4Tramo(List<Planificador.Parada> seq, int i) {
+        for (int k = i; k < seq.size() && seq.get(k).linea == 4; k++) {
+            int r = RutasMixtas.rutaL4(seq.get(k).nombre);
+            if (r == 1) return getString(R.string.voz_ruta_norte);
+            if (r == 2) return getString(R.string.voz_ruta_sur);
+        }
+        return "";
+    }
+
     /** {@link #direccionTerminal} lista para HABLAR (Locuciones.nom: "UMB Tecámac", "Primero de Mayo"…).
      *  Antes se hablaba el nombre crudo: "Aborda una unidad con destino a Universidad Mexiquense del
      *  Bicentenario" y sin las demás correcciones de pronunciación. */
@@ -2529,6 +2537,11 @@ public class RecorridoService extends Service {
         return t != null ? t : "";
     }
 
+    /** Terminal de DIRECCIÓN del tramo que inicia en i. Metrobús (salvo L4): la terminal del SERVICIO
+     *  que te lleva sin bajarte y termina más cerca de donde bajas (pedido del usuario, dic 2026: "las
+     *  terminales de la ruta que se está tomando y no de la línea general"; antes se decía el extremo de
+     *  la línea). Mixtas y L2/L4/L7 sin servicio que cubra: la terminal que calculó el planificador o el
+     *  extremo de la línea; Mexibús/Mexicable, la terminal oficial del sentido. */
     private String direccionTerminal(List<Planificador.Parada> seq, int i) {
         Planificador.Parada p = seq.get(i);
         int base = baseLinea(p.linea);
@@ -2539,7 +2552,18 @@ public class RecorridoService extends Service {
         // catálogo (no por Planificador.terminales(), cuyo orden en Metrobús es solo cosmético: en L3 y
         // L5 está al revés del catálogo).
         boolean lineal = base == 1 || base == 3 || base == 5 || base == 6;
-        if (lineal) {
+        // Recorrido MIXTO (la misma unidad sigue a otra línea sin transbordo, p. ej. A31 de L1 a L3): su
+        // dirección es la terminal de ESA ruta, que ya calculó el planificador.
+        boolean mixta = base < 100 && fin + 1 < seq.size() && !seq.get(fin + 1).transbordo
+                && baseLinea(seq.get(fin + 1).linea) != base && baseLinea(seq.get(fin + 1).linea) < 100;
+        if (mixta) t = terminalPlanificador(seq, i);
+        // Metrobús (salvo L4): terminal del SERVICIO que te lleva sin bajarte y termina más cerca de donde
+        // bajas (Horarios.terminalServicio), igual que la pantalla del planificador.
+        if (t == null && !mixta && base < 100 && base != 4)
+            t = Horarios.terminalServicio(this, base, seq.get(i).nombre, seq.get(fin).nombre, java.util.Calendar.getInstance());
+        if (t != null) {
+            // ya resuelta (servicio o mixta)
+        } else if (lineal) {
             Linea l = GtfsRepository.porNumero(this, base);
             if (l != null && l.estaciones != null && !l.estaciones.isEmpty()) {
                 int ia = Horarios.idxEnLinea(l, seq.get(i).nombre);
