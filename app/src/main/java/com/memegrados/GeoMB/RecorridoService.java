@@ -255,6 +255,7 @@ public class RecorridoService extends Service {
         if (best <= 0 || best + 1 >= seq.size()) return null;
         Planificador.Parada aqui = seq.get(best), sig = seq.get(best + 1), ant = seq.get(best - 1);
         if (baseLinea(sig.linea) == baseLinea(aqui.linea)) return null;   // mismo andén / cambio de servicio
+        if (!sig.transbordo) return null;   // recorrido mixto (A31…): sigues en la misma unidad, no caminas
         if (baseLinea(ant.linea) != baseLinea(aqui.linea) || ant.pos == null || aqui.pos == null) return null;
         LatLng a = puntoAnden(aqui), b = puntoAnden(sig);
         if (a == null || b == null) return null;
@@ -2380,10 +2381,13 @@ public class RecorridoService extends Service {
     /** Cambios de unidad SIN cambiar de línea (se bajan y suben en la misma estación). */
     private static boolean cambioDeUnidad(int tc) { return tc == 2 || tc == 3 || tc == 4; }
 
-    private int tipoCambio(List<Planificador.Parada> seq, int i) {
+    static int tipoCambio(List<Planificador.Parada> seq, int i) {
         if (i <= 0 || i >= seq.size()) return 0;
         Planificador.Parada a = seq.get(i - 1), b = seq.get(i);
-        if (baseLinea(a.linea) != baseLinea(b.linea)) return 1;                 // otra línea → dirección
+        // Otra línea → dirección. SALVO un recorrido MIXTO (A31 de L1 a L3, H72, C2…): la MISMA unidad sigue
+        // a la otra línea y el planificador no lo marca como transbordo (misma ruta). Antes aquí se
+        // anunciaba "Baje y realice su transbordo" en San Simón aunque A31 sigue sin bajarte.
+        if (baseLinea(a.linea) != baseLinea(b.linea)) return b.transbordo ? 1 : 0;
         boolean exprA = a.linea >= 121 && a.linea <= 124, exprB = b.linea >= 121 && b.linea <= 124;
         if (exprA != exprB) return 2;                                            // ordinario↔exprés → unidad
         if (esRamal(a.linea) != esRamal(b.linea)) return 4;                      // troncal↔ramal (L1↔L1A…) → unidad
