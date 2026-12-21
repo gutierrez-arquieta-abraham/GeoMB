@@ -389,6 +389,7 @@
     <string name="voz_ultima_est_cabina">You have arrived at your destination. Please get off the cabin carefully. Have a pleasant trip.</string>
     <string name="voz_aborda_prefijo">Board a unit heading to</string>
     <string name="voz_aborda_cabina_prefijo">Board a cabin heading to</string>
+    <string name="voz_unidad_de_linea">, a Line %1$s unit</string>
     <string name="voz_aborda_servicio">, %1$s service</string>
     <string name="voz_unidad_rosa">, on a pink unit reserved for women, girls and boys</string>
     <string name="voz_n_estaciones">%1$d stations</string>

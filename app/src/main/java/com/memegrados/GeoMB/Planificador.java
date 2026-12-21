@@ -452,10 +452,18 @@ public final class Planificador {
         /** true si para ABORDAR este tramo hubo que salir y pagar otro pasaje (vuelta en estación de
          *  2 plataformas, ver {@link #dosPlataformas}): la UI debe avisarlo explícitamente. */
         public final boolean pasajeExtra;
+        /** Línea a la que PERTENECE la unidad del tramo, para su etiqueta (RutasMixtas.lineaDuena: C3 que
+         *  sale de Colonia del Valle es de L2 aunque {@link #linea} sea 1). Igual a {@link #linea} si no es mixta. */
+        public final int lineaServicio;
         Paso(int linea, int color, String origen, String destino, int paradas, List<LatLng> puntos,
              boolean mixta, boolean pasajeExtra) {
+            this(linea, color, origen, destino, paradas, puntos, mixta, pasajeExtra, linea);
+        }
+        Paso(int linea, int color, String origen, String destino, int paradas, List<LatLng> puntos,
+             boolean mixta, boolean pasajeExtra, int lineaServicio) {
             this.linea = linea; this.color = color; this.origen = origen; this.destino = destino;
             this.paradas = paradas; this.puntos = puntos; this.mixta = mixta; this.pasajeExtra = pasajeExtra;
+            this.lineaServicio = lineaServicio > 0 ? lineaServicio : linea;
         }
     }
 
@@ -485,6 +493,9 @@ public final class Planificador {
         // AndenesMxb / distanciaAndenMxb): 1 = sentido A (trazo "ruta"), 2 = sentido B; 0 = no se sabe
         // (se usan los andenes de ambos sentidos).
         public final int ladoMxb;
+        /** Línea a la que pertenece la unidad en la que vas en esta parada si es un recorrido mixto de
+         *  otra línea (RutasMixtas.lineaDuena); 0 = la de {@link #linea}. Lo usa la voz al abordar. */
+        public final int lineaServicio;
         Parada(String nombre, int linea, int color, boolean transbordo, LatLng pos, String icono) {
             this(nombre, linea, color, transbordo, false, pos, icono);
         }
@@ -492,9 +503,13 @@ public final class Planificador {
             this(nombre, linea, color, transbordo, cambioServicio, pos, icono, 0);
         }
         Parada(String nombre, int linea, int color, boolean transbordo, boolean cambioServicio, LatLng pos, String icono, int ladoMxb) {
+            this(nombre, linea, color, transbordo, cambioServicio, pos, icono, ladoMxb, 0);
+        }
+        Parada(String nombre, int linea, int color, boolean transbordo, boolean cambioServicio, LatLng pos, String icono,
+               int ladoMxb, int lineaServicio) {
             this.nombre = nombre; this.linea = linea; this.color = color;
             this.transbordo = transbordo; this.cambioServicio = cambioServicio; this.pos = pos; this.icono = icono;
-            this.ladoMxb = ladoMxb;
+            this.ladoMxb = ladoMxb; this.lineaServicio = lineaServicio;
         }
     }
 
@@ -582,7 +597,7 @@ public final class Planificador {
         for (Paso p : r.pasos) {
             org.json.JSONObject j = new org.json.JSONObject();
             j.put("l", p.linea); j.put("c", p.color); j.put("o", p.origen); j.put("d", p.destino);
-            j.put("n", p.paradas); j.put("m", p.mixta); j.put("x", p.pasajeExtra);
+            j.put("n", p.paradas); j.put("m", p.mixta); j.put("x", p.pasajeExtra); j.put("ls", p.lineaServicio);
             org.json.JSONArray pts = new org.json.JSONArray();
             for (LatLng q : p.puntos) { pts.put(q.latitude); pts.put(q.longitude); }
             j.put("p", pts);
@@ -604,6 +619,7 @@ public final class Planificador {
             j.put("n", p.nombre); j.put("l", p.linea); j.put("c", p.color); j.put("t", p.transbordo);
             j.put("cs", p.cambioServicio); j.put("la", p.pos.latitude); j.put("lo", p.pos.longitude);
             j.put("i", p.icono == null ? org.json.JSONObject.NULL : p.icono);
+            j.put("lm", p.ladoMxb); j.put("ls", p.lineaServicio);
             sq.put(j);
         }
         o.put("secuencia", sq);
@@ -622,7 +638,7 @@ public final class Planificador {
             for (int q = 0; q + 1 < a.length(); q += 2) pts.add(new LatLng(a.getDouble(q), a.getDouble(q + 1)));
             trazo.addAll(pts);
             pasos.add(new Paso(j.getInt("l"), j.getInt("c"), j.getString("o"), j.getString("d"), j.getInt("n"),
-                    pts, j.optBoolean("m"), j.optBoolean("x")));
+                    pts, j.optBoolean("m"), j.optBoolean("x"), j.optInt("ls", j.getInt("l"))));
         }
         List<Instruccion> ins = new ArrayList<>();
         org.json.JSONArray is = o.getJSONArray("instrucciones");
@@ -636,7 +652,8 @@ public final class Planificador {
         for (int k = 0; k < sq.length(); k++) {
             org.json.JSONObject j = sq.getJSONObject(k);
             seq.add(new Parada(j.getString("n"), j.getInt("l"), j.getInt("c"), j.getBoolean("t"), j.optBoolean("cs"),
-                    new LatLng(j.getDouble("la"), j.getDouble("lo")), j.isNull("i") ? null : j.getString("i")));
+                    new LatLng(j.getDouble("la"), j.getDouble("lo")), j.isNull("i") ? null : j.getString("i"),
+                    j.optInt("lm"), j.optInt("ls")));
         }
         return new Ruta(pasos, ins, o.optInt("paradas"), o.optInt("transbordos"), o.optInt("minutos"), trazo, seq);
     }
@@ -1851,7 +1868,10 @@ public final class Planificador {
                 pos = AndenesMb.anden(s.linea, s.nombre, s.pos, d, h);
             }
             int lado = ladoMxb(s.linea, s.pos, prevLin, nextLin, prevPos, nextPos);
-            secuencia.add(new Parada(s.nombre, s.linea, s.color, trans, cambioServicio, pos, s.icono, lado));
+            Route rk = rutas.get(node.get(camino.get(k))[0]);
+            int duenaK = rk.mixta ? RutasMixtas.lineaDuena(rk.id) : 0;
+            secuencia.add(new Parada(s.nombre, s.linea, s.color, trans, cambioServicio, pos, s.icono, lado,
+                    duenaK != s.linea ? duenaK : 0));
         }
 
         int i = 0;
@@ -1967,8 +1987,20 @@ public final class Planificador {
             // número de línea que el tramo anterior, en una estación de la lista DOS_PLATAFORMAS).
             boolean pasajeExtra = !pasos.isEmpty() && pasos.get(pasos.size() - 1).linea == a.linea
                     && dosPlataformas(a.linea, a.nn);
-            pasos.add(new Paso(a.linea, r.color, a.nombre, b.nombre, paradas, pts, r.mixta, pasajeExtra));
-            instrucciones.add(new Instruccion(terminal, r.nombreVisible, a.linea, r.color, paradas, i > 0));
+            // Recorrido MIXTO que de verdad cruza de línea (A31, C2, C3, C21, H72): el tramo lleva el color y
+            // la etiqueta de la línea a la que PERTENECE (RutasMixtas.lineaDuena), no la de la estación donde
+            // lo abordas (pedido del usuario: C3 saliendo de Colonia del Valle es de L2).
+            int duena = (r.mixta && a.linea != b.linea) ? RutasMixtas.lineaDuena(r.id) : 0;
+            int colorTramo = r.color;
+            String rutaVisible = r.nombreVisible;
+            if (duena > 0) {
+                Linea ld = GtfsRepository.porNumero(ctx, duena);
+                if (ld != null) colorTramo = ld.color;
+                if (rutaVisible == null)
+                    rutaVisible = ctx.getString(R.string.manifest_linea_fmt, etiquetaLineaCortaPub(duena));
+            }
+            pasos.add(new Paso(a.linea, colorTramo, a.nombre, b.nombre, paradas, pts, r.mixta, pasajeExtra, duena));
+            instrucciones.add(new Instruccion(terminal, rutaVisible, a.linea, colorTramo, paradas, i > 0));
             i = j + 1;
         }
 

@@ -45,6 +45,9 @@ final class ServiciosEstacion {
     final List<Marca> marcas;
     /** Nombres de servicios/rutas concretos que paran ahí ("TR3", "Indios Verdes – Insurgentes"...). */
     final List<String> rutas;
+    /** Color de la ruta cuando NO es el de la línea de la estación: recorridos mixtos que pertenecen a
+     *  otra línea (RutasMixtas.lineaDuena: C3 en Nápoles va en morado de L2). Sin entrada = color de la línea. */
+    final java.util.Map<String, Integer> colorRuta = new java.util.HashMap<>();
 
     private ServiciosEstacion(List<Marca> marcas, List<String> rutas) {
         boolean o = false, x = false, r = false;
@@ -112,14 +115,19 @@ final class ServiciosEstacion {
             }
             return new ServiciosEstacion(marcas, rutas);
         }
+        java.util.Map<String, Integer> colores = new java.util.HashMap<>();
         if (linea < 100) {
             for (Horarios.Ruta r : Horarios.quePasanPor(ctx, linea, nombre)) {
                 String t = r.origen + " – " + r.destino + (r.variante != null && !r.variante.isEmpty() ? " (" + r.variante + ")" : "");
                 if (!rutas.contains(t)) rutas.add(t);
+                int duena = r.mixta ? RutasMixtas.lineaDuena(r.origen, r.destino) : 0;
+                if (duena > 0 && duena != linea) colores.put(t, colorDe(ctx, duena));
             }
         }
         marcas.add(new Marca(ORDINARIO, null, colorLinea));
-        return new ServiciosEstacion(marcas, rutas);
+        ServiciosEstacion res = new ServiciosEstacion(marcas, rutas);
+        res.colorRuta.putAll(colores);
+        return res;
     }
 
     /** ¿En esta estación el ÚNICO exprés con paradas propias es el rosa? (L3 Calle 6: el exprés

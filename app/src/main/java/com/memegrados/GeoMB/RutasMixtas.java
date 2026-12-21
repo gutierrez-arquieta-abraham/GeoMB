@@ -451,6 +451,35 @@ public final class RutasMixtas {
     // ---- coincidencia tolerante de nombres ----
 
     /** true si el nombre normalizado coincide con el terminal (igual o uno contiene al otro). */
+    /**
+     * Línea a la que PERTENECE un recorrido mixto (aunque pase por estaciones de otra), según el usuario
+     * (dic 2026): A31 = L1; C2, C3 y C21 = L2; H72 = L7. Se usa para el color/etiqueta del tramo, la ficha
+     * de estación y la voz al abordar. {@code idSeq}: id de {@link #SECUENCIAS} (admite el sufijo "<" del
+     * sentido inverso del planificador). 0 si no es una de ellas.
+     */
+    public static int lineaDuena(String idSeq) {
+        if (idSeq == null) return 0;
+        String id = idSeq.endsWith("<") ? idSeq.substring(0, idSeq.length() - 1) : idSeq;
+        switch (id) {
+            case "A31": return 1;
+            case "C2": case "C3": case "C21": return 2;
+            case "H72": return 7;
+            default: return 0;
+        }
+    }
+
+    /** {@link #lineaDuena(String)} por las terminales de una ruta de horarios.json (mixtas sin id). */
+    public static int lineaDuena(String origen, String destino) {
+        if (origen == null || destino == null) return 0;
+        String par = " " + norm(origen) + " | " + norm(destino) + " ";
+        boolean tepalcates = par.contains("tepalcates");
+        if (par.contains("indios verdes") && par.contains("atoyac")) return 1;                 // A31
+        if (tepalcates && (par.contains("valle") || par.contains("etiopia"))) return 2;         // C3, C2
+        if (par.contains("rojo gomez") && par.contains("galvez")) return 2;                     // C21
+        if (par.contains("alameda tacubaya") && (par.contains("paris") || par.contains("cuitlahuac"))) return 7;   // H72
+        return 0;
+    }
+
     private static boolean coincide(String norm, String terminal) {
         String t = norm(terminal);
         if (t.isEmpty() || norm.isEmpty()) return false;

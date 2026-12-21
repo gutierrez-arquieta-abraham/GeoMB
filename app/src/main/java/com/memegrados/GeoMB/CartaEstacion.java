@@ -139,7 +139,8 @@ public final class CartaEstacion {
                 Linea ln = GtfsRepository.porNumero(ctx, linea);
                 rutas.add(ln != null ? ln.nombre : ctx.getString(R.string.estacion_svc_troncal));
             }
-            for (String r : rutas) v.chipsServicios.addView(chip(ctx, r, color));
+            // Mixtas de otra línea (C3 en Nápoles…) van con el color de la línea a la que pertenecen.
+            for (String r : rutas) v.chipsServicios.addView(chip(ctx, r, s.colorRuta.getOrDefault(r, color)));
             v.txtRutas.setVisibility(View.GONE);
             llenarCorrespondencias(ctx, v, e, linea);
             return;

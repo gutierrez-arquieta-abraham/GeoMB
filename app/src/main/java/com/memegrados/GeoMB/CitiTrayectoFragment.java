@@ -223,8 +223,8 @@ public class CitiTrayectoFragment extends CitiPantalla {
             Planificador.Paso p = r.pasos.get(i);
             View fila = getLayoutInflater().inflate(R.layout.item_linea_citi, tramos, false);
             TextView cod = fila.findViewById(R.id.citi_linea_codigo);
-            cod.setBackground(cuadroRuta(p.linea));
-            cod.setText(CitiDatos.etiqueta(p.linea));
+            cod.setBackground(cuadroRuta(p.lineaServicio));
+            cod.setText(CitiDatos.etiqueta(p.lineaServicio));
             String de = Planificador.nombreMostrar(requireContext(), p.origen, p.linea);
             String a = Planificador.nombreMostrar(requireContext(), p.destino, p.linea);
             String terminal = conDireccion ? r.instrucciones.get(i).terminal : null;

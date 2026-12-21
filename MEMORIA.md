@@ -27,6 +27,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   tramos), `sublineas.json` (couplets L7), `mexibus.json` (7 líneas Mexibús + exprés 12X + Mexicable 20X), `horarios.json`,
   `servicios_mexibus.json`.
 - `RutasMixtas.java`: secuencias exactas de servicios/couplets (L4, L7, A31, C2, C3, C21, H72; `rutaL4()` da Ruta Norte/Sur).
+  - **Línea dueña de cada mixta** (`RutasMixtas.lineaDuena`, decisión del usuario): **A31 = L1; C2, C3, C21 = L2; H72 = L7**. Aunque pase por estaciones de otra línea es la misma unidad de su línea: la ficha de estación (app `ServiciosEstacion.colorRuta` y web `servicios_estaciones.json`) pinta esa ruta con el color de su línea; en el planificador el tramo mixto que cruza de línea lleva color y etiqueta "Línea N" de la dueña (`Paso.lineaServicio`, JSON "ls") y la voz al abordar dice ", unidad de Línea N" (`Parada.lineaServicio`). La lógica (transbordos, terminales) sigue usando `linea` de la estación; el cambio de línea dentro de la misma unidad NO se anuncia como transbordo (`tipoCambio`).
 
 ## Mexibús (capa aparte, bajo toggle "Mostrar Mexibús")
 - `GtfsRepository.getMexibus()` / `getRuteables()` (= Metrobús + Mexibús **solo si el ajuste está activo**);

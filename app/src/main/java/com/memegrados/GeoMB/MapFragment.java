@@ -4247,7 +4247,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     } else {
                         String verbo = getString(verboTransferenciaRuta(prev.linea, paso.linea));
                         if (!verbo.isEmpty()) verbo = Character.toUpperCase(verbo.charAt(0)) + verbo.substring(1);
-                        texto = verbo + " · L" + Planificador.etiquetaLineaCortaPub(paso.linea);
+                        texto = verbo + " · L" + Planificador.etiquetaLineaCortaPub(paso.lineaServicio);
                     }
                 }
                 resPasosList.addView(filaTransferRuta(camina, texto));

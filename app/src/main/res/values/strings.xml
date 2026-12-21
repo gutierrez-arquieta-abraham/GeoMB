@@ -402,6 +402,7 @@
          se cachea una sola vez sin importar cuántas veces/terminales distintas se usen. -->
     <string name="voz_aborda_prefijo">Aborde una unidad con destino a</string>
     <string name="voz_aborda_cabina_prefijo">Aborde una cabina con destino a</string>
+    <string name="voz_unidad_de_linea">, unidad de Línea %1$s</string>
     <string name="voz_aborda_servicio">, servicio %1$s</string>
     <string name="voz_unidad_rosa">, en unidad rosa exclusiva para mujeres, niñas y niños</string>
     <string name="voz_n_estaciones">%1$d estaciones</string>

@@ -2420,6 +2420,7 @@ public class RecorridoService extends Service {
         // abordaje del viaje), que sí lo hace -- mismo patrón aquí, igual para las 4 líneas de Mexibús.
         String svc = servicioNombre(seq, i, esRosa());
         if (!svc.isEmpty()) v.append(getString(R.string.voz_aborda_servicio, svc));
+        v.append(lineaDuenaTexto(seq.get(i)));
         return ". " + v;
     }
 
@@ -2439,10 +2440,18 @@ public class RecorridoService extends Service {
         StringBuilder resto = new StringBuilder();
         String svc = servicioNombre(seq, i, esRosa());
         if (!svc.isEmpty()) resto.append(getString(R.string.voz_aborda_servicio, svc));
+        resto.append(lineaDuenaTexto(seq.get(i)));
         if (esRosa()) resto.append(getString(R.string.voz_unidad_rosa));
         if (resto.length() > 0) frags.add(Fragmento.comun(resto.toString()));
         frags.add(Fragmento.comun(getString(R.string.voz_n_estaciones, contarEstaciones(seq))));
         return frags;
+    }
+
+    /** ", unidad de Línea N" cuando abordas un recorrido mixto que pertenece a OTRA línea que la de la
+     *  estación (C3 en Colonia del Valle es de L2; Parada.lineaServicio); "" en cualquier otro caso. */
+    private String lineaDuenaTexto(Planificador.Parada p) {
+        if (p.lineaServicio <= 0 || p.lineaServicio == p.linea) return "";
+        return getString(R.string.voz_unidad_de_linea, Planificador.etiquetaLineaCortaPub(p.lineaServicio));
     }
 
     /** ¿El viaje va en unidad Rosa? (se decidió al elegir el servicio; el texto lo incluye). */
