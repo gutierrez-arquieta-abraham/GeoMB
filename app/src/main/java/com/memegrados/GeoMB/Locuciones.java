@@ -245,7 +245,9 @@ public final class Locuciones {
                 try { bases.add(off + Integer.parseInt(num.group(1))); } catch (NumberFormatException ignore) {}
             }
         }
-        bases.remove(baseLinea(linea));
+        // claveTerminal y no baseLinea: en un RAMAL (L2A = 112) baseLinea da su troncal (102) y borraba la
+        // correspondencia REAL con ella (Las Américas L2A decía solo "Línea uno", sin la 2).
+        bases.remove(Planificador.claveTerminal(linea));
     }
 
     /** Bases de correspondencia de la parada, respetando la visibilidad de cada capa (Mexibús/Mexicable

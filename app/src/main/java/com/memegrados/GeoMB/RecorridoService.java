@@ -307,8 +307,13 @@ public class RecorridoService extends Service {
 
     private static boolean llegaste(android.location.Location l, Planificador.Parada p, double bd) {
         if (Planificador.tieneAndenMxb(p))
-            return Planificador.distanciaTechoMxb(p, l.getLatitude(), l.getLongitude()) <= RADIO_TECHO_MXB_M;
+            return Planificador.distanciaTechoMxb(p, l.getLatitude(), l.getLongitude(), rumbo(l)) <= RADIO_TECHO_MXB_M;
         return bd <= radioLlegada(p);
+    }
+
+    /** Rumbo de avance (grados) si el GPS lo da con la unidad en movimiento (≥ 1.5 m/s); NaN si no. */
+    static float rumbo(android.location.Location l) {
+        return (l != null && l.hasBearing() && l.hasSpeed() && l.getSpeed() >= 1.5f) ? l.getBearing() : Float.NaN;
     }
 
     static float radioLlegada(Planificador.Parada p) {
@@ -902,7 +907,7 @@ public class RecorridoService extends Service {
         if (dz >= 0) return dz;
         double dc = Planificador.distanciaCedaEcatepec(p, l.getLatitude(), l.getLongitude());
         if (dc >= 0) return dc;
-        double da = Planificador.distanciaAndenMxb(p, l.getLatitude(), l.getLongitude());
+        double da = Planificador.distanciaAndenMxb(p, l.getLatitude(), l.getLongitude(), rumbo(l));
         if (da >= 0) return da;
         return haversine(l.getLatitude(), l.getLongitude(), p.pos.latitude, p.pos.longitude);
     }

@@ -34,7 +34,7 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   el caché del grafo se invalida con `grafoMexibus`. Mapa: `MapFragment.dibujarMexibus()`/`aplicarMexibus()` (onResume).
 - Líneas: 101 L1 #009D57 (Cd. Azteca↔Ojo de Agua), 102 L2 #E4022D, 103 L3 #0BA9CC (trazo **híbrido**, ver abajo),
   104 L4 #F8971B (Indios Verdes↔U. Mexiquense/UMB), ramales 111 L1A (Ojo de Agua↔AIFA/Terminal Pasajeros),
-  112 L2A (Las Américas↔Libertadores, circuito), 113 L3A (Acuitlapilco↔CEDA Chicoloapan, circuito).
+  112 L2A (circuito que sale y vuelve a **Las Américas**, retorno en Río de los Remedios; **Libertadores de América NO es terminal**, es la última antes de volver), 113 L3A (Acuitlapilco↔CEDA Chicoloapan, circuito).
 - **Correspondencias por cercanía** ≤ `RADIO_CORRESP=800 m` (ya no por igualdad de nombre; el prefijo MXB evita homónimos).
   Reales >800 m en `CORRESP_MANUAL` (Las Américas L1↔L2/L2A ~1 km). Cruces Metrobús↔Mexibús: Indios Verdes (L4↔MB L1/L7),
   Pantitlán y Calle 6 (L3↔MB L4), Río de los Remedios (L2A↔MB L5, 105 m). Nombres con "(conexión Metrobús Lx)" en los datos.
@@ -102,7 +102,8 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   Clínica 93/76). Reglas del usuario: L1 dos techos = adelante exprés, atrás ordinario (Insurgentes/Hidalgo: un techo por sentido,
   hacia Ojo de Agua el sur); L4 escalonada = hacia UMB el 2.º techo; L3 dos plataformas = una bahía por sentido (Barquito O, Riva
   Palacio E, Neza E, López Mateos O, Palacio O→Pantitlán / E→Chimalhuacán, Villada E, Rayito N); L3 Las Flores–Refugio = de punta a
-  punta. Centro Cultural L2A: `limIzq` 8 m (la calle del norte no cuenta). Generador y hojas en el scratchpad de la sesión.
+  punta. Centro Cultural L2A: el trazo pasa antes por la calle del norte (~9-14 m, sentido contrario); con rumbo GPS decide el sentido de avance (`Planificador.fueraPorLimiteLateral`: a contraflujo no cuenta, a favor tolera 25 m); sin rumbo, `limIzq` 8 m.
+- **Correspondencias de ramales:** `Locuciones.correspManuales` quita la propia línea con `claveTerminal` (no `baseLinea`): Las Américas L2A anuncia L1 y L2; Ojo de Agua L1A anuncia L1; Acuitlapilco L3A anuncia L3. Generador y hojas en el scratchpad de la sesión.
 - **L5 con calzadas separadas por sentido** (`CentradoSentidos`, lo aplica `GtfsRepository.cargarLineas` sobre
   `estaciones.json` con `L5-ida`/`L5-vuelta` de `sublineas.json`): si los dos carriles quedan a ≥15 m entre sí frente a la
   estación (y ella a ≤80 m de ambos; terminales no), la estación se mueve al PUNTO MEDIO de los dos carriles (mapa,

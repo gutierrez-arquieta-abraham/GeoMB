@@ -1003,7 +1003,9 @@ public final class Planificador {
                 "La Diana", "Garibaldi", "Glorieta Cuitláhuac", "París"});
         // L3 llega a Pueblo Santa Cruz Atoyac por la mixta A31 (dos grafías: "Santa" y "Sta.").
         TERMINALES_EXTRA.put(3, new String[]{"Pueblo Santa Cruz Atoyac", "Pueblo Sta. Cruz Atoyac", "Tenayuca"});
-        TERMINALES_EXTRA.put(112, new String[]{"Las Américas", "Río de los Remedios", "Libertadores de América"});   // L2A
+        // L2A: circuito que sale y termina en Las Américas (retorno en Río de los Remedios). Libertadores de
+        // América NO es terminal: es la última estación antes de volver a Las Américas (regla del usuario).
+        TERMINALES_EXTRA.put(112, new String[]{"Las Américas", "Río de los Remedios"});
         TERMINALES_EXTRA.put(113, new String[]{"Acuitlapilco", "Central de Abastos Chicoloapan",
                 "CEDA Chicoloapan", "Prol. Peñón"});   // L3A
     }
@@ -2606,14 +2608,24 @@ public final class Planificador {
     /** Distancia (m) del usuario al andén de su sentido y servicio; -1 si la estación no está en
      *  AndenesMxb. Sin sentido conocido (ladoMxb = 0) se mide contra los andenes de ambos sentidos. */
     public static double distanciaAndenMxb(Parada p, double lat, double lon) {
-        return distanciaAndenMxb(p, lat, lon, false);
+        return distanciaAndenMxb(p, lat, lon, false, Float.NaN);
+    }
+
+    /** Como {@link #distanciaAndenMxb(Parada, double, double)} con el RUMBO de la unidad (grados, NaN = sin
+     *  rumbo): en las estaciones con límite lateral (Centro Cultural L2A) decide por el sentido de avance. */
+    public static double distanciaAndenMxb(Parada p, double lat, double lon, float rumbo) {
+        return distanciaAndenMxb(p, lat, lon, false, rumbo);
+    }
+
+    public static double distanciaTechoMxb(Parada p, double lat, double lon, float rumbo) {
+        return distanciaAndenMxb(p, lat, lon, true, rumbo);
     }
 
     /** Como {@link #distanciaAndenMxb}, pero solo cuenta si estás ENTRE las dos puntas del techo del
      *  andén (la proyección sobre el corredor no se sale por sus extremos): devuelve la distancia
      *  lateral al techo, o 9999 si quedas antes o después de él. -1 si la estación no está en AndenesMxb. */
     public static double distanciaTechoMxb(Parada p, double lat, double lon) {
-        return distanciaAndenMxb(p, lat, lon, true);
+        return distanciaAndenMxb(p, lat, lon, true, Float.NaN);
     }
 
     /** Centro del andén (techo) de tu sentido y servicio en una estación de Mexibús con andenes medidos;
@@ -2691,18 +2703,12 @@ public final class Planificador {
         return min;
     }
 
-    private static double distanciaAndenMxb(Parada p, double lat, double lon, boolean soloTecho) {
+    private static double distanciaAndenMxb(Parada p, double lat, double lon, boolean soloTecho, float rumbo) {
         double[][] e = andenMxb(p);
         if (e == null) return -1;
         boolean exp = p.linea >= 120;
         LatLng u = new LatLng(lat, lon);
-        if (e[0].length > 5) {
-            // Límite lateral (ver AndenesMxb): más de limIzq metros a la izquierda del sentido A no cuenta.
-            double este = (lon - e[0][2]) * Math.cos(Math.toRadians(e[0][1])) * 111320.0;
-            double norte = (lat - e[0][1]) * 111320.0;
-            double izq = -e[0][4] * este + e[0][3] * norte;
-            if (izq > e[0][5]) return 9999.0;
-        }
+        if (e[0].length > 5 && fueraPorLimiteLateral(e[0], lat, lon, rumbo)) return 9999.0;
         // 1) su servicio y su sentido; 2) su sentido, cualquier servicio; 3) cualquiera.
         for (int intento = 0; intento < 3; intento++) {
             double min = Double.MAX_VALUE;
@@ -2729,6 +2735,29 @@ public final class Planificador {
             if (soloTecho && hay && (intento >= 1 || p.ladoMxb == 0)) return 9999.0;
         }
         return soloTecho ? 9999.0 : -1;
+    }
+
+    /** Holgura lateral (m) con rumbo conocido y a favor del andén: el error normal del GPS. */
+    static final double LIM_LATERAL_CON_RUMBO_M = 25.0;
+
+    /**
+     * Límite lateral de AndenesMxb (Centro Cultural L2A): el trazo pasa ANTES por la calle del norte, a
+     * ~9-14 m del andén y en sentido CONTRARIO, y luego da la vuelta y entra al andén en el sentido A.
+     * Con rumbo: avanzar contra el sentido A = es la calle del norte, no cuenta; a favor = es el andén,
+     * cuenta hasta {@link #LIM_LATERAL_CON_RUMBO_M} (antes, con solo los 8 m del límite, un error del GPS de
+     * ~13 m en el andén dejaba la estación sin sonar). Sin rumbo: el límite de siempre (limIzq).
+     */
+    static boolean fueraPorLimiteLateral(double[] cab, double lat, double lon, float rumbo) {
+        double este = (lon - cab[2]) * Math.cos(Math.toRadians(cab[1])) * 111320.0;
+        double norte = (lat - cab[1]) * 111320.0;
+        double izq = -cab[4] * este + cab[3] * norte;
+        if (!Float.isNaN(rumbo)) {
+            double r = Math.toRadians(rumbo);
+            double aFavor = Math.sin(r) * cab[3] + Math.cos(r) * cab[4];   // >0: avanzas en el sentido A
+            if (aFavor < 0) return izq > 0;    // a contraflujo (la calle del norte queda a la izquierda): solo del lado del andén
+            return Math.abs(izq) > LIM_LATERAL_CON_RUMBO_M;
+        }
+        return izq > cab[5];
     }
 
     public static boolean esCedaEcatepec(Parada p) {
