@@ -127,6 +127,7 @@ public final class RealtimeRepository {
      *  pantallas de la app llaman a fetch() en cada ciclo de refresco) tumbaría la app entera. */
     public void fetch(Callback cb) {
         executor.execute(() -> {
+            final long tFeed = Rendimiento.ini();
             try {
                 // Acceso bloqueado (dispositivo/red, ver AccesoBloqueado): ni por el servidor ni
                 // por el camino directo al proveedor.
@@ -140,12 +141,16 @@ public final class RealtimeRepository {
                     // GET condicional: si el feed no cambió desde la última consulta (304), se
                     // reusa la lista que ya se tiene y no viaja el cuerpo.
                     Backend.Respuesta r = Backend.descargarSiCambio(Config.PATH_VEHICLES, etagVehicles);
+                    Rendimiento.fin("Feed: descarga", tFeed);
                     if (r.sinCambio && ultimoDelServidor) {
                         listaObtenida = ultimo;
                     } else {
-                        listaObtenida = parsear(r.cuerpo != null ? r.cuerpo
-                                : Backend.descargar(Config.PATH_VEHICLES));
+                        String cuerpo = r.cuerpo != null ? r.cuerpo : Backend.descargar(Config.PATH_VEHICLES);
+                        long tP = Rendimiento.ini();
+                        listaObtenida = parsear(cuerpo);
+                        Rendimiento.fin("Feed: interpretar JSON", tP);
                     }
+                    Rendimiento.hito("Primer feed de unidades");
                     etagVehicles = r.etag;
                     ultimoDelServidor = true;
                     caminoLocal = false;

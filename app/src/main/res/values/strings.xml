@@ -747,6 +747,11 @@
 
     <!-- Reporte de un problema DE LA APP (no del servicio de Metrobús), a los correos de soporte -->
     <string name="config_reportar_app">Reportar un problema de la app</string>
+    <string name="config_diag_rendimiento">Diagnóstico de rendimiento</string>
+    <string name="config_diag_titulo">Tiempos de esta sesión</string>
+    <string name="config_diag_copiar">Copiar</string>
+    <string name="config_diag_copiado">Copiado. Pégalo en tu reporte o mensaje.</string>
+    <string name="config_diag_nota">Medido en este teléfono desde que se abrió la app. No se envía a ningún lado.</string>
     <string name="reporte_app_titulo">Reportar un problema</string>
     <string name="reporte_app_categoria">Categoría</string>
     <string name="reporte_app_categoria_mala_info">Mala información</string>

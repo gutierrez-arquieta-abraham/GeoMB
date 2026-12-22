@@ -719,6 +719,11 @@
 
     <!-- Report a problem WITH THE APP (not the Metrobús service), to the support emails -->
     <string name="config_reportar_app">Report a problem with the app</string>
+    <string name="config_diag_rendimiento">Performance diagnostics</string>
+    <string name="config_diag_titulo">Timings for this session</string>
+    <string name="config_diag_copiar">Copy</string>
+    <string name="config_diag_copiado">Copied. Paste it into your report or message.</string>
+    <string name="config_diag_nota">Measured on this phone since the app was opened. It is not sent anywhere.</string>
     <string name="reporte_app_titulo">Report a problem</string>
     <string name="reporte_app_categoria">Category</string>
     <string name="reporte_app_categoria_mala_info">Wrong information</string>

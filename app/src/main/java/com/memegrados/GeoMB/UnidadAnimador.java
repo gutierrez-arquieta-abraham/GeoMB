@@ -68,7 +68,9 @@ public final class UnidadAnimador {
     // sin "regresones" (que aparecían al extrapolar a velocidad completa y sobrepasar la próxima posición).
     private static final double FACTOR_VEL    = 0.4;     // 60% (rango razonable ~0.5–0.8)
 
-    private static final long TICK_MS = 16;    // cadencia del ticker compartido (igual que el respaldo recto de antes)
+    // Cadencia del ticker compartido: ~30 cuadros/s (antes 16 ms = 60/s). Mover cientos de marcadores
+    // 60 veces por segundo saturaba el hilo principal en gama baja; a 30/s el deslizamiento se ve igual.
+    private static final long TICK_MS = 33;
     // Fase de avance por velocidad (dead-reckoning): se sigue recalculando/repintando cada 80 ms, EXACTO
     // igual que el bucle propio que tenía antes -- el ticker corre a 16 ms, pero esta fase se autolimita
     // para no hacer más trabajo del que ya hacía (es deliberadamente menos frecuente, "ligera").
@@ -101,6 +103,26 @@ public final class UnidadAnimador {
 
     public UnidadAnimador(Context ctx) { this.ctx = ctx.getApplicationContext(); }
 
+    /** false = sin animación: cada marcador salta directo a su posición (mapa muy alejado o demasiadas
+     *  unidades en pantalla, donde el deslizamiento ni se aprecia y solo traba). Lo fija MapFragment. */
+    private boolean animar = true;
+
+    void setAnimar(boolean a) {
+        if (animar == a) return;
+        animar = a;
+        if (!a) {   // termina en seco lo que estaba en curso
+            for (Estado e : animaciones.values()) {
+                try {
+                    if (e.recta) e.marker.setPosition(e.destino);
+                    else e.marker.setPosition(e.linea.puntoEn(Math.max(0, Math.min(e.largo, e.dObj))));
+                } catch (Exception ignore) {}
+            }
+            animaciones.clear();
+            h.removeCallbacks(ticker);
+            tickerActivo = false;
+        }
+    }
+
     /** Posición INICIAL (proyectada al grafo) para crear el marcador; siembra el estado. */
     public LatLng inicial(UnidadReal u) {
         Linea l = lineaDe(u);
@@ -116,11 +138,20 @@ public final class UnidadAnimador {
     public void animar(UnidadReal u, Marker marker) {
         Linea l = lineaDe(u);
         LatLng cruda = u.posicion;
-        if (l == null || Linea.distancia(cruda, l.puntoEn(l.distanciaEn(cruda))) > CERCA_LINEA_M) {
+        // distanciaEn recorre todo el trazo: se calcula UNA vez (antes dos por unidad y ciclo).
+        final double dObj = l == null ? 0 : l.distanciaEn(cruda);
+        final LatLng enTrazo = l == null ? null : l.puntoEn(dObj);
+        if (l == null || Linea.distancia(cruda, enTrazo) > CERCA_LINEA_M) {
+            if (!animar) { animaciones.remove(u.numero); distAct.remove(u.numero); ultObj.remove(u.numero); fijar(marker, cruda); return; }
             recta(u.numero, marker, cruda);   // sin línea o fuera del trazo: respaldo en recta
             return;
         }
-        final double dObj = l.distanciaEn(cruda);
+        if (!animar) {   // sin animación: directo al punto del trazo, conservando el estado para después
+            animaciones.remove(u.numero);
+            distAct.put(u.numero, dObj); ultObj.put(u.numero, dObj);
+            fijar(marker, enTrazo);
+            return;
+        }
         Double prev = ultObj.get(u.numero);
         final int dir = (prev != null && Math.abs(dObj - prev) > 1.0)
                 ? (dObj >= prev ? 1 : -1) : sentido(l, dObj, u.destino);
@@ -138,6 +169,10 @@ public final class UnidadAnimador {
         e.t0 = SystemClock.uptimeMillis();
         animaciones.put(u.numero, e);   // reemplaza cualquier animación previa de esta unidad -- nunca dos a la vez
         arrancarTicker();
+    }
+
+    private static void fijar(Marker m, LatLng p) {
+        try { m.setPosition(p); } catch (Exception ignore) {}
     }
 
     /** Olvida el estado de una unidad (al quitar su marcador). */
@@ -163,6 +198,7 @@ public final class UnidadAnimador {
     /** Una vuelta: avanza cada unidad animándose y se reprograma solo si queda alguna viva. */
     private void tick() {
         if (animaciones.isEmpty()) { tickerActivo = false; return; }
+        final long tTick = Rendimiento.ini();
         long ahora = SystemClock.uptimeMillis();
         Iterator<Map.Entry<String, Estado>> it = animaciones.entrySet().iterator();
         while (it.hasNext()) {
@@ -178,6 +214,7 @@ public final class UnidadAnimador {
             }
             if (!seguir) it.remove();
         }
+        Rendimiento.fin("Mapa: cuadro de animación", tTick);
         if (animaciones.isEmpty()) tickerActivo = false;
         else h.postDelayed(ticker, TICK_MS);
     }

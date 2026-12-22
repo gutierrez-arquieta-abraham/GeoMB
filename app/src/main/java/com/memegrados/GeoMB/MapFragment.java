@@ -198,14 +198,43 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     /** Si el zoom cambió de paso de escala, repinta los iconos de todas las unidades visibles. */
     private void ajustarEscalaUnidades() {
         if (mapa == null) return;
+        ajustarAnimacionUnidades();
         float e = escalaPorZoom(mapa.getCameraPosition().zoom);
         if (e == escalaUnidades) return;
         escalaUnidades = e;
-        for (Map.Entry<String, Marker> en : marcadoresUnidad.entrySet()) {
-            UnidadReal u = RealtimeRepository.get().buscar(en.getKey());
-            if (u != null) ponerIcono(en.getKey(), en.getValue(), u);
-        }
+        // El caché guarda un bitmap por unidad Y por escala: sin tope crecía con cada zoom. Se quedan
+        // solo los de la escala nueva (los de las demás se regeneran si se vuelve a ese zoom).
+        final String marcaEscala = "|" + e + "|";
+        cacheIconoUnidad.keySet().removeIf(k -> !k.contains(marcaEscala));
+        // Repinta POR LOTES, primero las más cercanas al centro: antes eran todas de golpe en el mismo
+        // cuadro (cientos de bitmaps) y el mapa se congelaba al hacer zoom.
+        final LatLng centro = mapa.getCameraPosition().target;
+        reescalaPendientes.clear();
+        reescalaPendientes.addAll(marcadoresUnidad.keySet());
+        reescalaPendientes.sort((a, b) -> Double.compare(
+                Linea.distancia(marcadoresUnidad.get(a).getPosition(), centro),
+                Linea.distancia(marcadoresUnidad.get(b).getPosition(), centro)));
+        handler.removeCallbacks(reescalaLote);
+        handler.post(reescalaLote);
     }
+
+    private static final int LOTE_REESCALA = 24;
+    private final List<String> reescalaPendientes = new ArrayList<>();
+    private final Runnable reescalaLote = new Runnable() {
+        @Override public void run() {
+            if (mapa == null || !isAdded() || getView() == null) { reescalaPendientes.clear(); return; }
+            long t0 = Rendimiento.ini();
+            int n = 0;
+            while (!reescalaPendientes.isEmpty() && n < LOTE_REESCALA) {
+                String eco = reescalaPendientes.remove(0);
+                Marker m = marcadoresUnidad.get(eco);
+                UnidadReal u = RealtimeRepository.get().buscar(eco);
+                if (m != null && u != null) { ponerIcono(eco, m, u); n++; }
+            }
+            Rendimiento.fin("Mapa: íconos por zoom (lote)", t0);
+            if (!reescalaPendientes.isEmpty()) handler.postDelayed(this, PASO_CARGA_MS);
+        }
+    };
     /** Anillo animado (Circle, no bitmap) alrededor de cada unidad SIGUIENDO: pulsación continua y
      *  suave sin recrear icono ni bitmap -- solo cambia radio/alfa de un overlay vectorial. */
     private final Map<String, com.google.android.gms.maps.model.Circle> pulsosSeguimiento = new HashMap<>();
@@ -998,6 +1027,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // requireContext()/getViewLifecycleOwner() más abajo lanzarían IllegalStateException.
         if (!isAdded() || getView() == null) return;   // en CITI sigue agregado sin vista
         mapa = googleMap;
+        Rendimiento.hito("Mapa de Google listo");
         trazosMbListos = false; trazosMxbListos = false; estacionesListas = false;
         avisoCarga(true);
         handler.removeCallbacks(topeCarga);
@@ -1099,18 +1129,24 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // marcadores con su bitmap de golpe congelaba el hilo principal (ANR / cierre en gama baja).
         red.getMetrobus().observe(getViewLifecycleOwner(), lineas -> {
             if (mapa == null) return;
+            long tR = Rendimiento.ini();
             try {
                 dibujarRed();
                 aplicarSeleccionLinea();
             } catch (Exception ignore) {}
+            Rendimiento.fin("Mapa: trazos Metrobús", tR);
+            Rendimiento.hito("Trazos Metrobús");
             trazosMbListos = true;
             programarCarga(PASO_CARGA_MS);
         });
         red.getMexibus().observe(getViewLifecycleOwner(), lineas -> handler.postDelayed(() -> {
             if (mapa == null || !isAdded() || getView() == null) return;
+            long tM = Rendimiento.ini();
             try {
                 dibujarMexibus();
             } catch (Exception ignore) {}
+            Rendimiento.fin("Mapa: trazos Mexibús", tM);
+            Rendimiento.hito("Trazos Mexibús");
             trazosMxbListos = true;
             programarCarga(PASO_CARGA_MS);
         }, 3 * PASO_CARGA_MS));
@@ -1161,7 +1197,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         handler.post(tickRecorrido);
 
         mapa.setOnCameraMoveStartedListener(reason -> {
-            if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) seguirCamara = false;
+            if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) { seguirCamara = false; camaraMovidaPorUsuario = true; }
         });
 
         retrazarSiRecorridoRuta();   // si el recorrido sigue activo, vuelve a trazar la ruta guardada
@@ -1372,6 +1408,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private void cargarLote() {
         if (mapa == null || !isAdded() || getView() == null) return;
         boolean faltan = false;
+        final long tLote = Rendimiento.ini();
         try {
             faltan = crearEstacionesVisibles();
             aplicarVisibilidadEstaciones();
@@ -1379,14 +1416,16 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 faltan = crearMexibusVisibles();
                 aplicarMexibus();
             }
-            if (!faltan && trazosMbListos && trazosMxbListos) estacionesListas = true;
+            if (!faltan && trazosMbListos && trazosMxbListos) { estacionesListas = true; Rendimiento.hito("Estaciones en el mapa"); }
             // Unidades al final, y solo con el mapa ya centrado (ver listoParaUnidades).
             if (!faltan && listoParaUnidades()) {
                 List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
                 if (ultimo != null) faltan = actualizarUnidadesLote(ultimo);
                 if (!faltan && ultimo != null && cargandoMapa) avisoCarga(false);
+                if (!faltan && ultimo != null) Rendimiento.hito("Unidades en el mapa");
             }
         } catch (Exception ignore) {}
+        Rendimiento.fin("Mapa: lote de carga", tLote);
         if (faltan) programarCarga(PASO_CARGA_MS);
     }
 
@@ -1461,6 +1500,27 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     @SuppressLint("MissingPermission")
     private void centrarEnCercana() {
         if (!tienePermisoUbicacion()) { aplicarCentro(CDMX); return; }
+        // 1) Última ubicación conocida (sale al instante, sin esperar al GPS): el mapa se centra y las
+        //    unidades se empiezan a cargar de inmediato. Antes se esperaba la ubicación actual, que en
+        //    interiores o con el GPS frío tardaba segundos (hasta el tope de 8 s) con el mapa sin unidades.
+        final boolean[] centradoPorUltima = {false};
+        final LatLng[] estacionUltima = {null};
+        try {
+            locationClient.getLastLocation().addOnSuccessListener(loc -> {
+                try {
+                    if (!isAdded() || mapa == null || loc == null || centroCarga != null) return;
+                    if (System.currentTimeMillis() - loc.getTime() > ULTIMA_UBICACION_MAX_MS) return;   // muy vieja
+                    Estacion cerca = estacionMasCercana(new LatLng(loc.getLatitude(), loc.getLongitude()));
+                    if (cerca == null) return;
+                    centradoPorUltima[0] = true;
+                    estacionUltima[0] = cerca.posicion;
+                    Rendimiento.hito("Centrado (última ubicación)");
+                    aplicarCentro(cerca.posicion);
+                } catch (Exception ignore) {}
+            });
+        } catch (Exception ignore) {}
+        // 2) Ubicación actual: afina. Solo vuelve a mover la cámara si cambia la estación más cercana y
+        //    el usuario no ha movido el mapa desde entonces.
         locationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener(loc -> {
                     try {
@@ -1470,11 +1530,20 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                             Estacion cerca = estacionMasCercana(new LatLng(loc.getLatitude(), loc.getLongitude()));
                             if (cerca != null) centro = cerca.posicion;
                         }
+                        if (centradoPorUltima[0]) {
+                            if (loc == null || centro.equals(estacionUltima[0]) || camaraMovidaPorUsuario) return;
+                        }
+                        Rendimiento.hito("Centrado (ubicación actual)");
                         aplicarCentro(centro);
                     } catch (Exception ignore) {}
                 })
-                .addOnFailureListener(e -> { try { if (isAdded() && mapa != null) aplicarCentro(CDMX); } catch (Exception ignore) {} });
+                .addOnFailureListener(e -> { try { if (isAdded() && mapa != null && !centradoPorUltima[0]) aplicarCentro(CDMX); } catch (Exception ignore) {} });
     }
+
+    /** Antigüedad máxima de la última ubicación conocida para centrar con ella al abrir (10 min). */
+    private static final long ULTIMA_UBICACION_MAX_MS = 10 * 60 * 1000L;
+    /** El usuario ya movió el mapa con el dedo: la ubicación actual que llegue tarde no lo recentra. */
+    private boolean camaraMovidaPorUsuario = false;
 
     private void aplicarCentro(LatLng centro) {
         if (mapa == null || !isAdded()) return;
@@ -2004,7 +2073,28 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      * {@code centroForzado} si se indica, p. ej. al buscar una unidad concreta).
      */
     private void actualizarUnidades(List<UnidadReal> unidades, LatLng centroForzado) {
+        long tU = Rendimiento.ini();
+        try {
+            actualizarUnidadesInterno(unidades, centroForzado);
+        } finally {
+            Rendimiento.fin("Mapa: unidades (ciclo)", tU);
+        }
+    }
+
+    /** Debajo de este zoom, o con más de {@link #MAX_UNIDADES_ANIMADAS} unidades en pantalla, las unidades
+     *  saltan a su posición sin deslizarse: de lejos no se aprecia y animar cientos traba el teléfono. */
+    private static final float ZOOM_MIN_ANIMAR = 13.5f;
+    private static final int MAX_UNIDADES_ANIMADAS = 150;
+
+    private void ajustarAnimacionUnidades() {
+        if (animUnidades == null || mapa == null) return;
+        animUnidades.setAnimar(mapa.getCameraPosition().zoom >= ZOOM_MIN_ANIMAR
+                && marcadoresUnidad.size() <= MAX_UNIDADES_ANIMADAS);
+    }
+
+    private void actualizarUnidadesInterno(List<UnidadReal> unidades, LatLng centroForzado) {
         if (animUnidades == null) animUnidades = new UnidadAnimador(requireContext());
+        ajustarAnimacionUnidades();
         // Unidades ocultas por el botón: no se dibujan (salvo búsqueda explícita de una unidad).
         if (!mostrarUnidades && centroForzado == null) {
             if (!marcadoresUnidad.isEmpty()) {

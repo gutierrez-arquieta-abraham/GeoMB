@@ -1330,6 +1330,27 @@ public final class Planificador {
         }
     }
     private static Grafo grafoCache;
+
+    /** Arma el grafo del planificador en un hilo de fondo (de baja prioridad) si nadie lo ha armado aún,
+     *  para que el primer "Trazar" no pague esa construcción. Cualquier falla se ignora: el primer
+     *  calcular() lo vuelve a intentar como siempre. */
+    public static void precalentar(Context ctx) {
+        if (grafoCache != null) return;
+        final Context app = ctx.getApplicationContext();
+        Thread t = new Thread(() -> {
+            try {
+                if (grafoCache != null) return;
+                long t0 = Rendimiento.ini();
+                int motivo = motivoFallo; String cerrada = estacionCerrada; int horario = lineaHorarioCerrado;
+                calcular(app, "Indios Verdes", "Insurgentes");
+                motivoFallo = motivo; estacionCerrada = cerrada; lineaHorarioCerrado = horario;   // no deja rastro
+                Rendimiento.fin("Planificador: armar grafo", t0);
+                Rendimiento.hito("Planificador listo");
+            } catch (Throwable ignore) {}
+        }, "planificador-precalentar");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
     private static boolean grafoAero;
     private static boolean grafoMexibus;
     private static String grafoCortes = null;
@@ -1460,6 +1481,16 @@ public final class Planificador {
      */
     public static Ruta calcular(Context ctx, String origen, String destino, int lineaO, int lineaD,
                                 java.util.Map<Integer, Boolean> svcPref, LatLng posOrigenRef) {
+        long t0 = Rendimiento.ini();
+        try {
+            return calcularInterno(ctx, origen, destino, lineaO, lineaD, svcPref, posOrigenRef);
+        } finally {
+            Rendimiento.fin("Planificador: calcular", t0);
+        }
+    }
+
+    private static Ruta calcularInterno(Context ctx, String origen, String destino, int lineaO, int lineaD,
+                                        java.util.Map<Integer, Boolean> svcPref, LatLng posOrigenRef) {
         // El servicio AICM (Aeropuerto–Amajac, ~$30) solo se usa si el viaje toca T1/T2;
         // si no, la troncal (~$6). Como T1/T2 solo existen en ese servicio, basta con
         // incluirlo únicamente cuando origen o destino sea una Terminal.

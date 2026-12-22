@@ -137,6 +137,7 @@ public class ConfiguracionFragment extends Fragment {
         view.findViewById(R.id.btn_editar_perfil).setOnClickListener(x -> editarPerfil());
         view.findViewById(R.id.btn_descargar_audios).setOnClickListener(x -> menuAudios());
         view.findViewById(R.id.btn_reportar_app).setOnClickListener(x -> mostrarReporteApp());
+        view.findViewById(R.id.btn_diagnostico_rendimiento).setOnClickListener(x -> mostrarDiagnosticoRendimiento());
         view.findViewById(R.id.btn_mis_unidades).setOnClickListener(x -> {
             if (requireActivity() instanceof MainActivity) ((MainActivity) requireActivity()).mostrarUnidadesGuardadas();
             else if (requireActivity() instanceof CitiActivity)   // configuración abierta desde el estilo CITI
@@ -389,6 +390,36 @@ public class ConfiguracionFragment extends Fragment {
     }
 
     /** Confirmación explícita (acción destructiva) antes de llamar a {@link EliminarCuenta#eliminar}. */
+    /** Tiempos medidos por {@link Rendimiento} en esta sesión, con botón para copiarlos. */
+    private void mostrarDiagnosticoRendimiento() {
+        String encabezado = "GeoMB " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") · "
+                + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " · Android " + android.os.Build.VERSION.RELEASE
+                + "\n" + getString(R.string.config_diag_nota);
+        final String texto = Rendimiento.reporte(encabezado);
+        TextView tv = new TextView(requireContext());
+        tv.setText(texto);
+        tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+        tv.setTextSize(11f);
+        tv.setTextIsSelectable(true);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad / 2, pad, 0);
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(requireContext());
+        hs.addView(tv);
+        android.widget.ScrollView sv = new android.widget.ScrollView(requireContext());
+        sv.addView(hs);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.config_diag_titulo)
+                .setView(sv)
+                .setPositiveButton(R.string.config_diag_copiar, (d, w) -> {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                            requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("GeoMB rendimiento", texto));
+                    Toast.makeText(requireContext(), R.string.config_diag_copiado, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void confirmarEliminarCuenta() {
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.eliminar_cuenta_confirmar_titulo)

@@ -16,6 +16,7 @@ public class GeoMBApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        Rendimiento.marcarInicio();
         instancia = this;
         try { Backend.deviceId = DeviceUtils.idDispositivo(this); } catch (Exception ignore) {}   // X-Device-ID (bloqueos)
         Telemetria.instalarCapturaErrores(this);
@@ -35,6 +36,11 @@ public class GeoMBApplication extends Application {
         // el Planificador (lineas.json/mexibus.json/sublíneas), para que el primer "Trazar" no
         // tenga que parsearlos en frío. Cualquier error se registra sin tumbar la app (ver
         // GtfsRepository.precargar()); no hay callback porque aquí nadie espera el resultado.
-        GtfsRepository.precargar(this, null);
+        // Al tener los datos, arma también el grafo del planificador en segundo plano: el primer
+        // "Trazar" tardaba ~0.5 s en PC (varios segundos en gama baja) solo en construirlo.
+        GtfsRepository.precargar(this, () -> {
+            Rendimiento.hito("Datos de líneas listos");
+            Planificador.precalentar(this);
+        });
     }
 }
