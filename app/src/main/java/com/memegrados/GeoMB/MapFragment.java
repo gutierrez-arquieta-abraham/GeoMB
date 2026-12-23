@@ -374,6 +374,14 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private int origenLinea, destinoLinea;
     private LatLng origenSeleccionPos;
     private Planificador.Ruta rutaActiva;
+    /** Con ruta trazada: qué unidades quedan en el mapa (las del trazo). null = sin ruta. */
+    private FiltroRuta filtroRuta;
+
+    /** Vuelve a aplicar el filtro de unidades con el último feed, sin esperar al siguiente ciclo. */
+    private void refrescarUnidadesYa() {
+        List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
+        if (ultimo != null && mapa != null && isAdded()) actualizarUnidades(ultimo);
+    }
     // Última ruta trazada (origen/destino/preferencia): ESTÁTICOS a propósito, para sobrevivir a que
     // se destruya y recree el fragmento (p. ej. al cambiar de pestaña y volver) -- permiten
     // retrazarSiRecorridoRuta() si el recorrido sigue activo, aunque rutaActiva (instancia) ya se
@@ -949,7 +957,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private void aplicarVisibilidadEstaciones() {
         if (mapa == null) return;
         boolean porZoom = mapa.getCameraPosition().zoom >= ZOOM_ESTACIONES;
-        boolean visibles = mostrarEstaciones && (porZoom || citi);
+        // Con ruta trazada se ocultan los íconos de la red: la ruta muestra sus propias paradas.
+        boolean visibles = mostrarEstaciones && (porZoom || citi) && filtroRuta == null;
         if (citi) {
             for (EstMapa em : estaciones) if (em.marker != null) em.marker.setVisible(visibles && estacionVisibleCiti(em));
         } else {
@@ -1532,6 +1541,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private boolean crearEstacionesVisibles() {
         // Estilo CITI: todas las estaciones a cualquier zoom, como creaParadas() de la app original.
         if (mapa == null || (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES)) return false;
+        if (filtroRuta != null) return false;   // ruta trazada: no se crean íconos de la red (ver aplicarVisibilidadEstaciones)
         final LatLngBounds vista = rangoVisible();
         boolean visibles = mostrarEstaciones;
         boolean[] hayMas = {false};
@@ -1851,6 +1861,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  del sistema que siga apagado. */
     private boolean crearMexibusVisibles() {
         if (mapa == null || (!Modos.mostrarMexibus(requireContext()) && !Modos.mostrarMexicable(requireContext()))) return false;
+        if (filtroRuta != null) return false;   // ruta trazada: sin íconos de la red
         // Estilo CITI: a cualquier zoom, igual que sus estaciones del Metrobús (creaParadas del original).
         if (!citi && mapa.getCameraPosition().zoom < ZOOM_ESTACIONES) return false;
         final LatLngBounds vista = rangoVisible();
@@ -2085,7 +2096,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         for (EstMapa em : mexibusEst) if (em.marker != null) {
             boolean esMxc = Sistemas.sistemaDe(em.linea) == Sistemas.MEXICABLE;
             boolean vis = (esMxc ? visMxc : visMxb) && estacionVisibleCiti(em);
-            boolean mostrar = vis && porZoom && mostrarEstaciones;   // el botón "estaciones" del mapa también aplica aquí
+            boolean mostrar = vis && porZoom && mostrarEstaciones && filtroRuta == null;   // el botón "estaciones" y la ruta trazada también aplican
             if (em.visAplicada != null && em.visAplicada == mostrar) continue;
             if (mostrar && !em.marker.isVisible()) em.marker.setIcon(iconoMexibus(em));  // refresca al reaparecer (modo actual)
             em.marker.setVisible(mostrar);   // estaciones por zoom
@@ -2206,6 +2217,10 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             boolean enRango = vista != null ? vista.contains(u.posicion)
                     : (centroForzado == null || Linea.distancia(u.posicion, centroForzado) <= RADIO_MAPA_M);
             if (!enRango) continue;   // fuera de la vista: no se crea marcador
+            // Ruta trazada: solo las que van sobre su trazo (salvo la que buscaste o sigues).
+            if (filtroRuta != null && centroForzado == null && !SeguimientoService.sigue(u.numero)
+                    && !u.numero.equals(RealtimeRepository.unidadSeleccionada)
+                    && !filtroRuta.incluye(u.linea, u.posicion)) continue;
             if (!marcadoresUnidad.containsKey(u.numero)) {
                 if (limiteNuevasUnidades <= 0) { unidadesPendientes = true; continue; }   // siguiente lote
                 limiteNuevasUnidades--;
@@ -3939,6 +3954,15 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     .color(r.pasos.get(k).color).width(14f).zIndex(4f)));
         }
         aplicarOpacidadRed(true);
+        // Vista de ruta: solo las unidades sobre el trazo y sin los íconos de estación de la red (la ruta
+        // ya trae los suyos). Al alejar para ver toda la ruta, cargar cientos de marcadores trababa el mapa.
+        java.util.Set<Integer> lineasRuta = new java.util.HashSet<>();
+        List<List<LatLng>> tramosRuta = new ArrayList<>();
+        for (Planificador.Paso p : r.pasos) { lineasRuta.add(p.linea); lineasRuta.add(p.lineaServicio); tramosRuta.add(p.puntos); }
+        for (Planificador.Parada p : r.secuencia) lineasRuta.add(p.linea);
+        filtroRuta = new FiltroRuta(tramosRuta, lineasRuta);
+        aplicarVisibilidadEstaciones();
+        refrescarUnidadesYa();
         for (Planificador.Parada p : r.secuencia) {
             boolean esTroncalH72L2 = p.linea == 2 && Iconos.ESTACIONES_TRANSBORDO_H72_L2.contains(Planificador.norm(p.nombre));
             boolean esPropioH72 = p.linea == 2 && Iconos.ESTACIONES_PROPIAS_H72.contains(Planificador.norm(p.nombre));
@@ -4343,9 +4367,13 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         if (progresoLine != null) { progresoLine.remove(); progresoLine = null; }
         rutaActiva = null;
         rutaGuardada = null;
+        filtroRuta = null;
         resultadoMinimizado = false;
         if (panelResultado != null) panelResultado.setVisibility(View.GONE);
         aplicarOpacidadRed(false);
+        aplicarVisibilidadEstaciones();   // regresan las estaciones y las unidades de la vista
+        refrescarUnidadesYa();
+        programarCarga(0);
         estadoIconoResultado = -1;
         actualizarIconoResultado();
         ajustarPanelZoom();
