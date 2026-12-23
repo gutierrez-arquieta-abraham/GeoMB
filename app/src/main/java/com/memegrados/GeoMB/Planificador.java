@@ -1611,11 +1611,30 @@ public final class Planificador {
             }
         }
         // transbordo: nodos co-ubicados de distinta ruta. tipo 1 = transbordo (requiere estación abierta).
+        // Acelerado (mismo resultado, mismo orden de aristas): las paradas y sus datos se sacan UNA vez, y
+        // un par solo puede ligarse si está a <= RADIO_CORRESP o es correspondencia manual; así que si ni
+        // la diferencia de LATITUD (cota inferior exacta de Linea.distancia) cabe en el radio ni ambos andenes
+        // salen en CORRESP_MANUAL, se descarta sin más cálculos. Antes eran ~1 millón de pares completos:
+        // ~0.5 s en PC y ~10 s en gama baja solo en este bucle.
+        Stop[] stN = new Stop[n];
+        int[] rutaN = new int[n];
+        double[] latN = new double[n];
+        boolean[] enManual = new boolean[n];
+        java.util.Set<String> clavesManual = new java.util.HashSet<>();
+        for (String[] p : CORRESP_MANUAL) { clavesManual.add(p[0] + "|" + p[1]); clavesManual.add(p[2] + "|" + p[3]); }
+        for (int i = 0; i < n; i++) {
+            stN[i] = stopDe(rutas, node.get(i));
+            rutaN[i] = node.get(i)[0];
+            latN[i] = stN[i].pos.latitude;
+            enManual[i] = clavesManual.contains(stN[i].linea + "|" + stN[i].nn);
+        }
+        final double latMax = RADIO_CORRESP / 111320.0 * (1 + 1e-9);   // Linea.distancia: dy = Δlat · 111320
         for (int a = 0; a < n; a++) {
-            Stop sa = stopDe(rutas, node.get(a));
+            Stop sa = stN[a];
             for (int b = a + 1; b < n; b++) {
-                if (node.get(a)[0] == node.get(b)[0]) continue;
-                Stop sb = stopDe(rutas, node.get(b));
+                if (rutaN[a] == rutaN[b]) continue;
+                if (!(enManual[a] && enManual[b]) && Math.abs(latN[a] - latN[b]) > latMax) continue;
+                Stop sb = stN[b];
                 // Correspondencia por CERCANÍA: dos andenes de distinta ruta a <= 800 m se caminan
                 // (o una correspondencia manual declarada más lejana).
                 double dpar = Linea.distancia(sa.pos, sb.pos);
