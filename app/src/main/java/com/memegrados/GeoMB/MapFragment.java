@@ -269,6 +269,69 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private final List<Polyline> lineasRed = new ArrayList<>();
     // Capa Mexibús (líneas + estaciones); su visibilidad la controla "Mostrar Mexibús" (Acerca de).
     private final List<Polyline> mexibusLineas = new ArrayList<>();
+    // ---- Cola de trazos ----
+    // Cada addPolyline cuesta en el hilo principal (en gama baja, decenas de ms): agregar todos los trazos
+    // de golpe congelaba la pantalla 3-12 s al abrir. Se encolan y se agregan por cuadros, con un
+    // presupuesto de tiempo por cuadro; las acciones encoladas (encolarAccion) corren en orden, cuando
+    // ya se agregó todo lo anterior.
+    private static final long PRESUPUESTO_TRAZOS_MS = 12;
+    private static final class TrazoEnCola {
+        final PolylineOptions po; final Object tag; final List<Polyline> destino;
+        TrazoEnCola(PolylineOptions po, Object tag, List<Polyline> destino) { this.po = po; this.tag = tag; this.destino = destino; }
+    }
+    private final java.util.ArrayDeque<Object> colaTrazos = new java.util.ArrayDeque<>();
+    private boolean colaTrazosActiva = false;
+    private boolean redAtenuada = false;
+
+    private void encolarTrazo(PolylineOptions po, Object tag, List<Polyline> destino) {
+        colaTrazos.add(new TrazoEnCola(po, tag, destino));
+        arrancarColaTrazos();
+    }
+
+    private void encolarAccion(Runnable r) {
+        colaTrazos.add(r);
+        arrancarColaTrazos();
+    }
+
+    private void arrancarColaTrazos() {
+        if (colaTrazosActiva) return;
+        colaTrazosActiva = true;
+        handler.post(procesarColaTrazos);
+    }
+
+    private void vaciarColaTrazos() {
+        colaTrazos.clear();
+        colaTrazosActiva = false;
+        handler.removeCallbacks(procesarColaTrazos);
+    }
+
+    private final Runnable procesarColaTrazos = new Runnable() {
+        @Override public void run() {
+            if (mapa == null || !isAdded() || getView() == null) { vaciarColaTrazos(); return; }
+            long t0 = android.os.SystemClock.uptimeMillis();
+            long tR = Rendimiento.ini();
+            while (!colaTrazos.isEmpty()) {
+                Object x = colaTrazos.pollFirst();
+                try {
+                    if (x instanceof Runnable) {
+                        ((Runnable) x).run();
+                    } else {
+                        TrazoEnCola t = (TrazoEnCola) x;
+                        Polyline pl = mapa.addPolyline(t.po);
+                        if (t.tag != null) pl.setTag(t.tag);
+                        if (t.destino != null) t.destino.add(pl);
+                        if (redAtenuada && (t.destino == lineasRed || t.destino == mexibusLineas))
+                            pl.setColor(conAlpha(pl.getColor(), 70));   // hay una ruta trazada (aplicarOpacidadRed)
+                    }
+                } catch (Exception ignore) {}
+                if (mapa == null || android.os.SystemClock.uptimeMillis() - t0 >= PRESUPUESTO_TRAZOS_MS) break;
+            }
+            Rendimiento.fin("Mapa: trazos (por cuadro)", tR);
+            if (!colaTrazos.isEmpty() && mapa != null) handler.post(this);
+            else colaTrazosActiva = false;
+        }
+    };
+
     /** Última visibilidad fijada a cada trazo Mexibús (ver aplicarMexibus). */
     private final Map<Polyline, Boolean> visTrazoMxb = new java.util.IdentityHashMap<>();
     private final List<EstMapa> mexibusEst = new ArrayList<>();
@@ -1032,6 +1095,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         mapa = googleMap;
         Rendimiento.hito("Mapa de Google listo");
         trazosMbListos = false; trazosMxbListos = false; estacionesListas = false;
+        vaciarColaTrazos();
         avisoCarga(true);
         handler.removeCallbacks(topeCarga);
         handler.postDelayed(topeCarga, TOPE_CARGA_MS);
@@ -1134,24 +1198,31 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             if (mapa == null) return;
             long tR = Rendimiento.ini();
             try {
-                dibujarRed();
-                aplicarSeleccionLinea();
+                dibujarRed();   // registra estaciones y ENCOLA los trazos (se agregan por cuadros)
             } catch (Exception ignore) {}
-            Rendimiento.fin("Mapa: trazos Metrobús", tR);
-            Rendimiento.hito("Trazos Metrobús");
-            trazosMbListos = true;
+            Rendimiento.fin("Mapa: preparar trazos Metrobús", tR);
             programarCarga(PASO_CARGA_MS);
+            encolarAccion(() -> {   // cuando ya se agregaron todos sus trazos
+                try { aplicarSeleccionLinea(); } catch (Exception ignore) {}
+                Rendimiento.hito("Trazos Metrobús");
+                trazosMbListos = true;
+                programarCarga(PASO_CARGA_MS);
+            });
         });
         red.getMexibus().observe(getViewLifecycleOwner(), lineas -> handler.postDelayed(() -> {
             if (mapa == null || !isAdded() || getView() == null) return;
             long tM = Rendimiento.ini();
             try {
-                dibujarMexibus();
+                dibujarMexibus();   // registra estaciones y ENCOLA los trazos
             } catch (Exception ignore) {}
-            Rendimiento.fin("Mapa: trazos Mexibús", tM);
-            Rendimiento.hito("Trazos Mexibús");
-            trazosMxbListos = true;
+            Rendimiento.fin("Mapa: preparar trazos Mexibús", tM);
             programarCarga(PASO_CARGA_MS);
+            encolarAccion(() -> {
+                Rendimiento.hito("Trazos Mexibús");
+                trazosMxbListos = true;
+                try { aplicarMexibus(); } catch (Exception ignore) {}
+                programarCarga(PASO_CARGA_MS);
+            });
         }, 3 * PASO_CARGA_MS));
         if (RealtimeRepository.unidadSeleccionada != null) {
             // Viene una unidad del buscador: se centra en ELLA, NO en la estación cercana. Así el
@@ -1218,24 +1289,22 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             if (linea.segmentos != null && !linea.segmentos.isEmpty()) {
                 // Trazado oficial por tramos (ida/vuelta y ramales): sin huecos.
                 for (java.util.List<LatLng> tramo : linea.segmentos) {
-                    Polyline pl = mapa.addPolyline(new PolylineOptions()
+                    encolarTrazo(new PolylineOptions()
                             .addAll(tramo)
                             .color(colorTrazo)
                             .width(anchoTrazo)
-                            .geodesic(false));
-                    pl.setTag(linea.numero);   // para filtrar por ruta en estilo CITI
-            pl.setVisible(trazoVisibleCiti(linea.numero));
-                    lineasRed.add(pl);
+                            .geodesic(false)
+                            .visible(trazoVisibleCiti(linea.numero)),
+                            linea.numero, lineasRed);   // tag: para filtrar por ruta en estilo CITI
                 }
             } else {
-                Polyline pl = mapa.addPolyline(new PolylineOptions()
+                encolarTrazo(new PolylineOptions()
                         .addAll(linea.ruta)
                         .color(colorTrazo)
                         .width(anchoTrazo)
-                        .geodesic(false));
-                pl.setTag(linea.numero);   // para filtrar por ruta en estilo CITI
-            pl.setVisible(trazoVisibleCiti(linea.numero));
-                lineasRed.add(pl);
+                        .geodesic(false)
+                        .visible(trazoVisibleCiti(linea.numero)),
+                        linea.numero, lineasRed);
             }
 
             for (Estacion e : linea.estaciones) {
@@ -1342,14 +1411,14 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  visual/de calibración: no afecta la lógica de avisos. */
     private void dibujarZonasIndiosVerdes() {
         int grosor = 4;
-        mapa.addPolyline(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L1_LLEGA))
-                .color(0xA0D40D0D).width(grosor).zIndex(6f).clickable(false));
-        mapa.addPolyline(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L1_SALE))
-                .color(0xA0D40D0D).width(grosor).zIndex(6f).clickable(false));
-        mapa.addPolyline(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L4_LLEGA))
-                .color(0xA0F8971B).width(grosor).zIndex(6f).clickable(false));
-        mapa.addPolyline(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L4_SALE))
-                .color(0xA0F8971B).width(grosor).zIndex(6f).clickable(false));
+        encolarTrazo(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L1_LLEGA))
+                .color(0xA0D40D0D).width(grosor).zIndex(6f).clickable(false), null, null);
+        encolarTrazo(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L1_SALE))
+                .color(0xA0D40D0D).width(grosor).zIndex(6f).clickable(false), null, null);
+        encolarTrazo(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L4_LLEGA))
+                .color(0xA0F8971B).width(grosor).zIndex(6f).clickable(false), null, null);
+        encolarTrazo(new PolylineOptions().addAll(java.util.Arrays.asList(Planificador.Z_IV_L4_SALE))
+                .color(0xA0F8971B).width(grosor).zIndex(6f).clickable(false), null, null);
     }
 
     /** Región visible del mapa, ampliada un poco para precargar más allá del borde. */
@@ -1627,9 +1696,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     .addAll(l.ruta).color(colorTrazo).geodesic(false).visible(vis)
                     .width(ancho).zIndex(expres ? 5f : 3f);
             if (expres) po.pattern(punteado);
-            Polyline pl = mapa.addPolyline(po);
-            pl.setTag(l.numero);   // permite reconocer su sistema (Mexibús/Mexicable) después, sin otra lista
-            mexibusLineas.add(pl);
+            encolarTrazo(po, l.numero, mexibusLineas);   // tag: reconoce su sistema (Mexibús/Mexicable) después
             // Sentido contrario (ver Linea.rutaVuelta): calle físicamente distinta del otro carril,
             // NO la misma l.ruta invertida -- se dibuja como una segunda polyline independiente,
             // misma visibilidad/estilo, para no dejar sin trazo las calles exclusivas de ese sentido.
@@ -1638,9 +1705,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                         .addAll(l.rutaVuelta).color(colorTrazo).geodesic(false).visible(vis)
                         .width(ancho).zIndex(expres ? 5f : 3f);
                 if (expres) pov.pattern(punteado);
-                Polyline plv = mapa.addPolyline(pov);
-                plv.setTag(l.numero);
-                mexibusLineas.add(plv);
+                encolarTrazo(pov, l.numero, mexibusLineas);
             }
             dibujarRetornos(l, vis, ancho, expres, colorTrazo);
             registrarEstacionesMexibus(l);
@@ -1661,9 +1726,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     .addAll(r.ruta).color(color).geodesic(false).visible(vis)
                     .width(ancho).zIndex(expres ? 5f : 3f);
             if (expres) po.pattern(java.util.Arrays.asList(new Dash(24f), new Gap(18f)));
-            Polyline pl = mapa.addPolyline(po);
-            pl.setTag(l.numero);
-            mexibusLineas.add(pl);
+            encolarTrazo(po, l.numero, mexibusLineas);
         }
     }
 
@@ -1767,11 +1830,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     patron.add(new Dash(guion));
                     if (k - 1 - j > 0) patron.add(new Gap((k - 1 - j) * guion));
                 }
-                Polyline pl = mapa.addPolyline(new PolylineOptions()
+                encolarTrazo(new PolylineOptions()
                         .addAll(t.puntos).color(t.colores.get(j)).geodesic(false).visible(vis)
-                        .width(ancho).zIndex(z).pattern(patron));
-                pl.setTag(l.numero);
-                mexibusLineas.add(pl);
+                        .width(ancho).zIndex(z).pattern(patron), l.numero, mexibusLineas);
             }
         }
     }
@@ -2050,9 +2111,9 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         for (String suf : new String[]{"-ida", "-vuelta"}) {
             List<LatLng> sh = GtfsRepository.sublinea(requireContext(), base + suf);
             if (sh == null || sh.size() < 2) continue;
-            lineasRed.add(mapa.addPolyline(new PolylineOptions().addAll(sh).color(a.color).width(7f).zIndex(2f)));
-            lineasRed.add(mapa.addPolyline(new PolylineOptions().addAll(sh).color(b.color).width(7f)
-                    .zIndex(2f).pattern(punteado)));
+            encolarTrazo(new PolylineOptions().addAll(sh).color(a.color).width(7f).zIndex(2f), null, lineasRed);
+            encolarTrazo(new PolylineOptions().addAll(sh).color(b.color).width(7f)
+                    .zIndex(2f).pattern(punteado), null, lineasRed);
         }
     }
 
@@ -4459,6 +4520,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
      *  arranca la app, ver dibujarRed()/dibujarMixtaShape()/dibujarMexibus()) para que el trazo de
      *  una ruta activa resalte más -- sin tocar su color, solo el canal alfa. */
     private void aplicarOpacidadRed(boolean atenuada) {
+        redAtenuada = atenuada;   // los trazos que aún estén en la cola se agregan ya atenuados
         int alpha = atenuada ? 70 : 255;
         for (Polyline p : lineasRed) p.setColor(conAlpha(p.getColor(), alpha));
         for (Polyline p : mexibusLineas) p.setColor(conAlpha(p.getColor(), alpha));
@@ -4631,6 +4693,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         mexibusEst.clear();
         mexibusLineas.clear();
         visTrazoMxb.clear();
+        vaciarColaTrazos();
         // En el estilo CITI el fragment vuelve del back stack con la MISMA instancia: sin esto se
         // acumulaban polylines/marcadores del GoogleMap ya destruido.
         lineasRed.clear();
