@@ -1355,6 +1355,11 @@ public final class Planificador {
         t.setPriority(Thread.MIN_PRIORITY);
         t.start();
     }
+    private static final int GRAFOS_MAX = 3;
+    /** Grafos armados por (aeropuerto|mexibus|cortes), los más recientes; siempre bajo el candado CALCULO. */
+    private static final java.util.LinkedHashMap<String, Grafo> GRAFOS = new java.util.LinkedHashMap<String, Grafo>(4, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, Grafo> e) { return size() > GRAFOS_MAX; }
+    };
     private static boolean grafoAero;
     private static boolean grafoMexibus;
     private static String grafoCortes = null;
@@ -1495,12 +1500,19 @@ public final class Planificador {
         }
     }
 
+    /** ¿Es una terminal del AICM (Terminal 1/2 de L4)? Antes bastaba con que el nombre dijera "terminal", y
+     *  "MXB Terminal de Pasajeros" (AIFA, L1A) metía el servicio del aeropuerto y reconstruía el grafo. */
+    static boolean esTerminalAicm(String nombre) {
+        String n = norm(nombre);
+        return n.contains("aicm") || n.matches(".*\\bterminal [12]\\b.*");
+    }
+
     private static Ruta calcularInterno(Context ctx, String origen, String destino, int lineaO, int lineaD,
                                         java.util.Map<Integer, Boolean> svcPref, LatLng posOrigenRef) {
         // El servicio AICM (Aeropuerto–Amajac, ~$30) solo se usa si el viaje toca T1/T2;
         // si no, la troncal (~$6). Como T1/T2 solo existen en ese servicio, basta con
         // incluirlo únicamente cuando origen o destino sea una Terminal.
-        boolean aeropuerto = norm(origen).contains("terminal") || norm(destino).contains("terminal");
+        boolean aeropuerto = esTerminalAicm(origen) || esTerminalAicm(destino);
 
         // Grafo cacheado (rutas + nodos + aristas): es estático salvo por si incluye el servicio de
         // aeropuerto y por los cortes de línea (que parten la topología). Se reconstruye SOLO cuando
@@ -1510,8 +1522,14 @@ public final class Planificador {
         String cortesKey = Manifestaciones.cortesClave();
         boolean mexibus = Modos.mostrarMexibus(ctx);   // el grafo cambia si se prende/apaga el Mexibús
         List<Route> rutas; List<int[]> node; int[][] rango; List<List<double[]>> adj; int n;
-        if (grafoCache != null && grafoAero == aeropuerto && grafoMexibus == mexibus && cortesKey.equals(grafoCortes)) {
-            rutas = grafoCache.rutas; node = grafoCache.node; rango = grafoCache.rango; adj = grafoCache.adj;
+        // Se guardan hasta GRAFOS_MAX grafos por combinación (aeropuerto, Mexibús, cortes): alternar un viaje
+        // al AICM con uno normal, o el diagnóstico sin cortes de un "no hay ruta", ya no lo reconstruye
+        // cada vez (en gama baja eran 1-3 s por reconstrucción).
+        final String claveGrafo = aeropuerto + "|" + mexibus + "|" + cortesKey;
+        Grafo enCache = GRAFOS.get(claveGrafo);
+        if (enCache != null) {
+            grafoCache = enCache; grafoAero = aeropuerto; grafoMexibus = mexibus; grafoCortes = cortesKey;
+            rutas = enCache.rutas; node = enCache.node; rango = enCache.rango; adj = enCache.adj;
             n = node.size();
         } else {
         // 1. Construir rutas: 7 líneas físicas + recorridos mixtos + servicios exprés Mexibús por variante.
@@ -1684,6 +1702,7 @@ public final class Planificador {
         }
             grafoCache = new Grafo(rutas, node, rango, adj);
             grafoAero = aeropuerto; grafoMexibus = mexibus; grafoCortes = cortesKey;
+            GRAFOS.put(claveGrafo, grafoCache);
         }
 
         // 3-4. Búsqueda del camino + reconstrucción de la Ruta (ver buscarYConstruir()).
