@@ -80,6 +80,27 @@ final class TrazoServicios {
         return res;
     }
 
+    /**
+     * Une los tramos SEGUIDOS que llevan los mismos colores en uno solo (el punto final de uno es el
+     * inicial del siguiente). El mapa queda igual, pero con muchas menos polylines: antes eran ~890 para
+     * todo el Mexibús (una por tramo entre estaciones y por color) y cada addPolyline cuesta varios ms
+     * en el hilo principal — en gama baja eran ~12 s de pantalla congelada al abrir.
+     */
+    static List<Tramo> unirContiguos(List<Tramo> tramos) {
+        List<Tramo> res = new ArrayList<>();
+        Tramo act = null;
+        for (Tramo t : tramos) {
+            if (act != null && act.colores.equals(t.colores) && !t.puntos.isEmpty() && !act.puntos.isEmpty()
+                    && act.puntos.get(act.puntos.size() - 1).equals(t.puntos.get(0))) {
+                act.puntos.addAll(t.puntos.subList(1, t.puntos.size()));
+                continue;
+            }
+            act = new Tramo(new ArrayList<>(t.puntos), t.colores);
+            res.add(act);
+        }
+        return res;
+    }
+
     private static boolean contiene(List<String> paradas, String clave) {
         for (String p : paradas) if (ServiciosMexibus.mismoNombre(p, clave)) return true;
         return false;

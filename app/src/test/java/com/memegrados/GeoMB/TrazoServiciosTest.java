@@ -31,4 +31,19 @@ public class TrazoServiciosTest {
         assertEquals(Arrays.asList(MORADO, NARANJA, ROJO), t.get(3).colores);  // d-e
         assertEquals(2, t.get(0).puntos.size());
     }
+
+    @Test public void unirContiguosJuntaTramosDelMismoColor() {
+        List<LatLng> ruta = Arrays.asList(new LatLng(0, 0), new LatLng(0, 1), new LatLng(0, 2), new LatLng(0, 3), new LatLng(0, 4));
+        List<String> nombres = Arrays.asList("a", "b", "c", "d", "e");
+        List<TrazoServicios.Svc> svcs = Arrays.asList(
+                new TrazoServicios.Svc(MORADO, Collections.emptyList()),
+                new TrazoServicios.Svc(NARANJA, Arrays.asList("c", "e")),
+                new TrazoServicios.Svc(ROJO, Collections.emptyList()));
+        List<TrazoServicios.Tramo> t = TrazoServicios.unirContiguos(TrazoServicios.tramos(ruta, nombres, ruta, svcs));
+        assertEquals(2, t.size());
+        assertEquals(Arrays.asList(MORADO, ROJO), t.get(0).colores);
+        assertEquals(3, t.get(0).puntos.size());             // a-b-c sin repetir b
+        assertEquals(Arrays.asList(MORADO, NARANJA, ROJO), t.get(1).colores);
+        assertEquals(3, t.get(1).puntos.size());             // c-d-e
+    }
 }

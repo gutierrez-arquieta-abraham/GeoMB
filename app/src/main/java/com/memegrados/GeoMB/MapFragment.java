@@ -248,6 +248,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         // el pictograma al centro de la plataforma: lo usan las comparaciones por distancia con otros
         // catálogos (rutas mixtas, listas CITI). null = igual a pos.
         LatLng posLogica;
+        Boolean visAplicada;   // última visibilidad fijada al marcador (null = aún no); ver aplicarMexibus
         boolean transbordo;   // true = punto real de una ruta mixta (ver dibujarMixtas()): ícono diagonal
         // Nombre a mandar al planificador en "Cómo llegar aquí" cuando DIFIERE del nombre mostrado
         // (p. ej. los 3 puntos de H72 en agregarEstacionesH72(): "Alameda Tacubaya"/"De la Salle ·
@@ -268,6 +269,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private final List<Polyline> lineasRed = new ArrayList<>();
     // Capa Mexibús (líneas + estaciones); su visibilidad la controla "Mostrar Mexibús" (Acerca de).
     private final List<Polyline> mexibusLineas = new ArrayList<>();
+    /** Última visibilidad fijada a cada trazo Mexibús (ver aplicarMexibus). */
+    private final Map<Polyline, Boolean> visTrazoMxb = new java.util.IdentityHashMap<>();
     private final List<EstMapa> mexibusEst = new ArrayList<>();
     private LatLng centroCarga = null;   // centro del área cargada (null = aún sin ubicar)
     // CARGA POR FASES de la pantalla inicial: 1) trazos de las líneas, 2) íconos de estación,
@@ -1753,7 +1756,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             pos.add(e.posicion);
         }
         final float guion = 24f;
-        for (TrazoServicios.Tramo t : TrazoServicios.tramos(ruta, nombres, pos, svcs)) {
+        for (TrazoServicios.Tramo t : TrazoServicios.unirContiguos(TrazoServicios.tramos(ruta, nombres, pos, svcs))) {
             int k = t.colores.size();
             for (int j = 0; j < k; j++) {
                 List<PatternItem> patron = new ArrayList<>();
@@ -1997,19 +2000,26 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         boolean visMxb = Modos.mostrarMexibus(requireContext());
         boolean visMxc = Modos.mostrarMexicable(requireContext());
         boolean porZoom = citi || mapa.getCameraPosition().zoom >= ZOOM_ESTACIONES;   // igual que el Metrobús
+        // Solo se llama al mapa cuando la visibilidad CAMBIA: esto corre en cada lote de carga y en cada
+        // zoom, y fijarla otra vez a cientos de polylines/marcadores (cada llamada cuesta en el hilo
+        // principal) era la mayor parte de los ~15 s del primer lote en gama baja.
         for (Polyline p : mexibusLineas) {
             Object tag = p.getTag();
             boolean esMxc = tag instanceof Integer && Sistemas.sistemaDe((Integer) tag) == Sistemas.MEXICABLE;
             // Las líneas siempre (si el toggle de SU sistema está on); en estilo CITI, también según
             // la ruta elegida.
-            p.setVisible((esMxc ? visMxc : visMxb) && (!(tag instanceof Integer) || trazoVisibleCiti((Integer) tag)));
+            boolean v = (esMxc ? visMxc : visMxb) && (!(tag instanceof Integer) || trazoVisibleCiti((Integer) tag));
+            Boolean antes = visTrazoMxb.get(p);
+            if (antes == null || antes != v) { p.setVisible(v); visTrazoMxb.put(p, v); }
         }
         for (EstMapa em : mexibusEst) if (em.marker != null) {
             boolean esMxc = Sistemas.sistemaDe(em.linea) == Sistemas.MEXICABLE;
             boolean vis = (esMxc ? visMxc : visMxb) && estacionVisibleCiti(em);
             boolean mostrar = vis && porZoom && mostrarEstaciones;   // el botón "estaciones" del mapa también aplica aquí
+            if (em.visAplicada != null && em.visAplicada == mostrar) continue;
             if (mostrar && !em.marker.isVisible()) em.marker.setIcon(iconoMexibus(em));  // refresca al reaparecer (modo actual)
             em.marker.setVisible(mostrar);   // estaciones por zoom
+            em.visAplicada = mostrar;
         }
     }
 
@@ -4620,6 +4630,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
         estaciones.clear();
         mexibusEst.clear();
         mexibusLineas.clear();
+        visTrazoMxb.clear();
         // En el estilo CITI el fragment vuelve del back stack con la MISMA instancia: sin esto se
         // acumulaban polylines/marcadores del GoogleMap ya destruido.
         lineasRed.clear();
