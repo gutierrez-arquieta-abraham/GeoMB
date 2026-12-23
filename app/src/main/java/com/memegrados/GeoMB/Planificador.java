@@ -1330,6 +1330,8 @@ public final class Planificador {
         }
     }
     private static Grafo grafoCache;
+    /** Candado de calcular(): una búsqueda a la vez (ver precalentar). */
+    private static final Object CALCULO = new Object();
 
     /** Arma el grafo del planificador en un hilo de fondo (de baja prioridad) si nadie lo ha armado aún,
      *  para que el primer "Trazar" no pague esa construcción. Cualquier falla se ignora: el primer
@@ -1339,13 +1341,15 @@ public final class Planificador {
         final Context app = ctx.getApplicationContext();
         Thread t = new Thread(() -> {
             try {
-                if (grafoCache != null) return;
-                long t0 = Rendimiento.ini();
-                int motivo = motivoFallo; String cerrada = estacionCerrada; int horario = lineaHorarioCerrado;
-                calcular(app, "Indios Verdes", "Insurgentes");
-                motivoFallo = motivo; estacionCerrada = cerrada; lineaHorarioCerrado = horario;   // no deja rastro
-                Rendimiento.fin("Planificador: armar grafo", t0);
-                Rendimiento.hito("Planificador listo");
+                synchronized (CALCULO) {   // si el usuario ya está trazando, espera y ve que ya hay grafo
+                    if (grafoCache != null) return;
+                    long t0 = Rendimiento.ini();
+                    int motivo = motivoFallo; String cerrada = estacionCerrada; int horario = lineaHorarioCerrado;
+                    calcular(app, "Indios Verdes", "Insurgentes");
+                    motivoFallo = motivo; estacionCerrada = cerrada; lineaHorarioCerrado = horario;   // no deja rastro
+                    Rendimiento.fin("Planificador: armar grafo", t0);
+                    Rendimiento.hito("Planificador listo");
+                }
             } catch (Throwable ignore) {}
         }, "planificador-precalentar");
         t.setPriority(Thread.MIN_PRIORITY);
@@ -1482,10 +1486,12 @@ public final class Planificador {
     public static Ruta calcular(Context ctx, String origen, String destino, int lineaO, int lineaD,
                                 java.util.Map<Integer, Boolean> svcPref, LatLng posOrigenRef) {
         long t0 = Rendimiento.ini();
-        try {
-            return calcularInterno(ctx, origen, destino, lineaO, lineaD, svcPref, posOrigenRef);
-        } finally {
-            Rendimiento.fin("Planificador: calcular", t0);
+        synchronized (CALCULO) {   // uno a la vez: el grafo y motivoFallo/estacionCerrada son compartidos
+            try {
+                return calcularInterno(ctx, origen, destino, lineaO, lineaD, svcPref, posOrigenRef);
+            } finally {
+                Rendimiento.fin("Planificador: calcular", t0);
+            }
         }
     }
 

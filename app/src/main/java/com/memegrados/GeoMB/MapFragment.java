@@ -281,6 +281,8 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     }
     private final java.util.ArrayDeque<Object> colaTrazos = new java.util.ArrayDeque<>();
     private boolean colaTrazosActiva = false;
+    /** Ya se pidió armar el grafo del planificador en esta vista (ver cargarLote). */
+    private boolean planificadorPedido = false;
     private boolean redAtenuada = false;
 
     private void encolarTrazo(PolylineOptions po, Object tag, List<Polyline> destino) {
@@ -1494,7 +1496,14 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 List<UnidadReal> ultimo = RealtimeRepository.get().getUltimo();
                 if (ultimo != null) faltan = actualizarUnidadesLote(ultimo);
                 if (!faltan && ultimo != null && cargandoMapa) avisoCarga(false);
-                if (!faltan && ultimo != null) Rendimiento.hito("Unidades en el mapa");
+                if (!faltan && ultimo != null && !planificadorPedido) {
+                    Rendimiento.hito("Unidades en el mapa");
+                    // Ya cargó lo que el usuario ve: ahora sí, el grafo del planificador en segundo plano
+                    // (antes arrancaba con la app y le quitaba procesador a la carga en gama baja).
+                    planificadorPedido = true;
+                    final android.content.Context app = requireContext().getApplicationContext();
+                    handler.postDelayed(() -> Planificador.precalentar(app), 2000);
+                }
             }
         } catch (Exception ignore) {}
         Rendimiento.fin("Mapa: lote de carga", tLote);

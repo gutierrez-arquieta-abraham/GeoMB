@@ -36,11 +36,9 @@ public class GeoMBApplication extends Application {
         // el Planificador (lineas.json/mexibus.json/sublíneas), para que el primer "Trazar" no
         // tenga que parsearlos en frío. Cualquier error se registra sin tumbar la app (ver
         // GtfsRepository.precargar()); no hay callback porque aquí nadie espera el resultado.
-        // Al tener los datos, arma también el grafo del planificador en segundo plano: el primer
-        // "Trazar" tardaba ~0.5 s en PC (varios segundos en gama baja) solo en construirlo.
-        GtfsRepository.precargar(this, () -> {
-            Rendimiento.hito("Datos de líneas listos");
-            Planificador.precalentar(this);
-        });
+        // El grafo del planificador NO se arma aquí: en gama baja competía por el procesador con la carga
+        // del mapa y del feed. Lo arma MapFragment cuando las unidades ya están en el mapa, o el propio
+        // primer "Trazar" si llega antes (ver Planificador.precalentar).
+        GtfsRepository.precargar(this, () -> Rendimiento.hito("Datos de líneas listos"));
     }
 }
