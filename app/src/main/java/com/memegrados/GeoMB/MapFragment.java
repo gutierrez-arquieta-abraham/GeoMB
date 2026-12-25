@@ -3493,6 +3493,17 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             ajustarPanelZoom();
         });
         view.findViewById(R.id.btn_cerrar_od).setOnClickListener(v -> cerrarPlanificador());
+        view.findViewById(R.id.btn_borrar_od).setOnClickListener(v -> {
+            if (recorrido || RecorridoService.activo) {   // borrar también detiene el recorrido: se confirma
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.planificador_borrar_recorrido)
+                        .setPositiveButton(R.string.planificador_borrar_si, (d, w) -> borrarConsulta())
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            } else {
+                borrarConsulta();
+            }
+        });
 
         view.findViewById(R.id.btn_location).setOnClickListener(v -> usarUbicacionOrigen());
 
@@ -3566,6 +3577,30 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
 
     // ---- Planificador: calcular y dibujar la ruta ------------------------------------------
 
+    /** Deja el planificador como recién abierto: sin origen ni destino, sin ruta en el mapa (vuelven las
+     *  estaciones y todas las unidades) y sin la última consulta guardada para retrazar. */
+    private int consultaGen = 0;
+
+    private void borrarConsulta() {
+        if (!isAdded() || getView() == null) return;
+        consultaGen++;  // un cálculo que siga en curso ya no dibuja su resultado
+        quitarRuta();   // también detiene el recorrido si había
+        ultOrigenRuta = null; ultDestinoRuta = null; ultLineaORuta = 0; ultLineaDRuta = 0;
+        ultPrefRuta = null; ultOrigenPosRuta = null;
+        origenCanon = null; destinoCanon = null; origenLinea = 0; destinoLinea = 0; origenSeleccionPos = null;
+        if (inOrigen != null) { inOrigen.setText(""); inOrigen.setError(null); }
+        if (inDestino != null) { inDestino.setText(""); inDestino.setError(null); }
+        if (progressTrazando != null) progressTrazando.setVisibility(View.GONE);
+        View raiz = getView();
+        View exp = raiz.findViewById(R.id.panel_od_expandido), col = raiz.findViewById(R.id.panel_od_colapsado);
+        if (exp != null) exp.setVisibility(View.VISIBLE);
+        if (col != null) col.setVisibility(View.GONE);
+        if (inOrigen != null) inOrigen.requestFocus();
+        Toast.makeText(requireContext(), R.string.planificador_borrado, Toast.LENGTH_SHORT).show();
+        recentrarTrasPanel();
+        ajustarPanelZoom();
+    }
+
     private void setOrigenRuta(String canon) {
         origenCanon = canon; origenLinea = 0; origenSeleccionPos = null;
         inOrigen.setText(Planificador.sinMxb(canon));
@@ -3623,6 +3658,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
     private void calcularRutaAsync(java.util.concurrent.Callable<Planificador.Ruta> tarea,
                                     androidx.core.util.Consumer<Planificador.Ruta> alTerminar) {
         if (progressTrazando != null) progressTrazando.setVisibility(View.VISIBLE);
+        final int gen = consultaGen;
         calcExec.execute(() -> {
             Planificador.Ruta r;
             try { r = tarea.call(); } catch (Throwable e) {   // Throwable: un Error (p. ej. StackOverflow) en este hilo cerraría la app
@@ -3633,6 +3669,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             final Planificador.Ruta res = r;
             if (!isAdded() || getView() == null) return;   // en CITI sigue agregado sin vista
             handler.post(() -> {
+                if (gen != consultaGen) return;   // borraron la consulta mientras se calculaba: no se dibuja
                 if (progressTrazando != null) progressTrazando.setVisibility(View.GONE);
                 try {
                     if (isAdded() && getView() != null) alTerminar.accept(res);

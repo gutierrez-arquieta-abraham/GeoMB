@@ -458,6 +458,10 @@
     <string name="planificador_trazar">Plan route</string>
     <string name="intercambiar">Swap origin and destination</string>
     <string name="planificador_contraer">Collapse the route search</string>
+    <string name="planificador_borrar">Clear the search and start over</string>
+    <string name="planificador_borrado">Search cleared</string>
+    <string name="planificador_borrar_recorrido">A trip is in progress. Clear the search and stop the trip?</string>
+    <string name="planificador_borrar_si">Clear and stop</string>
     <string name="planificador_expandir">Tap to show the route search again</string>
     <string name="planificador_cerrar">Close the planner and go back to search</string>
     <string name="recorrido_iniciar">Start trip</string>
