@@ -163,7 +163,7 @@ public final class CartaUnidad {
     }
 
     private static String descripcionLinea(Context ctx, UnidadReal u) {
-        if (u.linea == null) return "Sin línea asignada";
+        if (u.linea == null) return ctx.getString(R.string.unidad_sin_linea);
         Linea l = GtfsRepository.porNumero(ctx, u.linea);
         String nombre = l != null ? l.nombre : "";
         if (u.linea >= 100) {

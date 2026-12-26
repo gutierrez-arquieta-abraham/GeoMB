@@ -1,0 +1,70 @@
+mapa_3d	Vue 3D	Visão 3D	3D-Ansicht	Vista 3D	3D表示	3D 보기	3D 视图
+estacion_no_encontrada	Station introuvable	Estação não encontrada	Station nicht gefunden	Stazione non trovata	停留所が見つかりません	정류장을 찾을 수 없습니다	未找到该车站
+ruta_resumen	%1$d arrêts · %2$d correspondances · env. %3$d min	%1$d paradas · %2$d baldeações · aprox. %3$d min	%1$d Haltestellen · %2$d Umstiege · ca. %3$d Min.	%1$d fermate · %2$d cambi · circa %3$d min	%1$d停留所 · 乗り換え%2$d回 · 約%3$d分	정류장 %1$d개 · 환승 %2$d회 · 약 %3$d분	%1$d 站 · 换乘 %2$d 次 · 约 %3$d 分钟
+ruta_sin_ruta	Aucun itinéraire trouvé vers %1$s	Nenhuma rota encontrada para %1$s	Keine Route nach %1$s gefunden	Nessun percorso trovato per %1$s	%1$sへのルートが見つかりません	%1$s(으)로 가는 경로를 찾지 못했습니다	未找到前往 %1$s 的路线
+ruta_estacion_cerrada	%1$s est hors service (%2$s)	%1$s está fora de serviço (%2$s)	%1$s ist außer Betrieb (%2$s)	%1$s è fuori servizio (%2$s)	%1$sは運休中です（%2$s）	%1$s 정류장은 운영 중단 상태입니다(%2$s)	%1$s 暂停服务（%2$s）
+ruta_corte_bloqueo	Aucun itinéraire : la ligne est coupée par une perturbation du service	Não há rota: a linha está interrompida por um problema no serviço	Keine Route: Die Linie ist wegen einer Betriebsstörung unterbrochen	Nessun percorso: la linea è interrotta per un disservizio	ルートがありません：運行障害のため路線が分断されています	경로 없음: 운행 장애로 노선이 끊겨 있습니다	无可用路线：线路因服务中断而被分隔
+ruta_fuera_servicio	Aucun itinéraire disponible : le service est terminé pour aujourd'hui.	Nenhuma rota disponível: o serviço já terminou por hoje.	Keine Route verfügbar: Der Betrieb ist für heute beendet.	Nessun percorso disponibile: il servizio è terminato per oggi.	ルートがありません：本日の運行は終了しました。	이용 가능한 경로 없음: 오늘 운행이 종료되었습니다.	无可用路线：今日服务已结束。
+ruta_fuera_servicio_linea	Aucun itinéraire disponible : la %1$s ne circule plus à cette heure.	Nenhuma rota disponível: a %1$s não opera mais neste horário.	Keine Route verfügbar: %1$s fährt um diese Uhrzeit nicht mehr.	Nessun percorso disponibile: la %1$s non è più in servizio a quest'ora.	ルートがありません：%1$sはこの時間は運行していません。	이용 가능한 경로 없음: %1$s은(는) 이 시간에 운행하지 않습니다.	无可用路线：%1$s 此时已停止运营。
+ruta_motivo_bloqueo	blocage ou manifestation	bloqueio ou manifestação	Blockade oder Demonstration	blocco o manifestazione	封鎖またはデモ	도로 봉쇄 또는 시위	封路或示威
+ruta_motivo_mantenimiento	maintenance	manutenção	Wartung	manutenzione	保守作業	유지보수	维护
+ruta_motivo_afectacion	perturbation du service	problema no serviço	Betriebsstörung	disservizio	運行障害	운행 장애	服务中断
+notif_lineas_desc	Choisissez les lignes pour lesquelles vous voulez recevoir des alertes de perturbation. Les lignes désactivées ne vous notifient pas.	Escolha de quais linhas você quer receber alertas de problemas. As desativadas não enviam notificações.	Wähle, für welche Linien du Störungsmeldungen erhalten möchtest. Ausgeschaltete Linien benachrichtigen dich nicht.	Scegli per quali linee vuoi ricevere avvisi di disservizio. Quelle disattivate non ti inviano notifiche.	運行障害の通知を受け取る路線を選んでください。オフの路線からは通知されません。	운행 장애 알림을 받을 노선을 선택하세요. 꺼진 노선은 알림을 보내지 않습니다.	选择要接收服务中断提醒的线路。关闭的线路不会通知您。
+notif_lineas_desactivar	Tout désactiver	Desativar todas	Alle ausschalten	Disattiva tutte	すべてオフ	모두 끄기	全部关闭
+notif_lineas_seleccionar	Choisir les lignes	Selecionar linhas	Linien auswählen	Seleziona linee	路線を選択	노선 선택	选择线路
+notif_recibir_lineas	Recevoir par ligne	Receber por linhas	Nach Linien erhalten	Ricevi per linee	路線ごとに受け取る	노선별로 받기	按线路接收
+nav_reporte	Signaler	Reportar	Melden	Segnala	報告	신고	举报
+reporte_titulo	Signaler une irrégularité	Reportar irregularidade	Unregelmäßigkeit melden	Segnala un'irregolarità	問題を報告	문제 신고	举报违规情况
+reporte_desc	Envoyez un signalement officiel au service clients du Metrobús. Un e-mail est préparé depuis votre compte avec les données ; vous le vérifiez et l'envoyez.	Envie uma denúncia formal ao Atendimento ao Usuário do Metrobús. Um e-mail é preparado na sua conta com os dados; você revisa e envia.	Sende eine offizielle Meldung an den Kundendienst des Metrobús. Aus deinem Konto wird eine E-Mail mit den Daten vorbereitet; du prüfst und sendest sie.	Invia una segnalazione formale all'Assistenza Utenti del Metrobús. Viene preparata un'e-mail dal tuo account con i dati; tu la controlli e la invii.	Metrobúsのお客様窓口へ正式な報告を送ります。データ入りのメールがあなたのアカウントで作成されるので、確認してから送信してください。	Metrobús 고객 상담실에 공식 신고를 보냅니다. 내 계정으로 정보가 담긴 이메일이 작성되며, 확인 후 직접 보내면 됩니다.	向 Metrobús 乘客服务部门提交正式举报。系统会用您的账户生成一封包含相关信息的邮件，由您检查后发送。
+reporte_motivo	Motif	Motivo	Grund	Motivo	理由	사유	原因
+reporte_linea_campo	Ligne	Linha	Linie	Linea	路線	노선	线路
+reporte_sentido_campo	Sens	Sentido	Richtung	Direzione	方向	방향	方向
+reporte_cuando	Date et heure des faits	Data e hora do ocorrido	Datum und Uhrzeit des Vorfalls	Data e ora dell'accaduto	発生日時	발생 일시	事发日期和时间
+reporte_placa	Plaque (facultatif)	Placa (opcional)	Kennzeichen (optional)	Targa (facoltativa)	ナンバープレート（任意）	번호판(선택)	车牌（可选）
+reporte_placa_hint	Ex. 1240002	Ex.: 1240002	z. B. 1240002	Es. 1240002	例：1240002	예: 1240002	例如：1240002
+reporte_placa_en_desc	Plaque du bus : %1$s	Placa do ônibus: %1$s	Kennzeichen des Busses: %1$s	Targa dell'autobus: %1$s	車両のナンバー：%1$s	차량 번호판: %1$s	车牌号：%1$s
+reporte_sin_especificar	Non précisé	Não especificado	Nicht angegeben	Non specificato	指定なし	지정 안 함	未指定
+reporte_hacia	Vers %1$s	Sentido %1$s	Richtung %1$s	Verso %1$s	%1$s方面	%1$s 방면	开往 %1$s
+reporte_motivos_unidad[0]	Excès de vitesse	Excesso de velocidade	Zu schnelles Fahren	Eccesso di velocità	速度超過	과속	超速
+reporte_motivos_unidad[1]	Conduite imprudente	Direção imprudente	Rücksichtsloses Fahren	Guida imprudente	危険な運転	난폭 운전	危险驾驶
+reporte_motivos_unidad[2]	N'a pas marqué l'arrêt / est passé sans s'arrêter	Não parou / passou direto	Nicht gehalten / vorbeigefahren	Non ha fermato / è passato oltre	停車しなかった／通過した	정차하지 않음 / 그냥 지나침	未停靠 / 直接驶过
+reporte_motivos_unidad[3]	Bus sale ou en mauvais état	Ônibus sujo ou em mau estado	Bus verschmutzt oder in schlechtem Zustand	Autobus sporco o in cattivo stato	車両が汚い・状態が悪い	차량이 더럽거나 상태 불량	车辆脏乱或状况差
+reporte_motivos_unidad[4]	Portes ou rampe en panne	Portas ou rampa com defeito	Türen oder Rampe defekt	Porte o rampa guaste	ドアまたはスロープの故障	문 또는 경사로 고장	车门或坡道故障
+reporte_motivos_unidad[5]	Bus bondé	Ônibus lotado	Bus überfüllt	Autobus sovraffollato	車両が満員	차량 과밀	车辆过于拥挤
+reporte_motivos_unidad[6]	Musique ou bruit excessif	Música ou barulho excessivo	Musik oder übermäßiger Lärm	Musica o rumore eccessivo	音楽・騒音がひどい	음악 또는 과도한 소음	音乐或噪音过大
+reporte_motivos_unidad[7]	Autre	Outro	Sonstiges	Altro	その他	기타	其他
+reporte_motivos_personal[0]	Mauvais traitement ou impolitesse	Maus-tratos ou grosseria	Misshandlung oder unhöfliches Verhalten	Maltrattamento o maleducazione	乱暴・失礼な対応	폭언 또는 무례한 응대	恶劣或粗鲁对待
+reporte_motivos_personal[1]	Harcèlement	Assédio	Belästigung	Molestie	ハラスメント	괴롭힘	骚扰
+reporte_motivos_personal[2]	Encaissement indu	Cobrança indevida	Unberechtigte Gebühr	Addebito indebito	不当な請求	부당 요금 징수	乱收费
+reporte_motivos_personal[3]	Refus de service	Recusou o atendimento	Beförderung verweigert	Ha negato il servizio	乗車拒否	서비스 거부	拒绝提供服务
+reporte_motivos_personal[4]	Conducteur distrait (téléphone)	Motorista distraído (celular)	Fahrer abgelenkt (Handy)	Autista distratto (cellulare)	運転手の脇見（携帯電話）	운전자 부주의(휴대폰)	司机分心（玩手机）
+reporte_motivos_personal[5]	Autre	Outro	Sonstiges	Altro	その他	기타	其他
+reporte_motivos_estacion[0]	Tourniquet ou valideur en panne	Catraca ou validador com defeito	Drehkreuz oder Entwerter defekt	Tornello o validatrice guasti	改札機・読み取り機の故障	개찰구 또는 단말기 고장	闸机或验票机故障
+reporte_motivos_estacion[1]	Recharge de carte en panne	Recarga de cartão com defeito	Kartenaufladung defekt	Ricarica della tessera guasta	カードチャージ機の故障	카드 충전 기계 고장	充值设备故障
+reporte_motivos_estacion[2]	Ascenseur ou escalier hors service	Elevador ou escada fora de serviço	Aufzug oder Treppe außer Betrieb	Ascensore o scala fuori servizio	エレベーター・階段が使用不可	엘리베이터 또는 계단 운영 중단	电梯或楼梯停用
+reporte_motivos_estacion[3]	Propreté	Limpeza	Sauberkeit	Pulizia	清掃	청결	卫生
+reporte_motivos_estacion[4]	Éclairage	Iluminação	Beleuchtung	Illuminazione	照明	조명	照明
+reporte_motivos_estacion[5]	Sécurité / surveillance	Segurança / vigilância	Sicherheit / Überwachung	Sicurezza / sorveglianza	防犯・警備	보안 / 경비	安全 / 监控
+reporte_motivos_estacion[6]	Signalétique endommagée	Sinalização danificada	Beschilderung beschädigt	Segnaletica danneggiata	案内表示の破損	안내 표지 손상	标识损坏
+reporte_motivos_estacion[7]	Autre	Outro	Sonstiges	Altro	その他	기타	其他
+reporte_tipo	Type d'irrégularité	Tipo de irregularidade	Art der Unregelmäßigkeit	Tipo di irregolarità	問題の種類	문제 유형	违规类型
+reporte_eco	Bus (numéro de parc)	Ônibus (número de frota)	Bus (Wagennummer)	Autobus (numero di matricola)	車両（車両番号）	차량(차량 번호)	车辆（车队编号）
+reporte_eco_hint	Ex. 9507 (facultatif)	Ex.: 9507 (opcional)	z. B. 9507 (optional)	Es. 9507 (facoltativo)	例：9507（任意）	예: 9507(선택)	例如：9507（可选）
+reporte_estacion	Station / lieu	Estação / local	Station / Ort	Stazione / luogo	停留所・場所	정류장 / 위치	车站 / 地点
+reporte_estacion_hint	Station ou lieu (facultatif)	Estação ou ponto (opcional)	Station oder Ort (optional)	Stazione o punto (facoltativo)	停留所または場所（任意）	정류장 또는 지점(선택)	车站或地点（可选）
+reporte_descripcion	Description	Descrição	Beschreibung	Descrizione	内容	내용	描述
+reporte_descripcion_hint	Décrivez ce qui s'est passé…	Descreva o que aconteceu…	Beschreibe, was passiert ist…	Descrivi cosa è successo…	何が起きたか記入してください…	무슨 일이 있었는지 적어 주세요…	请描述发生的情况…
+reporte_contacto	Contact pour le suivi	Contato para acompanhamento	Kontakt für Rückfragen	Contatto per il seguito	連絡先（フォローアップ用）	후속 조치용 연락처	后续联系方式
+reporte_tel_hint	Téléphone (facultatif)	Telefone (opcional)	Telefon (optional)	Telefono (facoltativo)	電話番号（任意）	전화번호(선택)	电话（可选）
+reporte_adjuntar	Joindre une preuve (photo, vidéo ou audio) *	Anexar evidência (foto, vídeo ou áudio) *	Beweis anhängen (Foto, Video oder Audio) *	Allega una prova (foto, video o audio) *	証拠を添付（写真・動画・音声）*	증거 첨부(사진, 동영상 또는 음성) *	附上证据（照片、视频或音频）*
+reporte_foto_adjunta	Preuve : %1$s	Evidência: %1$s	Beweis: %1$s	Prova: %1$s	証拠：%1$s	증거: %1$s	证据：%1$s
+reporte_enviar	Préparer l'e-mail	Preparar e-mail	E-Mail vorbereiten	Prepara l'e-mail	メールを作成	이메일 작성	准备邮件
+reporte_falta_desc	Décrivez brièvement l'irrégularité	Descreva brevemente a irregularidade	Beschreibe die Unregelmäßigkeit kurz	Descrivi brevemente l'irregolarità	問題を簡単に記入してください	문제를 간단히 적어 주세요	请简要描述违规情况
+reporte_falta_evidencia	La preuve est obligatoire : joignez une photo, une vidéo ou un audio	A evidência é obrigatória: anexe foto, vídeo ou áudio	Ein Beweis ist Pflicht: Füge ein Foto, Video oder Audio hinzu	La prova è obbligatoria: allega foto, video o audio	証拠は必須です：写真・動画・音声を添付してください	증거는 필수입니다: 사진, 동영상 또는 음성을 첨부하세요	必须提供证据：请附上照片、视频或音频
+reporte_requiere_login	Connectez-vous pour envoyer le signalement	Faça login para enviar a denúncia	Melde dich an, um die Meldung zu senden	Accedi per inviare la segnalazione	報告を送信するにはログインしてください	신고를 보내려면 로그인하세요	请登录后再提交举报
+reporte_ev_foto	Prendre une photo	Tirar foto	Foto aufnehmen	Scatta una foto	写真を撮る	사진 찍기	拍照
+reporte_ev_video	Enregistrer une vidéo	Gravar vídeo	Video aufnehmen	Registra un video	動画を撮る	동영상 녹화	录像
+reporte_ev_audio	Enregistrer un audio	Gravar áudio	Audio aufnehmen	Registra un audio	音声を録音	음성 녹음	录音
+reporte_sin_camara	Impossible d'ouvrir l'appareil photo	Não foi possível abrir a câmera	Die Kamera konnte nicht geöffnet werden	Impossibile aprire la fotocamera	カメラを起動できませんでした	카메라를 열 수 없습니다	无法打开相机
+reporte_sin_grabadora	Aucune application d'enregistrement audio	Não há um app de gravação de áudio	Keine App zur Audioaufnahme vorhanden	Nessuna app per registrare audio	録音アプリがありません	음성 녹음 앱이 없습니다	没有录音应用
+reporte_requiere_verificacion	Vérifiez votre identité pour envoyer des signalements	Verifique sua identidade para enviar denúncias	Bestätige deine Identität, um Meldungen zu senden	Verifica la tua identità per inviare segnalazioni	報告を送信するには本人確認が必要です	신고를 보내려면 본인 인증이 필요합니다	请先验证身份再提交举报

@@ -21,6 +21,7 @@ public class GeoMBApplication extends Application {
         try { Backend.deviceId = DeviceUtils.idDispositivo(this); } catch (Exception ignore) {}   // X-Device-ID (bloqueos)
         Telemetria.instalarCapturaErrores(this);
         Blindaje.instalar(this);
+        Idiomas.migrarACurados(this);   // fr/pt/de/it/ja/ko/zh: de traducción automática a recursos propios
         CacheVoz.limpiarVersionesViejas(this);   // audios de voz de una versión anterior (sin normalizar)   // excepciones en UI/hilos de fondo: se registran sin cerrar la app
         // Alertas de proximidad de unidades guardadas: pide el token FCM actual (cubre el caso
         // en que onNewToken() no se dispare en esta ejecución, p. ej. el token ya existía de

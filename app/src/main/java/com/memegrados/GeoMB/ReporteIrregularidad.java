@@ -385,8 +385,8 @@ public final class ReporteIrregularidad {
                 : null;
         String desc = intent.getStringExtra(MainActivity.EXTRA_VEL_DESC);   // episodio completo (si ya terminó)
         enviar(a, momento, linea, null, pos, fin, null, terminal,
-                a.getString(R.string.velocidad_tipo_reporte),
-                desc != null ? desc : a.getString(R.string.velocidad_descripcion_reporte, Math.round(kmh)),
+                Idiomas.espanol(a).getString(R.string.velocidad_tipo_reporte),   // va a Metrobús: en español
+                desc != null ? desc : Idiomas.espanol(a).getString(R.string.velocidad_descripcion_reporte, Math.round(kmh)),
                 null, null, null, null, null, null);
     }
 }

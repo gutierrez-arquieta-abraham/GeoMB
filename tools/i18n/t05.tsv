@@ -1,0 +1,102 @@
+seguimiento_opciones	Plus d'options de suivi	Mais opções de acompanhamento	Weitere Verfolgungsoptionen	Altre opzioni di monitoraggio	その他の追跡オプション	추가 따라가기 옵션	更多跟踪选项
+siguiendo_titulo	Suivi du bus %1$s	Seguindo o ônibus %1$s	Bus %1$s wird verfolgt	Monitoraggio dell'autobus %1$s	車両 %1$s を追跡中	차량 %1$s 따라가는 중	正在跟踪车辆 %1$s
+siguiendo_varias_titulo	Suivi des bus	Acompanhamento de ônibus	Busverfolgung	Monitoraggio degli autobus	車両の追跡	차량 따라가기	车辆跟踪
+siguiendo_resumen	%1$d bus suivi(s)	%1$d ônibus em acompanhamento	%1$d Bus(se) werden verfolgt	%1$d autobus monitorati	%1$d台を追跡中	차량 %1$d대 따라가는 중	正在跟踪 %1$d 辆车
+siguiendo_buscando	Localisation du bus %1$s…	Localizando o ônibus %1$s…	Bus %1$s wird gesucht…	Localizzazione dell'autobus %1$s…	車両 %1$s の位置を取得中…	차량 %1$s 위치 확인 중…	正在定位车辆 %1$s…
+siguiendo_distancia	Bus %1$s · à %2$s de vous (%3$d%%)	Ônibus %1$s · a %2$s de você (%3$d%%)	Bus %1$s · %2$s von dir entfernt (%3$d%%)	Autobus %1$s · a %2$s da te (%3$d%%)	車両 %1$s · あと%2$s（%3$d%%）	차량 %1$s · %2$s 거리(%3$d%%)	车辆 %1$s · 距您 %2$s（%3$d%%）
+siguiendo_fuera	Le bus %1$s n'est pas en service actuellement	O ônibus %1$s não está em serviço agora	Bus %1$s ist gerade nicht im Einsatz	L'autobus %1$s non è in servizio ora	車両 %1$s は現在運行していません	차량 %1$s은(는) 지금 운행 중이 아닙니다	车辆 %1$s 目前未在运营
+siguiendo_sin_conexion	Pas de connexion (bus %1$s)	Sem conexão (ônibus %1$s)	Keine Verbindung (Bus %1$s)	Nessuna connessione (autobus %1$s)	接続なし（車両 %1$s）	연결 없음(차량 %1$s)	无连接（车辆 %1$s）
+siguiendo_sin_permiso	Autorisation de localisation manquante	Falta a permissão de localização	Standortberechtigung fehlt	Manca il permesso di posizione	位置情報の許可がありません	위치 권한이 없습니다	缺少定位权限
+canal_seguimiento	Suivi de bus	Acompanhamento de ônibus	Busverfolgung	Monitoraggio dell'autobus	車両の追跡	차량 따라가기	车辆跟踪
+canal_alertas	Alertes de proximité	Alertas de proximidade	Näherungshinweise	Avvisi di vicinanza	接近のお知らせ	접근 알림	接近提醒
+canal_sincronizacion	Synchronisation en arrière-plan	Sincronização em segundo plano	Synchronisierung im Hintergrund	Sincronizzazione in background	バックグラウンド同期	백그라운드 동기화	后台同步
+sincro_switch	Synchroniser en arrière-plan	Sincronizar em segundo plano	Im Hintergrund synchronisieren	Sincronizza in background	バックグラウンドで同期	백그라운드에서 동기화	在后台同步
+sincro_switch_desc	Garde les données des bus à jour même quand l'app est fermée. Affiche une notification permanente et peut consommer un peu plus de batterie.	Mantém os dados dos ônibus atualizados mesmo com o app fechado. Mostra um aviso permanente e pode consumir um pouco mais de bateria.	Hält die Busdaten aktuell, auch wenn die App geschlossen ist. Zeigt eine dauerhafte Benachrichtigung und kann etwas mehr Akku verbrauchen.	Mantiene aggiornati i dati degli autobus anche ad app chiusa. Mostra un avviso permanente e può consumare un po' più di batteria.	アプリを閉じていても車両データを最新に保ちます。常時通知が表示され、バッテリーを少し多く消費する場合があります。	앱을 닫아도 차량 정보를 최신 상태로 유지합니다. 상시 알림이 표시되며 배터리를 조금 더 사용할 수 있습니다.	即使关闭应用也会保持车辆数据最新。会显示常驻通知，耗电可能略有增加。
+sistemas_titulo	Systèmes de transport	Sistemas de transporte	Verkehrssysteme	Sistemi di trasporto	交通システム	교통 시스템	交通系统
+sistemas_desc	Metrobús, Mexibús et Mexicable sont affichés sur la carte et pris en compte pour planifier un itinéraire.	Metrobús, Mexibús e Mexicable aparecem no mapa e são considerados ao planejar uma rota.	Metrobús, Mexibús und Mexicable werden auf der Karte angezeigt und bei der Routenplanung berücksichtigt.	Metrobús, Mexibús e Mexicable sono mostrati sulla mappa e considerati nella pianificazione del percorso.	Metrobús、Mexibús、Mexicableは地図に表示され、ルート検索に使われます。	Metrobús, Mexibús, Mexicable이 지도에 표시되며 경로 찾기에 사용됩니다.	Metrobús、Mexibús 和 Mexicable 会显示在地图上，并在规划路线时纳入考虑。
+sistema_disponible	Disponible	Disponível	Verfügbar	Disponibile	利用可能	이용 가능	可用
+ahorro_datos_switch	Économie de données	Economia de dados	Datensparmodus	Risparmio dati	データセーバー	데이터 절약	节省流量
+ahorro_datos_switch_desc	En données mobiles, espace l'actualisation des bus en direct et utilise la voix du téléphone au lieu de télécharger la voix Mia, pour ne pas épuiser votre forfait. Activez-la ou désactivez-la selon votre forfait.	Nos dados móveis, espaça a atualização dos ônibus ao vivo e usa a voz do celular em vez de baixar a voz Mia, para não gastar demais seu pacote de dados. Ative ou desative conforme seu plano.	Im Mobilfunknetz werden die Live-Busdaten seltener aktualisiert und die Telefonstimme statt der Stimme Mia verwendet, damit dein Datenvolumen geschont wird. Schalte es je nach Tarif ein oder aus.	Con i dati mobili, distanzia l'aggiornamento degli autobus in tempo reale e usa la voce del telefono invece di scaricare la voce Mia, per non consumare troppo il tuo piano dati. Attivalo o disattivalo in base al tuo piano.	モバイルデータ通信時は、車両のリアルタイム更新の間隔を空け、Miaの音声をダウンロードせず端末の音声を使い、データ量を節約します。ご契約のプランに合わせてオン・オフしてください。	모바일 데이터 사용 시 실시간 차량 업데이트 간격을 늘리고 Mia 음성을 다운로드하지 않고 휴대폰 음성을 사용해 데이터를 아낍니다. 요금제에 맞게 켜거나 끄세요.	使用移动数据时，会降低实时车辆的刷新频率，并使用手机语音而不下载 Mia 语音，以免消耗过多流量。请根据您的套餐开启或关闭。
+notif_titulo	Notifications	Notificações	Benachrichtigungen	Notifiche	通知	알림	通知
+notif_desc	Notifications envoyées par le serveur (abonnement). Vous pouvez désactiver celles que vous ne voulez pas.	Notificações enviadas pelo servidor (assinatura). Você pode desativar as que não quiser.	Benachrichtigungen vom Server (Abonnement). Du kannst die unerwünschten ausschalten.	Notifiche inviate dal server (iscrizione). Puoi disattivare quelle che non vuoi.	サーバーから届く通知（購読）です。不要なものはオフにできます。	서버에서 보내는 알림(구독)입니다. 원하지 않는 알림은 끌 수 있습니다.	来自服务器的通知（订阅）。您可以关闭不需要的通知。
+sincro_titulo	GeoMB en arrière-plan	GeoMB em segundo plano	GeoMB im Hintergrund	GeoMB in background	GeoMB（バックグラウンド）	GeoMB 백그라운드 실행 중	GeoMB 后台运行
+sincro_texto_inicial	Synchronisation des bus…	Sincronizando ônibus…	Busse werden synchronisiert…	Sincronizzazione degli autobus…	車両を同期中…	차량 동기화 중…	正在同步车辆…
+sincro_texto	%1$d bus en service	%1$d ônibus em serviço	%1$d Busse im Einsatz	%1$d autobus in servizio	運行中の車両 %1$d台	운행 중인 차량 %1$d대	%1$d 辆车正在运营
+sincro_sin_conexion	Pas de connexion au serveur	Sem conexão com o servidor	Keine Verbindung zum Server	Nessuna connessione al server	サーバーに接続できません	서버에 연결할 수 없습니다	无法连接服务器
+sincro_detener	Arrêter	Parar	Beenden	Ferma	停止	중지	停止
+sincro_afectacion	Perturbations du service	Problemas no serviço	Betriebsstörungen	Disservizi	運行障害	운행 장애	服务中断
+viene_titulo	Votre bus est en route	Seu ônibus já está a caminho	Dein Bus ist unterwegs	Il tuo autobus sta arrivando	車両が近づいています	차량이 오고 있습니다	您的车辆正在驶来
+viene_texto	Le bus n° %1$s que vous suivez arrive : il est à %2$s de vous.	O ônibus nº %1$s que você segue já está vindo: está a %2$s de você.	Der Bus Nr. %1$s, dem du folgst, kommt: Er ist %2$s von dir entfernt.	L'autobus n. %1$s che segui sta arrivando: è a %2$s da te.	追跡中の車両 %1$s が向かっています：あと%2$sです。	따라가는 차량 %1$s이(가) 오고 있습니다: %2$s 거리입니다.	您跟踪的 %1$s 号车正在驶来：距您 %2$s。
+cerca_titulo	Votre bus arrive bientôt !	Seu ônibus está chegando!	Dein Bus ist gleich da!	Il tuo autobus sta per arrivare!	まもなく車両が到着します！	차량이 곧 도착합니다!	您的车辆即将到达！
+cerca_texto	Le bus n° %1$s que vous suivez arrive bientôt (à %2$s).	O ônibus nº %1$s que você está seguindo está chegando (a %2$s).	Der Bus Nr. %1$s, dem du folgst, ist gleich da (%2$s entfernt).	L'autobus n. %1$s che stai seguendo sta per arrivare (a %2$s).	追跡中の車両 %1$s がまもなく到着します（あと%2$s）。	따라가는 차량 %1$s이(가) 곧 도착합니다(%2$s 거리).	您跟踪的 %1$s 号车即将到达（距离 %2$s）。
+unidad_cerca_titulo	GeoMB — Bus à proximité	GeoMB — Ônibus próximo	GeoMB — Bus in der Nähe	GeoMB — Autobus vicino	GeoMB — 近くの車両	GeoMB — 근처 차량	GeoMB — 附近车辆
+unidad_cerca_texto_con_linea	Le bus %1$s de la %2$s est à %3$s.	O ônibus %1$s da %2$s está a %3$s.	Bus %1$s der %2$s ist %3$s entfernt.	L'autobus %1$s della %2$s è a %3$s.	%2$sの車両 %1$s はあと%3$sです。	%2$s 차량 %1$s이(가) %3$s 거리에 있습니다.	%2$s 的车辆 %1$s 距离 %3$s。
+unidad_cerca_texto_sin_linea	Le bus %1$s est à %2$s.	O ônibus %1$s está a %2$s.	Bus %1$s ist %2$s entfernt.	L'autobus %1$s è a %2$s.	車両 %1$s はあと%2$sです。	차량 %1$s이(가) %2$s 거리에 있습니다.	车辆 %1$s 距离 %2$s。
+seguir_activado	Suivi du bus %1$s. Je vous préviens à 5 km et à 800 m.	Seguindo o ônibus %1$s. Aviso você a 5 km e a 800 m.	Bus %1$s wird verfolgt. Ich melde mich bei 5 km und 800 m.	Sto seguendo l'autobus %1$s. Ti avviso a 5 km e a 800 m.	車両 %1$s を追跡します。5kmと800mの地点でお知らせします。	차량 %1$s을(를) 따라갑니다. 5km와 800m 지점에서 알려 드립니다.	正在跟踪车辆 %1$s。将在距离 5 公里和 800 米时提醒您。
+seguir_permiso_ubicacion	Activez l'autorisation de localisation pour suivre le bus.	Ative a permissão de localização para seguir o ônibus.	Aktiviere die Standortberechtigung, um dem Bus zu folgen.	Attiva il permesso di posizione per seguire l'autobus.	車両を追跡するには位置情報の許可が必要です。	차량을 따라가려면 위치 권한을 허용하세요.	请开启定位权限以跟踪车辆。
+favorito_guardado	%1$s enregistré dans Mes bus.	%1$s salvo em Meus ônibus.	%1$s unter Meine Busse gespeichert.	%1$s salvato in I miei autobus.	%1$s をマイ車両に保存しました。	%1$s을(를) 내 차량에 저장했습니다.	已将 %1$s 保存到“我的车辆”。
+favorito_quitado	%1$s n'est plus dans Mes bus.	%1$s não está mais em Meus ônibus.	%1$s ist nicht mehr unter Meine Busse.	%1$s non è più in I miei autobus.	%1$s をマイ車両から外しました。	%1$s을(를) 내 차량에서 뺐습니다.	%1$s 已从“我的车辆”中移除。
+menu_guardar_unidad	⭐ Enregistrer	⭐ Salvar	⭐ Speichern	⭐ Salva	⭐ 保存	⭐ 저장	⭐ 保存
+menu_unidad_guardada	★ Enregistré (retirer)	★ Salvo (remover)	★ Gespeichert (entfernen)	★ Salvato (rimuovi)	★ 保存済み（解除）	★ 저장됨(해제)	★ 已保存（移除）
+menu_alerta_activar	🔔 Me prévenir quand il est proche	🔔 Avisar quando estiver perto	🔔 Benachrichtigen, wenn er in der Nähe ist	🔔 Avvisami quando è vicino	🔔 近づいたら知らせる	🔔 가까워지면 알려 주기	🔔 接近时提醒我
+menu_alerta_desactivar	🔕 Alertes désactivées (touchez pour activer)	🔕 Alertas desativados (toque para ativar)	🔕 Hinweise aus (zum Einschalten tippen)	🔕 Avvisi disattivati (tocca per attivare)	🔕 通知オフ（タップでオン）	🔕 알림 꺼짐(눌러서 켜기)	🔕 提醒已关闭（点按开启）
+menu_alerta_radio_fmt	Rayon d'alerte : %1$s	Raio de aviso: %1$s	Hinweisradius: %1$s	Raggio di avviso: %1$s	通知する距離：%1$s	알림 반경: %1$s	提醒半径：%1$s
+alerta_activada_toast	%1$s : alertes de proximité activées (rayon %2$s).	%1$s: alertas de proximidade ativados (raio %2$s).	%1$s: Näherungshinweise eingeschaltet (Radius %2$s).	%1$s: avvisi di vicinanza attivati (raggio %2$s).	%1$s：接近通知をオンにしました（距離 %2$s）。	%1$s: 접근 알림을 켰습니다(반경 %2$s).	%1$s：已开启接近提醒（半径 %2$s）。
+alerta_desactivada_toast	%1$s : alertes de proximité désactivées.	%1$s: alertas de proximidade desativados.	%1$s: Näherungshinweise ausgeschaltet.	%1$s: avvisi di vicinanza disattivati.	%1$s：接近通知をオフにしました。	%1$s: 접근 알림을 껐습니다.	%1$s：已关闭接近提醒。
+radio_actualizado_toast	%1$s : rayon d'alerte modifié à %2$s.	%1$s: raio de aviso alterado para %2$s.	%1$s: Hinweisradius auf %2$s geändert.	%1$s: raggio di avviso cambiato a %2$s.	%1$s：通知する距離を%2$sに変更しました。	%1$s: 알림 반경을 %2$s(으)로 변경했습니다.	%1$s：提醒半径已改为 %2$s。
+alerta_permiso_ubicacion	Activez l'autorisation de localisation pour que l'alerte de proximité puisse vous prévenir.	Ative a permissão de localização para que o alerta de proximidade possa avisar você.	Aktiviere die Standortberechtigung, damit dich der Näherungshinweis benachrichtigen kann.	Attiva il permesso di posizione affinché l'avviso di vicinanza possa avvisarti.	接近通知を受け取るには位置情報の許可が必要です。	접근 알림을 받으려면 위치 권한을 허용하세요.	请开启定位权限，以便接近提醒能够通知您。
+canal_alertas_ubicacion	Alertes de bus actives	Alertas de ônibus ativos	Aktive Bushinweise	Avvisi autobus attivi	有効な車両通知	활성 차량 알림	已启用的车辆提醒
+alertas_ubicacion_notif_titulo	GeoMB — Alertes de bus actives	GeoMB — Alertas de ônibus ativos	GeoMB — Aktive Bushinweise	GeoMB — Avvisi autobus attivi	GeoMB — 車両通知が有効	GeoMB — 차량 알림 활성	GeoMB — 车辆提醒已启用
+alertas_ubicacion_notif_texto	Nous vous préviendrons quand un bus enregistré sera proche.	Vamos avisar quando um ônibus salvo estiver perto.	Wir benachrichtigen dich, wenn ein gespeicherter Bus in der Nähe ist.	Ti avviseremo quando un autobus salvato sarà vicino.	保存した車両が近づいたらお知らせします。	저장한 차량이 가까워지면 알려 드립니다.	已保存的车辆接近时，我们会提醒您。
+mis_unidades_titulo	⭐ Mes bus	⭐ Meus ônibus	⭐ Meine Busse	⭐ I miei autobus	⭐ マイ車両	⭐ 내 차량	⭐ 我的车辆
+mis_unidades_vacio	Vous n'avez encore enregistré aucun bus.\nAppuyez longuement ou utilisez le menu ⋮ de la fiche d'un bus pour l'enregistrer.	Você ainda não salvou nenhum ônibus.\nMantenha pressionado ou use o menu ⋮ do cartão de um ônibus para salvá-lo.	Du hast noch keinen Bus gespeichert.\nHalte gedrückt oder nutze das Menü ⋮ auf der Buskarte, um ihn zu speichern.	Non hai ancora salvato nessun autobus.\nTieni premuto o usa il menu ⋮ della scheda di un autobus per salvarlo.	まだ車両を保存していません。\n車両カードを長押しするか、⋮ メニューから保存できます。	아직 저장한 차량이 없습니다.\n차량 카드를 길게 누르거나 ⋮ 메뉴에서 저장하세요.	您还没有保存任何车辆。\n长按车辆卡片或使用 ⋮ 菜单即可保存。
+unidad_alerta_activada_badge	🔔 Alertes activées	🔔 Alertas ativados	🔔 Hinweise an	🔔 Avvisi attivi	🔔 通知オン	🔔 알림 켜짐	🔔 提醒已开启
+unidad_alerta_desactivada_badge	🔕 Alertes désactivées	🔕 Alertas desativados	🔕 Hinweise aus	🔕 Avvisi disattivati	🔕 通知オフ	🔕 알림 꺼짐	🔕 提醒已关闭
+unidad_siguiendo_badge	🚌 Suivi	🚌 Seguindo	🚌 Wird verfolgt	🚌 In corso	🚌 追跡中	🚌 따라가는 중	🚌 跟踪中
+unidad_linea_desconocida	Ligne inconnue	Linha desconhecida	Unbekannte Linie	Linea sconosciuta	不明な路線	알 수 없는 노선	未知线路
+unidad_quitar_guardada	Retirer de Mes bus	Remover de Meus ônibus	Aus Meine Busse entfernen	Rimuovi da I miei autobus	マイ車両から外す	내 차량에서 빼기	从“我的车辆”中移除
+unidad_abrir_en_mapa	Ouvrir sur la carte	Abrir no mapa	Auf der Karte öffnen	Apri sulla mappa	地図で開く	지도에서 열기	在地图中打开
+config_mis_unidades_titulo	Mes bus enregistrés	Meus ônibus salvos	Meine gespeicherten Busse	I miei autobus salvati	保存した車両	저장한 차량	已保存的车辆
+config_mis_unidades_desc	Enregistrez vos bus préférés et activez une alerte de proximité pour chacun.	Salve seus ônibus favoritos e ative um aviso de proximidade para cada um.	Speichere deine Lieblingsbusse und aktiviere für jeden einen Näherungshinweis.	Salva i tuoi autobus preferiti e attiva un avviso di vicinanza per ciascuno.	お気に入りの車両を保存し、それぞれに接近通知を設定できます。	즐겨찾는 차량을 저장하고 차량마다 접근 알림을 켤 수 있습니다.	保存您喜欢的车辆，并为每辆车开启接近提醒。
+config_mis_unidades_boton	⭐ Voir mes bus	⭐ Ver meus ônibus	⭐ Meine Busse anzeigen	⭐ Vedi i miei autobus	⭐ マイ車両を見る	⭐ 내 차량 보기	⭐ 查看我的车辆
+estado_fuera_servicio	Hors service	Fora de serviço	Außer Betrieb	Fuori servizio	運休中	운행 중단	暂停服务
+sin_ubicacion_vivo	Pas de position en direct pour le moment	Sem localização ao vivo agora	Derzeit kein Live-Standort	Nessuna posizione in tempo reale ora	現在リアルタイムの位置情報はありません	현재 실시간 위치 없음	目前没有实时位置
+info_catalogo	Données du catalogue	Dados do catálogo	Katalogdaten	Dati del catalogo	カタログ情報	카탈로그 정보	目录数据
+ruta_codigo_formato	Itinéraire %1$d	Rota %1$d	Route %1$d	Percorso %1$d	ルート %1$d	경로 %1$d	路线 %1$d
+destino_formato	Destination : %1$s	Destino: %1$s	Ziel: %1$s	Destinazione: %1$s	行き先：%1$s	행선지: %1$s	目的地：%1$s
+circuito_emergente_formato	Circuit d'urgence · Destination : %1$s	Circuito emergencial · Destino: %1$s	Notfall-Ringlinie · Ziel: %1$s	Circuito d'emergenza · Destinazione: %1$s	臨時循環運行 · 行き先：%1$s	임시 순환 운행 · 행선지: %1$s	临时循环线 · 目的地：%1$s
+viaje_formato	Parcours : %1$s → %2$s	Trajeto: %1$s → %2$s	Fahrt: %1$s → %2$s	Corsa: %1$s → %2$s	運行区間：%1$s → %2$s	운행 구간: %1$s → %2$s	行程：%1$s → %2$s
+placa_formato	Plaque : %1$s	Placa: %1$s	Kennzeichen: %1$s	Targa: %1$s	ナンバー：%1$s	번호판: %1$s	车牌：%1$s
+rutas_por_codigo	Itinéraires	Rotas	Routen	Percorsi	ルート	경로	路线
+rutas_titulo	Itinéraires	Rotas	Routen	Percorsi	ルート	경로	路线
+rutas_cargando	Chargement des itinéraires…	Carregando rotas…	Routen werden geladen…	Caricamento dei percorsi…	ルートを読み込み中…	경로 불러오는 중…	正在加载路线…
+rutas_vacio	Impossible de charger les itinéraires	Não foi possível carregar as rotas	Routen konnten nicht geladen werden	Impossibile caricare i percorsi	ルートを読み込めませんでした	경로를 불러올 수 없습니다	无法加载路线
+rutas_estaciones	%1$d stations	%1$d estações	%1$d Stationen	%1$d stazioni	%1$d停留所	정류장 %1$d개	%1$d 个车站
+rutas_que_ver	Que voulez-vous afficher pour cet itinéraire ?	O que você quer ver desta rota?	Was möchtest du von dieser Route sehen?	Cosa vuoi visualizzare di questo percorso?	このルートで何を表示しますか？	이 경로에서 무엇을 볼까요?	要查看此路线的哪些内容？
+rutas_ver_unidades	Bus	Ônibus	Busse	Autobus	車両	차량	车辆
+rutas_ver_estaciones	Stations	Estações	Stationen	Stazioni	停留所	정류장	车站
+ruta_unidades_formato	%1$d en service	%1$d em serviço	%1$d im Einsatz	%1$d in servizio	%1$d台運行中	%1$d대 운행 중	%1$d 辆运营中
+nav_servicio	Service	Serviço	Betrieb	Servizio	運行情報	운행 정보	服务
+nav_llegadas	Arrivées	Chegadas	Ankünfte	Arrivi	到着	도착	到站
+llegadas_titulo	Arrivées	Chegadas	Ankünfte	Arrivi	到着	도착	到站
+estado_ver_afectacion	Touchez pour voir la perturbation	Toque para ver o problema	Tippen, um die Störung zu sehen	Tocca per vedere il disservizio	タップして運行障害を見る	눌러서 운행 장애 보기	点按查看服务中断
+estacion_servicios	Services	Serviços	Dienste	Servizi	運行種別	서비스	服务
+estacion_significado	Signification	Significado	Bedeutung	Significato	名前の由来	이름의 의미	含义
+estacion_sabias_que	Le saviez-vous ?	Você sabia?	Wusstest du schon?	Lo sapevi?	ご存じですか？	알고 계셨나요?	你知道吗？
+estacion_ver_significado	Voir la signification de la station	Ver o significado da estação	Bedeutung der Station anzeigen	Vedi il significato della stazione	停留所名の由来を見る	정류장 이름의 의미 보기	查看车站名称的含义
+estacion_ver_significado_de	Voir la signification de %1$s	Ver o significado de %1$s	Bedeutung von %1$s anzeigen	Vedi il significato di %1$s	%1$sの由来を見る	%1$s의 의미 보기	查看 %1$s 的含义
+estacion_correspondencias	Correspondances	Baldeações e conexões	Umstiege	Coincidenze e cambi	乗り換え	환승	换乘
+estacion_svc_ordinario	Omnibus	Comum	Normal	Ordinario	各停	일반	普通
+estacion_svc_troncal	Tronc commun	Tronco	Stammlinie	Linea principale	本線	간선	干线
+estacion_svc_expres	Express	Expresso	Express	Espresso	急行	급행	快车
+estacion_svc_rosa_ordinario	Rose omnibus	Rosa comum	Rosa normal	Rosa ordinario	ピンク各停	분홍 일반	粉色普通
+estacion_svc_rosa_expres	Rose express	Rosa expresso	Rosa Express	Rosa espresso	ピンク急行	분홍 급행	粉色快车
+estacion_svc_rosa	Rose	Rosa	Rosa	Rosa	ピンク	분홍	粉色
+servicios_y_horarios	Services et horaires	Serviços e horários	Dienste und Fahrzeiten	Servizi e orari	運行種別と時刻	서비스 및 운행 시간	服务与时刻
+servicio_desde_hoy	Depuis %1$s : %2$s	Desde %1$s: %2$s	Ab %1$s: %2$s	Da %1$s: %2$s	%1$s発：%2$s	%1$s 출발: %2$s	自 %1$s：%2$s
+servicio_no_circula_hoy	Ne circule pas aujourd'hui	Não circula hoje	Fährt heute nicht	Non circola oggi	本日は運行なし	오늘은 운행하지 않음	今日不运营
+servicio_rosa_ordinario_nota	Même parcours et mêmes arrêts que l'omnibus (bus réservés aux femmes) ; horaires non publiés.	Mesmo trajeto e paradas do comum (ônibus exclusivos para mulheres); horário não publicado.	Gleiche Strecke und Haltestellen wie der normale Dienst (Busse nur für Frauen); Fahrplan nicht veröffentlicht.	Stesso percorso e fermate dell'ordinario (autobus riservati alle donne); orario non pubblicato.	各停と同じ経路・停留所（女性専用車両）。時刻は非公開。	일반과 같은 경로·정류장(여성 전용 차량). 운행 시간 미공개.	与普通车路线和站点相同（女性专用车辆）；时刻未公布。
+servicio_rosa_expres_nota	Même parcours et mêmes arrêts que l'express (bus réservés aux femmes) ; horaires non publiés.	Mesmo trajeto e paradas do expresso (ônibus exclusivos para mulheres); horário não publicado.	Gleiche Strecke und Haltestellen wie der Express (Busse nur für Frauen); Fahrplan nicht veröffentlicht.	Stesso percorso e fermate dell'espresso (autobus riservati alle donne); orario non pubblicato.	急行と同じ経路・停留所（女性専用車両）。時刻は非公開。	급행과 같은 경로·정류장(여성 전용 차량). 운행 시간 미공개.	与快车路线和站点相同（女性专用车辆）；时刻未公布。
+servicio_sin_horario	Aucun horaire enregistré	Sem horário registrado	Kein Fahrplan hinterlegt	Nessun orario registrato	時刻の登録なし	등록된 운행 시간 없음	暂无时刻信息
+estado_ver_servicios	Touchez pour voir les services et horaires	Toque para ver serviços e horários	Tippen für Dienste und Fahrzeiten	Tocca per vedere servizi e orari	タップして運行種別と時刻を見る	눌러서 서비스 및 운행 시간 보기	点按查看服务与时刻
+estado_servicio_titulo	État du service	Situação do serviço	Betriebslage	Stato del servizio	運行状況	운행 상황	服务状态

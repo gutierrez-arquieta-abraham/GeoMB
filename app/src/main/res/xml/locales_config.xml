@@ -6,4 +6,12 @@
     <locale android:name="es" />      <!-- Español (predeterminado) -->
     <locale android:name="en" />      <!-- Inglés / English -->
     <locale android:name="nah" />     <!-- Náhuatl -->
+    <!-- Traducidos con IA (dic-2026): -->
+    <locale android:name="fr" />      <!-- Français -->
+    <locale android:name="pt" />      <!-- Português -->
+    <locale android:name="de" />      <!-- Deutsch -->
+    <locale android:name="it" />      <!-- Italiano -->
+    <locale android:name="ja" />      <!-- 日本語 -->
+    <locale android:name="ko" />      <!-- 한국어 -->
+    <locale android:name="zh-Hans" /> <!-- 中文（简体） -->
 </locale-config>

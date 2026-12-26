@@ -1550,7 +1550,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
             Marker m = mapa.addMarker(new MarkerOptions()
                     .position(em.pos)   // andén real (Indios Verdes L1 tiene 2), no el punto del catálogo
                     .title(em.e.nombre)
-                    .snippet(citi ? null : "Línea " + em.linea)   // el globo original solo decía el nombre
+                    .snippet(citi ? null : getString(R.string.linea_formato_txt, String.valueOf(em.linea)))   // el globo original solo decía el nombre
                     .icon(iconoEstacionOTransbordo(em, fueraDeServicio(em)))
                     .anchor(0.5f, 0.5f)
                     .visible(visibles && estacionVisibleCiti(em)));
@@ -2234,7 +2234,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                 IconoU ic = iconoParaUnidad(u);   // ya refleja siguiendoAhora
                 m = mapa.addMarker(new MarkerOptions()
                         .position(animUnidades.inicial(u))
-                        .title(citi ? getString(R.string.citi_autobus, u.numero) : "Unidad " + u.numero)
+                        .title(citi ? getString(R.string.citi_autobus, u.numero) : getString(R.string.unidad_numero, u.numero))
                         .snippet(snippet(u))
                         .icon(ic.bd)
                         .anchor(0.5f, ic.ay)
@@ -2304,7 +2304,7 @@ public class MapFragment extends Fragment implements FiltrosSheet.Host {
                     : (u.destino != null ? u.destino : "");
             return getString(R.string.citi_linea_ruta, u.linea, ruta).trim();
         }
-        String linea = u.linea != null ? "Línea " + u.linea : "Sin línea";
+        String linea = u.linea != null ? getString(R.string.linea_formato_txt, u.linea) : getString(R.string.unidad_sin_linea);
         if (u.destino == null || u.destino.isEmpty()) return linea;
         // Circuito emergente (manifestación): el servidor aprendió su jornada del tiempo real.
         if (u.emergente) return linea + " · " + getString(R.string.circuito_emergente_formato, u.destino);

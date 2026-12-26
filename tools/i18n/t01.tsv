@@ -1,0 +1,108 @@
+nav_mapa	Carte	Mapa	Karte	Mappa	地図	지도	地图
+nav_buscar	Rechercher	Buscar	Suchen	Cerca	検索	검색	搜索
+nav_lineas	Lignes	Linhas	Linien	Linee	路線	노선	线路
+seleccionar	Sélectionner	Selecionar	Auswählen	Seleziona	選択	선택	选择
+buscar_hint	Rechercher un bus ou une station…	Buscar ônibus ou estação…	Bus oder Station suchen…	Cerca autobus o stazione…	車両または停留所を検索…	차량 또는 정류장 검색…	搜索车辆或车站…
+mi_ubicacion	Ma position	Minha localização	Mein Standort	La mia posizione	現在地	내 위치	我的位置
+foto_unidad	Photo du bus	Foto do ônibus	Foto des Busses	Foto dell'autobus	車両の写真	차량 사진	车辆照片
+modo_titulo	Mode personnalisé	Modo personalizado	Benutzerdefinierter Modus	Modalità personalizzata	カスタムモード	사용자 지정 모드	自定义模式
+modo_desc	Saisissez une phrase pour activer un mode. Tout peut être désactivé ci-dessous.	Digite uma frase para ativar um modo. Tudo pode ser desativado aqui embaixo.	Gib einen Satz ein, um einen Modus zu aktivieren. Alles lässt sich unten wieder ausschalten.	Inserisci una frase per attivare una modalità. Tutto si può disattivare qui sotto.	フレーズを入力するとモードが有効になります。すべて下で無効にできます。	문구를 입력하면 모드가 활성화됩니다. 모든 항목은 아래에서 끌 수 있습니다.	输入短语即可启用模式。所有内容都可以在下方关闭。
+modo_frase_hint	Phrase secrète	Frase secreta	Geheimer Satz	Frase segreta	秘密のフレーズ	비밀 문구	秘密短语
+modo_activar	Activer la phrase	Ativar frase	Satz aktivieren	Attiva frase	フレーズを有効化	문구 활성화	启用短语
+modo_frase_ok	Mode activé	Modo ativado	Modus aktiviert	Modalità attivata	モードを有効にしました	모드가 활성화되었습니다	模式已启用
+modo_frase_no	Cette phrase n'active rien	Essa frase não ativa nada	Dieser Satz aktiviert nichts	Questa frase non attiva nulla	このフレーズでは何も有効になりません	이 문구로는 아무것도 활성화되지 않습니다	该短语不会启用任何功能
+modo_desbloqueado	Mode personnalisé débloqué	Modo personalizado desbloqueado	Benutzerdefinierter Modus freigeschaltet	Modalità personalizzata sbloccata	カスタムモードが解除されました	사용자 지정 모드가 잠금 해제되었습니다	自定义模式已解锁
+modo_sw_cachondo	Notifications coquines (recherche)	Notificações paqueradoras (busca)	Flirtende Benachrichtigungen (Suche)	Notifiche civettuole (ricerca)	ちょっとお茶目な通知（検索）	장난스러운 알림(검색)	俏皮通知（搜索）
+modo_sw_pbs	Codes d'exploitation (PBS)	Códigos de operação (PBS)	Betriebscodes (PBS)	Codici operativi (PBS)	運行コード（PBS）	운행 코드(PBS)	运营代码（PBS）
+modo_sw_estilo_citi	Style CITI (app Metrobús 2018)	Estilo CITI (app Metrobús 2018)	CITI-Stil (Metrobús-App 2018)	Stile CITI (app Metrobús 2018)	CITIスタイル（Metrobúsアプリ 2018）	CITI 스타일(Metrobús 앱 2018)	CITI 风格（2018 年 Metrobús 应用）
+modo_sw_interp_local	Interprétation locale du temps réel (sur le téléphone)	Interpretação local do tempo real (no celular)	Lokale Auswertung der Echtzeitdaten (auf dem Telefon)	Interpretazione locale del tempo reale (sul telefono)	リアルタイム情報を端末で解析	실시간 정보를 휴대폰에서 해석	在手机上解析实时数据
+modo_sw_unidades_patio	Voir les bus garés au dépôt	Ver ônibus guardados na garagem	Im Depot abgestellte Busse anzeigen	Mostra gli autobus in deposito	車庫にいる車両を表示	차고지에 있는 차량 보기	显示停在车场的车辆
+citi_mapa	Carte	Mapa	Karte	Mappa	地図	지도	地图
+citi_menu	Menu	Menu	Menü	Menu	メニュー	메뉴	菜单
+citi_autobus	Bus %s	Ônibus %s	Bus %s	Autobus %s	バス %s	버스 %s	公交车 %s
+citi_linea_ruta	Ligne %1$d %2$s	Linha %1$d %2$s	Linie %1$d %2$s	Linea %1$d %2$s	%1$d号線 %2$s	%1$d호선 %2$s	%1$d 号线 %2$s
+citi_quitar_ruta	Retirer l'itinéraire	Remover rota	Route entfernen	Rimuovi percorso	ルートを消去	경로 지우기	清除路线
+citi_ver_tiempos	Voir les temps	Ver tempos	Zeiten anzeigen	Vedi tempi	時間を見る	시간 보기	查看时间
+citi_ver_rutas	Voir les itinéraires	Ver rotas	Routen anzeigen	Vedi percorsi	ルートを見る	경로 보기	查看路线
+citi_anadir_favoritos	Ajouter aux favoris	Adicionar aos favoritos	Zu Favoriten hinzufügen	Aggiungi ai preferiti	お気に入りに追加	즐겨찾기에 추가	添加到收藏
+citi_cancelar	Annuler	Cancelar	Abbrechen	Annulla	キャンセル	취소	取消
+citi_estimaciones	Estimations d'arrivée	Estimativas de chegada	Ankunftsprognosen	Stime di arrivo	到着予測	도착 예상	到站预测
+citi_refrescar	Actualiser	Atualizar	Aktualisieren	Aggiorna	更新	새로고침	刷新
+citi_min	%d min	%d min	%d Min.	%d min	%d分	%d분	%d 分钟
+citi_sin_estimaciones	Aucune estimation	Sem estimativas	Keine Prognosen	Nessuna stima	予測はありません	예상 정보 없음	暂无预测
+citi_error_conexion	Erreur de connexion	Erro de conexão	Verbindungsfehler	Errore di connessione	接続エラー	연결 오류	连接错误
+citi_aceptar	OK	OK	OK	OK	OK	확인	确定
+citi_seleccione_ruta	Choisissez un itinéraire	Selecione a rota	Route wählen	Seleziona il percorso	ルートを選択	경로 선택	选择路线
+citi_ver_en_mapa	Voir sur la carte	Ver no mapa	Auf der Karte anzeigen	Vedi sulla mappa	地図で見る	지도에서 보기	在地图上查看
+citi_seleccionar_bus	Indiquez le code du bus (sans nom)	Informe o código do ônibus (sem nome)	Buscode eingeben (ohne Namen)	Inserisci il codice dell'autobus (senza nome)	バスのコードを入力（名前なし）	버스 코드를 입력하세요(이름 제외)	输入公交车编号（不含名称）
+citi_bus_no_encontrado	Ce bus n'est pas en service	O ônibus não está em serviço	Der Bus ist nicht im Einsatz	L'autobus non è in servizio	このバスは運行していません	이 버스는 운행 중이 아닙니다	该公交车未在运营
+citi_proximo_autobus	Prochain bus	Próximo ônibus	Nächster Bus	Prossimo autobus	次のバス	다음 버스	下一班车
+citi_rutas	Itinéraires	Rotas	Routen	Percorsi	ルート	경로	路线
+citi_mi_trayecto	Mon trajet	Meu trajeto	Meine Fahrt	Il mio tragitto	マイルート	내 여정	我的行程
+citi_cercanas	Stations proches	Estações próximas	Stationen in der Nähe	Stazioni vicine	近くの停留所	주변 정류장	附近车站
+citi_puntos_recarga	Points de recharge	Pontos de recarga	Aufladestellen	Punti di ricarica	チャージ場所	충전 장소	充值点
+citi_favoritos	Favoris	Favoritos	Favoriten	Preferiti	お気に入り	즐겨찾기	收藏
+citi_informacion	Informations	Informações	Informationen	Informazioni	情報	정보	信息
+citi_buscar_estacion	Rechercher une station	Buscar estação	Station suchen	Cerca stazione	停留所を検索	정류장 검색	搜索车站
+citi_seleccionar_estacion	Indiquez le nom de la station	Informe o nome da estação	Name der Station eingeben	Inserisci il nome della stazione	停留所名を入力	정류장 이름을 입력하세요	输入车站名称
+citi_a_metros	À %.0f mètres	A %.0f metros	%.0f Meter entfernt	A %.0f metri	%.0f m先	%.0fm 거리	距离 %.0f 米
+citi_editar	Modifier	Editar	Bearbeiten	Modifica	編集	편집	编辑
+citi_sin_favoritos	Vous n'avez aucune station ni aucun bus favori	Você não tem estações nem ônibus favoritos	Du hast keine Lieblingsstationen oder -busse	Non hai stazioni né autobus preferiti	お気に入りの停留所や車両はありません	즐겨찾는 정류장이나 차량이 없습니다	没有收藏的车站或车辆
+citi_fav_unidad	Bus %1$s	Ônibus %1$s	Bus %1$s	Autobus %1$s	車両 %1$s	차량 %1$s	车辆 %1$s
+citi_fav_unidad_guardada	Bus enregistré	Ônibus salvo	Bus gespeichert	Autobus salvato	車両を保存しました	차량을 저장했습니다	已保存车辆
+citi_fav_opciones	Options du bus	Opções do ônibus	Busoptionen	Opzioni dell'autobus	車両のオプション	차량 옵션	车辆选项
+citi_mas_info	Plus d'informations	Mais informações	Weitere Informationen	Ulteriori informazioni	詳細	자세히	更多信息
+citi_sin_ubicacion	Impossible d'obtenir votre position	Não foi possível obter sua localização	Dein Standort konnte nicht ermittelt werden	Impossibile ottenere la tua posizione	現在地を取得できませんでした	위치를 가져올 수 없습니다	无法获取您的位置
+citi_recarga_aviso	Vous pouvez recharger votre carte aux bornes de n'importe quelle station du Metrobús.	Você pode recarregar seu cartão nas máquinas de qualquer estação do Metrobús.	Du kannst deine Karte an den Automaten jeder Metrobús-Station aufladen.	Puoi ricaricare la tua tessera ai distributori di qualsiasi stazione del Metrobús.	Metrobúsの各停留所の券売機でカードにチャージできます。	Metrobús 모든 정류장의 기계에서 카드를 충전할 수 있습니다.	您可以在任何 Metrobús 车站的机器上为交通卡充值。
+citi_info_texto	GeoMB · style CITI\nHommage à l'app Android Metrobús (Indra, 2017–2018)	GeoMB · estilo CITI\nHomenagem ao app Android Metrobús (Indra, 2017–2018)	GeoMB · CITI-Stil\nHommage an die Android-App Metrobús (Indra, 2017–2018)	GeoMB · stile CITI\nOmaggio all'app Android Metrobús (Indra, 2017–2018)	GeoMB · CITIスタイル\nAndroidアプリ「Metrobús」（Indra、2017–2018）へのオマージュ	GeoMB · CITI 스타일\nAndroid 앱 Metrobús(Indra, 2017–2018)에 대한 오마주	GeoMB · CITI 风格\n致敬 Android 版 Metrobús 应用（Indra，2017–2018）
+citi_politica	Politique de confidentialité	Política de privacidade	Datenschutzerklärung	Informativa sulla privacy	プライバシーポリシー	개인정보 처리방침	隐私政策
+citi_volver_geomb	Retour à GeoMB	Voltar ao GeoMB	Zurück zu GeoMB	Torna a GeoMB	GeoMBに戻る	GeoMB로 돌아가기	返回 GeoMB
+citi_aviso	Alerte	Alerta	Hinweis	Avviso	通知	알림	提醒
+citi_aviso_activado	Nous vous préviendrons par une notification chaque fois qu'un bus de la %1$s approchera de cette station.	Vamos avisar com uma notificação sempre que um ônibus da %1$s se aproximar desta estação.	Wir benachrichtigen dich jedes Mal, wenn sich ein Bus der %1$s dieser Station nähert.	Ti avviseremo con una notifica ogni volta che un autobus della %1$s si avvicina a questa stazione.	%1$sの車両がこの停留所に近づくたびに通知でお知らせします。	%1$s 차량이 이 정류장에 가까워질 때마다 알림으로 알려 드립니다.	每当 %1$s 的车辆接近本站时，我们会发送通知提醒您。
+citi_origen	Départ	Origem	Start	Partenza	出発地	출발지	起点
+citi_destino	Destination	Destino	Ziel	Destinazione	目的地	도착지	终点
+citi_mi_ubicacion	Ma position	Minha localização	Mein Standort	La mia posizione	現在地	내 위치	我的位置
+citi_trazar	Tracer le trajet	Traçar trajeto	Route planen	Traccia il tragitto	ルートを検索	경로 찾기	规划路线
+citi_seguir_bus	Suivre mon bus	Seguir meu ônibus	Meinem Bus folgen	Segui il mio autobus	自分のバスを追跡	내 버스 따라가기	跟踪我的车
+citi_como_llegar	Comment y aller	Como chegar aqui	Wie komme ich hierhin	Come arrivare qui	ここへの行き方	여기로 가는 방법	如何到达这里
+citi_elige_estaciones	Indiquez la station de départ et celle d'arrivée	Informe a estação de origem e a de destino	Start- und Zielstation angeben	Indica la stazione di partenza e quella di arrivo	出発停留所と到着停留所を指定してください	출발 정류장과 도착 정류장을 입력하세요	请输入起点站和终点站
+citi_tramo	%1$s → %2$s\n%3$d stations · direction %4$s	%1$s → %2$s\n%3$d estações · sentido %4$s	%1$s → %2$s\n%3$d Stationen · Richtung %4$s	%1$s → %2$s\n%3$d stazioni · direzione %4$s	%1$s → %2$s\n%3$d停留所 · %4$s方面	%1$s → %2$s\n%3$d개 정류장 · %4$s 방면	%1$s → %2$s\n%3$d 站 · 开往 %4$s
+citi_tramo_sin_dir	%1$s → %2$s\n%3$d stations	%1$s → %2$s\n%3$d estações	%1$s → %2$s\n%3$d Stationen	%1$s → %2$s\n%3$d stazioni	%1$s → %2$s\n%3$d停留所	%1$s → %2$s\n%3$d개 정류장	%1$s → %2$s\n%3$d 站
+citi_favorito_agregado	Station %s ajoutée aux favoris	Estação %s adicionada aos favoritos	Station %s zu Favoriten hinzugefügt	Stazione %s aggiunta ai preferiti	停留所「%s」をお気に入りに追加しました	%s 정류장을 즐겨찾기에 추가했습니다	已将 %s 站添加到收藏
+modo_sw_voz_ximena_metrobus	Ximena dans le Metrobús (payant, l'EC2 prend en charge le coût)	Ximena no Metrobús (pago, o EC2 assume o custo)	Ximena im Metrobús (kostenpflichtig, EC2 trägt die Kosten)	Ximena sul Metrobús (a pagamento, l'EC2 si fa carico del costo)	MetrobúsでXimenaの音声（有料、費用はEC2負担）	Metrobús에서 Ximena 음성(유료, 비용은 EC2 부담)	Metrobús 使用 Ximena 语音（付费，费用由 EC2 承担）
+modo_sw_voz_ximena_mexibus	Ximena dans le Mexibús (payant, l'EC2 prend en charge le coût)	Ximena no Mexibús (pago, o EC2 assume o custo)	Ximena im Mexibús (kostenpflichtig, EC2 trägt die Kosten)	Ximena sul Mexibús (a pagamento, l'EC2 si fa carico del costo)	MexibúsでXimenaの音声（有料、費用はEC2負担）	Mexibús에서 Ximena 음성(유료, 비용은 EC2 부담)	Mexibús 使用 Ximena 语音（付费，费用由 EC2 承担）
+modo_sw_voz_ximena_mexicable	Ximena dans le Mexicable (payant, l'EC2 prend en charge le coût)	Ximena no Mexicable (pago, o EC2 assume o custo)	Ximena im Mexicable (kostenpflichtig, EC2 trägt die Kosten)	Ximena sul Mexicable (a pagamento, l'EC2 si fa carico del costo)	MexicableでXimenaの音声（有料、費用はEC2負担）	Mexicable에서 Ximena 음성(유료, 비용은 EC2 부담)	Mexicable 使用 Ximena 语音（付费，费用由 EC2 承担）
+modo_ver_claves	Voir les codes d'exploitation	Ver códigos de operação	Betriebscodes anzeigen	Vedi codici operativi	運行コードを見る	운행 코드 보기	查看运营代码
+modo_claves_no	Placez Claves.png dans res/raw pour les voir	Coloque Claves.png em res/raw para vê-los	Lege Claves.png in res/raw ab, um sie zu sehen	Metti Claves.png in res/raw per vederli	表示するには Claves.png を res/raw に置いてください	보려면 Claves.png를 res/raw에 넣으세요	请将 Claves.png 放入 res/raw 以查看
+modo_salir	Quitter le mode personnalisé	Sair do modo personalizado	Benutzerdefinierten Modus verlassen	Esci dalla modalità personalizzata	カスタムモードを終了	사용자 지정 모드 종료	退出自定义模式
+cachondo_tagline	Célibataire, sans attaches et en route vers %1$s… je te dépose ?	Solteira, sem compromisso e a caminho de %1$s… quer uma carona?	Single, ungebunden und unterwegs nach %1$s… soll ich dich mitnehmen?	Single, senza impegni e diretta a %1$s… ti do un passaggio?	独り身、しがらみなし、%1$sへ向かい中…乗っていく？	싱글, 얽매임 없이 %1$s(으)로 가는 중… 태워 줄까?	单身、无牵无挂、正开往 %1$s…要不要搭个便车？
+cachondo_tagline_off	Hors service, mais toujours dans le coup	Fora de serviço, mas não fora de moda	Außer Dienst, aber nicht außer Form	Fuori servizio, ma non fuori moda	運休中、でもノリは健在	운행 종료, 하지만 센스는 그대로	暂停服务，但魅力不减
+creditos_imagen_formato	Crédits de l'image : %1$s	Créditos da imagem: %1$s	Bildnachweis: %1$s	Crediti dell'immagine: %1$s	画像クレジット：%1$s	이미지 출처: %1$s	图片来源：%1$s
+creditos_imagen_sin	Image de référence · droits réservés à son auteur	Imagem de referência · direitos do autor	Referenzbild · Rechte beim Urheber	Immagine di riferimento · diritti del suo autore	参考画像 · 著作権は作者に帰属	참고 이미지 · 저작권은 원작자에게 있음	参考图片 · 版权归作者所有
+mapa_trafico	Niveau de trafic	Nível de trânsito	Verkehrslage	Livello di traffico	交通状況	교통 상황	路况
+mapa_tipo	Type de carte	Tipo de mapa	Kartentyp	Tipo di mappa	地図の種類	지도 유형	地图类型
+mapa_capas	Calques	Camadas	Ebenen	Livelli	レイヤ	레이어	图层
+mapa_centrar	Centrer sur le réseau	Centralizar na rede	Auf das Netz zentrieren	Centra sulla rete	路線網を中央に表示	노선망으로 이동	以线网为中心
+mapa_tipo_normal	Carte normale	Mapa normal	Normale Karte	Mappa normale	標準	일반 지도	普通地图
+mapa_tipo_satelite	Satellite	Satélite	Satellit	Satellite	航空写真	위성	卫星
+mapa_tipo_hibrido	Hybride	Híbrido	Hybrid	Ibrida	ハイブリッド	하이브리드	混合
+mapa_cargando	Chargement de la carte…	Carregando mapa…	Karte wird geladen…	Caricamento della mappa…	地図を読み込み中…	지도 불러오는 중…	正在加载地图…
+mapa_servidor_sin_respuesta	Le serveur ne répond pas — données enregistrées affichées	Servidor sem resposta — mostrando dados salvos	Server antwortet nicht — gespeicherte Daten werden angezeigt	Il server non risponde — vengono mostrati i dati salvati	サーバーが応答しません — 保存済みのデータを表示中	서버 응답 없음 — 저장된 데이터를 표시하는 중	服务器无响应 — 正在显示已保存的数据
+mapa_interpretado_telefono	Données interprétées sur le téléphone — moins précises, notifications plus lentes	Interpretando dados no celular — pode ser menos preciso e as notificações podem demorar mais	Daten werden auf dem Telefon ausgewertet — evtl. ungenauer, Benachrichtigungen kommen später	Dati interpretati sul telefono — può essere meno preciso e le notifiche arrivano più tardi	端末でデータを解析中 — 精度が下がり、通知が遅れることがあります	휴대폰에서 데이터 해석 중 — 정확도가 떨어지고 알림이 늦을 수 있습니다	正在手机上解析数据 — 可能不够准确，通知也会延迟
+mapa_servidor_caido	Le serveur est en panne — le problème est en cours de résolution	O servidor está fora do ar — o problema está sendo resolvido	Der Server ist ausgefallen — das Problem wird behoben	Il server è fuori servizio — stiamo risolvendo il problema	サーバーが停止しています — 現在対応中です	서버가 중단되었습니다 — 문제를 해결하는 중입니다	服务器故障 — 正在解决问题
+mapa_acercar	Zoom avant	Aproximar	Vergrößern	Ingrandisci	拡大	확대	放大
+mapa_alejar	Zoom arrière	Afastar	Verkleinern	Riduci	縮小	축소	缩小
+mapa_norte	Orienter vers le nord	Orientar para o norte	Nach Norden ausrichten	Orienta a nord	北を上にする	북쪽으로 맞추기	朝北
+mapa_estaciones	Icônes des stations	Ícones das estações	Stationssymbole	Icone delle stazioni	停留所アイコン	정류장 아이콘	车站图标
+como_llegar_aqui	Comment y aller	Como chegar aqui	Wie komme ich hierhin	Come arrivare qui	ここへの行き方	여기로 가는 방법	如何到达这里
+mapa_estaciones_on	Icônes des stations activées	Ícones das estações ativados	Stationssymbole eingeblendet	Icone delle stazioni attivate	停留所アイコンを表示	정류장 아이콘 표시	已显示车站图标
+mapa_estaciones_off	Icônes des stations masquées	Ícones das estações ocultos	Stationssymbole ausgeblendet	Icone delle stazioni nascoste	停留所アイコンを非表示	정류장 아이콘 숨김	已隐藏车站图标
+diag_audio_mp3	3. Voix téléchargée (MP3 d'origine)	3. Voz baixada (MP3 original)	3. Heruntergeladene Stimme (Original-MP3)	3. Voce scaricata (MP3 originale)	3. ダウンロードした音声（元のMP3）	3. 다운로드한 음성(원본 MP3)	3. 已下载的语音（原始 MP3）
+mapa_refresco_valor	Actualisation de la carte : %1$d s	Atualização do mapa: %1$d s	Kartenaktualisierung: %1$d s	Aggiornamento della mappa: %1$d s	地図の更新：%1$d秒	지도 새로고침: %1$d초	地图刷新：%1$d 秒
+mapa_refresco_desc	Fréquence d'actualisation des bus sur la carte. Le serveur (SONDA) se met à jour toutes les 30–60 s.	Com que frequência os ônibus são atualizados no mapa. O servidor (SONDA) atualiza a cada 30–60 s.	Wie oft die Busse auf der Karte aktualisiert werden. Der Server (SONDA) aktualisiert alle 30–60 s.	Ogni quanto si aggiornano gli autobus sulla mappa. Il server (SONDA) si aggiorna ogni 30–60 s.	地図上の車両を更新する間隔。サーバー（SONDA）は30〜60秒ごとに更新されます。	지도의 차량을 새로고침하는 간격입니다. 서버(SONDA)는 30~60초마다 업데이트됩니다.	地图上车辆的刷新频率。服务器（SONDA）每 30–60 秒更新一次。
+mapa_unidades	Afficher ou masquer les bus	Mostrar ou ocultar ônibus	Busse ein- oder ausblenden	Mostra o nascondi gli autobus	車両の表示・非表示	차량 표시/숨기기	显示或隐藏车辆
+mapa_unidades_on	Bus visibles	Ônibus visíveis	Busse sichtbar	Autobus visibili	車両を表示中	차량 표시 중	已显示车辆
+mapa_unidades_off	Bus masqués	Ônibus ocultos	Busse ausgeblendet	Autobus nascosti	車両を非表示	차량 숨김	已隐藏车辆
+mapa_iconos	Style des icônes	Estilo dos ícones	Symbolstil	Stile delle icone	アイコンのスタイル	아이콘 스타일	图标样式
+mapa_iconos_nuevos	Nouvelles icônes (pictogrammes)	Ícones novos (pictogramas)	Neue Symbole (Piktogramme)	Icone nuove (pittogrammi)	新しいアイコン（ピクトグラム）	새 아이콘(픽토그램)	新图标（象形图）
+mapa_iconos_antiguos	Anciennes icônes (points)	Ícones antigos (pontos)	Alte Symbole (Punkte)	Icone vecchie (punti)	従来のアイコン（点）	이전 아이콘(점)	旧图标（圆点）

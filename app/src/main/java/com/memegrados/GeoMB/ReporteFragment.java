@@ -487,15 +487,24 @@ public class ReporteFragment extends Fragment {
         }
 
         int tipoPos = spTipo.getSelectedItemPosition();
-        String tipo = (String) spTipo.getSelectedItem();
-        String motivo = spMotivo != null ? (String) spMotivo.getSelectedItem() : null;
+        // El correo va a Metrobús/SITRAMYTEM: tipo, motivo y placa en ESPAÑOL aunque la app esté en otro idioma.
+        android.content.res.Resources es = Idiomas.espanol(requireContext());
+        String tipo = es.getString(tipoPos == 1 ? R.string.reporte_tipo_personal
+                : tipoPos == 2 ? R.string.reporte_tipo_estacion : R.string.reporte_tipo_unidad);
+        String motivo = null;
+        if (spMotivo != null && spMotivo.getSelectedItemPosition() >= 0) {
+            String[] motivosEs = es.getStringArray(tipoPos == 1 ? R.array.reporte_motivos_personal
+                    : tipoPos == 2 ? R.array.reporte_motivos_estacion : R.array.reporte_motivos_unidad);
+            int mp = spMotivo.getSelectedItemPosition();
+            if (mp < motivosEs.length) motivo = motivosEs[mp];
+        }
         String tipoCompleto = motivo != null && !motivo.isEmpty() ? tipo + " · " + motivo : tipo;
         int lineaSel = spLineaRep != null && spLineaRep.getSelectedItemPosition() > 0
                 ? codigosLinea.get(spLineaRep.getSelectedItemPosition()) : lineaReporte;
         String sentido = spSentidoRep != null && spSentidoRep.getSelectedItemPosition() > 0
                 ? sentidos.get(spSentidoRep.getSelectedItemPosition()) : null;
         String placa = inPlaca != null ? inPlaca.getText().toString().trim() : "";
-        if (!placa.isEmpty() && tipoPos != 2) desc = getString(R.string.reporte_placa_en_desc, placa) + "\n" + desc;
+        if (!placa.isEmpty() && tipoPos != 2) desc = es.getString(R.string.reporte_placa_en_desc, placa) + "\n" + desc;
         String tel = inTel.getText().toString().trim();
         String nombre = Verificacion.nombre(requireContext());   // reportante: nombre de su identificación
 
@@ -506,7 +515,10 @@ public class ReporteFragment extends Fragment {
             eco = vacioNull(inEco.getText().toString());
             if (tipoPos == 1) {                   // Personal -> nombre + cargo
                 personalNombre = vacioNull(inInvolucrado.getText().toString());
-                personalCargo = (String) spCargo.getSelectedItem();
+                int cp = spCargo.getSelectedItemPosition();   // en español para el correo
+                int[] cargos = {R.string.reporte_cargo_policia, R.string.reporte_cargo_chaleco,
+                        R.string.reporte_cargo_operador, R.string.reporte_cargo_otro};
+                personalCargo = cp >= 0 && cp < cargos.length ? es.getString(cargos[cp]) : null;
             }
         }
 

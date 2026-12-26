@@ -11,7 +11,9 @@ import androidx.core.os.LocaleListCompat;
 /**
  * Selector de idioma de la app, con su bandera/logo por idioma. Modelo MIXTO de traducción:
  *
- *  - Idiomas CURADOS (con archivos de recursos): español (base), inglés y náhuatl. Se aplican
+ *  - Idiomas CURADOS (con archivos de recursos): español (base), inglés, náhuatl y, desde dic-2026,
+ *    francés, portugués, alemán, italiano, japonés, coreano y chino simplificado (traducidos con IA
+ *    al compilar, sin servicio externo; ver el comentario al inicio de cada values-xx/strings.xml). Se aplican
  *    con el sistema de "idioma por app" (res/values-*), traducción revisada.
  *  - CUALQUIER OTRO idioma: se traduce AUTOMÁTICAMENTE con el motor de Google (ML Kit) desde
  *    el español (ver Traductor). Puede estar incompleta o contener errores, por eso al elegirlo
@@ -31,7 +33,8 @@ import androidx.core.os.LocaleListCompat;
 // Usa un modelo MIXTO de traducción:
 //
 //   - Idiomas CURADOS (con archivos de recursos res/values-*):
-//     español (base), inglés y náhuatl → traducción revisada.
+//     español (base), inglés, náhuatl, francés, portugués, alemán,
+//     italiano, japonés, coreano y chino simplificado.
 //   - CUALQUIER OTRO idioma: se traduce AUTOMÁTICAMENTE con el
 //     motor de Google (ML Kit) desde el español (ver Traductor).
 //     Puede tener errores → al elegirlo se muestra un aviso.
@@ -71,7 +74,7 @@ public final class Idiomas {
             {"bn",  "বাংলা",        "🇧🇩"},
             {"ja",  "日本語",        "🇯🇵"},
             {"ko",  "한국어",        "🇰🇷"},
-            {"zh",  "中文",          "🇨🇳"},
+            {"zh-Hans", "中文（简体）", "🇨🇳"},
             {"th",  "ไทย",          "🇹🇭"},
             {"vi",  "Tiếng Việt",   "🇻🇳"},
             {"id",  "Indonesia",   "🇮🇩"},
@@ -87,7 +90,13 @@ public final class Idiomas {
 
     /** Idiomas con archivos de recursos propios (no usan traducción automática). */
     private static boolean curado(String tag) {
-        return "es".equals(tag) || "en".equals(tag) || "nah".equals(tag);
+        switch (tag) {
+            case "es": case "en": case "nah":
+            case "fr": case "pt": case "de": case "it": case "ja": case "ko": case "zh-Hans":
+                return true;
+            default:
+                return false;
+        }
     }
 
     /** Muestra el selector con banderas. Al elegir, aplica el idioma y recrea la pantalla. */
@@ -129,7 +138,7 @@ public final class Idiomas {
             String loc = AppCompatDelegate.getApplicationLocales().toLanguageTags().toLowerCase();
             buscar = loc.isEmpty() ? "es" : loc;
         }
-        for (int i = 0; i < LISTA.length; i++) if (buscar.startsWith(LISTA[i][0])) return i;
+        for (int i = 0; i < LISTA.length; i++) if (buscar.startsWith(LISTA[i][0].toLowerCase())) return i;
         return 0;
     }
 
@@ -149,6 +158,28 @@ public final class Idiomas {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
             if (sinCambio) a.recreate();
         }
+    }
+
+    /** Quien había elegido francés, portugués, alemán, italiano, japonés, coreano o chino cuando eran
+     *  traducción automática (ML Kit) pasa a sus recursos propios: se quita el objetivo automático y se
+     *  fija ese idioma como idioma de la app. Se llama al arrancar; si no hay nada que migrar no hace nada. */
+    public static void migrarACurados(Context c) {
+        try {
+            String obj = Traductor.objetivo(c);
+            if (obj == null) return;
+            String tag = "zh".equals(obj) || obj.startsWith("zh-") ? "zh-Hans" : obj;
+            if (!curado(tag)) return;
+            Traductor.setObjetivo(c, null);
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
+        } catch (Throwable ignore) {}
+    }
+
+    /** Recursos en ESPAÑOL sea cual sea el idioma de la app: para lo que va a Metrobús / SITRAMYTEM
+     *  (correos y PDF de reportes), que debe llegarles en español. */
+    public static android.content.res.Resources espanol(Context c) {
+        android.content.res.Configuration cfg = new android.content.res.Configuration(c.getResources().getConfiguration());
+        cfg.setLocale(new java.util.Locale("es"));
+        return c.createConfigurationContext(cfg).getResources();
     }
 
     /** Encuentra la Activity a partir de un Context (para recrear la pantalla). */

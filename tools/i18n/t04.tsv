@@ -1,0 +1,115 @@
+ruta_alterna	⚠ Itinéraire alternatif en raison de perturbations (touchez pour voir le détail)	⚠ Rota alternativa por problemas no serviço (toque para ver o detalhe)	⚠ Alternativroute wegen Betriebsstörungen (tippen für Details)	⚠ Percorso alternativo per disservizi (tocca per vedere i dettagli)	⚠ 運行障害のため迂回ルート（タップで詳細）	⚠ 운행 장애로 인한 대체 경로(눌러서 자세히 보기)	⚠ 因服务中断而改用替代路线（点按查看详情）
+afectaciones_carta_titulo	Perturbations sur cet itinéraire	Problemas nesta rota	Störungen auf dieser Route	Disservizi su questo percorso	このルートの運行障害	이 경로의 운행 장애	此路线的服务中断
+afectaciones_carta_vacio	Des perturbations sont en cours sur le réseau, mais aucune ne concerne cet itinéraire.	Há problemas ativos no serviço, mas nenhum afeta esta rota em particular.	Es gibt aktuelle Betriebsstörungen, aber keine betrifft diese Route.	Ci sono disservizi attivi, ma nessuno riguarda questo percorso.	運行障害が発生していますが、このルートに関係するものはありません。	현재 운행 장애가 있지만 이 경로와 관련된 것은 없습니다.	目前有服务中断，但均不影响此路线。
+audios_descargar	Télécharger les audios (hors ligne)	Baixar áudios (offline)	Audios herunterladen (offline)	Scarica gli audio (offline)	音声をダウンロード（オフライン用）	음성 다운로드(오프라인)	下载语音（离线）
+audios_titulo	Télécharger les audios du trajet	Baixar áudios do trajeto	Audios für die Fahrt herunterladen	Scarica gli audio del tragitto	ルート案内の音声をダウンロード	여정 음성 다운로드	下载行程语音
+audios_elegir_voz_titulo	Quelle voix voulez-vous télécharger ?	Qual voz você quer baixar?	Welche Stimme möchtest du herunterladen?	Quale voce vuoi scaricare?	どの音声をダウンロードしますか？	어떤 음성을 다운로드할까요?	要下载哪种语音？
+audios_preparando	Préparation du téléchargement…	Preparando download…	Download wird vorbereitet…	Preparazione del download…	ダウンロードを準備中…	다운로드 준비 중…	正在准备下载…
+audios_descargando	Téléchargement %1$d/%2$d…	Baixando %1$d/%2$d…	Wird heruntergeladen %1$d/%2$d…	Download %1$d/%2$d…	ダウンロード中 %1$d/%2$d…	다운로드 중 %1$d/%2$d…	正在下载 %1$d/%2$d…
+audios_listo	Audios prêts (%1$d)	Áudios prontos (%1$d)	Audios bereit (%1$d)	Audio pronti (%1$d)	音声の準備ができました（%1$d）	음성 준비 완료(%1$d)	语音已就绪（%1$d）
+audios_listo_parcial	Audios prêts : %1$d sur %2$d. Le serveur n'a pas pu en générer %3$d ; ces annonces utiliseront la voix du téléphone jusqu'au prochain téléchargement.	Áudios prontos: %1$d de %2$d. O servidor não conseguiu gerar %3$d; esses avisos usarão a voz do celular até você baixar de novo.	Audios bereit: %1$d von %2$d. Der Server konnte %3$d nicht erzeugen; diese Ansagen nutzen die Telefonstimme, bis du erneut herunterlädst.	Audio pronti: %1$d di %2$d. Il server non è riuscito a generarne %3$d; quegli avvisi useranno la voce del telefono finché non scarichi di nuovo.	音声の準備：%2$d件中%1$d件。サーバーで%3$d件を生成できませんでした。再ダウンロードするまで、それらの案内は端末の音声を使います。	음성 준비: %2$d개 중 %1$d개. 서버가 %3$d개를 만들지 못했습니다. 다시 다운로드할 때까지 해당 안내는 휴대폰 음성을 사용합니다.	语音已就绪：%1$d / %2$d。服务器有 %3$d 条未能生成；在重新下载前，这些提示将使用手机语音。
+audios_todas	⬇ Télécharger TOUTES les lignes	⬇ Baixar TODAS as linhas	⬇ ALLE Linien herunterladen	⬇ Scarica TUTTE le linee	⬇ すべての路線をダウンロード	⬇ 모든 노선 다운로드	⬇ 下载全部线路
+audios_borrar	🗑 Supprimer les audios téléchargés	🗑 Apagar áudios baixados	🗑 Heruntergeladene Audios löschen	🗑 Elimina gli audio scaricati	🗑 ダウンロードした音声を削除	🗑 다운로드한 음성 삭제	🗑 删除已下载的语音
+audios_exportar	📤 Exporter les audios (.zip)	📤 Exportar áudios (.zip)	📤 Audios exportieren (.zip)	📤 Esporta gli audio (.zip)	📤 音声を書き出す（.zip）	📤 음성 내보내기(.zip)	📤 导出语音（.zip）
+audios_importar	📥 Importer des audios (.zip)	📥 Importar áudios (.zip)	📥 Audios importieren (.zip)	📥 Importa audio (.zip)	📥 音声を読み込む（.zip）	📥 음성 가져오기(.zip)	📥 导入语音（.zip）
+audios_zip_trabajando	Traitement des audios…	Processando áudios…	Audios werden verarbeitet…	Elaborazione degli audio…	音声を処理中…	음성 처리 중…	正在处理语音…
+audios_exportados	Audios exportés (%1$d)	Áudios exportados (%1$d)	Audios exportiert (%1$d)	Audio esportati (%1$d)	音声を書き出しました（%1$d）	음성을 내보냈습니다(%1$d)	已导出语音（%1$d）
+audios_importados	Audios importés : %1$d (ignorés : %2$d)	Áudios importados: %1$d (ignorados: %2$d)	Audios importiert: %1$d (übersprungen: %2$d)	Audio importati: %1$d (ignorati: %2$d)	音声を読み込みました：%1$d（スキップ：%2$d）	가져온 음성: %1$d(건너뜀: %2$d)	已导入语音：%1$d（已忽略：%2$d）
+audios_importados_ninguno	Le .zip ne contient aucun audio avec la structure voz/&lt;voix&gt;/…	O .zip não traz áudios com a estrutura voz/&lt;voz&gt;/…	Die .zip-Datei enthält keine Audios mit der Struktur voz/&lt;Stimme&gt;/…	Lo .zip non contiene audio con la struttura voz/&lt;voce&gt;/…	.zip に voz/&lt;音声&gt;/… の構成の音声が入っていません	.zip에 voz/&lt;음성&gt;/… 구조의 음성이 없습니다	.zip 中没有 voz/&lt;语音&gt;/… 结构的语音文件
+audios_zip_error	Impossible de traiter le fichier .zip	Não foi possível processar o arquivo .zip	Die .zip-Datei konnte nicht verarbeitet werden	Impossibile elaborare il file .zip	.zip ファイルを処理できませんでした	.zip 파일을 처리할 수 없습니다	无法处理 .zip 文件
+audios_borrados	Audios supprimés (%1$d)	Áudios apagados (%1$d)	Audios gelöscht (%1$d)	Audio eliminati (%1$d)	音声を削除しました（%1$d）	음성을 삭제했습니다(%1$d)	已删除语音（%1$d）
+audios_cancelar	Annuler le téléchargement	Cancelar download	Download abbrechen	Annulla il download	ダウンロードをキャンセル	다운로드 취소	取消下载
+audios_en_curso	Un téléchargement d'audios est déjà en cours	Já há um download de áudios em andamento	Es läuft bereits ein Audio-Download	È già in corso un download di audio	音声のダウンロードはすでに実行中です	이미 음성 다운로드가 진행 중입니다	已有语音下载正在进行
+audios_sistema_nego	Android n'a pas permis de lancer le téléchargement. Ouvrez l'app et réessayez.	O Android não permitiu iniciar o download. Abra o app e tente novamente.	Android hat den Download nicht zugelassen. Öffne die App und versuche es erneut.	Android non ha permesso di avviare il download. Apri l'app e riprova.	Androidがダウンロードの開始を許可しませんでした。アプリを開いてもう一度お試しください。	Android에서 다운로드 시작을 허용하지 않았습니다. 앱을 열고 다시 시도하세요.	Android 不允许开始下载。请打开应用后重试。
+audios_sin_red	Pas de vraie connexion internet : téléchargement annulé	Sem conexão real com a internet: download cancelado	Keine echte Internetverbindung: Download abgebrochen	Nessuna vera connessione a internet: download annullato	インターネットに接続されていません：ダウンロードを中止しました	실제 인터넷 연결 없음: 다운로드가 취소되었습니다	没有可用的网络连接：下载已取消
+canal_descarga_audios	Téléchargement des audios	Download de áudios	Audio-Download	Download degli audio	音声のダウンロード	음성 다운로드	语音下载
+ruta_horario_hoy	🕓 Service aujourd'hui — %1$s	🕓 Serviço hoje — %1$s	🕓 Betrieb heute — %1$s	🕓 Servizio oggi — %1$s	🕓 本日の運行 — %1$s	🕓 오늘 운행 — %1$s	🕓 今日运营 — %1$s
+ruta_fuera_horario	⚠ À cette heure, il pourrait ne pas circuler : %1$s	⚠ Neste horário pode não circular: %1$s	⚠ Um diese Uhrzeit fährt es eventuell nicht: %1$s	⚠ A quest'ora potrebbe non circolare: %1$s	⚠ この時間は運行していない可能性があります：%1$s	⚠ 이 시간에는 운행하지 않을 수 있습니다: %1$s	⚠ 此时可能不运营：%1$s
+ruta_unidad_cerca	Votre bus de la L%1$d vers %2$s arrive bientôt à %3$s	Seu ônibus da L%1$d sentido %2$s está chegando a %3$s	Dein Bus der L%1$d Richtung %2$s erreicht gleich %3$s	Il tuo autobus della L%1$d verso %2$s sta per arrivare a %3$s	%2$s方面のL%1$dの車両がまもなく%3$sに到着します	%2$s 방면 L%1$d 차량이 곧 %3$s에 도착합니다	开往 %2$s 的 L%1$d 车辆即将到达 %3$s
+planificador_titulo	Planificateur d'itinéraire	Planejador de rota	Routenplaner	Pianificatore di percorso	ルート検索	경로 찾기	路线规划
+planificador_origen	De (station de départ)	De (estação de origem)	Von (Startstation)	Da (stazione di partenza)	出発（出発停留所）	출발(출발 정류장)	从（起点站）
+planificador_destino	À (station d'arrivée)	Para (estação de destino)	Nach (Zielstation)	A (stazione di arrivo)	到着（到着停留所）	도착(도착 정류장)	到（终点站）
+planificador_trazar	Tracer l'itinéraire	Traçar rota	Route planen	Traccia il percorso	ルートを検索	경로 찾기	规划路线
+intercambiar	Inverser départ et arrivée	Inverter origem e destino	Start und Ziel tauschen	Inverti partenza e arrivo	出発と到着を入れ替え	출발지와 도착지 바꾸기	交换起点和终点
+planificador_contraer	Réduire la recherche d'itinéraire	Recolher a busca de rota	Routensuche einklappen	Comprimi la ricerca del percorso	ルート検索を折りたたむ	경로 검색 접기	收起路线搜索
+planificador_borrar	Effacer la recherche et recommencer	Apagar a consulta e começar de novo	Suche löschen und neu beginnen	Cancella la ricerca e ricomincia	検索をクリアしてやり直す	검색을 지우고 다시 시작	清除查询并重新开始
+planificador_borrado	Recherche effacée	Consulta apagada	Suche gelöscht	Ricerca cancellata	検索をクリアしました	검색을 지웠습니다	查询已清除
+planificador_borrar_recorrido	Un trajet est en cours. Effacer la recherche et arrêter le trajet ?	Há um trajeto em andamento. Apagar a consulta e parar o trajeto?	Eine Fahrt läuft gerade. Suche löschen und Fahrt beenden?	C'è un tragitto in corso. Cancellare la ricerca e fermare il tragitto?	ルート案内中です。検索をクリアして案内を終了しますか？	여정이 진행 중입니다. 검색을 지우고 여정을 중지할까요?	行程正在进行中。要清除查询并停止行程吗？
+planificador_borrar_si	Effacer et arrêter	Apagar e parar	Löschen und beenden	Cancella e ferma	クリアして終了	지우고 중지	清除并停止
+planificador_expandir	Touchez pour afficher à nouveau la recherche d'itinéraire	Toque para mostrar novamente a busca de rota	Tippen, um die Routensuche wieder anzuzeigen	Tocca per mostrare di nuovo la ricerca del percorso	タップしてルート検索を再表示	눌러서 경로 검색 다시 보기	点按以重新显示路线搜索
+planificador_cerrar	Fermer le planificateur et revenir à la recherche	Fechar o planejador e voltar à busca	Routenplaner schließen und zur Suche zurück	Chiudi il pianificatore e torna alla ricerca	ルート検索を閉じて検索に戻る	경로 찾기를 닫고 검색으로 돌아가기	关闭路线规划并返回搜索
+recorrido_iniciar	Démarrer le trajet	Iniciar trajeto	Fahrt starten	Avvia il tragitto	ルート案内を開始	여정 시작	开始行程
+recorrido_detener	Arrêter le trajet	Parar trajeto	Fahrt beenden	Ferma il tragitto	ルート案内を終了	여정 중지	停止行程
+recorrido_vas	Vous êtes à %1$s · Suivante : %2$s	Você está em %1$s · Próxima: %2$s	Du bist in %1$s · Nächste: %2$s	Sei a %1$s · Prossima: %2$s	現在：%1$s · 次：%2$s	현재: %1$s · 다음: %2$s	当前：%1$s · 下一站：%2$s
+recorrido_transborda	À %1$s, changez pour la L%2$s	Em %1$s faça baldeação para a L%2$s	In %1$s in die L%2$s umsteigen	A %1$s cambia per la L%2$s	%1$sでL%2$sに乗り換え	%1$s에서 L%2$s(으)로 환승	在 %1$s 换乘 L%2$s
+recorrido_llegaste	Vous êtes arrivé à %1$s	Você chegou a %1$s	Du bist in %1$s angekommen	Sei arrivato a %1$s	%1$sに到着しました	%1$s에 도착했습니다	已到达 %1$s
+recorrido_ubicando	Localisation en cours…	Localizando você…	Standort wird ermittelt…	Localizzazione in corso…	現在地を取得中…	위치 확인 중…	正在定位…
+recorrido_sin_permiso	Activez l'autorisation de localisation pour le trajet	Ative a permissão de localização para o trajeto	Aktiviere die Standortberechtigung für die Fahrt	Attiva il permesso di posizione per il tragitto	ルート案内には位置情報の許可が必要です	여정을 위해 위치 권한을 허용하세요	请为行程开启定位权限
+canal_manifestaciones	Perturbations du service	Problemas no serviço	Betriebsstörungen	Disservizi	運行障害	운행 장애	服务中断
+manifest_ongoing	Surveillance des perturbations du service	Monitorando problemas no serviço	Betriebsstörungen werden überwacht	Monitoraggio dei disservizi	運行障害を監視中	운행 장애 확인 중	正在监测服务中断
+manifest_alerta_titulo	Perturbations sur le Metrobús	Problemas no Metrobús	Störungen im Metrobús	Disservizi sul Metrobús	Metrobúsの運行障害	Metrobús 운행 장애	Metrobús 服务中断
+manifest_generico	Perturbation du service	Problema no serviço	Betriebsstörung	Disservizio	運行障害	운행 장애	服务中断
+canal_manifestaciones_avisos	Alertes de perturbations	Alertas de problemas	Störungsmeldungen	Avvisi di disservizio	運行障害のお知らせ	운행 장애 알림	服务中断提醒
+manifest_linea_fmt	Ligne %1$s	Linha %1$s	Linie %1$s	Linea %1$s	%1$s号線	%1$s호선	%1$s 号线
+direccion_fmt	Direction %1$s	Sentido %1$s	Richtung %1$s	Direzione %1$s	%1$s方面	%1$s 방면	开往 %1$s
+afect_elevador	Ascenseur hors service	Elevador fora de serviço	Aufzug außer Betrieb	Ascensore fuori servizio	エレベーター停止中	엘리베이터 운영 중단	电梯停用
+afect_mantenimiento_est	Station en maintenance	Estação em manutenção	Station in Wartung	Stazione in manutenzione	停留所は保守作業中	정류장 유지보수 중	车站维护中
+afect_restablecido	Service rétabli	Serviço restabelecido	Betrieb wiederhergestellt	Servizio ripristinato	運行再開	운행 재개	服务已恢复
+canal_actualizaciones	Mises à jour de l'app	Atualizações do app	App-Updates	Aggiornamenti dell'app	アプリのアップデート	앱 업데이트	应用更新
+push_actualizar_titulo	Mise à jour disponible	Atualização disponível	Update verfügbar	Aggiornamento disponibile	アップデートがあります	업데이트 가능	有可用更新
+push_actualizar_texto	Une nouvelle version de GeoMB est disponible. Touchez pour mettre à jour.	Há uma nova versão do GeoMB. Toque para atualizar.	Eine neue Version von GeoMB ist verfügbar. Tippe zum Aktualisieren.	È disponibile una nuova versione di GeoMB. Tocca per aggiornare.	GeoMBの新しいバージョンがあります。タップして更新してください。	GeoMB 새 버전이 있습니다. 눌러서 업데이트하세요.	GeoMB 有新版本。点按即可更新。
+afect_lbl_direccion	Direction	Sentido	Richtung	Direzione	方向	방향	方向
+afect_lbl_estaciones	Stations concernées	Estações afetadas	Betroffene Stationen	Stazioni interessate	影響を受ける停留所	영향받는 정류장	受影响车站
+afect_lbl_incidencia	Incident	Ocorrência	Vorfall	Evento	事象	상황	事件
+perfil_titulo	Personnalisez votre expérience	Personalize sua experiência	Passe dein Erlebnis an	Personalizza la tua esperienza	使い方に合わせて設定	나에게 맞게 설정하기	个性化您的体验
+perfil_tipo_label	Quel type d'utilisateur êtes-vous ?	Que tipo de usuário você é?	Welche Art Nutzer bist du?	Che tipo di utente sei?	あなたの利用タイプは？	어떤 사용자인가요?	您是哪类用户？
+perfil_normal	Utilisateur standard	Usuário comum	Normaler Nutzer	Utente normale	一般の利用者	일반 사용자	普通用户
+perfil_aficionado	Passionné	Entusiasta	Fan	Appassionato	ファン	매니아	爱好者
+perfil_movilidad	J'ai une mobilité réduite	Tenho mobilidade reduzida	Ich bin in meiner Mobilität eingeschränkt	Ho mobilità ridotta	移動に制約があります	이동이 불편합니다	我行动不便
+perfil_movilidad_ayuda	Si vous l'activez, vous verrez les alertes d'ascenseurs hors service.	Se ativar, você verá avisos de elevadores com problemas.	Wenn du das aktivierst, siehst du Hinweise zu gestörten Aufzügen.	Se lo attivi, vedrai gli avvisi sugli ascensori fuori servizio.	オンにすると、エレベーター停止のお知らせが表示されます。	켜면 엘리베이터 운영 중단 알림이 표시됩니다.	开启后，您将看到电梯停用的提醒。
+perfil_genero_label	Genre	Gênero	Geschlecht	Genere	性別	성별	性别
+perfil_mujer	Femme	Mulher	Frau	Donna	女性	여성	女性
+perfil_hombre	Homme	Homem	Mann	Uomo	男性	남성	男性
+perfil_genero_ayuda	Si vous êtes une femme, les services roses (bus réservés aux femmes et aux enfants) sont activés.	Se você é mulher, os serviços rosa (ônibus exclusivos para mulheres e crianças) são habilitados.	Wenn du eine Frau bist, werden die rosa Dienste aktiviert (Busse nur für Frauen und Kinder).	Se sei donna, si attivano i servizi rosa (autobus riservati a donne e bambini).	女性の場合、ピンクの車両（女性と子ども専用）が利用できるようになります。	여성이면 분홍 서비스(여성과 어린이 전용 차량)가 활성화됩니다.	如果您是女性，将启用粉色服务（女性和儿童专用车辆）。
+perfil_continuar	Continuer	Continuar	Weiter	Continua	続ける	계속	继续
+idioma_boton	Langue · Idioma	Idioma · Tlahtolli	Sprache · Idioma	Lingua · Idioma	言語 · Idioma	언어 · Idioma	语言 · Idioma
+idioma_menu	🌐 Langue / Language	🌐 Idioma / Language	🌐 Sprache / Language	🌐 Lingua / Language	🌐 言語 / Language	🌐 언어 / Language	🌐 语言 / Language
+idioma_dialogo	Choisissez la langue	Escolha o idioma	Sprache wählen	Scegli la lingua	言語を選択	언어 선택	选择语言
+perfil_editar	Modifier le profil / type d'utilisateur	Editar perfil / tipo de usuário	Profil / Nutzertyp bearbeiten	Modifica profilo / tipo di utente	プロフィール・利用タイプを編集	프로필 / 사용자 유형 편집	编辑个人资料 / 用户类型
+perfil_guardado	Profil mis à jour	Perfil atualizado	Profil aktualisiert	Profilo aggiornato	プロフィールを更新しました	프로필을 업데이트했습니다	个人资料已更新
+config_personalizacion_titulo	Personnalisation	Personalização	Personalisierung	Personalizzazione	カスタマイズ	맞춤 설정	个性化
+config_perfil_foto_desc	Photo de profil	Foto de perfil	Profilfoto	Foto del profilo	プロフィール写真	프로필 사진	头像
+config_perfil_sin_nombre	Utilisateur GeoMB	Usuário do GeoMB	GeoMB-Nutzer	Utente GeoMB	GeoMBユーザー	GeoMB 사용자	GeoMB 用户
+traduccion_auto_titulo	Traduction automatique	Tradução automática	Automatische Übersetzung	Traduzione automatica	自動翻訳	자동 번역	自动翻译
+traduccion_auto_aviso	Cette langue est traduite automatiquement avec le moteur de Google. La traduction peut être incomplète ou contenir des erreurs, et un pack de langue est téléchargé la première fois. Vous pouvez revenir à l'espagnol ou changer de langue quand vous voulez.	Este idioma é traduzido automaticamente com o mecanismo do Google. A tradução pode estar incompleta ou conter erros, e na primeira vez é baixado um pacote de idioma. Você pode voltar ao espanhol ou trocar de idioma quando quiser.	Diese Sprache wird automatisch mit der Google-Engine übersetzt. Die Übersetzung kann unvollständig sein oder Fehler enthalten, und beim ersten Mal wird ein Sprachpaket heruntergeladen. Du kannst jederzeit zu Spanisch zurückkehren oder die Sprache wechseln.	Questa lingua viene tradotta automaticamente con il motore di Google. La traduzione può essere incompleta o contenere errori, e la prima volta viene scaricato un pacchetto linguistico. Puoi tornare allo spagnolo o cambiare lingua quando vuoi.	この言語はGoogleのエンジンで自動翻訳されます。翻訳が不完全だったり誤りを含んだりすることがあり、初回は言語パックがダウンロードされます。いつでもスペイン語に戻したり、言語を変えたりできます。	이 언어는 Google 엔진으로 자동 번역됩니다. 번역이 불완전하거나 오류가 있을 수 있으며, 처음에는 언어 팩을 다운로드합니다. 언제든 스페인어로 돌아가거나 언어를 바꿀 수 있습니다.	此语言由 Google 引擎自动翻译。译文可能不完整或有错误，首次使用时会下载语言包。您可以随时切换回西班牙语或更换语言。
+buscar_boton	Rechercher	Buscar	Suchen	Cerca	検索	검색	搜索
+unidad_numero	Bus %1$s	Ônibus %1$s	Bus %1$s	Autobus %1$s	車両 %1$s	차량 %1$s	车辆 %1$s
+ver_en_mapa	Voir sur la carte	Ver no mapa	Auf der Karte anzeigen	Vedi sulla mappa	地図で見る	지도에서 보기	在地图上查看
+estado_en_ruta	En service	Em rota	Unterwegs	In servizio	運行中	운행 중	运行中
+lineas_titulo	Lignes du Metrobús	Linhas do Metrobús	Metrobús-Linien	Linee del Metrobús	Metrobúsの路線	Metrobús 노선	Metrobús 线路
+linea_formato	Ligne %1$d	Linha %1$d	Linie %1$d	Linea %1$d	%1$d号線	%1$d호선	%1$d 号线
+linea_formato_txt	Ligne %1$s	Linha %1$s	Linie %1$s	Linea %1$s	%1$s号線	%1$s호선	%1$s 号线
+estaciones_formato	%1$d stations	%1$d estações	%1$d Stationen	%1$d stazioni	%1$d停留所	정류장 %1$d개	%1$d 个车站
+filtros	Filtres	Filtros	Filter	Filtri	フィルター	필터	筛选
+filtros_titulo	Filtrer les bus	Filtrar ônibus	Busse filtern	Filtra gli autobus	車両を絞り込む	차량 필터	筛选车辆
+filtros_activos	Filtres actifs	Filtros ativos	Aktive Filter	Filtri attivi	フィルター適用中	필터 적용 중	已启用筛选
+filtros_activos_n	%1$d filtre(s) · effacer	%1$d filtro(s) · limpar	%1$d Filter · zurücksetzen	%1$d filtro/i · cancella	フィルター%1$d件 · クリア	필터 %1$d개 · 지우기	%1$d 个筛选 · 清除
+filtro_linea	Ligne	Linha	Linie	Linea	路線	노선	线路
+filtro_destino	Destination	Destino	Ziel	Destinazione	行き先	행선지	目的地
+filtro_ruta	Itinéraire	Rota	Route	Percorso	ルート	경로	路线
+filtro_empresa	Entreprise	Empresa	Unternehmen	Azienda	事業者	운영사	运营商
+filtro_todas	Toutes	Todas	Alle	Tutte	すべて	전체	全部
+filtro_todos	Tous	Todos	Alle	Tutti	すべて	전체	全部
+filtro_aplicar	Appliquer	Aplicar	Anwenden	Applica	適用	적용	应用
+filtro_limpiar	Effacer	Limpar	Zurücksetzen	Cancella	クリア	지우기	清除
+unidades_en_servicio	Bus en service	Ônibus em serviço	Busse im Einsatz	Autobus in servizio	運行中の車両	운행 중인 차량	运营中的车辆
+unidades_conteo	%1$d bus	%1$d ônibus	%1$d Busse	%1$d autobus	%1$d台	%1$d대	%1$d 辆
+unidades_de_linea	Bus · Ligne %1$d	Ônibus · Linha %1$d	Busse · Linie %1$d	Autobus · Linea %1$d	車両 · %1$d号線	차량 · %1$d호선	车辆 · %1$d 号线
+unidad_sin_empresa	Aucune entreprise attribuée	Sem empresa atribuída	Kein Unternehmen zugewiesen	Nessuna azienda assegnata	事業者未設定	운영사 미지정	未分配运营商
+unidad_sin_linea	Sans ligne	Sem linha	Ohne Linie	Senza linea	路線なし	노선 없음	无线路
+sin_unidades	Aucun bus en service avec ces filtres	Não há ônibus em serviço com estes filtros	Keine Busse im Einsatz mit diesen Filtern	Nessun autobus in servizio con questi filtri	この条件で運行中の車両はありません	이 필터 조건으로 운행 중인 차량이 없습니다	没有符合筛选条件的运营车辆
+seguir	Suivre	Seguir	Folgen	Segui	追跡	따라가기	跟踪
+siguiendo	Suivi	Seguindo	Wird verfolgt	In corso	追跡中	따라가는 중	跟踪中
+seguir_tambien	Suivre aussi	Seguir também	Auch folgen	Segui anche	これも追跡	함께 따라가기	同时跟踪
+dejar_de_seguir	Ne plus suivre	Deixar de seguir	Nicht mehr folgen	Smetti di seguire	追跡をやめる	따라가기 중지	停止跟踪
+dejar_todo	Tout arrêter	Parar tudo	Alles beenden	Ferma tutto	すべて停止	모두 중지	全部停止

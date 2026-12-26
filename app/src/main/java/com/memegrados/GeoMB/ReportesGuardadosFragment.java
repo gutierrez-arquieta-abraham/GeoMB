@@ -142,15 +142,16 @@ public class ReportesGuardadosFragment extends Fragment {
     private void enviarCon(ReportesGeoMB.Guardado g, int linea, String eco) {
         if (!isAdded()) return;
         String[][] dst = ReporteIrregularidad.destinos(linea);   // Metrobús, o SITRAMYTEM + operadora
+        android.content.res.Resources es = Idiomas.espanol(requireContext());   // el correo va en español
         Intent i = new Intent(Intent.ACTION_SEND)
                 .setType("message/rfc822")
                 .putExtra(Intent.EXTRA_EMAIL, dst[0])
                 .putExtra(Intent.EXTRA_CC, dst[1])
-                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.reporte_velocidad_asunto,
+                .putExtra(Intent.EXTRA_SUBJECT, es.getString(R.string.reporte_velocidad_asunto,
                         new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(g.fechaMs))))
-                .putExtra(Intent.EXTRA_TEXT, (linea >= 100 ? getString(R.string.reporte_velocidad_cuerpo_mxb)
-                        : getString(R.string.reporte_velocidad_cuerpo))
-                        + (linea >= 100 ? "\n\n" + getString(R.string.reporte_eco_linea, eco != null ? eco : "N/D") : ""))
+                .putExtra(Intent.EXTRA_TEXT, (linea >= 100 ? es.getString(R.string.reporte_velocidad_cuerpo_mxb)
+                        : es.getString(R.string.reporte_velocidad_cuerpo))
+                        + (linea >= 100 ? "\n\n" + es.getString(R.string.reporte_eco_linea, eco != null ? eco : "N/D") : ""))
                 .putExtra(Intent.EXTRA_STREAM, g.uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {

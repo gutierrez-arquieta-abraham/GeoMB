@@ -1,0 +1,63 @@
+acceso_bloqueado_terminos	Voir les conditions	Ver termos	Bedingungen ansehen	Vedi termini	規約を見る	약관 보기	查看条款
+acceso_bloqueado_salir	Quitter	Sair	Beenden	Esci	終了	나가기	退出
+reporte_preparando_mapa	Préparation du signalement avec la vue satellite…	Preparando o relatório com a visão de satélite…	Meldung mit Satellitenansicht wird vorbereitet…	Preparazione della segnalazione con la vista satellitare…	航空写真付きの報告を作成中…	위성 보기로 신고서를 준비하는 중…	正在准备带卫星视图的报告…
+citi_horario	Horaires	Horário	Fahrplan	Orario	時刻表	운행 시간	时刻表
+citi_ver_estaciones	Voir les stations	Ver estações	Stationen anzeigen	Vedi stazioni	停留所を見る	정류장 보기	查看车站
+citi_seleccione_estacion	Choisissez une station	Selecione a estação	Station wählen	Seleziona la stazione	停留所を選択	정류장 선택	选择车站
+citi_no_circula_hoy	Ne circule pas aujourd'hui	Não circula hoje	Fährt heute nicht	Non circola oggi	本日は運行なし	오늘은 운행하지 않음	今日不运营
+citi_sin_horario	Aucun horaire disponible pour cet itinéraire	Sem horário disponível para esta rota	Kein Fahrplan für diese Route verfügbar	Nessun orario disponibile per questo percorso	このルートの時刻表はありません	이 경로의 운행 시간 정보가 없습니다	此路线暂无时刻表
+citi_seguir_unidad	Suivre le bus	Seguir ônibus	Bus folgen	Segui l'autobus	車両を追跡	차량 따라가기	跟踪车辆
+citi_dejar_seguir	Ne plus suivre	Deixar de seguir	Nicht mehr folgen	Smetti di seguire	追跡をやめる	따라가기 중지	停止跟踪
+citi_poner_alerta	Me prévenir quand il approche	Avisar quando se aproximar	Benachrichtigen, wenn er sich nähert	Avvisami quando si avvicina	近づいたら知らせる	가까워지면 알려 주기	接近时提醒我
+citi_quitar_alerta	Retirer l'alerte de proximité	Remover aviso de proximidade	Näherungshinweis entfernen	Rimuovi avviso di vicinanza	接近通知を解除	접근 알림 해제	取消接近提醒
+citi_guardar_unidad	Enregistrer le bus	Salvar ônibus	Bus speichern	Salva l'autobus	車両を保存	차량 저장	保存车辆
+citi_quitar_guardada	Retirer de mes bus	Remover dos meus ônibus	Aus meinen Bussen entfernen	Rimuovi dai miei autobus	マイ車両から外す	내 차량에서 빼기	从我的车辆中移除
+citi_estado_servicio	État du service	Situação do serviço	Betriebslage	Stato del servizio	運行状況	운행 상황	服务状态
+citi_reportar	Signaler une irrégularité	Reportar irregularidade	Unregelmäßigkeit melden	Segnala un'irregolarità	問題を報告	문제 신고	举报违规情况
+citi_mis_unidades	Mes bus	Meus ônibus	Meine Busse	I miei autobus	マイ車両	내 차량	我的车辆
+citi_configuracion	Paramètres	Configurações	Einstellungen	Impostazioni	設定	설정	设置
+creditos_titulo	Contributeurs et réseaux	Colaboradores e redes	Mitwirkende und Kanäle	Collaboratori e social	協力者とSNS	협력자 및 SNS	贡献者与社交账号
+creditos_colaboradores	Avec la collaboration de	Com a colaboração de	In Zusammenarbeit mit	Con la collaborazione di	協力	함께한 분들	协作者
+creditos_abt	Logo d'ABT (Augusto Neri)	Logo da ABT (Augusto Neri)	Logo von ABT (Augusto Neri)	Logo di ABT (Augusto Neri)	ABTのロゴ（Augusto Neri）	ABT 로고(Augusto Neri)	ABT 标志（Augusto Neri）
+links_colaboradores	Contributeurs	Colaboradores	Mitwirkende	Collaboratori	協力者	협력자	贡献者
+links_siguenos	Suivez-nous	Siga-nos	Folge uns	Seguici	フォローする	팔로우하기	关注我们
+links_oficial	Comptes officiels de mobilité	Contas oficiais de mobilidade	Offizielle Mobilitätskonten	Account ufficiali della mobilità	交通関係の公式アカウント	교통 관련 공식 계정	官方交通账号
+links_abrir_en	Ouvrir %1$s sur %2$s	Abrir %1$s no %2$s	%1$s in %2$s öffnen	Apri %1$s su %2$s	%1$sを%2$sで開く	%1$s을(를) %2$s에서 열기	在 %2$s 中打开 %1$s
+links_operadoras	Exploitants du Mexibús et du Mexicable	Operadoras do Mexibús e do Mexicable	Betreiber von Mexibús und Mexicable	Operatori del Mexibús e del Mexicable	MexibúsとMexicableの運行会社	Mexibús 및 Mexicable 운영사	Mexibús 和 Mexicable 运营商
+links_operadoras_mb	Entreprises exploitantes du Metrobús	Empresas operadoras do Metrobús	Betreiberunternehmen des Metrobús	Aziende operatrici del Metrobús	Metrobúsの運行会社	Metrobús 운영사	Metrobús 运营公司
+links_operadoras_mb_nota	D'après l'annuaire des entreprises exploitantes publié par le Metrobús. Seuls les sites et réseaux publiés par l'entreprise elle-même sont liés.	Segundo o diretório de empresas operadoras publicado pelo Metrobús. Só são vinculados sites e redes que a própria empresa publica.	Laut dem vom Metrobús veröffentlichten Verzeichnis der Betreiber. Verlinkt werden nur Websites und Kanäle, die das Unternehmen selbst veröffentlicht.	Secondo l'elenco delle aziende operatrici pubblicato dal Metrobús. Si collegano solo siti e social pubblicati dall'azienda stessa.	Metrobúsが公開している運行会社一覧に基づきます。リンクは各社が自ら公開しているサイトとSNSのみです。	Metrobús가 공개한 운영사 목록을 기준으로 합니다. 각 회사가 직접 공개한 사이트와 SNS만 연결합니다.	依据 Metrobús 公布的运营公司名录。仅链接公司自己公布的网站和社交账号。
+links_desc_mxc	Mexicable lignes 1 et 2	Mexicable Linhas 1 e 2	Mexicable Linien 1 und 2	Mexicable Linee 1 e 2	Mexicable 1号線・2号線	Mexicable 1·2호선	Mexicable 1 号线和 2 号线
+links_desc_grupo	%1$s · réseaux de %2$s	%1$s · redes de %2$s	%1$s · Kanäle von %2$s	%1$s · social di %2$s	%1$s · %2$sのSNS	%1$s · %2$s SNS	%1$s · %2$s 的社交账号
+links_desc_semovi	Ministère de la Mobilité de Mexico	Secretaria de Mobilidade da Cidade do México	Mobilitätsministerium von Mexiko-Stadt	Segreteria della Mobilità di Città del Messico	メキシコシティ交通局	멕시코시티 교통국	墨西哥城交通局
+links_desc_semov	Ministère de la Mobilité de l'État de Mexico	Secretaria de Mobilidade do Estado do México	Mobilitätsministerium des Bundesstaats Mexiko	Segreteria della Mobilità dello Stato del Messico	メキシコ州交通局	멕시코주 교통국	墨西哥州交通局
+links_desc_metrobus	Metrobús de Mexico	Metrobús da Cidade do México	Metrobús von Mexiko-Stadt	Metrobús di Città del Messico	メキシコシティのMetrobús	멕시코시티 Metrobús	墨西哥城 Metrobús
+links_desc_mexibus	Avis de toutes les lignes (SITRAMYTEM)	Avisos de todas as linhas (SITRAMYTEM)	Hinweise zu allen Linien (SITRAMYTEM)	Avvisi di tutte le linee (SITRAMYTEM)	全路線のお知らせ（SITRAMYTEM）	전 노선 안내(SITRAMYTEM)	所有线路的通知（SITRAMYTEM）
+links_desc_linea	Mexibús ligne %1$s	Mexibús Linha %1$s	Mexibús Linie %1$s	Mexibús Linea %1$s	Mexibús %1$s号線	Mexibús %1$s호선	Mexibús %1$s 号线
+red_web	Site web	Site	Website	Sito web	ウェブサイト	웹사이트	网站
+links_abrir	Ouvrir %1$s sur Instagram	Abrir %1$s no Instagram	%1$s in Instagram öffnen	Apri %1$s su Instagram	%1$sをInstagramで開く	%1$s을(를) Instagram에서 열기	在 Instagram 中打开 %1$s
+creditos_transpoarte	Logo de TranspoArte	Logo da TranspoArte	Logo von TranspoArte	Logo di TranspoArte	TranspoArteのロゴ	TranspoArte 로고	TranspoArte 标志
+creditos_ringocat	Logo de RingoCat	Logo da RingoCat	Logo von RingoCat	Logo di RingoCat	RingoCatのロゴ	RingoCat 로고	RingoCat 标志
+creditos_aldo	Logo d'Aldo Yoshioping	Logo de Aldo Yoshioping	Logo von Aldo Yoshioping	Logo di Aldo Yoshioping	Aldo Yoshiopingのロゴ	Aldo Yoshioping 로고	Aldo Yoshioping 标志
+creditos_oficial_titulo	Informations officielles de	Informações oficiais de	Offizielle Informationen von	Informazioni ufficiali di	公式情報の提供元	공식 정보 출처	官方信息来源
+creditos_semovi_cdmx	Logo du Ministère de la Mobilité de Mexico	Logo da Secretaria de Mobilidade da Cidade do México	Logo des Mobilitätsministeriums von Mexiko-Stadt	Logo della Segreteria della Mobilità di Città del Messico	メキシコシティ交通局のロゴ	멕시코시티 교통국 로고	墨西哥城交通局标志
+creditos_entidad_cdmx	Mexico	Cidade do México	Mexiko-Stadt	Città del Messico	メキシコシティ	멕시코시티	墨西哥城
+creditos_dep_semovi	Ministère de la Mobilité (SEMOVI)	Secretaria de Mobilidade (SEMOVI)	Mobilitätsministerium (SEMOVI)	Segreteria della Mobilità (SEMOVI)	交通局（SEMOVI）	교통국(SEMOVI)	交通局（SEMOVI）
+creditos_entidad_edomex	État de Mexico	Estado do México	Bundesstaat Mexiko	Stato del Messico	メキシコ州	멕시코주	墨西哥州
+creditos_dep_semov	Ministère de la Mobilité (SEMOV)	Secretaria de Mobilidade (SEMOV)	Mobilitätsministerium (SEMOV)	Segreteria della Mobilità (SEMOV)	交通局（SEMOV）	교통국(SEMOV)	交通局（SEMOV）
+creditos_mi_mb	Logos de Movilidad Integrada et du Metrobús	Logos da Movilidad Integrada e do Metrobús	Logos von Movilidad Integrada und Metrobús	Loghi di Movilidad Integrada e del Metrobús	Movilidad IntegradaとMetrobúsのロゴ	Movilidad Integrada 및 Metrobús 로고	Movilidad Integrada 和 Metrobús 标志
+creditos_movimex	Logos de MOVIMEX (système de mobilité de l'État de Mexico), Mexibús et Mexicable	Logos do MOVIMEX (Sistema de Mobilidade do Estado do México), Mexibús e Mexicable	Logos von MOVIMEX (Mobilitätssystem des Bundesstaats Mexiko), Mexibús und Mexicable	Loghi di MOVIMEX (Sistema di Mobilità dello Stato del Messico), Mexibús e Mexicable	MOVIMEX（メキシコ州交通システム）、Mexibús、Mexicableのロゴ	MOVIMEX(멕시코주 교통 시스템), Mexibús, Mexicable 로고	MOVIMEX（墨西哥州交通系统）、Mexibús 和 Mexicable 标志
+creditos_metrobus	Logo du Metrobús	Logo do Metrobús	Logo des Metrobús	Logo del Metrobús	Metrobúsのロゴ	Metrobús 로고	Metrobús 标志
+creditos_no_oficial	GeoMB est une app indépendante ; elle n'est ni officielle ni affiliée à ces organismes.	O GeoMB é um app independente; não é oficial nem afiliado a esses órgãos.	GeoMB ist eine unabhängige App; sie ist weder offiziell noch mit diesen Behörden verbunden.	GeoMB è un'app indipendente; non è ufficiale né affiliata a questi enti.	GeoMBは独立したアプリであり、これらの機関の公式アプリではなく、提携もしていません。	GeoMB는 독립 앱으로, 이 기관들의 공식 앱이 아니며 제휴 관계도 없습니다.	GeoMB 是独立应用，并非这些机构的官方应用，也与其无隶属关系。
+creditos_texto_roles[0]	Développement	Desenvolvimento	Entwicklung	Sviluppo	開発	개발	开发
+creditos_texto_roles[1]	Coauteur	Coautor	Coautor	Coautore	共同作者	공동 저자	共同作者
+creditos_texto_roles[2]	Contributeurs	Colaboradores	Mitwirkende	Collaboratori	協力者	협력자	贡献者
+creditos_texto_roles[3]	Suivez-nous	Siga-nos	Folge uns	Seguici	フォローする	팔로우하기	关注我们
+mapa_toast_sin_servidor	Pas de connexion au serveur des bus	Sem conexão com o servidor de ônibus	Keine Verbindung zum Busserver	Nessuna connessione al server degli autobus	車両サーバーに接続できません	차량 서버에 연결할 수 없습니다	无法连接车辆服务器
+mapa_toast_permiso_ubicacion	L'autorisation de localisation est nécessaire	É preciso a permissão de localização	Standortberechtigung erforderlich	Serve il permesso di posizione	位置情報の許可が必要です	위치 권한이 필요합니다	需要定位权限
+creditos_desarrollado_por	Développé par	Desenvolvido por	Entwickelt von	Sviluppato da	開発	개발	开发者
+config_terminos	Conditions générales	Termos e condições	Nutzungsbedingungen	Termini e condizioni	利用規約	이용약관	条款与条件
+notif_aviso_fmt	Avis : %1$s	Aviso: %1$s	Hinweis: %1$s	Avviso: %1$s	お知らせ：%1$s	안내: %1$s	提示：%1$s
+bateria_titulo	Retirez la restriction de batterie	Remova a restrição de bateria	Akku-Beschränkung aufheben	Rimuovi la restrizione della batteria	バッテリーの制限を解除してください	배터리 제한을 해제하세요	请取消电池限制
+bateria_mensaje	Pour que les annonces de station ne s'arrêtent pas en plein trajet, laissez GeoMB sans restriction de batterie : dans Paramètres, ouvrez Batterie et choisissez « Sans restriction ». Sur certains téléphones (Xiaomi, Huawei, Oppo), activez aussi le démarrage automatique.	Para que os avisos de estação não parem no meio do trajeto, deixe o GeoMB sem restrição de bateria: em Configurações, entre em Bateria e escolha «Sem restrições». Em alguns celulares (Xiaomi, Huawei, Oppo), ative também a inicialização automática.	Damit die Stationsansagen nicht mitten in der Fahrt aufhören, lass GeoMB ohne Akku-Beschränkung laufen: Öffne in den Einstellungen „Akku“ und wähle „Nicht eingeschränkt“. Auf manchen Telefonen (Xiaomi, Huawei, Oppo) aktiviere außerdem den Autostart.	Perché gli avvisi di stazione non si interrompano a metà tragitto, lascia GeoMB senza restrizioni della batteria: in Impostazioni apri Batteria e scegli «Senza restrizioni». Su alcuni telefoni (Xiaomi, Huawei, Oppo) attiva anche l'avvio automatico.	ルート案内の途中で停留所のお知らせが止まらないよう、GeoMBのバッテリー制限を解除してください。設定の「バッテリー」で「制限なし」を選びます。一部の端末（Xiaomi、Huawei、Oppo）では自動起動もオンにしてください。	여정 중에 정류장 안내가 멈추지 않도록 GeoMB의 배터리 제한을 해제하세요. 설정에서 배터리로 들어가 «제한 없음»을 선택합니다. 일부 휴대폰(Xiaomi, Huawei, Oppo)에서는 자동 시작도 켜세요.	为避免行程中途停止车站提醒，请取消 GeoMB 的电池限制：在“设置”中进入“电池”，选择“无限制”。部分手机（小米、华为、OPPO）还需开启自启动。
+bateria_abrir_ajustes	Ouvrir les paramètres	Abrir configurações	Einstellungen öffnen	Apri impostazioni	設定を開く	설정 열기	打开设置
+bateria_ahora_no	Pas maintenant	Agora não	Jetzt nicht	Non ora	今はしない	나중에	以后再说

@@ -36,7 +36,7 @@ final class ReportesGeoMB {
             File pdf = ReportePdf.generarArchivo(ctx, ep.inicioMs(), linea, nomLinea, sentido,
                     ReporteIrregularidad.tramoEntre(ctx, linea, new com.google.android.gms.maps.model.LatLng(ini[0], ini[1])),
                     null, new com.google.android.gms.maps.model.LatLng(ini[0], ini[1]), null,
-                    ctx.getString(R.string.velocidad_tipo_reporte), ep.descripcion(),
+                    Idiomas.espanol(ctx).getString(R.string.velocidad_tipo_reporte), ep.descripcion(),   // PDF para Metrobús: en español
                     null, null, Verificacion.verificado(ctx) ? Verificacion.nombre(ctx) : null, null, null,
                     new com.google.android.gms.maps.model.LatLng(ep.fin()[0], ep.fin()[1]));
             if (pdf == null) return null;
