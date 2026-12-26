@@ -1,0 +1,3250 @@
+[
+[
+"app_name",
+"GeoMB"
+],
+[
+"nav_mapa",
+"Mapa"
+],
+[
+"nav_buscar",
+"Buscar"
+],
+[
+"nav_lineas",
+"Líneas"
+],
+[
+"seleccionar",
+"Seleccionar"
+],
+[
+"buscar_hint",
+"Buscar unidad o estación…"
+],
+[
+"mi_ubicacion",
+"Mi ubicación"
+],
+[
+"foto_unidad",
+"Foto de la unidad"
+],
+[
+"modo_titulo",
+"Modo personalizado"
+],
+[
+"modo_desc",
+"Ingresa una frase para activar un modo. Todo se puede desactivar aquí abajo."
+],
+[
+"modo_frase_hint",
+"Frase secreta"
+],
+[
+"modo_activar",
+"Activar frase"
+],
+[
+"modo_frase_ok",
+"Modo activado"
+],
+[
+"modo_frase_no",
+"Esa frase no activa nada"
+],
+[
+"modo_desbloqueado",
+"Modo personalizado desbloqueado"
+],
+[
+"modo_sw_cachondo",
+"Notificaciones coquetas (búsqueda)"
+],
+[
+"modo_sw_pbs",
+"Claves de operación (PBS)"
+],
+[
+"modo_sw_estilo_citi",
+"Estilo CITI (app Metrobús 2018)"
+],
+[
+"modo_sw_interp_local",
+"Interpretación local del tiempo real (en el teléfono)"
+],
+[
+"modo_sw_unidades_patio",
+"Ver unidades guardadas en patio"
+],
+[
+"citi_mapa",
+"Mapa"
+],
+[
+"citi_menu",
+"Menú"
+],
+[
+"citi_autobus",
+"Autobús %s"
+],
+[
+"citi_linea_ruta",
+"Línea %1$d %2$s"
+],
+[
+"citi_quitar_ruta",
+"Quitar ruta"
+],
+[
+"citi_ver_tiempos",
+"Ver tiempos"
+],
+[
+"citi_ver_rutas",
+"Ver rutas"
+],
+[
+"citi_anadir_favoritos",
+"Añadir a favoritos"
+],
+[
+"citi_cancelar",
+"Cancelar"
+],
+[
+"citi_estimaciones",
+"Estimaciones de llegadas"
+],
+[
+"citi_refrescar",
+"Refrescar"
+],
+[
+"citi_min",
+"%d min"
+],
+[
+"citi_sin_estimaciones",
+"Sin estimaciones"
+],
+[
+"citi_error_conexion",
+"Error de conexión"
+],
+[
+"citi_aceptar",
+"Aceptar"
+],
+[
+"citi_seleccione_ruta",
+"Seleccione ruta"
+],
+[
+"citi_ver_en_mapa",
+"Ver en mapa"
+],
+[
+"citi_seleccionar_bus",
+"Indique el código del autobús (sin nombre)"
+],
+[
+"citi_bus_no_encontrado",
+"El autobús no está en servicio"
+],
+[
+"citi_proximo_autobus",
+"Próximo autobús"
+],
+[
+"citi_rutas",
+"Rutas"
+],
+[
+"citi_mi_trayecto",
+"Mi trayecto"
+],
+[
+"citi_cercanas",
+"Estaciones cercanas"
+],
+[
+"citi_puntos_recarga",
+"Puntos de recarga"
+],
+[
+"citi_favoritos",
+"Favoritos"
+],
+[
+"citi_informacion",
+"Información"
+],
+[
+"citi_buscar_estacion",
+"Buscar estación"
+],
+[
+"citi_seleccionar_estacion",
+"Indique el nombre de estación"
+],
+[
+"citi_a_metros",
+"A %.0f metros"
+],
+[
+"citi_editar",
+"Editar"
+],
+[
+"citi_sin_favoritos",
+"No tiene estaciones ni unidades favoritas"
+],
+[
+"citi_fav_unidad",
+"Unidad %1$s"
+],
+[
+"citi_fav_unidad_guardada",
+"Unidad guardada"
+],
+[
+"citi_fav_opciones",
+"Opciones de la unidad"
+],
+[
+"citi_mas_info",
+"Más información"
+],
+[
+"citi_sin_ubicacion",
+"No se pudo obtener su ubicación"
+],
+[
+"citi_recarga_aviso",
+"Puede recargar su tarjeta en las máquinas de cualquier estación del Metrobús."
+],
+[
+"citi_info_texto",
+"GeoMB · estilo CITI\\nHomenaje a la app Android Metrobús (Indra, 2017–2018)"
+],
+[
+"citi_info_url",
+"https://www.metrobus.cdmx.gob.mx"
+],
+[
+"citi_politica",
+"Política de privacidad"
+],
+[
+"citi_volver_geomb",
+"Volver a GeoMB"
+],
+[
+"citi_aviso",
+"Aviso"
+],
+[
+"citi_aviso_activado",
+"Te avisaremos con una notificación cada vez que una unidad de %1$s se acerque a esta estación."
+],
+[
+"citi_origen",
+"Origen"
+],
+[
+"citi_destino",
+"Destino"
+],
+[
+"citi_mi_ubicacion",
+"Mi ubicación"
+],
+[
+"citi_trazar",
+"Trazar trayecto"
+],
+[
+"citi_seguir_bus",
+"Seguir mi autobús"
+],
+[
+"citi_como_llegar",
+"Cómo llegar aquí"
+],
+[
+"citi_elige_estaciones",
+"Indique la estación de origen y la de destino"
+],
+[
+"citi_tramo",
+"%1$s → %2$s\\n%3$d estaciones · dirección %4$s"
+],
+[
+"citi_tramo_sin_dir",
+"%1$s → %2$s\\n%3$d estaciones"
+],
+[
+"citi_favorito_agregado",
+"Estación %s agregada a favoritos"
+],
+[
+"modo_sw_voz_ximena_metrobus",
+"Ximena en Metrobús (de pago, EC2 asume el costo)"
+],
+[
+"modo_sw_voz_ximena_mexibus",
+"Ximena en Mexibús (de pago, EC2 asume el costo)"
+],
+[
+"modo_sw_voz_ximena_mexicable",
+"Ximena en Mexicable (de pago, EC2 asume el costo)"
+],
+[
+"modo_ver_claves",
+"Ver claves de operación"
+],
+[
+"modo_claves_no",
+"Coloca Claves.png en res/raw para verlas"
+],
+[
+"modo_salir",
+"Salir del modo personalizado"
+],
+[
+"cachondo_tagline",
+"Soltera, sin compromisos y rumbo a %1$s… ¿te doy un aventón?"
+],
+[
+"cachondo_tagline_off",
+"Fuera de servicio, pero no de onda"
+],
+[
+"creditos_imagen_formato",
+"Créditos de la imagen: %1$s"
+],
+[
+"creditos_imagen_sin",
+"Imagen de referencia · derechos de su autor"
+],
+[
+"mapa_trafico",
+"Nivel de tráfico"
+],
+[
+"mapa_tipo",
+"Tipo de mapa"
+],
+[
+"mapa_capas",
+"Capas"
+],
+[
+"mapa_centrar",
+"Centrar en la red"
+],
+[
+"mapa_tipo_normal",
+"Mapa normal"
+],
+[
+"mapa_tipo_satelite",
+"Satélite"
+],
+[
+"mapa_tipo_hibrido",
+"Híbrido"
+],
+[
+"mapa_cargando",
+"Cargando mapa…"
+],
+[
+"mapa_servidor_sin_respuesta",
+"Servidor sin respuesta — mostrando datos guardados"
+],
+[
+"mapa_interpretado_telefono",
+"Interpretando datos en el teléfono — puede ser menos preciso y las notificaciones más tardadas"
+],
+[
+"mapa_servidor_caido",
+"El servidor está caído — se está resolviendo el problema"
+],
+[
+"mapa_acercar",
+"Acercar"
+],
+[
+"mapa_alejar",
+"Alejar"
+],
+[
+"mapa_norte",
+"Orientar al norte"
+],
+[
+"mapa_estaciones",
+"Iconos de estaciones"
+],
+[
+"como_llegar_aqui",
+"Cómo llegar aquí"
+],
+[
+"mapa_estaciones_on",
+"Iconos de estaciones activados"
+],
+[
+"mapa_estaciones_off",
+"Iconos de estaciones ocultos"
+],
+[
+"diag_audio_mp3",
+"3. Voz descargada (MP3 original)"
+],
+[
+"mapa_refresco_valor",
+"Actualización del mapa: %1$d s"
+],
+[
+"mapa_refresco_desc",
+"Cada cuánto se refrescan las unidades en el mapa. El servidor (SONDA) actualiza cada 30–60 s."
+],
+[
+"mapa_unidades",
+"Mostrar u ocultar unidades"
+],
+[
+"mapa_unidades_on",
+"Unidades visibles"
+],
+[
+"mapa_unidades_off",
+"Unidades ocultas"
+],
+[
+"mapa_iconos",
+"Estilo de iconos"
+],
+[
+"mapa_iconos_nuevos",
+"Iconos nuevos (pictogramas)"
+],
+[
+"mapa_iconos_antiguos",
+"Iconos antiguos (puntos)"
+],
+[
+"mapa_3d",
+"Vista 3D"
+],
+[
+"estacion_no_encontrada",
+"No se encontró esa estación"
+],
+[
+"ruta_resumen",
+"%1$d paradas · %2$d correspondencias · %3$d min aprox."
+],
+[
+"ruta_sin_ruta",
+"No se encontró una ruta a %1$s"
+],
+[
+"ruta_estacion_cerrada",
+"%1$s está fuera de servicio (%2$s)"
+],
+[
+"ruta_corte_bloqueo",
+"No hay ruta: la línea está partida por una afectación en el servicio"
+],
+[
+"ruta_fuera_servicio",
+"No hay ruta disponible: el servicio ya terminó por hoy."
+],
+[
+"ruta_fuera_servicio_linea",
+"No hay ruta disponible: %1$s ya no opera a esta hora."
+],
+[
+"ruta_motivo_bloqueo",
+"bloqueo o manifestación"
+],
+[
+"ruta_motivo_mantenimiento",
+"mantenimiento"
+],
+[
+"ruta_motivo_afectacion",
+"afectación en el servicio"
+],
+[
+"notif_lineas_desc",
+"Elige de qué líneas quieres recibir avisos de afectación. Las apagadas no te notifican."
+],
+[
+"notif_lineas_desactivar",
+"Desactivar todas"
+],
+[
+"notif_lineas_seleccionar",
+"Seleccionar líneas"
+],
+[
+"notif_recibir_lineas",
+"Recibir por líneas"
+],
+[
+"nav_reporte",
+"Reportar"
+],
+[
+"reporte_titulo",
+"Reportar irregularidad"
+],
+[
+"reporte_desc",
+"Envía un reporte formal a Atención a Usuarios de Metrobús. Se prepara un correo desde tu cuenta con los datos; tú lo revisas y lo envías."
+],
+[
+"reporte_motivo",
+"Motivo"
+],
+[
+"reporte_linea_campo",
+"Línea"
+],
+[
+"reporte_sentido_campo",
+"Sentido"
+],
+[
+"reporte_cuando",
+"Fecha y hora del hecho"
+],
+[
+"reporte_placa",
+"Placa (opcional)"
+],
+[
+"reporte_placa_hint",
+"Ej. 1240002"
+],
+[
+"reporte_placa_en_desc",
+"Placa de la unidad: %1$s"
+],
+[
+"reporte_sin_especificar",
+"Sin especificar"
+],
+[
+"reporte_hacia",
+"Hacia %1$s"
+],
+[
+"reporte_motivos_unidad[0]",
+"Exceso de velocidad"
+],
+[
+"reporte_motivos_unidad[1]",
+"Conducción imprudente"
+],
+[
+"reporte_motivos_unidad[2]",
+"No hizo parada / pasó de largo"
+],
+[
+"reporte_motivos_unidad[3]",
+"Unidad sucia o en mal estado"
+],
+[
+"reporte_motivos_unidad[4]",
+"Puertas o rampa con falla"
+],
+[
+"reporte_motivos_unidad[5]",
+"Unidad saturada"
+],
+[
+"reporte_motivos_unidad[6]",
+"Música o ruido excesivo"
+],
+[
+"reporte_motivos_unidad[7]",
+"Otro"
+],
+[
+"reporte_motivos_personal[0]",
+"Maltrato o trato grosero"
+],
+[
+"reporte_motivos_personal[1]",
+"Acoso"
+],
+[
+"reporte_motivos_personal[2]",
+"Cobro indebido"
+],
+[
+"reporte_motivos_personal[3]",
+"Negó el servicio"
+],
+[
+"reporte_motivos_personal[4]",
+"Operador distraído (celular)"
+],
+[
+"reporte_motivos_personal[5]",
+"Otro"
+],
+[
+"reporte_motivos_estacion[0]",
+"Torniquete o validador con falla"
+],
+[
+"reporte_motivos_estacion[1]",
+"Recarga de tarjeta con falla"
+],
+[
+"reporte_motivos_estacion[2]",
+"Elevador o escalera sin servicio"
+],
+[
+"reporte_motivos_estacion[3]",
+"Limpieza"
+],
+[
+"reporte_motivos_estacion[4]",
+"Iluminación"
+],
+[
+"reporte_motivos_estacion[5]",
+"Seguridad / vigilancia"
+],
+[
+"reporte_motivos_estacion[6]",
+"Señalética dañada"
+],
+[
+"reporte_motivos_estacion[7]",
+"Otro"
+],
+[
+"reporte_tipo",
+"Tipo de irregularidad"
+],
+[
+"reporte_eco",
+"Unidad (número económico)"
+],
+[
+"reporte_eco_hint",
+"Ej. 9507 (opcional)"
+],
+[
+"reporte_estacion",
+"Estación / ubicación"
+],
+[
+"reporte_estacion_hint",
+"Estación o punto (opcional)"
+],
+[
+"reporte_descripcion",
+"Descripción"
+],
+[
+"reporte_descripcion_hint",
+"Describe lo ocurrido…"
+],
+[
+"reporte_contacto",
+"Contacto para seguimiento"
+],
+[
+"reporte_tel_hint",
+"Teléfono (opcional)"
+],
+[
+"reporte_adjuntar",
+"Adjuntar evidencia (foto, video o audio) *"
+],
+[
+"reporte_foto_adjunta",
+"Evidencia: %1$s"
+],
+[
+"reporte_enviar",
+"Preparar correo"
+],
+[
+"reporte_falta_desc",
+"Describe brevemente la irregularidad"
+],
+[
+"reporte_falta_evidencia",
+"La evidencia es obligatoria: adjunta foto, video o audio"
+],
+[
+"reporte_requiere_login",
+"Inicia sesión para poder enviar el reporte"
+],
+[
+"reporte_ev_foto",
+"Tomar foto"
+],
+[
+"reporte_ev_video",
+"Grabar video"
+],
+[
+"reporte_ev_audio",
+"Grabar audio"
+],
+[
+"reporte_sin_camara",
+"No se pudo abrir la cámara"
+],
+[
+"reporte_sin_grabadora",
+"No hay una app de grabación de audio"
+],
+[
+"reporte_requiere_verificacion",
+"Verifica tu identidad para poder enviar reportes"
+],
+[
+"reporte_panel_admin_abrir",
+"Panel de afectaciones (admin)"
+],
+[
+"panel_admin_titulo",
+"Panel de afectaciones"
+],
+[
+"panel_admin_cambiar_cert",
+"Cambiar certificado"
+],
+[
+"panel_admin_sin_cert",
+"Importa el certificado (.p12) del panel para continuar"
+],
+[
+"panel_admin_elegir_cert",
+"Selecciona el certificado del panel admin (.p12)"
+],
+[
+"panel_admin_pass_titulo",
+"Certificado del panel admin"
+],
+[
+"panel_admin_pass_msg",
+"Escribe la contraseña del certificado. No se guarda: se pide cada vez que abres el panel."
+],
+[
+"panel_admin_pass_hint",
+"Contraseña del certificado"
+],
+[
+"panel_admin_pass_entrar",
+"Entrar"
+],
+[
+"panel_admin_cert_error",
+"No se pudo leer el certificado (contraseña incorrecta o archivo inválido)"
+],
+[
+"panel_admin_sin_lector",
+"No se encontró un selector de archivos en este dispositivo"
+],
+[
+"panel_admin_linea",
+"Línea"
+],
+[
+"panel_admin_estado",
+"Estado"
+],
+[
+"panel_admin_estacion_fin",
+"Hasta la estación (tramo, opcional)"
+],
+[
+"panel_admin_estacion_fin_ninguna",
+"— Solo la estación de arriba —"
+],
+[
+"panel_admin_sentido",
+"Sentido"
+],
+[
+"panel_admin_sentido_ambos",
+"Ambos sentidos"
+],
+[
+"panel_admin_servicio",
+"Servicio afectado"
+],
+[
+"panel_servicios_metrobus[0]",
+"Todos los servicios"
+],
+[
+"panel_servicios_metrobus[1]",
+"Troncal"
+],
+[
+"panel_servicios_metrobus[2]",
+"Vuelta corta"
+],
+[
+"panel_servicios_l4[0]",
+"Todos los servicios"
+],
+[
+"panel_servicios_l4[1]",
+"Ruta Norte"
+],
+[
+"panel_servicios_l4[2]",
+"Ruta Sur"
+],
+[
+"panel_servicios_l4[3]",
+"Ruta AICM (Aeropuerto)"
+],
+[
+"panel_servicios_l4[4]",
+"Hidalgo – Alameda Oriente"
+],
+[
+"panel_servicios_mexibus[0]",
+"Todos los servicios"
+],
+[
+"panel_servicios_mexibus[1]",
+"Ordinario"
+],
+[
+"panel_servicios_mexibus[2]",
+"Exprés"
+],
+[
+"panel_servicios_mexibus[3]",
+"Exprés 1"
+],
+[
+"panel_servicios_mexibus[4]",
+"Exprés 2"
+],
+[
+"panel_servicios_mexibus[5]",
+"Exprés 3"
+],
+[
+"panel_servicios_mexibus[6]",
+"Rosa ordinario"
+],
+[
+"panel_servicios_mexibus[7]",
+"Rosa exprés"
+],
+[
+"panel_servicios_mexicable[0]",
+"Todos los servicios"
+],
+[
+"panel_servicios_mexicable[1]",
+"Cabinas"
+],
+[
+"panel_admin_estacion",
+"Estación"
+],
+[
+"panel_admin_estacion_ninguna",
+"-- Estación --"
+],
+[
+"panel_admin_otras_estaciones_hint",
+"Otras estaciones (opcional, separadas por \\\"y\\\")"
+],
+[
+"panel_admin_info",
+"Detalle (info)"
+],
+[
+"panel_admin_info_hint",
+"p. ej. debido a inundación a la altura de…, se presenta retraso en el servicio"
+],
+[
+"panel_admin_duracion",
+"Duración del aviso"
+],
+[
+"panel_admin_duracion_hint",
+"Horas (0.5–48); por defecto 7"
+],
+[
+"panel_admin_circuito",
+"Circuito (tramos que SÍ operan) — opcional"
+],
+[
+"panel_admin_circuito_hint",
+"Un tramo por línea: Estación A - Estación B"
+],
+[
+"panel_admin_enviar",
+"Difundir aviso"
+],
+[
+"panel_admin_confirmar_titulo",
+"¿Difundir este aviso?"
+],
+[
+"panel_admin_confirmar_msg",
+"Se enviará una notificación push a TODOS los usuarios y quedará reflejado en el panel de afectaciones. Revisa los datos antes de continuar."
+],
+[
+"panel_admin_confirmar_enviar",
+"Difundir"
+],
+[
+"panel_admin_faltan_datos",
+"Elige línea y estado"
+],
+[
+"panel_admin_enviado",
+"Enviado: %1$s (línea %2$s)"
+],
+[
+"panel_admin_error_envio",
+"Error: %1$s"
+],
+[
+"verif_titulo",
+"Verificación de identidad"
+],
+[
+"verif_continuar",
+"Continuar"
+],
+[
+"verif_error",
+"No se pudo iniciar la verificación. Intenta más tarde."
+],
+[
+"verif_consent_texto",
+"Para verificar tu identidad (1) tomarás una foto de tu identificación oficial con fotografía (INE, pasaporte, licencia o credencial institucional de tu escuela o trabajo) y (2) harás una confirmación facial con la cámara frontal: una prueba de vida (parpadear, girar o sonreír) y la comparación de tu rostro con la foto de la identificación. TODO ocurre EN TU TELÉFONO, sin enviarse a internet ni a ningún proveedor externo. La imagen de tu rostro (dato biométrico) solo se procesa en memoria para esa comparación y se descarta al terminar; no se guarda. La foto de la identificación se guarda solo en el almacenamiento privado de GeoMB en este dispositivo y de ella se usa ÚNICAMENTE tu nombre, para firmar tus reportes. Puedes borrarla eliminando tu cuenta."
+],
+[
+"verif_consent_check",
+"Otorgo mi consentimiento expreso para escanear mi identificación y analizar mi rostro (dato biométrico) en este teléfono, solo para confirmar mi identidad."
+],
+[
+"ident_instrucciones",
+"Coloca tu identificación (frente) sobre una superficie lisa, con buena luz y sin reflejos, y tómale una foto que ocupe toda la pantalla."
+],
+[
+"ident_escanear",
+"Escanear identificación"
+],
+[
+"ident_repetir",
+"Volver a escanear"
+],
+[
+"ident_confirmar",
+"Continuar"
+],
+[
+"ident_leyendo",
+"Leyendo la identificación en tu teléfono…"
+],
+[
+"ident_nombre_leido",
+"Nombre leído: %1$s\\n\\nSi es correcto, pulsa «Continuar» para la confirmación facial. Si no, vuelve a escanear con mejor luz."
+],
+[
+"ident_no_leido",
+"No se pudo leer el nombre. Vuelve a tomar la foto de frente, con buena luz y sin reflejos."
+],
+[
+"ident_error",
+"No se pudo procesar la foto. Inténtalo de nuevo."
+],
+[
+"ident_sin_camara",
+"Se necesita la cámara para escanear tu identificación."
+],
+[
+"ident_privacidad",
+"La foto no sale de tu teléfono: se lee aquí mismo y se guarda solo en el almacenamiento privado de GeoMB. Únicamente tu nombre se usa en los reportes. Después sigue una confirmación facial local; la imagen de tu rostro no se guarda."
+],
+[
+"verif_listo",
+"Identidad verificada"
+],
+[
+"rostro_titulo",
+"Confirmación facial"
+],
+[
+"rostro_preparando",
+"Preparando la confirmación facial…"
+],
+[
+"rostro_sin_cara",
+"Coloca tu rostro frente a la cámara"
+],
+[
+"rostro_varias",
+"Solo debe aparecer una persona"
+],
+[
+"rostro_acercate",
+"Acércate un poco a la cámara"
+],
+[
+"rostro_parpadea",
+"Parpadea"
+],
+[
+"rostro_gira",
+"Gira la cabeza hacia un lado y regresa al frente"
+],
+[
+"rostro_sonrie",
+"Sonríe"
+],
+[
+"rostro_de_frente",
+"Mira de frente a la cámara"
+],
+[
+"rostro_comparando",
+"Comparando con tu identificación…"
+],
+[
+"rostro_ok",
+"Identidad confirmada"
+],
+[
+"rostro_no_coincide",
+"Tu rostro no coincide con la foto de la identificación. Intenta con buena luz, sin lentes oscuros ni gorra."
+],
+[
+"rostro_tiempo",
+"Se agotó el tiempo. Intenta de nuevo."
+],
+[
+"rostro_sin_rostro_id",
+"No se encontró el rostro en la foto de tu identificación. Vuelve a escanearla con buena luz y sin reflejos sobre la foto."
+],
+[
+"rostro_reintentar",
+"Intentar de nuevo"
+],
+[
+"rostro_intentos",
+"Intentos restantes: %1$d"
+],
+[
+"rostro_error",
+"No se pudo iniciar la confirmación facial en este teléfono."
+],
+[
+"rostro_demasiados",
+"No fue posible confirmar que el rostro coincide con la identificación. Vuelve a escanearla e inténtalo de nuevo."
+],
+[
+"rostro_pendiente",
+"Falta la confirmación facial. Pulsa «Continuar» para hacerla."
+],
+[
+"rostro_privacidad",
+"Tu rostro se analiza solo en este teléfono, únicamente en memoria, para confirmar que eres la persona de la identificación. La imagen se descarta en cuanto termina la comparación: no se guarda ni se envía a ningún servidor."
+],
+[
+"reporte_tipo_unidad",
+"Unidad"
+],
+[
+"reporte_tipo_personal",
+"Personal (Oficiales/Chalecos)"
+],
+[
+"reporte_tipo_estacion",
+"Estaciones"
+],
+[
+"reporte_unidades_cerca",
+"Unidades cerca"
+],
+[
+"reporte_unidades_ninguna",
+"No hay unidades cerca de esa ubicación"
+],
+[
+"reporte_elige_estacion",
+"Elige primero la estación (o activa la ubicación)"
+],
+[
+"reporte_verificado_ok",
+"Identidad verificada ✓"
+],
+[
+"reporte_involucrado",
+"Nombre del personal (si se conoce)"
+],
+[
+"reporte_involucrado_hint",
+"Nombre o gafete (opcional)"
+],
+[
+"reporte_cargo",
+"Cargo / tipo de personal"
+],
+[
+"reporte_cargo_policia",
+"Policía"
+],
+[
+"reporte_cargo_chaleco",
+"Personal con chaleco"
+],
+[
+"reporte_cargo_operador",
+"Operador / chofer"
+],
+[
+"reporte_cargo_otro",
+"Otro"
+],
+[
+"transf_transbordo",
+"realiza transbordo"
+],
+[
+"transf_correspondencia",
+"realiza correspondencia"
+],
+[
+"transf_conexion",
+"realiza conexión"
+],
+[
+"ruta_camina",
+"Camina hasta llegar a %1$s"
+],
+[
+"ruta_pasaje_extra",
+"Sal y paga otro pasaje en %1$s (vuelta de sentido)"
+],
+[
+"desamb_sist_metrobus",
+"Metrobús"
+],
+[
+"desamb_sist_mexibus",
+"Mexibús"
+],
+[
+"desamb_sist_mexicable",
+"Mexicable"
+],
+[
+"desamb_cual_estacion",
+"¿A qué estación te refieres?"
+],
+[
+"servicio_express_switch",
+"Servicio exprés (salta estaciones)"
+],
+[
+"servicio_titulo_linea",
+"¿Qué servicio en %1$s?"
+],
+[
+"servicio_ordinario",
+"Ordinario"
+],
+[
+"servicio_express",
+"Express"
+],
+[
+"ruta_cambia_servicio",
+"Cambia a %1$s"
+],
+[
+"canal_recorrido",
+"Recorrido en curso"
+],
+[
+"canal_velocidad",
+"Exceso de velocidad"
+],
+[
+"velocidad_exceso_titulo",
+"Tu unidad va rápido"
+],
+[
+"velocidad_exceso_texto",
+"Detectamos %1$d km/h. ¿Quieres reportarlo?"
+],
+[
+"velocidad_episodio_texto",
+"Máxima %1$d km/h; %2$s arriba de 60 km/h."
+],
+[
+"velocidad_guardado_en",
+"Reporte guardado en Documentos/reportesGeoMB."
+],
+[
+"nav_mis_reportes",
+"Mis reportes"
+],
+[
+"reportes_guardados_titulo",
+"Reportes de velocidad"
+],
+[
+"reportes_guardados_sub",
+"Guardados en Documentos/reportesGeoMB. Cada uno trae la velocidad máxima, cuánto tiempo, desde y hasta qué coordenadas y a qué horas."
+],
+[
+"reportes_guardados_vacio",
+"Aún no hay reportes. Se guardan solos cuando el recorrido detecta un exceso de velocidad."
+],
+[
+"reporte_velocidad_item",
+"Exceso de velocidad · %1$s"
+],
+[
+"mis_reportes_enviar",
+"Enviar"
+],
+[
+"reporte_ver",
+"Ver"
+],
+[
+"reporte_borrar",
+"Borrar"
+],
+[
+"reporte_borrar_confirmar",
+"¿Borrar este reporte?"
+],
+[
+"reporte_sin_visor",
+"No hay una app para ver PDF"
+],
+[
+"reporte_velocidad_asunto",
+"Reporte de exceso de velocidad · %1$s"
+],
+[
+"reporte_velocidad_cuerpo_mxb",
+"Estimado Sistema de Transporte Masivo y Teleférico del Estado de México (SITRAMYTEM):\\n\\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido en Mexibús, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\\n\\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento."
+],
+[
+"reporte_velocidad_cuerpo",
+"Estimada área de Atención a Usuarios de Metrobús:\\n\\nAdjunto el reporte de un exceso de velocidad detectado por GPS durante mi recorrido, con la velocidad máxima, el tiempo, las coordenadas de inicio y fin y las horas.\\n\\nSolicito la canalización a la operadora correspondiente y el folio de seguimiento."
+],
+[
+"reporte_eco_titulo",
+"Número económico"
+],
+[
+"reporte_eco_mensaje",
+"Escribe el número económico de la unidad. Está por fuera al frente, atrás y en los costados; por dentro, al frente y atrás (en los eléctricos de L4, normalmente arriba de las puertas). La empresa no hace falta: cada corredor tiene una sola operadora."
+],
+[
+"reporte_eco_continuar",
+"Continuar"
+],
+[
+"reporte_eco_no_se",
+"No lo sé"
+],
+[
+"reporte_eco_linea",
+"• Unidad (económico): %1$s"
+],
+[
+"velocidad_eco_titulo",
+"Reporte de velocidad listo: ingresa el económico"
+],
+[
+"velocidad_eco_accion",
+"Ingresar económico"
+],
+[
+"reporte_eco_donde",
+"El número económico está por fuera al frente, atrás y en los costados de la unidad; por dentro, al frente y atrás (en los eléctricos de L4, normalmente arriba de las puertas)."
+],
+[
+"velocidad_reportar",
+"Reportar"
+],
+[
+"velocidad_tipo_reporte",
+"Exceso de velocidad"
+],
+[
+"velocidad_descripcion_reporte",
+"La app detectó %1$d km/h por GPS durante el recorrido."
+],
+[
+"resultado_minimizar",
+"Minimizar resultado"
+],
+[
+"resultado_abrir",
+"Ver resultado de la ruta"
+],
+[
+"resultado_quitar",
+"¿Quitar la ruta del mapa?"
+],
+[
+"velocidad_valor_kmh",
+"%1$d km/h"
+],
+[
+"notif_proxima",
+"PRÓXIMA ESTACIÓN"
+],
+[
+"notif_anterior",
+"Anterior"
+],
+[
+"notif_posterior",
+"Después"
+],
+[
+"notif_origen_fmt",
+"Origen: %1$s"
+],
+[
+"notif_destino_fmt",
+"Destino: %1$s"
+],
+[
+"voz_proxima",
+"Próxima estación: %1$s"
+],
+[
+"voz_proxima_prefijo",
+"Próxima estación:"
+],
+[
+"voz_proxima_ximena_prefijo",
+"Próxima estación…"
+],
+[
+"voz_afectacion",
+"Atención: hay afectaciones en el servicio. Verifique su ruta."
+],
+[
+"voz_llegando_est",
+"Llegando a estación: %1$s"
+],
+[
+"voz_llegando_est_prefijo",
+"Llegando a estación:"
+],
+[
+"voz_llegando_est_ximena_prefijo",
+"Llegando a…"
+],
+[
+"voz_linea_n",
+"Línea %1$s"
+],
+[
+"voz_linea_l4",
+"Línea cuatro %1$s"
+],
+[
+"voz_linea_mxb",
+"Meksibús Línea %1$s"
+],
+[
+"voz_linea_mxc",
+"Meksicable Línea %1$s"
+],
+[
+"voz_palabra_correspondencia",
+"correspondencia"
+],
+[
+"voz_palabra_conexion",
+"conexión"
+],
+[
+"voz_palabra_transbordo",
+"transbordo"
+],
+[
+"voz_baja_realiza",
+"Baje y realice su %1$s"
+],
+[
+"voz_ultima_est",
+"Ha llegado a su destino. Baje de la unidad con precaución para continuar su camino. Que tenga un buen viaje."
+],
+[
+"voz_ultima_est_cabina",
+"Ha llegado a su destino. Baje de la cabina con precaución para continuar su camino. Que tenga un buen viaje."
+],
+[
+"voz_aborda_prefijo",
+"Aborde una unidad con destino a"
+],
+[
+"voz_aborda_cabina_prefijo",
+"Aborde una cabina con destino a"
+],
+[
+"voz_unidad_de_linea",
+", unidad de Línea %1$s"
+],
+[
+"voz_aborda_servicio",
+", servicio %1$s"
+],
+[
+"voz_unidad_rosa",
+", en unidad rosa exclusiva para mujeres, niñas y niños"
+],
+[
+"voz_n_estaciones",
+"%1$d estaciones"
+],
+[
+"voz_baja_servicio",
+"Baje y tome el servicio %1$s con dirección a %2$s"
+],
+[
+"voz_servicio_equivocado",
+"Atención: parece que viaja en una unidad de servicio %1$s. Ajustando su recorrido."
+],
+[
+"voz_baja_ramal",
+"Baje y tome la unidad de %1$s con dirección a %2$s"
+],
+[
+"voz_baja_unidad_dir",
+"Baje y tome la unidad con dirección a %1$s"
+],
+[
+"voz_baja_cabina_dir",
+"Baje y tome la cabina con dirección a %1$s"
+],
+[
+"voz_camina_conexion",
+"Camine hasta llegar a la conexión con %1$s"
+],
+[
+"voz_toma_autobus",
+"Tome el autobús con dirección %1$s"
+],
+[
+"voz_toma_unidad",
+"Tome la unidad con dirección %1$s"
+],
+[
+"voz_toma_cabina",
+"Tome la cabina con dirección %1$s"
+],
+[
+"voz_term_lleg",
+"Llegando a estación terminal, %1$s"
+],
+[
+"voz_term_prox",
+"Próxima estación terminal, %1$s"
+],
+[
+"voz_term_prox_prefijo",
+"Próxima estación terminal:"
+],
+[
+"voz_term_lleg_prefijo",
+"Llegando a estación terminal:"
+],
+[
+"voz_camina_conexion_prefijo",
+"Camine hasta llegar a la conexión con"
+],
+[
+"voz_lleg_base",
+"Llegando a estación, %1$s"
+],
+[
+"voz_prox_base",
+"Próxima estación, %1$s"
+],
+[
+"voz_term_lleg_ximena",
+"Llegando a… terminal %1$s"
+],
+[
+"voz_term_prox_ximena",
+"Próxima estación… terminal %1$s"
+],
+[
+"voz_term_lleg_ximena_prefijo",
+"Llegando a… terminal"
+],
+[
+"voz_term_prox_ximena_prefijo",
+"Próxima estación… terminal"
+],
+[
+"voz_lleg_base_ximena",
+"Llegando a… %1$s"
+],
+[
+"voz_prox_base_ximena",
+"Próxima estación… %1$s"
+],
+[
+"voz_tf_primera",
+", %1$s con %2$s"
+],
+[
+"voz_tf_sig",
+". %1$s con %2$s"
+],
+[
+"voz_tf_primera_ximena",
+"… %1$s con… %2$s"
+],
+[
+"voz_tf_sig_ximena",
+"… %1$s con… %2$s"
+],
+[
+"voz_sis_mb",
+"Metrobús"
+],
+[
+"voz_sis_mxb",
+"Meksibús"
+],
+[
+"voz_sis_mxc",
+"Meksicable"
+],
+[
+"voz_linea_num",
+"Línea %1$s"
+],
+[
+"voz_lineas_num",
+"Líneas %1$s"
+],
+[
+"voz_sis_linea",
+"%1$s Línea %2$s"
+],
+[
+"voz_sis_lineas",
+"%1$s Líneas %2$s"
+],
+[
+"voz_ruta_norte",
+"Ruta Norte"
+],
+[
+"voz_ruta_sur",
+"Ruta Sur"
+],
+[
+"voz_tip_espacios",
+"Respete los espacios exclusivos de la unidad"
+],
+[
+"voz_tip_objetos",
+"Mantenga sus objetos de valor en un lugar seguro"
+],
+[
+"voz_tip_correr",
+"Evite correr en la estación para abordar la unidad"
+],
+[
+"voz_tip_rosa",
+"Recuerde que las unidades rosas son exclusivas para mujeres, niñas y niños"
+],
+[
+"ruta_alterna",
+"⚠ Ruta alterna por afectaciones en el servicio (toca para ver detalle)"
+],
+[
+"afectaciones_carta_titulo",
+"Afectaciones en esta ruta"
+],
+[
+"afectaciones_carta_vacio",
+"Hay afectaciones activas en el servicio, pero ninguna coincide con esta ruta en particular."
+],
+[
+"audios_descargar",
+"Descargar audios (offline)"
+],
+[
+"audios_titulo",
+"Descargar audios del recorrido"
+],
+[
+"audios_elegir_voz_titulo",
+"¿Qué voz quieres descargar?"
+],
+[
+"audios_preparando",
+"Preparando descarga…"
+],
+[
+"audios_descargando",
+"Descargando %1$d/%2$d…"
+],
+[
+"audios_listo",
+"Audios listos (%1$d)"
+],
+[
+"audios_listo_parcial",
+"Audios listos: %1$d de %2$d. El servidor no pudo generar %3$d; esos avisos usarán la voz del teléfono hasta que vuelvas a descargar."
+],
+[
+"audios_todas",
+"⬇ Descargar TODAS las líneas"
+],
+[
+"audios_borrar",
+"🗑 Borrar audios descargados"
+],
+[
+"audios_exportar",
+"📤 Exportar audios (.zip)"
+],
+[
+"audios_importar",
+"📥 Importar audios (.zip)"
+],
+[
+"audios_zip_trabajando",
+"Procesando audios…"
+],
+[
+"audios_exportados",
+"Audios exportados (%1$d)"
+],
+[
+"audios_importados",
+"Audios importados: %1$d (ignorados: %2$d)"
+],
+[
+"audios_importados_ninguno",
+"El .zip no trae audios con la estructura voz/&lt;voz&gt;/…"
+],
+[
+"audios_zip_error",
+"No se pudo procesar el archivo .zip"
+],
+[
+"audios_borrados",
+"Audios borrados (%1$d)"
+],
+[
+"audios_cancelar",
+"Cancelar descarga"
+],
+[
+"audios_en_curso",
+"Ya hay una descarga de audios en curso"
+],
+[
+"audios_sistema_nego",
+"Android no permitió iniciar la descarga. Abre la app e inténtalo de nuevo."
+],
+[
+"audios_sin_red",
+"Sin conexión a internet real: descarga cancelada"
+],
+[
+"canal_descarga_audios",
+"Descarga de audios"
+],
+[
+"ruta_horario_hoy",
+"🕓 Servicio hoy — %1$s"
+],
+[
+"ruta_fuera_horario",
+"⚠ A esta hora podría no circular: %1$s"
+],
+[
+"ruta_unidad_cerca",
+"Tu unidad de L%1$d hacia %2$s está por llegar a %3$s"
+],
+[
+"planificador_titulo",
+"Planificador de ruta"
+],
+[
+"planificador_origen",
+"Desde (estación de origen)"
+],
+[
+"planificador_destino",
+"Hasta (estación de destino)"
+],
+[
+"planificador_trazar",
+"Trazar ruta"
+],
+[
+"intercambiar",
+"Intercambiar origen y destino"
+],
+[
+"planificador_contraer",
+"Contraer el buscador de ruta"
+],
+[
+"planificador_borrar",
+"Borrar la consulta y empezar de nuevo"
+],
+[
+"planificador_borrado",
+"Consulta borrada"
+],
+[
+"planificador_borrar_recorrido",
+"Hay un recorrido en curso. ¿Borrar la consulta y detener el recorrido?"
+],
+[
+"planificador_borrar_si",
+"Borrar y detener"
+],
+[
+"planificador_expandir",
+"Toca para volver a mostrar el buscador de ruta"
+],
+[
+"planificador_cerrar",
+"Cerrar planificador y volver al buscador"
+],
+[
+"recorrido_iniciar",
+"Iniciar recorrido"
+],
+[
+"recorrido_detener",
+"Detener recorrido"
+],
+[
+"recorrido_vas",
+"Vas en %1$s · Siguiente: %2$s"
+],
+[
+"recorrido_transborda",
+"En %1$s haz correspondencia a L%2$s"
+],
+[
+"recorrido_llegaste",
+"Llegaste a %1$s"
+],
+[
+"recorrido_ubicando",
+"Ubicándote…"
+],
+[
+"recorrido_sin_permiso",
+"Activa el permiso de ubicación para el recorrido"
+],
+[
+"canal_manifestaciones",
+"Afectaciones del servicio"
+],
+[
+"manifest_ongoing",
+"Vigilando afectaciones del servicio"
+],
+[
+"manifest_alerta_titulo",
+"Afectaciones en el Metrobús"
+],
+[
+"manifest_generico",
+"Afectación en el servicio"
+],
+[
+"canal_manifestaciones_avisos",
+"Avisos de afectaciones"
+],
+[
+"manifest_linea_fmt",
+"Línea %1$s"
+],
+[
+"direccion_fmt",
+"Dirección %1$s"
+],
+[
+"afect_elevador",
+"Elevador sin servicio"
+],
+[
+"afect_mantenimiento_est",
+"Estación en mantenimiento"
+],
+[
+"afect_restablecido",
+"Servicio restablecido"
+],
+[
+"canal_actualizaciones",
+"Actualizaciones de la app"
+],
+[
+"push_actualizar_titulo",
+"Actualización disponible"
+],
+[
+"push_actualizar_texto",
+"Hay una nueva versión de GeoMB. Toca para actualizar."
+],
+[
+"afect_lbl_direccion",
+"Dirección"
+],
+[
+"afect_lbl_estaciones",
+"Estaciones afectadas"
+],
+[
+"afect_lbl_incidencia",
+"Incidencia"
+],
+[
+"perfil_titulo",
+"Personaliza tu experiencia"
+],
+[
+"perfil_tipo_label",
+"¿Qué tipo de usuario eres?"
+],
+[
+"perfil_normal",
+"Usuario normal"
+],
+[
+"perfil_aficionado",
+"Aficionado"
+],
+[
+"perfil_movilidad",
+"Tengo movilidad reducida"
+],
+[
+"perfil_movilidad_ayuda",
+"Si lo activas, verás avisos de elevadores afectados."
+],
+[
+"perfil_genero_label",
+"Género"
+],
+[
+"perfil_mujer",
+"Mujer"
+],
+[
+"perfil_hombre",
+"Hombre"
+],
+[
+"perfil_genero_ayuda",
+"Si eres mujer, se habilitan los servicios rosas (unidades exclusivas para mujeres, niñas y niños)."
+],
+[
+"perfil_continuar",
+"Continuar"
+],
+[
+"idioma_boton",
+"Idioma · Tlahtolli"
+],
+[
+"idioma_menu",
+"🌐 Idioma / Language"
+],
+[
+"idioma_dialogo",
+"Elige el idioma"
+],
+[
+"perfil_editar",
+"Editar perfil / tipo de usuario"
+],
+[
+"perfil_guardado",
+"Perfil actualizado"
+],
+[
+"config_personalizacion_titulo",
+"Personalización"
+],
+[
+"config_perfil_foto_desc",
+"Foto de perfil"
+],
+[
+"config_perfil_sin_nombre",
+"Usuario de GeoMB"
+],
+[
+"traduccion_auto_titulo",
+"Traducción automática"
+],
+[
+"traduccion_auto_aviso",
+"Este idioma se traduce automáticamente con el motor de Google. La traducción puede estar incompleta o contener errores, y la primera vez se descarga un paquete de idioma. Puedes volver a Español o cambiar de idioma cuando quieras."
+],
+[
+"buscar_boton",
+"Buscar"
+],
+[
+"unidad_numero",
+"Unidad %1$s"
+],
+[
+"ver_en_mapa",
+"Ver en mapa"
+],
+[
+"estado_en_ruta",
+"En ruta"
+],
+[
+"lineas_titulo",
+"Líneas del Metrobús"
+],
+[
+"linea_formato",
+"Línea %1$d"
+],
+[
+"linea_formato_txt",
+"Línea %1$s"
+],
+[
+"estaciones_formato",
+"%1$d estaciones"
+],
+[
+"filtros",
+"Filtros"
+],
+[
+"filtros_titulo",
+"Filtrar unidades"
+],
+[
+"filtros_activos",
+"Filtros activos"
+],
+[
+"filtros_activos_n",
+"%1$d filtro(s) · limpiar"
+],
+[
+"filtro_linea",
+"Línea"
+],
+[
+"filtro_destino",
+"Destino"
+],
+[
+"filtro_ruta",
+"Ruta"
+],
+[
+"filtro_empresa",
+"Empresa"
+],
+[
+"filtro_todas",
+"Todas"
+],
+[
+"filtro_todos",
+"Todos"
+],
+[
+"filtro_aplicar",
+"Aplicar"
+],
+[
+"filtro_limpiar",
+"Limpiar"
+],
+[
+"unidades_en_servicio",
+"Unidades en servicio"
+],
+[
+"unidades_conteo",
+"%1$d unidades"
+],
+[
+"unidades_de_linea",
+"Unidades · Línea %1$d"
+],
+[
+"unidad_sin_empresa",
+"Sin empresa asignada"
+],
+[
+"unidad_sin_linea",
+"Sin línea"
+],
+[
+"sin_unidades",
+"No hay unidades en servicio con estos filtros"
+],
+[
+"seguir",
+"Seguir"
+],
+[
+"siguiendo",
+"Siguiendo"
+],
+[
+"seguir_tambien",
+"Seguir también"
+],
+[
+"dejar_de_seguir",
+"Dejar de seguir"
+],
+[
+"dejar_todo",
+"Detener todo"
+],
+[
+"seguimiento_opciones",
+"Más opciones de seguimiento"
+],
+[
+"siguiendo_titulo",
+"Siguiendo unidad %1$s"
+],
+[
+"siguiendo_varias_titulo",
+"Seguimiento de unidades"
+],
+[
+"siguiendo_resumen",
+"%1$d unidad(es) en seguimiento"
+],
+[
+"siguiendo_buscando",
+"Localizando la unidad %1$s…"
+],
+[
+"siguiendo_distancia",
+"Unidad %1$s · a %2$s de ti (%3$d%%)"
+],
+[
+"siguiendo_fuera",
+"La unidad %1$s no está en servicio ahora"
+],
+[
+"siguiendo_sin_conexion",
+"Sin conexión (unidad %1$s)"
+],
+[
+"siguiendo_sin_permiso",
+"Falta el permiso de ubicación"
+],
+[
+"canal_seguimiento",
+"Seguimiento de unidad"
+],
+[
+"canal_alertas",
+"Avisos de cercanía"
+],
+[
+"canal_sincronizacion",
+"Sincronización en segundo plano"
+],
+[
+"sincro_switch",
+"Sincronizar en segundo plano"
+],
+[
+"sincro_switch_desc",
+"Mantiene los datos de las unidades actualizados aunque la app esté cerrada. Muestra un aviso permanente y puede consumir algo más de batería."
+],
+[
+"sistemas_titulo",
+"Sistemas de transporte"
+],
+[
+"sistemas_desc",
+"Metrobús, Mexibús y Mexicable se muestran en el mapa y se consideran al planificar una ruta."
+],
+[
+"sistema_metrobus",
+"Metrobús"
+],
+[
+"sistema_mexibus",
+"Mexibús"
+],
+[
+"sistema_mexicable",
+"Mexicable"
+],
+[
+"sistema_disponible",
+"Disponible"
+],
+[
+"ahorro_datos_switch",
+"Ahorro de datos"
+],
+[
+"ahorro_datos_switch_desc",
+"En datos móviles, espacia la actualización de unidades en vivo y usa la voz del teléfono en vez de descargar la voz Mia, para no gastar de más tu paquete de datos. Actívalo/desactívalo según tu plan."
+],
+[
+"notif_titulo",
+"Notificaciones"
+],
+[
+"notif_desc",
+"Notificaciones que llegan del servidor (suscripción). Puedes apagar las que no quieras."
+],
+[
+"sincro_titulo",
+"GeoMB en segundo plano"
+],
+[
+"sincro_texto_inicial",
+"Sincronizando unidades…"
+],
+[
+"sincro_texto",
+"%1$d unidades en servicio"
+],
+[
+"sincro_sin_conexion",
+"Sin conexión con el servidor"
+],
+[
+"sincro_detener",
+"Detener"
+],
+[
+"sincro_afectacion",
+"Afectaciones en el servicio"
+],
+[
+"viene_titulo",
+"Tu unidad ya viene en camino"
+],
+[
+"viene_texto",
+"El eco %1$s que sigues ya viene: está a %2$s de ti."
+],
+[
+"cerca_titulo",
+"¡Tu unidad está por llegar!"
+],
+[
+"cerca_texto",
+"El eco %1$s que estás siguiendo está por llegar (a %2$s)."
+],
+[
+"unidad_cerca_titulo",
+"GeoMB — Unidad cercana"
+],
+[
+"unidad_cerca_texto_con_linea",
+"La unidad %1$s de %2$s está a %3$s."
+],
+[
+"unidad_cerca_texto_sin_linea",
+"La unidad %1$s está a %2$s."
+],
+[
+"seguir_activado",
+"Siguiendo la unidad %1$s. Te aviso a 5 km y a 800 m."
+],
+[
+"seguir_permiso_ubicacion",
+"Activa el permiso de ubicación para seguir la unidad."
+],
+[
+"favorito_guardado",
+"%1$s guardada en Mis unidades."
+],
+[
+"favorito_quitado",
+"%1$s ya no está en Mis unidades."
+],
+[
+"menu_guardar_unidad",
+"⭐ Guardar"
+],
+[
+"menu_unidad_guardada",
+"★ Guardada (quitar)"
+],
+[
+"menu_alerta_activar",
+"🔔 Avisarme cuando esté cerca"
+],
+[
+"menu_alerta_desactivar",
+"🔕 Alertas desactivadas (tocar para activar)"
+],
+[
+"menu_alerta_radio_fmt",
+"Radio de aviso: %1$s"
+],
+[
+"alerta_activada_toast",
+"%1$s: alertas de proximidad activadas (radio %2$s)."
+],
+[
+"alerta_desactivada_toast",
+"%1$s: alertas de proximidad desactivadas."
+],
+[
+"radio_actualizado_toast",
+"%1$s: radio de aviso cambiado a %2$s."
+],
+[
+"alerta_permiso_ubicacion",
+"Activa el permiso de ubicación para que la alerta de proximidad pueda avisarte."
+],
+[
+"canal_alertas_ubicacion",
+"Alertas de unidades activas"
+],
+[
+"alertas_ubicacion_notif_titulo",
+"GeoMB — Alertas de unidades activas"
+],
+[
+"alertas_ubicacion_notif_texto",
+"Te avisaremos cuando una unidad guardada esté cerca."
+],
+[
+"mis_unidades_titulo",
+"⭐ Mis unidades"
+],
+[
+"mis_unidades_vacio",
+"Todavía no has guardado ninguna unidad.\\nMantén presionado o usa el menú ⋮ de la carta de una unidad para guardarla."
+],
+[
+"unidad_alerta_activada_badge",
+"🔔 Alertas activadas"
+],
+[
+"unidad_alerta_desactivada_badge",
+"🔕 Alertas desactivadas"
+],
+[
+"unidad_siguiendo_badge",
+"🚌 Siguiendo"
+],
+[
+"unidad_linea_desconocida",
+"Línea desconocida"
+],
+[
+"unidad_quitar_guardada",
+"Quitar de Mis unidades"
+],
+[
+"unidad_abrir_en_mapa",
+"Abrir en el mapa"
+],
+[
+"config_mis_unidades_titulo",
+"Mis unidades guardadas"
+],
+[
+"config_mis_unidades_desc",
+"Guarda tus unidades favoritas y actívales un aviso de proximidad para cada una."
+],
+[
+"config_mis_unidades_boton",
+"⭐ Ver mis unidades"
+],
+[
+"estado_fuera_servicio",
+"Fuera de servicio"
+],
+[
+"sin_ubicacion_vivo",
+"Sin ubicación en vivo ahora"
+],
+[
+"info_catalogo",
+"Datos del catálogo"
+],
+[
+"ruta_codigo_formato",
+"Ruta %1$d"
+],
+[
+"destino_formato",
+"Destino: %1$s"
+],
+[
+"circuito_emergente_formato",
+"Circuito emergente · Destino: %1$s"
+],
+[
+"viaje_formato",
+"Recorrido: %1$s → %2$s"
+],
+[
+"placa_formato",
+"Placa: %1$s"
+],
+[
+"rutas_por_codigo",
+"Rutas"
+],
+[
+"rutas_titulo",
+"Rutas"
+],
+[
+"rutas_cargando",
+"Cargando rutas…"
+],
+[
+"rutas_vacio",
+"No se pudieron cargar las rutas"
+],
+[
+"rutas_estaciones",
+"%1$d estaciones"
+],
+[
+"rutas_que_ver",
+"¿Qué quieres visualizar de esta ruta?"
+],
+[
+"rutas_ver_unidades",
+"Unidades"
+],
+[
+"rutas_ver_estaciones",
+"Estaciones"
+],
+[
+"ruta_unidades_formato",
+"%1$d en servicio"
+],
+[
+"nav_servicio",
+"Servicio"
+],
+[
+"nav_llegadas",
+"Llegadas"
+],
+[
+"llegadas_titulo",
+"Llegadas"
+],
+[
+"estado_ver_afectacion",
+"Toca para ver la afectación"
+],
+[
+"estacion_servicios",
+"Servicios"
+],
+[
+"estacion_significado",
+"Significado"
+],
+[
+"estacion_sabias_que",
+"¿Sabías que…?"
+],
+[
+"estacion_ver_significado",
+"Ver el significado de la estación"
+],
+[
+"estacion_ver_significado_de",
+"Ver el significado de %1$s"
+],
+[
+"estacion_correspondencias",
+"Correspondencias y transbordos"
+],
+[
+"estacion_svc_ordinario",
+"Ordinario"
+],
+[
+"estacion_svc_troncal",
+"Troncal"
+],
+[
+"estacion_svc_expres",
+"Exprés"
+],
+[
+"estacion_svc_rosa_ordinario",
+"Rosa ordinario"
+],
+[
+"estacion_svc_rosa_expres",
+"Rosa exprés"
+],
+[
+"estacion_svc_rosa",
+"Rosa"
+],
+[
+"servicios_y_horarios",
+"Servicios y horarios"
+],
+[
+"servicio_desde_hoy",
+"Desde %1$s: %2$s"
+],
+[
+"servicio_no_circula_hoy",
+"No circula hoy"
+],
+[
+"servicio_rosa_ordinario_nota",
+"Mismo recorrido y paradas que el ordinario (unidades exclusivas para mujeres); horario no publicado."
+],
+[
+"servicio_rosa_expres_nota",
+"Mismo recorrido y paradas que el exprés (unidades exclusivas para mujeres); horario no publicado."
+],
+[
+"servicio_sin_horario",
+"Sin horario registrado"
+],
+[
+"estado_ver_servicios",
+"Toca para ver servicios y horarios"
+],
+[
+"estado_servicio_titulo",
+"Estado del servicio"
+],
+[
+"estado_metrobus",
+"METROBÚS"
+],
+[
+"estado_mexibus",
+"MEXIBÚS · MEXICABLE"
+],
+[
+"estado_regular",
+"Servicio regular"
+],
+[
+"estado_regular_horario",
+"Servicio regular · %1$s"
+],
+[
+"estado_fuera_horario",
+"Fuera de horario · %1$s"
+],
+[
+"estado_fuera_horario_simple",
+"Fuera de horario"
+],
+[
+"estado_lbl_tipo",
+"Afectación: %1$s"
+],
+[
+"estado_lbl_info",
+"Info: %1$s"
+],
+[
+"estado_lbl_estaciones",
+"Estaciones: %1$s"
+],
+[
+"info_adicional_titulo",
+"Información adicional"
+],
+[
+"info_adicional_l4exp",
+"Mexibús L4 Exprés: 3 terminales — UMB Tecámac y La Raza (La Raza solo descenso). Indios Verdes es terminal de ascenso dirección UMB y estación de paso dirección La Raza."
+],
+[
+"afect_elevadores_titulo",
+"Elevadores y otras afectaciones"
+],
+[
+"llegadas_aviso_titulo",
+"Aviso de llegada"
+],
+[
+"llegadas_linea",
+"Línea"
+],
+[
+"llegadas_estacion",
+"Estación"
+],
+[
+"llegadas_sentido",
+"Dirección"
+],
+[
+"llegadas_sin",
+"No hay unidades próximas en esta dirección"
+],
+[
+"llegadas_elige",
+"Elige línea, estación y dirección"
+],
+[
+"llegada_item_formato",
+"Unidad %1$s"
+],
+[
+"llegada_eta_formato",
+"%1$d min · a %2$s"
+],
+[
+"llegada_eta_ya",
+"Llegando · a %1$s"
+],
+[
+"llegada_avisar",
+"Avisarme"
+],
+[
+"llegada_dejar",
+"Dejar de avisar"
+],
+[
+"canal_llegadas",
+"Avisos de llegada"
+],
+[
+"llegada_ongoing_formato",
+"Vigilando llegadas a %1$s"
+],
+[
+"llegada_notif_titulo",
+"¡Unidad llegando!"
+],
+[
+"llegada_notif_texto",
+"La unidad %1$s llega a %2$s en ~%3$d min"
+],
+[
+"eco_max",
+"El económico más alto registrado es %1$d"
+],
+[
+"nav_acerca",
+"Acerca"
+],
+[
+"acerca_version",
+"Versión: %1$s"
+],
+[
+"app_desc",
+"GeoMB muestra las unidades del Metrobús de la Ciudad de México en tiempo real: mapa en vivo, búsqueda por número económico, líneas, rutas por código y avisos de llegada por estación.\\n\\nEste es un proyecto unicamente para el uso responsable de las personas aficionadas y para aquellos que necesiten llegar a ocuparla."
+],
+[
+"agradecimientos_titulo",
+"Agradecimientos"
+],
+[
+"agradecimientos_texto",
+"Gracias al Metrobús de la Ciudad de México y a SONDA por el sistema GTFS-Realtime que hace posible la información en vivo. Y a la comunidad de usuarios que colabora identificando las unidades, sus empresas y modelos.\\n\\nProyecto desarrollado por Abraham Gutiérrez — IPN. Instagram: @abr.gt1mb\\nCoautor: Joshua Martinez — IPN. Instagram: @josmtz888 \\n\\nAgradecimientos especiales:\\n\\n●Minami Aguilar. (Ideas de mejora para el mapa).\\n●Manuel Lozano. (A quien dedico este proyecto).\\n●Augusto Neri. (Propuestas en el sistema de rutas de metrobús).\\n●Dante Sifuentes. (Diseñador del logo).\\n●Equipo Movidram. (Por los logos de las estaciones de Metrobús y Mexibús).\\n●Toda la banda de operadores que conozco y que me han apoyado desde antes de ser una figura presente en la comunidad.\\n\\nProyecto dedicado a todos los que me han apoyado desde mis inicios dentro de la comunidad aficionada al transporte publico y dedicado para una figura que me inspiro a seguir adelante incluso cuando no creia en mi mismo, gracias padre.\\n\\nTipografías: Tipo Metro (SEMOVI, Lance Wyman); Rounded Elegance (Douglas Charles Cunha); Montserrat (Julieta Ulanovsky y colaboradores, licencia SIL Open Font License 1.1)."
+],
+[
+"acerca_datos",
+"Los tiempos de llegada son estimaciones. Los datos provienen del feed del Metrobús y pueden variar. GeoMB no está afiliada oficialmente al Metrobús de la Ciudad de México."
+],
+[
+"config_privacidad",
+"Opciones de privacidad"
+],
+[
+"config_donar",
+"Apoyar el proyecto (donativo)"
+],
+[
+"donativo_titulo",
+"¿Te gusta GeoMB?"
+],
+[
+"donativo_mensaje",
+"Si te está sirviendo el trabajo que ves aquí y quieres apoyar para que la aplicación siga siendo gratuita, puedes hacer un donativo voluntario por PayPal.\\n\\nNo necesitas tener cuenta de PayPal: en la misma página puedes pagar como invitado con tarjeta de débito o crédito."
+],
+[
+"donativo_boton_donar",
+"Donar"
+],
+[
+"donativo_boton_ahora_no",
+"Ahora no"
+],
+[
+"donativo_boton_no_preguntar",
+"No volver a preguntar"
+],
+[
+"config_reportar_app",
+"Reportar un problema de la app"
+],
+[
+"config_diag_rendimiento",
+"Diagnóstico de rendimiento"
+],
+[
+"config_diag_titulo",
+"Tiempos de esta sesión"
+],
+[
+"config_diag_copiar",
+"Copiar"
+],
+[
+"config_diag_copiado",
+"Copiado. Pégalo en tu reporte o mensaje."
+],
+[
+"config_diag_nota",
+"Medido en este teléfono desde que se abrió la app. No se envía a ningún lado."
+],
+[
+"reporte_app_titulo",
+"Reportar un problema"
+],
+[
+"reporte_app_categoria",
+"Categoría"
+],
+[
+"reporte_app_categoria_mala_info",
+"Mala información"
+],
+[
+"reporte_app_categoria_incompleto",
+"Proceso incompleto"
+],
+[
+"reporte_app_categoria_otro",
+"Otro"
+],
+[
+"reporte_app_descripcion",
+"Descripción"
+],
+[
+"reporte_app_desc_hint",
+"Describe el problema…"
+],
+[
+"reporte_app_adjuntar",
+"Adjuntar captura (opcional)"
+],
+[
+"reporte_app_imagen_adjunta",
+"Captura: %1$s"
+],
+[
+"reporte_app_enviar",
+"Enviar"
+],
+[
+"aviso_titulo",
+"Aviso de uso responsable"
+],
+[
+"aviso_texto",
+"Para usar GeoMB debes aceptar estos criterios:\\n\\n• Usaré la información solo con fines de movilidad e informativos.\\n• No usaré los datos para rastrear, acosar o vigilar a personas (operadores u otros usuarios).\\n• Entiendo que las ubicaciones y los tiempos de llegada son estimaciones y pueden no ser exactos.\\n• No usaré la app con fines comerciales no autorizados ni para dañar el servicio.\\n• Respetaré la privacidad y la ley aplicable.\\n\\nSi no aceptas, la aplicación se cerrará."
+],
+[
+"aviso_aceptar",
+"Acepto"
+],
+[
+"aviso_rechazar",
+"No acepto"
+],
+[
+"aviso_sec_uso",
+"Uso responsable"
+],
+[
+"aviso_sec_privacidad",
+"Aviso de privacidad"
+],
+[
+"aviso_sec_terminos",
+"Términos de uso"
+],
+[
+"aviso_privacidad_texto",
+"GeoMB trata tus datos así:\\n\\n• Cuenta de Google (correo, nombre y un identificador) para iniciar sesión, mediante Firebase de Google.\\n• Ubicación: se usa en el dispositivo para el mapa, el planificador y los avisos de llegada/recorrido; si activas una alerta de proximidad para una unidad guardada, tu última ubicación se envía a nuestro servidor solo mientras esa alerta esté activa. Google Maps la procesa para mostrar el mapa. No se comparte con terceros con otros fines.\\n• Notificaciones push mediante Firebase Cloud Messaging.\\n• Reporte de irregularidad: para reportar escaneas tu identificación oficial en tu teléfono; el texto se lee en el dispositivo (sin enviarse a internet ni a terceros) y la foto se guarda solo en el almacenamiento privado de la app. De ella se usa ÚNICAMENTE tu nombre para firmar tus reportes. Además, es obligatoria una confirmación facial local: prueba de vida y comparación de tu rostro con la foto de la identificación, hecha en el teléfono; la imagen de tu rostro (dato biométrico sensible) solo se procesa en memoria, se descarta al terminar y no se guarda ni se envía; solo queda el resultado (confirmado). La evidencia (foto, video o audio) que adjuntes se envía desde tu propio correo a Metrobús.\\n• No vendemos tus datos. Mostramos anuncios mediante Google AdMob, que puede usar identificadores de publicidad conforme al consentimiento que elijas (revisable en Configuración).\\n\\nPuedes revocar permisos desde los ajustes del sistema y eliminar tu cuenta y tus datos en cualquier momento desde Configuración. Tu identificación oficial es un dato personal; al escanearla y hacer la confirmación facial otorgas tu consentimiento expreso para su tratamiento (incluido el biométrico) en tu propio dispositivo con el único fin de confirmar tu identidad y firmar tus reportes.\\n\\nAviso de privacidad completo: https://geomb.duckdns.org/privacy"
+],
+[
+"aviso_terminos_texto",
+"Al usar GeoMB aceptas:\\n\\n• Es una aplicación independiente e informativa, sin relación oficial con Metrobús, Mexibús, Mexicable ni con los gobiernos de la Ciudad de México o del Estado de México.\\n• Los datos en tiempo real provienen de fuentes públicas y son estimaciones; pueden ser inexactos o no estar disponibles. Se ofrecen \\\"tal cual\\\", sin garantía.\\n• Eres responsable de la veracidad de los reportes que envíes; los reportes falsos o el mal uso pueden tener consecuencias legales y la suspensión del acceso.\\n• No usarás la app para rastrear, acosar o vigilar personas, ni con fines comerciales no autorizados o para dañar el servicio.\\n• En la máxima medida permitida por la ley, los desarrolladores no son responsables por daños derivados del uso de la app o de la exactitud de la información, salvo dolo o negligencia grave.\\n• Los avisos de voz, de accesibilidad y de seguridad son una ayuda y no sustituyen al personal ni la señalización. GeoMB no es un servicio de emergencia: ante una emergencia llama al 911.\\n\\nTérminos completos: https://geomb.duckdns.org/terms\\n\\nSi no aceptas, la aplicación se cerrará."
+],
+[
+"aviso_acepto_check",
+"He leído y acepto el uso responsable, el aviso de privacidad y los términos de uso."
+],
+[
+"config_politica_privacidad",
+"Política de privacidad"
+],
+[
+"config_eliminar_cuenta",
+"Eliminar mi cuenta"
+],
+[
+"eliminar_cuenta_confirmar_titulo",
+"¿Eliminar tu cuenta?"
+],
+[
+"eliminar_cuenta_confirmar_mensaje",
+"Se eliminarán tu cuenta, tu perfil, tu historial de uso (recorridos, búsquedas, favoritos) y tu verificación de identidad si la tenías, además del token de notificaciones y las alertas guardadas de este dispositivo. Esta acción no se puede deshacer."
+],
+[
+"eliminar_cuenta_confirmar_boton",
+"Eliminar definitivamente"
+],
+[
+"eliminar_cuenta_eliminando",
+"Eliminando tu cuenta…"
+],
+[
+"eliminar_cuenta_exito",
+"Tu cuenta fue eliminada. Vuelve a iniciar sesión cuando quieras usar GeoMB de nuevo."
+],
+[
+"eliminar_cuenta_ya_eliminada",
+"Tu cuenta ya había sido eliminada."
+],
+[
+"eliminar_cuenta_sin_sesion",
+"Inicia sesión primero para poder eliminar tu cuenta."
+],
+[
+"eliminar_cuenta_error_token",
+"No se pudo verificar tu sesión. Revisa tu conexión e inténtalo de nuevo."
+],
+[
+"eliminar_cuenta_error_servidor",
+"No se pudo eliminar tu cuenta en este momento. Inténtalo de nuevo más tarde."
+],
+[
+"login_sub",
+"Inicia sesión con Google para continuar.\\n\\nEstos datos seran ocupados unicamente para fines de seguridad de nuestros usuarios y no se usaran para fines ajenos a los mencionados."
+],
+[
+"login_error",
+"No se pudo iniciar sesión. Intenta de nuevo."
+],
+[
+"pausa_titulo",
+"Servicio en pausa"
+],
+[
+"pausa_mensaje",
+"El servidor de GeoMB está en pausa. Mientras tanto no hay unidades en tiempo real, voz Mia ni alertas de unidades.\\n\\nEl mapa, las estaciones, el planificador y las afectaciones de Metrobús siguen funcionando."
+],
+[
+"pausa_entendido",
+"Entendido"
+],
+[
+"actualizacion_oblig_titulo",
+"Actualización necesaria"
+],
+[
+"actualizacion_oblig_mensaje",
+"Hay una versión nueva de GeoMB con cambios importantes. Actualiza para seguir usando la app."
+],
+[
+"actualizacion_oblig_boton",
+"Actualizar ahora"
+],
+[
+"acceso_bloqueado_titulo",
+"Acceso bloqueado"
+],
+[
+"acceso_bloqueado_mensaje",
+"El acceso de este dispositivo o de tu red de internet a GeoMB fue bloqueado por incumplir los Términos y condiciones (por ejemplo, usar la información de la app para fines propios sin autorización)."
+],
+[
+"acceso_bloqueado_motivo",
+"Motivo: %1$s"
+],
+[
+"acceso_bloqueado_contacto",
+"Si crees que es un error, escríbenos a abraham566712@gmail.com o por las redes oficiales de GeoMB. Puedes eliminar tu cuenta y tus datos en geomb.duckdns.org/delete-account."
+],
+[
+"acceso_bloqueado_terminos",
+"Ver términos"
+],
+[
+"acceso_bloqueado_salir",
+"Salir"
+],
+[
+"reporte_preparando_mapa",
+"Preparando el reporte con la vista satelital…"
+],
+[
+"citi_horario",
+"Horario"
+],
+[
+"citi_ver_estaciones",
+"Ver estaciones"
+],
+[
+"citi_seleccione_estacion",
+"Seleccione estación"
+],
+[
+"citi_no_circula_hoy",
+"No circula hoy"
+],
+[
+"citi_sin_horario",
+"Sin horario disponible para esta ruta"
+],
+[
+"citi_seguir_unidad",
+"Seguir unidad"
+],
+[
+"citi_dejar_seguir",
+"Dejar de seguir"
+],
+[
+"citi_poner_alerta",
+"Avisarme cuando se acerque"
+],
+[
+"citi_quitar_alerta",
+"Quitar aviso de cercanía"
+],
+[
+"citi_guardar_unidad",
+"Guardar unidad"
+],
+[
+"citi_quitar_guardada",
+"Quitar de mis unidades"
+],
+[
+"citi_estado_servicio",
+"Estado del servicio"
+],
+[
+"citi_reportar",
+"Reportar irregularidad"
+],
+[
+"citi_mis_unidades",
+"Mis unidades"
+],
+[
+"citi_configuracion",
+"Configuración"
+],
+[
+"voz_prep_transferencia",
+"Atención: está llegando a la estación donde realizará su %1$s. Favor de irse preparando."
+],
+[
+"creditos_titulo",
+"Colaboradores y redes"
+],
+[
+"creditos_colaboradores",
+"Con la colaboración de"
+],
+[
+"creditos_abt",
+"Logo de ABT (Augusto Neri)"
+],
+[
+"links_colaboradores",
+"Colaboradores"
+],
+[
+"links_siguenos",
+"Síguenos"
+],
+[
+"links_oficial",
+"Cuentas oficiales de movilidad"
+],
+[
+"links_abrir_en",
+"Abrir %1$s en %2$s"
+],
+[
+"links_operadoras",
+"Operadoras de Mexibús y Mexicable"
+],
+[
+"links_operadoras_mb",
+"Empresas operadoras de Metrobús"
+],
+[
+"links_operadoras_mb_nota",
+"Según el directorio de empresas operadoras publicado por Metrobús. Solo se enlazan sitios y redes que la propia empresa publica."
+],
+[
+"links_desc_mb",
+"Metrobús %1$s"
+],
+[
+"links_desc_mxc",
+"Mexicable Líneas 1 y 2"
+],
+[
+"links_desc_grupo",
+"%1$s · redes de %2$s"
+],
+[
+"links_desc_semovi",
+"Secretaría de Movilidad de la Ciudad de México"
+],
+[
+"links_desc_semov",
+"Secretaría de Movilidad del Estado de México"
+],
+[
+"links_desc_metrobus",
+"Metrobús de la Ciudad de México"
+],
+[
+"links_desc_mexibus",
+"Avisos de todas las líneas (SITRAMYTEM)"
+],
+[
+"links_desc_linea",
+"Mexibús Línea %1$s"
+],
+[
+"red_web",
+"Sitio web"
+],
+[
+"links_abrir",
+"Abrir %1$s en Instagram"
+],
+[
+"creditos_transpoarte",
+"Logo de TranspoArte"
+],
+[
+"creditos_transpoarte_nombre",
+"TranspoArte (@transpoarte)"
+],
+[
+"creditos_ringocat",
+"Logo de RingoCat"
+],
+[
+"creditos_ringocat_nombre",
+"RingoCat (@ringocatgd)"
+],
+[
+"creditos_aldo",
+"Logo de Aldo Yoshioping"
+],
+[
+"creditos_aldo_nombre",
+"Aldo Yoshioping"
+],
+[
+"creditos_abt_nombre",
+"Augusto Neri (@augusto_byt)"
+],
+[
+"creditos_oficial_titulo",
+"Información oficial de"
+],
+[
+"creditos_semovi_cdmx",
+"Logo de la Secretaría de Movilidad de la Ciudad de México"
+],
+[
+"creditos_entidad_cdmx",
+"Ciudad de México"
+],
+[
+"creditos_dep_semovi",
+"Secretaría de Movilidad (SEMOVI)"
+],
+[
+"creditos_entidad_edomex",
+"Estado de México"
+],
+[
+"creditos_dep_semov",
+"Secretaría de Movilidad (SEMOV)"
+],
+[
+"creditos_mi_mb",
+"Logos de Movilidad Integrada y Metrobús"
+],
+[
+"creditos_movimex",
+"Logos de MOVIMEX (Sistema de Movilidad Mexiquense), Mexibús y Mexicable"
+],
+[
+"creditos_metrobus",
+"Logo de Metrobús"
+],
+[
+"creditos_oficial_cuentas",
+"SEMOVI CDMX (@semovicdmx) · Metrobús (@metrobusdela_cdmx)\\nSEMOV Edomex (@semov.edomex)"
+],
+[
+"creditos_no_oficial",
+"GeoMB es una app independiente; no es oficial ni está afiliada a estas dependencias."
+],
+[
+"creditos_texto_roles[0]",
+"Desarrollo"
+],
+[
+"creditos_texto_roles[1]",
+"Coautor"
+],
+[
+"creditos_texto_roles[2]",
+"Colaboradores"
+],
+[
+"creditos_texto_roles[3]",
+"Síguenos"
+],
+[
+"creditos_texto_nombres[0]",
+"Abraham Gutiérrez"
+],
+[
+"creditos_texto_nombres[1]",
+"Joshua Martinez"
+],
+[
+"creditos_texto_nombres[2]",
+"Dante Sifuentes (@dante_sg_4)"
+],
+[
+"creditos_texto_nombres[3]",
+"@geomb_oficial"
+],
+[
+"mapa_toast_sin_servidor",
+"Sin conexión con el servidor de unidades"
+],
+[
+"mapa_toast_permiso_ubicacion",
+"Se necesita el permiso de ubicación"
+],
+[
+"sim_sin_vecina",
+"No hay estación vecina en ese sentido"
+],
+[
+"sim_quitada",
+"Simulación / corte quitado"
+],
+[
+"sim_activa",
+"Simulación activa (ver pestaña de Estado del servicio)"
+],
+[
+"sim_inactiva",
+"Sin simulación activa"
+],
+[
+"sim_titulo",
+"Simular afectación (prueba)"
+],
+[
+"sim_btn_simular",
+"Simular afectación (estación · sentido)"
+],
+[
+"sim_btn_sin_servicio",
+"Sin servicio (tramo: desde → hasta)"
+],
+[
+"sim_btn_cortar",
+"Cortar línea aquí (parte en 2)"
+],
+[
+"sim_btn_quitar",
+"Quitar simulación / corte"
+],
+[
+"creditos_desarrollado_por",
+"Desarrollado por"
+],
+[
+"creditos_ag_developments",
+"Abraham Gutierrez Developments"
+],
+[
+"config_terminos",
+"Términos y condiciones"
+],
+[
+"voz_distancia_prefijo",
+"Estamos a %1$d metros de la estación"
+],
+[
+"voz_distancia_prepara",
+"Vaya preparándose para realizar su %1$s."
+],
+[
+"voz_palabra_descenso",
+"descenso"
+],
+[
+"voz_guia_caminar",
+"Para orientarse: el andén de %1$s está a unos %2$d metros %3$s."
+],
+[
+"notif_aviso_fmt",
+"Aviso: %1$s"
+],
+[
+"bateria_titulo",
+"Quita la restricción de batería"
+],
+[
+"bateria_mensaje",
+"Para que los avisos de estación no se detengan a medio recorrido, deja GeoMB sin restricción de batería: en Ajustes, entra a Batería y elige «Sin restricciones». En algunos teléfonos (Xiaomi, Huawei, Oppo) activa también el inicio automático."
+],
+[
+"bateria_abrir_ajustes",
+"Abrir ajustes"
+],
+[
+"bateria_ahora_no",
+"Ahora no"
+],
+[
+"voz_guia_norte",
+"al norte"
+],
+[
+"voz_guia_nororiente",
+"al nororiente"
+],
+[
+"voz_guia_oriente",
+"al oriente"
+],
+[
+"voz_guia_suroriente",
+"al suroriente"
+],
+[
+"voz_guia_sur",
+"al sur"
+],
+[
+"voz_guia_surponiente",
+"al surponiente"
+],
+[
+"voz_guia_poniente",
+"al poniente"
+],
+[
+"voz_guia_norponiente",
+"al norponiente"
+],
+[
+"voz_consejo_pertenencias",
+"Guarde bien sus pertenencias."
+],
+[
+"voz_consejo_alerta",
+"Manténgase alerta a lo largo de su trayecto."
+],
+[
+"voz_consejo_mochila",
+"Lleve su mochila al frente."
+],
+[
+"voz_consejo_bajar",
+"Al bajar, cuide el espacio entre la unidad y el andén."
+],
+[
+"voz_consejo_cruzar",
+"Si cruza la calle, hágalo por las esquinas y respete el semáforo."
+],
+[
+"voz_recarga_transbordo",
+"Durante su %1$s, evite recargar o consultar el saldo de su tarjeta MI o Movimex."
+],
+[
+"voz_consejo_acoso",
+"Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación."
+],
+[
+"voz_consejo_acoso_911",
+"Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno."
+],
+[
+"voz_consejo_acoso_cdmx",
+"Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno. En la Ciudad de México también puede marcar asterisco siete, seis, cinco: Línea S O S Mujeres."
+]
+]
