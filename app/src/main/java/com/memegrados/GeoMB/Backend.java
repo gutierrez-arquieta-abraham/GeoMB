@@ -61,7 +61,25 @@ public final class Backend {
     public static String descargar(String path) throws java.io.IOException {
         // Servidor apagado a propósito: ni lo intenta.
         if (EstadoServicio.enPausa()) throw new java.io.IOException("servicio en pausa");
-        return get(Config.BASE_URL + path, null, null);
+        return get(Config.BASE_URL + path, null, null, null);
+    }
+
+    /** Como {@link #descargar} pero con el ID token de Firebase de la sesión (Authorization: Bearer),
+     *  si hay sesión iniciada. Solo para /data/acceso.json: el servidor lo verifica con Google para
+     *  ligar esta instalación a la cuenta (panel de bloqueos; se borra al eliminar la cuenta). Llamar
+     *  desde un hilo de fondo: espera el token hasta 10 s. Sin sesión o sin token, va sin él. */
+    public static String descargarConSesion(String path) throws java.io.IOException {
+        if (EstadoServicio.enPausa()) throw new java.io.IOException("servicio en pausa");
+        String auth = null;
+        try {
+            com.google.firebase.auth.FirebaseUser u = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+            if (u != null) {
+                com.google.firebase.auth.GetTokenResult r = com.google.android.gms.tasks.Tasks.await(
+                        u.getIdToken(false), 10, java.util.concurrent.TimeUnit.SECONDS);
+                if (r != null && r.getToken() != null) auth = "Bearer " + r.getToken();
+            }
+        } catch (Exception ignore) {}   // sin red o sin Firebase: se consulta sin la cuenta
+        return get(Config.BASE_URL + path, null, null, auth);
     }
 
     /** Resultado de {@link #descargarSiCambio}: cuerpo nuevo, o {@code sinCambio} (HTTP 304). */
@@ -76,7 +94,7 @@ public final class Backend {
     public static Respuesta descargarSiCambio(String path, String etagPrevio) throws java.io.IOException {
         if (EstadoServicio.enPausa()) throw new java.io.IOException("servicio en pausa");
         String[] etag = new String[1];
-        String cuerpo = get(Config.BASE_URL + path, etagPrevio, etag);
+        String cuerpo = get(Config.BASE_URL + path, etagPrevio, etag, null);
         return new Respuesta(cuerpo, etag[0], cuerpo == null);
     }
 
@@ -104,7 +122,7 @@ public final class Backend {
     // siguiente repetía TCP + TLS (3 viajes de ida y vuelta extra: en roaming, ~1-2 s por consulta).
     // gzip: HttpURLConnection lo pide y lo descomprime solo, mientras no se fije Accept-Encoding aquí.
     // Devuelve null si el servidor contestó 304 (solo con etagPrevio).
-    private static String get(String urlStr, String etagPrevio, String[] etagNuevo) throws java.io.IOException {
+    private static String get(String urlStr, String etagPrevio, String[] etagNuevo, String auth) throws java.io.IOException {
         long inicio = System.currentTimeMillis();
         ultimoHttpStatus = 0;   // 0 = sin respuesta HTTP (falla de conexión/timeout), distinto de un código real
         HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
@@ -116,6 +134,7 @@ public final class Backend {
             String dev = deviceId;
             if (dev != null && !dev.isEmpty()) conn.setRequestProperty("X-Device-ID", dev);
             if (etagPrevio != null) conn.setRequestProperty("If-None-Match", etagPrevio);
+            if (auth != null) conn.setRequestProperty("Authorization", auth);
             conn.connect();
             int status = conn.getResponseCode();
             ultimoEndpoint = urlStr;

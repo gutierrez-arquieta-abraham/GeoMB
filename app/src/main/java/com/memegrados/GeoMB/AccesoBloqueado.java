@@ -79,7 +79,7 @@ public final class AccesoBloqueado {
             try {
                 JSONObject o;
                 try {
-                    o = new JSONObject(Backend.descargar(Config.PATH_ACCESO));
+                    o = new JSONObject(Backend.descargarConSesion(Config.PATH_ACCESO));
                 } catch (Exception e) {
                     return;   // sin internet o backend caído: se queda el último estado conocido
                 }
