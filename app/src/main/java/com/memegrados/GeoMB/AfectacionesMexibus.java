@@ -53,6 +53,7 @@ public final class AfectacionesMexibus {
      *  {@code alTerminar} corre en el hilo principal. */
     public static void refrescar(Context ctx, Runnable alTerminar) {
         final Context app = ctx.getApplicationContext();
+        HorariosTemporales.refrescar(app);   // horarios especiales aprobados en el panel (cada 10 min)
         EXEC.execute(() -> {
             try {
                 List<Manifestaciones.Afectacion> lista = new ArrayList<>();

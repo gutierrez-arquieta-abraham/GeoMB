@@ -101,6 +101,7 @@ public final class Horarios {
 
     /** Carga perezosa (sincrónica) desde assets. Idempotente. */
     public static synchronized void cargar(Context ctx) {
+        HorariosTemporales.cargarGuardado(ctx);
         if (RUTAS != null) return;
         List<Ruta> lista = new ArrayList<>();
         try (InputStream is = ctx.getAssets().open("horarios.json")) {
@@ -165,11 +166,13 @@ public final class Horarios {
 
     /** Ventanas [ida,vuelta] aplicables hoy para una ruta, o null si no circula ese día. */
     private static Ventana[] ventanasHoy(Ruta r, Calendar c) {
+        Ventana[] base = null;
         for (String k : clavesDia(c)) {
             Ventana[] v = r.horarios.get(k);
-            if (v != null) return v;
+            if (v != null) { base = v; break; }
         }
-        return null;
+        // Horario especial aprobado en el panel (p. ej. fin de año): va encima ese día.
+        return HorariosTemporales.aplicar(r, c, base);
     }
 
     public static List<Ruta> deLinea(Context ctx, int linea) {

@@ -239,6 +239,15 @@ Todas las notificaciones arman su PendingIntent con `DestinoNotif` (extra `desti
 **Gotcha:** el requestCode sale del destino + datos. Antes todas usaban 0 hacia MainActivity y, con `FLAG_UPDATE_CURRENT`,
 eran el MISMO PendingIntent: los extras de la última notificación pisaban los de las demás.
 
+## Horarios especiales del panel — `HorariosTemporales.java` (ene-2027)
+Los horarios de fin de año / festivos que Mexibús, Mexicable o Metrobús publican SOLO en la imagen del aviso los lee la
+IA en el servidor (`horarios_aviso.py`) y el admin los aprueba en `:8443/admin/horarios`. La app baja
+`/data/horarios_temporales.json` (con cada refresco de afectaciones, máx. cada 10 min; guardado en preferencias) y
+`Horarios.ventanasHoy` le pone encima el horario especial ESE día a las rutas de esa línea cuya terminal casa (salida
+desde el origen = ida, desde el destino = regreso; terminal vacía = ambos sentidos, p. ej. Mexicable). Las demás rutas
+siguen con `assets/horarios.json`. Si cambian los nombres de terminales en `horarios.json`, regenerar
+`data/horarios_terminales.json` en el backend. Test: `HorariosTemporalesTest`.
+
 ## Backend / servidor (`https://geomb.duckdns.org`: Oracle Cloud desde ene-2027; EC2 Ubuntu 78.14.99.249 de respaldo)
 > Migración e instalación en Oracle: `metrobus_app/docs/SESION_2027-01_oracle.md`. Donde abajo dice "EC2", aplica igual al servidor de Oracle.
 Repo backend: **github.com/gutierrez-arquieta-abraham/metrobus_app** (rama `master`). nginx (Certbot/Let's Encrypt) al frente;
