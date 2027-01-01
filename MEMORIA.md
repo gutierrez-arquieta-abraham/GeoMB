@@ -239,7 +239,8 @@ Todas las notificaciones arman su PendingIntent con `DestinoNotif` (extra `desti
 **Gotcha:** el requestCode sale del destino + datos. Antes todas usaban 0 hacia MainActivity y, con `FLAG_UPDATE_CURRENT`,
 eran el MISMO PendingIntent: los extras de la última notificación pisaban los de las demás.
 
-## Backend / servidor (EC2 Ubuntu, `https://geomb.duckdns.org`, IP 78.14.99.249)
+## Backend / servidor (`https://geomb.duckdns.org`: Oracle Cloud desde ene-2027; EC2 Ubuntu 78.14.99.249 de respaldo)
+> Migración e instalación en Oracle: `metrobus_app/docs/SESION_2027-01_oracle.md`. Donde abajo dice "EC2", aplica igual al servidor de Oracle.
 Repo backend: **github.com/gutierrez-arquieta-abraham/metrobus_app** (rama `master`). nginx (Certbot/Let's Encrypt) al frente;
 gunicorn en `127.0.0.1:8000`. Firebase service-account (`/home/ubuntu/firebase.json`) y llaves solo en EC2 (nunca al repo/chat).
 **Layout real y servicios systemd:**

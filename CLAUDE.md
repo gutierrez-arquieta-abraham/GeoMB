@@ -19,12 +19,12 @@ Java, package `com.memegrados.GeoMB`, Google Maps SDK, minSdk 24. Gradle KTS.
 - **Afectaciones:** `MensajesService` (FCM), `ManifestacionesService` (scraping Metrobús local), `AfectMexibusFeed` (RSS Mexibús local), `AfectacionesMexibus` (panel del EC2), `Manifestaciones`.
 
 ## Backend (repo aparte)
-El servidor NO está en este repo: **github.com/gutierrez-arquieta-abraham/metrobus_app** (`https://geomb.duckdns.org`, EC2).
+El servidor NO está en este repo: **github.com/gutierrez-arquieta-abraham/metrobus_app** (`https://geomb.duckdns.org`, **Oracle Cloud** desde ene-2027; el EC2 de AWS queda de respaldo).
 Ver `metrobus_app/CLAUDE.md` y `docs/SESION_2026-09_backend.md` para arquitectura, servicios systemd, panel de afectaciones (fusión
 Mexibús + Metrobús + avisos manuales), panel admin con mTLS (`:8443`) y deploy.
 
 ## Convenciones clave (resumen)
 - Numeración interna: Metrobús 1–7; Mexibús 10X ordinario / 11X ramales / 12X exprés; Mexicable 20X. Prefijos `MXB `/`MXC ` se guardan pero no se muestran.
 - Terminología: **transbordo** (Metrobús↔Metrobús), **correspondencia** (Mexibús/Mexicable), **conexión** (Metrobús↔Edomex).
-- Seguridad: nunca tokens/llaves en claro ni al repo (Firebase, X Bearer, .pem) — solo en el EC2.
+- Seguridad: nunca tokens/llaves en claro ni al repo (Firebase, X Bearer, .pem) — solo en el servidor.
 - Cambios de app requieren recompilar (Gradle). minSdk 24.
