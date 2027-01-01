@@ -362,68 +362,6 @@
     <string name="notif_posterior">After</string>
     <string name="notif_origen_fmt">Origin: %1$s</string>
     <string name="notif_destino_fmt">Destination: %1$s</string>
-    <string name="voz_proxima">Next station: %1$s</string>
-    <string name="voz_proxima_prefijo">Next station:</string>
-    <string name="voz_proxima_ximena_prefijo">Next station…</string>
-    <string name="voz_afectacion">Attention: there are service disruptions. Check your route.</string>
-    <string name="voz_llegando_est">Arriving at station: %1$s</string>
-    <string name="voz_llegando_est_prefijo">Arriving at station:</string>
-    <string name="voz_llegando_est_ximena_prefijo">Arriving at…</string>
-    <string name="voz_linea_n">Line %1$s</string>
-    <string name="voz_linea_l4">Line four %1$s</string>
-    <string name="voz_linea_mxb">Meksibús Line %1$s</string>
-    <string name="voz_linea_mxc">Meksicable Line %1$s</string>
-    <string name="voz_palabra_correspondencia">transfer</string>
-    <string name="voz_palabra_conexion">connection</string>
-    <string name="voz_palabra_transbordo">transfer</string>
-    <string name="voz_baja_realiza">Get off and make your %1$s</string>
-    <string name="voz_servicio_equivocado">Attention: it looks like you are on a %1$s bus. Adjusting your trip.</string>
-    <string name="voz_baja_ramal">Get off and take the %1$s unit heading to %2$s</string>
-    <string name="voz_baja_unidad_dir">Get off and take the unit heading to %1$s</string>
-    <string name="voz_baja_cabina_dir">Get off and take the cabin heading to %1$s</string>
-    <string name="voz_camina_conexion">Walk to the connection with %1$s</string>
-    <string name="voz_toma_autobus">Take the bus heading to %1$s</string>
-    <string name="voz_toma_unidad">Take the unit heading to %1$s</string>
-    <string name="voz_toma_cabina">Take the cabin heading to %1$s</string>
-    <string name="voz_ultima_est">You have arrived at your destination. Please get off the unit carefully. Have a pleasant trip.</string>
-    <string name="voz_ultima_est_cabina">You have arrived at your destination. Please get off the cabin carefully. Have a pleasant trip.</string>
-    <string name="voz_aborda_prefijo">Board a unit heading to</string>
-    <string name="voz_aborda_cabina_prefijo">Board a cabin heading to</string>
-    <string name="voz_unidad_de_linea">, a Line %1$s unit</string>
-    <string name="voz_aborda_servicio">, %1$s service</string>
-    <string name="voz_unidad_rosa">, on a pink unit reserved for women, girls and boys</string>
-    <string name="voz_n_estaciones">%1$d stations</string>
-    <string name="voz_baja_servicio">Get off and take the %1$s service heading to %2$s</string>
-    <string name="voz_term_lleg">Arriving at terminal station, %1$s</string>
-    <string name="voz_term_prox">Next station, terminal, %1$s</string>
-    <string name="voz_term_prox_prefijo">Next station, terminal:</string>
-    <string name="voz_term_lleg_prefijo">Arriving at terminal station:</string>
-    <string name="voz_camina_conexion_prefijo">Walk to the connection with</string>
-    <string name="voz_lleg_base">Arriving at station, %1$s</string>
-    <string name="voz_prox_base">Next station, %1$s</string>
-    <string name="voz_term_lleg_ximena">Arriving at… terminal %1$s</string>
-    <string name="voz_term_prox_ximena">Next station… terminal %1$s</string>
-    <string name="voz_term_lleg_ximena_prefijo">Arriving at… terminal</string>
-    <string name="voz_term_prox_ximena_prefijo">Next station… terminal</string>
-    <string name="voz_lleg_base_ximena">Arriving at… %1$s</string>
-    <string name="voz_prox_base_ximena">Next station… %1$s</string>
-    <string name="voz_tf_primera">, %1$s with %2$s</string>
-    <string name="voz_tf_sig">. %1$s with %2$s</string>
-    <string name="voz_tf_primera_ximena">… %1$s with… %2$s</string>
-    <string name="voz_tf_sig_ximena">… %1$s with… %2$s</string>
-    <string name="voz_sis_mb">Metrobús</string>
-    <string name="voz_sis_mxb">Meksibús</string>
-    <string name="voz_sis_mxc">Meksicable</string>
-    <string name="voz_linea_num">Line %1$s</string>
-    <string name="voz_lineas_num">Lines %1$s</string>
-    <string name="voz_sis_linea">%1$s Line %2$s</string>
-    <string name="voz_sis_lineas">%1$s Lines %2$s</string>
-    <string name="voz_ruta_norte">North Route</string>
-    <string name="voz_ruta_sur">South Route</string>
-    <string name="voz_tip_espacios">Respect the vehicle\'s exclusive spaces</string>
-    <string name="voz_tip_objetos">Keep your valuables in a safe place</string>
-    <string name="voz_tip_correr">Do not run in the station to board the vehicle</string>
-    <string name="voz_tip_rosa">Remember that pink units are reserved for women, girls and boys</string>
     <string name="ruta_alterna">⚠ Alternate route due to service disruptions (tap for details)</string>
     <string name="afectaciones_carta_titulo">Disruptions on this route</string>
     <string name="afectaciones_carta_vacio">There are active service disruptions, but none match this specific route.</string>
@@ -803,7 +741,6 @@
     <string name="citi_reportar">Report an incident</string>
     <string name="citi_mis_unidades">My buses</string>
     <string name="citi_configuracion">Settings</string>
-    <string name="voz_prep_transferencia">Attention: you are arriving at the station where you will make your %1$s. Please get ready.</string>
 
     <!-- Credits: splash screen (SplashActivity) and Settings → About -->
     <string name="creditos_titulo">Collaborators and social media</string>
@@ -857,18 +794,6 @@
         <item>@geomb_oficial</item>
     </string-array>
     <!-- Números 0..9 dichos con palabras en la voz (Locuciones.numHablado). -->
-    <string-array name="voz_numeros" translatable="false">
-        <item>zero</item>
-        <item>one</item>
-        <item>two</item>
-        <item>three</item>
-        <item>four</item>
-        <item>five</item>
-        <item>six</item>
-        <item>seven</item>
-        <item>eight</item>
-        <item>nine</item>
-    </string-array>
     <string name="mapa_toast_sin_servidor">No connection to the vehicle server</string>
     <string name="mapa_toast_permiso_ubicacion">Location permission is required</string>
     <string name="sim_sin_vecina">There is no neighboring station in that direction</string>
@@ -884,32 +809,11 @@
     <string name="creditos_ag_developments">Abraham Gutierrez Developments</string>
     <string name="config_terminos">Terms and conditions</string>
     <!-- Aviso de distancia que falta a la estación donde bajas (RecorridoService, accesibilidad). -->
-    <string name="voz_distancia_prefijo">We are %1$d meters from the station</string>
-    <string name="voz_distancia_prepara">Please get ready for your %1$s.</string>
-    <string name="voz_palabra_descenso">exit</string>
     <!-- Orientación a pie en correspondencias (RecorridoService.guiaCaminar, accesibilidad). -->
-    <string name="voz_guia_caminar">To find your way: the %1$s platform is about %2$d meters %3$s.</string>
     <!-- Subtítulo del último aviso de voz en la notificación del recorrido (accesibilidad). -->
     <string name="notif_aviso_fmt">Announcement: %1$s</string>
     <string name="bateria_titulo">Remove the battery restriction</string>
     <string name="bateria_mensaje">So station announcements do not stop mid-trip, leave GeoMB without battery restriction: in Settings, open Battery and choose “Unrestricted”. On some phones (Xiaomi, Huawei, Oppo) also turn on auto-start.</string>
     <string name="bateria_abrir_ajustes">Open settings</string>
     <string name="bateria_ahora_no">Not now</string>
-    <string name="voz_guia_norte">to the north</string>
-    <string name="voz_guia_nororiente">to the northeast</string>
-    <string name="voz_guia_oriente">to the east</string>
-    <string name="voz_guia_suroriente">to the southeast</string>
-    <string name="voz_guia_sur">to the south</string>
-    <string name="voz_guia_surponiente">to the southwest</string>
-    <string name="voz_guia_poniente">to the west</string>
-    <string name="voz_guia_norponiente">to the northwest</string>
-    <string name="voz_consejo_pertenencias">Keep your belongings safe.</string>
-    <string name="voz_consejo_alerta">Stay alert throughout your trip.</string>
-    <string name="voz_consejo_mochila">Carry your backpack in front of you.</string>
-    <string name="voz_consejo_bajar">When getting off, mind the gap between the bus and the platform.</string>
-    <string name="voz_consejo_cruzar">If you cross the street, use the corners and follow the traffic light.</string>
-    <string name="voz_recarga_transbordo">During your %1$s, avoid topping up or checking the balance of your MI or Movimex card.</string>
-    <string name="voz_consejo_acoso">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer.</string>
-    <string name="voz_consejo_acoso_911">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer, or call 9 1 1.</string>
-    <string name="voz_consejo_acoso_cdmx">If you witness or experience any violence or harassment during your trip, please report it to the driver or the station officer, or call 9 1 1. In Mexico City you can also dial star 7 6 5, the SOS Women hotline.</string>
 </resources>

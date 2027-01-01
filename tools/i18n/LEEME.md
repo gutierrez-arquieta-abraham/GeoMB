@@ -7,5 +7,5 @@
   `values-fr`, `values-pt`, `values-de`, `values-it`, `values-ja`, `values-ko`, `values-b+zh+Hans`.
 - Texto nuevo en español: regenera `es.json`, agrega su fila a un `.tsv` y corre `armar.py`.
   Si falta, ese texto sale en español en esos idiomas (no truena).
-- NO se traducen a propósito: `voz_*` (la voz del recorrido es en español), lo que va en correos/PDF a
+- NO se traducen a propósito: `voz_*` (la voz del recorrido es siempre en español, en todos los idiomas, inglés incluido), lo que va en correos/PDF a
   Metrobús/SITRAMYTEM (se arma con `Idiomas.espanol()`), el panel admin, la simulación y nombres propios.
