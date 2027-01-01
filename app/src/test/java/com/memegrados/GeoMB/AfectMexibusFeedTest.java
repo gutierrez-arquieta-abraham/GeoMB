@@ -41,4 +41,16 @@ public class AfectMexibusFeedTest {
         assertTrue(AfectMexibusFeed.parsePost("17:38\nINSURGENTES\nTránsito cordial", 101).isEmpty());
         assertEquals(101, AfectMexibusFeed.parsePost("17:58 Bloqueo en Adolfo López", 101).get(0).linea);
     }
+
+    @Test
+    public void extensionDeServicio_esInformativa_noCierraLaLinea() {
+        List<AfectMexibusFeed.Afect> r = AfectMexibusFeed.parsePost("#MexibusLinea1 Por fin de año se extiende el "
+                + "horario de servicio hasta las 02:00 h; el cierre de estaciones será a la 01:30.", 0);
+        assertEquals(1, r.size());
+        assertEquals(101, r.get(0).linea);
+        assertEquals("Horario extendido", r.get(0).estado);
+        assertTrue(AfectMexibusFeed.esInformativo(r.get(0).estado));
+        r = AfectMexibusFeed.parsePost("#MexibusLinea4 Horario especial por día festivo: de 6:00 a 22:00 h.", 0);
+        assertEquals("Horario especial", r.get(0).estado);
+    }
 }

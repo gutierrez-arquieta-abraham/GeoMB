@@ -176,12 +176,24 @@ public final class AfectMexibusFeed {
         // Situación vigente por línea: el post MÁS RECIENTE (dentro del TTL) manda.
         posts.sort((a, b) -> Long.compare(b.timeMs, a.timeMs));   // descendente
         LinkedHashMap<Integer, Afect> reciente = new LinkedHashMap<>();
+        LinkedHashMap<Integer, Afect> informativo = new LinkedHashMap<>();
         for (Post post : posts) {
-            if (ahora - post.timeMs > ESTADO_TTL_MS) continue;
-            for (Afect a : parsePost(post.message, post.lineaDefecto))
+            for (Afect a : parsePost(post.message, post.lineaDefecto)) {
+                // Horario extendido/especial: informativo, va aparte (no tapa una afectación real
+                // de la línea) y vale hasta 12 h, porque la extensión corre pasada la medianoche.
+                if (esInformativo(a.estado)) {
+                    if (ahora - post.timeMs <= INFORMATIVO_TTL_MS && !informativo.containsKey(a.linea))
+                        informativo.put(a.linea, a);
+                    continue;
+                }
+                if (ahora - post.timeMs > ESTADO_TTL_MS) continue;
                 if (!reciente.containsKey(a.linea)) reciente.put(a.linea, a);
+            }
         }
         List<Manifestaciones.Afectacion> lista = new ArrayList<>();
+        for (Afect a : informativo.values())
+            lista.add(new Manifestaciones.Afectacion("", a.linea, a.lugar, a.estado, "", a.info,
+                    false, Manifestaciones.C_ESTADO));
         Set<String> bloq = new HashSet<>();
         Set<Integer> expresBloq = new HashSet<>();
         for (Afect a : reciente.values()) {
@@ -326,11 +338,30 @@ public final class AfectMexibusFeed {
             + "|sin\\s+servicio\\s+expr[ée]s"
             + "|expr[ée]s\\s+(no\\s+disponible|suspendid\\w*)");
     private static final Pattern E_SUSP = Pattern.compile("suspend|sin servicio|cierre total|se cierra");
+    // Avisos de EXTENSIÓN de servicio / horario especial (fin de año, conciertos, partidos): no son
+    // afectaciones. Estado informativo (no bloquea nada en el ruteo). Se revisa PRIMERO: antes
+    // "el cierre de estaciones será a la 01:30" caía en E_SUSP y cerraba la línea entera.
+    // Misma regla que el servidor (mexibus_afectaciones._EXTENSION).
+    private static final Pattern E_EXTENSION = Pattern.compile(
+            "horario\\s+extendido|servicio\\s+extendido|extension\\s+(?:del?\\s+)?(?:horario|servicio)"
+            + "|(?:se\\s+)?(?:extiende|extendera|extenderemos|extendemos|amplia|ampliara|ampliamos|ampliaremos)"
+            + "\\s+(?:el\\s+|su\\s+|nuestro\\s+)?(?:horario|servicio)"
+            + "|ampliacion\\s+(?:del?\\s+)?horario|horario\\s+ampliado|servicio\\s+ampliado");
+    private static final Pattern E_HORARIO_ESP = Pattern.compile("horario\\s+especial");
     private static final Pattern E_RETR = Pattern.compile("retras|avance lento|servicio lento|marcha lenta|demora|\\blento\\b");
     private static final Pattern E_PASO = Pattern.compile("omite acople|pasa de largo|sin parada|no se detiene");
     private static final Pattern E_CERR = Pattern.compile("estacion(es)? cerrad|cerrad");
 
+    private static final long INFORMATIVO_TTL_MS = 12L * 3600_000L;
+
+    /** Estados que solo informan (extensión de horario): nunca bloquean ni tapan una afectación. */
+    static boolean esInformativo(String estado) {
+        return "Horario extendido".equals(estado) || "Horario especial".equals(estado);
+    }
+
     private static String estadoDe(String tn) {
+        if (E_EXTENSION.matcher(tn).find()) return "Horario extendido";
+        if (E_HORARIO_ESP.matcher(tn).find()) return "Horario especial";
         if (E_REST.matcher(tn).find()) return "Servicio restablecido";
         if (E_CIRC.matcher(tn).find()) return "Servicio parcial";
         if (E_CERR_PUNTUAL.matcher(tn).find()) return "Estación cerrada";
