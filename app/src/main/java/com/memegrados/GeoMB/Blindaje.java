@@ -103,6 +103,13 @@ public final class Blindaje {
         try {
             Telemetria.registrarError(app, Telemetria.ERR_EXCEPCION, "blindaje:" + donde, resumen(t));
         } catch (Throwable ignore) {}
+        // Crashlytics ve solos los cierres; estos errores los atrapa Blindaje y la app sigue,
+        // así que se mandan como "no fatales" para verlos también en la consola de Firebase.
+        try {
+            com.google.firebase.crashlytics.FirebaseCrashlytics cr = com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance();
+            cr.setCustomKey("donde", donde);
+            cr.recordException(t);
+        } catch (Throwable ignore) {}
     }
 
     /** "Clase: mensaje @ primeras líneas de la pila" (corto, para Telemetria). */

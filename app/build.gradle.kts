@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")   // cierres y errores atrapados → consola de Firebase
 }
 
 // Credenciales de Sonda (GTFS-realtime) para el respaldo de UnidadRtDirecto -- NUNCA en el repo
@@ -79,6 +80,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.16.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-crashlytics")   // reportes de cierres (y no fatales de Blindaje)
     implementation("com.google.firebase:firebase-messaging")   // push (FCM): afectaciones y aviso de actualización
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 
