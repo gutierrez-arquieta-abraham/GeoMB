@@ -353,13 +353,42 @@ public class MainActivity extends AppCompatActivity {
         banner = findViewById(R.id.ad_banner);
         // adSize/adUnitId van en el XML (activity_main.xml): fijarlos aquí también revienta con
         // "The ad size/ad unit ID can only be set once on AdView" (AdMob no permite fijarlos 2 veces).
+        // AdMob refresca el banner solo (cada 30-120 s, según la consola). Si un refresco falla
+        // (sin relleno, sin red) el AdView SIGUE mostrando el anuncio anterior; antes aquí se
+        // ocultaba en cada falla y el banner aparecía y desaparecía (y el mapa cambiaba de alto).
+        // Ahora solo se queda oculto mientras ningún anuncio ha cargado; si la primera carga
+        // falla se reintenta con espera creciente (1, 2, 4… hasta 5 min), porque sin un anuncio
+        // cargado AdMob no vuelve a pedir por su cuenta.
         banner.setAdListener(new AdListener() {
-            @Override public void onAdLoaded() { banner.setVisibility(View.VISIBLE); }
+            @Override public void onAdLoaded() {
+                bannerCargado = true;
+                reintentosBanner = 0;
+                banner.setVisibility(View.VISIBLE);
+            }
             @Override public void onAdFailedToLoad(@androidx.annotation.NonNull LoadAdError error) {
+                if (bannerCargado) return;          // refresco fallido: se queda el anuncio anterior
                 banner.setVisibility(View.GONE);
+                long espera = Math.min(300_000L, 60_000L << Math.min(reintentosBanner++, 3));
+                banner.removeCallbacks(reintentarBanner);
+                banner.postDelayed(reintentarBanner, espera);
             }
         });
+        pedirBanner();
+    }
+
+    private boolean bannerCargado;
+    private int reintentosBanner;
+    private final Runnable reintentarBanner = this::pedirBanner;
+
+    private void pedirBanner() {
+        if (banner == null || isFinishing() || isDestroyed()) return;
         try { banner.loadAd(new AdRequest.Builder().build()); } catch (Exception ignore) {}
+    }
+
+    @Override
+    protected void onPause() {
+        if (banner != null) banner.pause();     // AdMob: no refrescar ni contar en segundo plano
+        super.onPause();
     }
 
     @Override
@@ -519,6 +548,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (banner != null) banner.resume();
         // Por si el usuario se regresó de la tienda sin actualizar y el diálogo se perdió (la
         // Activity se recreó, o Android liberó el proceso en segundo plano): se vuelve a mostrar.
         if (ActualizacionObligatoria.requerida()) mostrarBloqueoActualizacion();
@@ -527,7 +557,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (banner != null) banner.destroy();   // libera los recursos del SDK de AdMob
+        if (banner != null) { banner.removeCallbacks(reintentarBanner); banner.destroy(); }   // libera los recursos del SDK de AdMob
         Backend.alRequerirActualizacion = null;   // no dejar colgada esta referencia a la Activity
         Backend.alBloquearAcceso = null;
         super.onDestroy();
