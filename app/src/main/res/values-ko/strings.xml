@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">여정 중에 정류장 안내가 멈추지 않도록 GeoMB의 배터리 제한을 해제하세요. 설정에서 배터리로 들어가 «제한 없음»을 선택합니다. 일부 휴대폰(Xiaomi, Huawei, Oppo)에서는 자동 시작도 켜세요.</string>
     <string name="bateria_abrir_ajustes">설정 열기</string>
     <string name="bateria_ahora_no">나중에</string>
+    <string name="afect_imagen_desc">공지 이미지. 탭하면 전체를 볼 수 있습니다.</string>
 </resources>

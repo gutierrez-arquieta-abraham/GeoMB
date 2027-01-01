@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">Pour que les annonces de station ne s\'arrêtent pas en plein trajet, laissez GeoMB sans restriction de batterie : dans Paramètres, ouvrez Batterie et choisissez « Sans restriction ». Sur certains téléphones (Xiaomi, Huawei, Oppo), activez aussi le démarrage automatique.</string>
     <string name="bateria_abrir_ajustes">Ouvrir les paramètres</string>
     <string name="bateria_ahora_no">Pas maintenant</string>
+    <string name="afect_imagen_desc">Image de l\'avis. Touchez pour l\'afficher en entier.</string>
 </resources>

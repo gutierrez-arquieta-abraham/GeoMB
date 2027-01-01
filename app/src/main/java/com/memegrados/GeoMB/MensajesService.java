@@ -117,6 +117,11 @@ public class MensajesService extends FirebaseMessagingService {
         if (!restablecido && shown.contains(clave)) return;   // ya se avisó: no saturar
 
         String lineaLabel = etiquetaLineaNotif(lineaNum);
+        // Aviso general (todas las líneas de un sistema, p. ej. horarios de fin de año): un solo
+        // push; la etiqueta nombra el/los sistemas en vez de una línea.
+        String general = valor(d.get("general"), "");
+        if (!general.isEmpty()) lineaLabel = etiquetaGeneral(general);
+        final String imagen = Manifestaciones.Afectacion.imagenSegura(d.get("imagen"));
 
         // TEXTO PLANO + logo de línea (sin layout personalizado).
         StringBuilder texto = new StringBuilder();
@@ -148,14 +153,34 @@ public class MensajesService extends FirebaseMessagingService {
         final String cuerpoEs = texto.toString();
         final int lineaFin = lineaNum;
         Traductor.traducirTexto(this, estado, tituloT ->
-                Traductor.traducirTexto(this, cuerpoEs, cuerpoT ->
-                        emitirAfectacion(tituloT, cuerpoT, lineaFin, id)));
+                Traductor.traducirTexto(this, cuerpoEs, cuerpoT -> {
+                    if (imagen.isEmpty()) { emitirAfectacion(tituloT, cuerpoT, lineaFin, id, null); return; }
+                    // La imagen (tabla de horarios) se baja de NUESTRO servidor en segundo plano.
+                    new Thread(() -> emitirAfectacion(tituloT, cuerpoT, lineaFin, id,
+                            ImagenAviso.cargarYa(imagen, 1080)), "notif-imagen").start();
+                }));
+    }
+
+    /** "Mexibús", "Mexicable", "Mexibús y Mexicable", "Metrobús" según las líneas del aviso general. */
+    private static String etiquetaGeneral(String lineasCsv) {
+        boolean mb = false, mxb = false, mxc = false;
+        for (String s : lineasCsv.split(",")) {
+            int n = entero(s.trim());
+            if (n >= 1 && n < 100) mb = true;
+            else if (n >= 100 && n < 200) mxb = true;
+            else if (n >= 200) mxc = true;
+        }
+        java.util.List<String> p = new java.util.ArrayList<>();
+        if (mb) p.add("Metrobús");
+        if (mxb) p.add("Mexibús");
+        if (mxc) p.add("Mexicable");
+        return android.text.TextUtils.join(" y ", p);
     }
 
     /** Arma y lanza la notificación de afectación con textos ya resueltos (traducidos o no).
      *  Corre en el callback ASÍNCRONO de Traductor.traducirTexto, fuera del try/catch de
      *  onMessageReceived, así que necesita su propia protección. */
-    private void emitirAfectacion(String titulo, String cuerpo, int lineaNum, int id) {
+    private void emitirAfectacion(String titulo, String cuerpo, int lineaNum, int id, Bitmap imagen) {
         try {
             NotificationCompat.Builder b = new NotificationCompat.Builder(this, CANAL)
                     .setSmallIcon(R.drawable.ic_bus)
@@ -166,6 +191,11 @@ public class MensajesService extends FirebaseMessagingService {
                     .setCategory(NotificationCompat.CATEGORY_STATUS)
                     .setContentIntent(DestinoNotif.afectacion(this, lineaNum))
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT);
+            if (imagen != null) {
+                // Imagen grande (p. ej. la tabla de horarios): al expandir la notificación.
+                b.setStyle(new NotificationCompat.BigPictureStyle().bigPicture(imagen)
+                        .setSummaryText(cuerpo.replace('\n', ' ')));
+            }
             if (lineaNum > 0) {
                 Linea l = GtfsRepository.porNumero(this, lineaNum);
                 int color = l != null ? l.color : 0xFFD40D0D;

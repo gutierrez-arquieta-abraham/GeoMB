@@ -155,6 +155,44 @@ public class AfectacionesAdapter extends RecyclerView.Adapter<AfectacionesAdapte
         }
         h.lineaNombre.setText(linea != null ? linea.nombre : "");
         h.lineaNombre.setTypeface(Tipografia.metro(ctx), Typeface.BOLD);
+        imagen(h, a);
+    }
+
+    /** Imagen adjunta del aviso (p. ej. tabla de horarios): miniatura bajo el texto; al tocarla
+     *  se ve completa. Se crea una sola vez por tarjeta y se reusa al reciclarla. */
+    private static void imagen(VH h, Manifestaciones.Afectacion a) {
+        ViewGroup cont = (ViewGroup) h.info.getParent();
+        ImageView iv = cont.findViewWithTag("ia_imagen");
+        if (a.imagen == null || a.imagen.isEmpty()) {
+            if (iv != null) iv.setVisibility(View.GONE);
+            return;
+        }
+        android.content.Context ctx = h.itemView.getContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        if (iv == null) {
+            iv = new ImageView(ctx);
+            iv.setTag("ia_imagen");
+            iv.setAdjustViewBounds(true);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Math.round(8 * d);
+            iv.setLayoutParams(lp);
+            iv.setMaxHeight(Math.round(220 * d));
+            iv.setContentDescription(ctx.getString(R.string.afect_imagen_desc));
+            cont.addView(iv);
+        }
+        final ImageView img = iv;
+        final String url = a.imagen;
+        img.setImageDrawable(null);
+        img.setVisibility(View.GONE);
+        img.setOnClickListener(v -> ImagenAviso.verCompleta(v.getContext(), url));
+        img.setTag(R.id.ia_info, url);      // para no pintar una imagen vieja en una tarjeta reciclada
+        ImagenAviso.cargar(url, Math.round(300 * d), b -> {
+            if (b == null || !url.equals(img.getTag(R.id.ia_info))) return;
+            img.setImageBitmap(b);
+            img.setVisibility(View.VISIBLE);
+        });
     }
 
     private static void par(View fila, TextView valor, String s) {

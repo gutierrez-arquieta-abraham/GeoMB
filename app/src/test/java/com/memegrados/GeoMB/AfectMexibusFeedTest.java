@@ -53,4 +53,24 @@ public class AfectMexibusFeedTest {
         r = AfectMexibusFeed.parsePost("#MexibusLinea4 Horario especial por día festivo: de 6:00 a 22:00 h.", 0);
         assertEquals("Horario especial", r.get(0).estado);
     }
+
+    @Test
+    public void avisosDeHorarioGenerales_mexibusYMexicable() {
+        List<AfectMexibusFeed.Afect> r = AfectMexibusFeed.parsePost("👉 Te compartimos los horarios de servicio que "
+                + "brindarán el #Mexicable y #Mexibús para este Jueves 31 de Diciembre y Viernes 1 de Enero del 2027.", 0);
+        assertEquals(9, r.size());
+        assertEquals("Horario especial", r.get(0).estado);
+        r = AfectMexibusFeed.parsePost("Estimado usuario - Te recordamos que este próximo jueves #31deDiciembre y "
+                + "viernes #1deEnero operaremos en horario reducido¡¡ 07:00 - 23:00hrs", 201);
+        assertEquals(2, r.size());
+        assertEquals("Horario reducido", r.get(0).estado);
+    }
+
+    @Test
+    public void imagenSoloDeNuestroServidor() {
+        String ok = "/data/imagen_aviso/" + "a".repeat(40) + ".jpg";
+        assertEquals(ok, Manifestaciones.Afectacion.imagenSegura(ok));
+        assertEquals("", Manifestaciones.Afectacion.imagenSegura("https://pbs.twimg.com/media/X.jpg"));
+        assertEquals("", Manifestaciones.Afectacion.imagenSegura("/data/imagen_aviso/../x.jpg"));
+    }
 }

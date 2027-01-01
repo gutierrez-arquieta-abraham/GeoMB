@@ -816,4 +816,5 @@
     <string name="bateria_mensaje">So station announcements do not stop mid-trip, leave GeoMB without battery restriction: in Settings, open Battery and choose “Unrestricted”. On some phones (Xiaomi, Huawei, Oppo) also turn on auto-start.</string>
     <string name="bateria_abrir_ajustes">Open settings</string>
     <string name="bateria_ahora_no">Not now</string>
+    <string name="afect_imagen_desc">Notice image. Tap to see it full size.</string>
 </resources>

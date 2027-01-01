@@ -80,6 +80,7 @@ public class LlegadasFragment extends Fragment {
     private View txtMexibusTitulo;
     private static final int VERDE_OK = 0xFF2E7D32;   // "Servicio regular"
     private static final int AMBAR_HORARIO = 0xFFFF8F00;   // "Fuera de horario" (sin afectación real)
+    private static final int AZUL_INFO = 0xFF1565C0;       // solo avisos informativos (horario extendido, etc.)
 
     private final List<Estacion> estaciones = new ArrayList<>();
     private final List<String> sentidos = new ArrayList<>();
@@ -498,7 +499,12 @@ public class LlegadasFragment extends Fragment {
         int colorEstado;
         if (afect) {
             textoEstado = aspectos.get(0);
-            colorEstado = 0xFFC8103E;
+            // Solo avisos informativos (horario extendido/reducido/especial, modificaciones
+            // programadas): azul, no el rojo de una afectación real.
+            boolean soloInfo = true;
+            for (Manifestaciones.Afectacion a : el.afectaciones)
+                if (!AfectMexibusFeed.esInformativo(a.estado)) { soloInfo = false; break; }
+            colorEstado = soloInfo ? AZUL_INFO : 0xFFC8103E;
         } else {
             // Sin afectación real: ¿esta línea tiene horario documentado y, si sí, sigue circulando
             // ahora mismo? Sin datos de horario (Horarios.tieneLinea == false, p. ej. Mexicable L2 hoy)

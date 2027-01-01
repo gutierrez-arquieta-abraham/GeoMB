@@ -348,6 +348,17 @@ public final class AfectMexibusFeed {
             + "\\s+(?:el\\s+|su\\s+|nuestro\\s+)?(?:horario|servicio)"
             + "|ampliacion\\s+(?:del?\\s+)?horario|horario\\s+ampliado|servicio\\s+ampliado");
     private static final Pattern E_HORARIO_ESP = Pattern.compile("horario\\s+especial");
+    private static final Pattern E_HORARIO_RED = Pattern.compile(
+            "horario\\s+reducido|(?:reduce|reducimos|reduciremos)\\s+(?:el\\s+|su\\s+|nuestro\\s+)?horario");
+    // "Te compartimos los horarios de servicio…" (los horarios vienen en la imagen del post):
+    // solo si no hubo ningún incidente (se revisa al final de estadoDe).
+    private static final Pattern E_HORARIOS_SERV = Pattern.compile(
+            "horarios?\\s+de\\s+servicio|conoce\\s+(?:los|el)\\s+horarios?");
+    private static final Pattern E_MODIF = Pattern.compile(
+            "(?:tendra|tendran|habra|presentara|presentaran)\\s+modificacion"
+            + "|modificaciones\\s+(?:en\\s+el\\s+servicio|al\\s+servicio|por\\s+eventos?)|servicio\\s+modificado");
+    private static final int[] LINEAS_MEXIBUS = {101, 102, 103, 104, 111, 112, 113};
+    private static final int[] LINEAS_MEXICABLE = {201, 202};
     private static final Pattern E_RETR = Pattern.compile("retras|avance lento|servicio lento|marcha lenta|demora|\\blento\\b");
     private static final Pattern E_PASO = Pattern.compile("omite acople|pasa de largo|sin parada|no se detiene");
     private static final Pattern E_CERR = Pattern.compile("estacion(es)? cerrad|cerrad");
@@ -356,11 +367,13 @@ public final class AfectMexibusFeed {
 
     /** Estados que solo informan (extensión de horario): nunca bloquean ni tapan una afectación. */
     static boolean esInformativo(String estado) {
-        return "Horario extendido".equals(estado) || "Horario especial".equals(estado);
+        return "Horario extendido".equals(estado) || "Horario especial".equals(estado)
+                || "Horario reducido".equals(estado) || "Modificaciones programadas".equals(estado);
     }
 
     private static String estadoDe(String tn) {
         if (E_EXTENSION.matcher(tn).find()) return "Horario extendido";
+        if (E_HORARIO_RED.matcher(tn).find()) return "Horario reducido";
         if (E_HORARIO_ESP.matcher(tn).find()) return "Horario especial";
         if (E_REST.matcher(tn).find()) return "Servicio restablecido";
         if (E_CIRC.matcher(tn).find()) return "Servicio parcial";
@@ -370,6 +383,8 @@ public final class AfectMexibusFeed {
         if (E_RETR.matcher(tn).find()) return "Retraso en el servicio";
         if (E_PASO.matcher(tn).find()) return "Paso de largo";
         if (E_CERR.matcher(tn).find()) return "Estación cerrada";
+        if (E_MODIF.matcher(tn).find()) return "Modificaciones programadas";
+        if (E_HORARIOS_SERV.matcher(tn).find()) return "Horario especial";
         return "Afectación en el servicio";
     }
 
@@ -438,12 +453,20 @@ public final class AfectMexibusFeed {
         // post así se descartaría por completo (ni P_GUARD ni lineasEnTexto encontrarían nada).
         if (!P_GUARD.matcher(tn).find() && lineaDefecto == 0) return out;
         Map<Integer, Boolean> lineas = lineasEnTexto(tn);
+        String estado = estadoDe(tn);
+        if (lineas.isEmpty() && esInformativo(estado)) {
+            // Aviso general de horario ("#Mexicable y #Mexibús", o la cuenta de Mexicable sin decir
+            // línea): todas las líneas del sistema (misma regla que el servidor).
+            lineas = new LinkedHashMap<>();
+            if (tn.contains("mexibus")) for (int c : LINEAS_MEXIBUS) lineas.put(c, Boolean.TRUE);
+            if (tn.contains("mexicable") || (lineaDefecto > 200 && lineaDefecto < 300))
+                for (int c : LINEAS_MEXICABLE) lineas.put(c, Boolean.TRUE);
+        }
         if (lineas.isEmpty()) {
             if (lineaDefecto == 0) return out;
             lineas = new LinkedHashMap<>();
             lineas.put(lineaDefecto, Boolean.TRUE);
         }
-        String estado = estadoDe(tn);
         if ("Afectación en el servicio".equals(estado) && !P_INCIDENTE.matcher(tn).find()) return out;
         String lugar = lugarDe(texto);
         String info = infoDe(texto);

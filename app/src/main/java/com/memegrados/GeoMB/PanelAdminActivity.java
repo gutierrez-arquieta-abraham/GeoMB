@@ -75,7 +75,7 @@ public class PanelAdminActivity extends AppCompatActivity {
             "Obstrucción de carril", "Manifestación",
             "Paso de largo", "Estación cerrada", "Estación en mantenimiento",
             "Afectación en el servicio", "Servicio restablecido",
-            "Horario extendido", "Horario especial",
+            "Horario extendido", "Horario reducido", "Horario especial", "Modificaciones programadas",
     };
 
     private View scrollForm, txtVacio;

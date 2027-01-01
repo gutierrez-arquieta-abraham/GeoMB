@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">Damit die Stationsansagen nicht mitten in der Fahrt aufhören, lass GeoMB ohne Akku-Beschränkung laufen: Öffne in den Einstellungen „Akku“ und wähle „Nicht eingeschränkt“. Auf manchen Telefonen (Xiaomi, Huawei, Oppo) aktiviere außerdem den Autostart.</string>
     <string name="bateria_abrir_ajustes">Einstellungen öffnen</string>
     <string name="bateria_ahora_no">Jetzt nicht</string>
+    <string name="afect_imagen_desc">Bild der Meldung. Tippen, um es ganz anzuzeigen.</string>
 </resources>

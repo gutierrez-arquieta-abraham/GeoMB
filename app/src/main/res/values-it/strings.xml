@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">Perché gli avvisi di stazione non si interrompano a metà tragitto, lascia GeoMB senza restrizioni della batteria: in Impostazioni apri Batteria e scegli «Senza restrizioni». Su alcuni telefoni (Xiaomi, Huawei, Oppo) attiva anche l\'avvio automatico.</string>
     <string name="bateria_abrir_ajustes">Apri impostazioni</string>
     <string name="bateria_ahora_no">Non ora</string>
+    <string name="afect_imagen_desc">Immagine dell\'avviso. Tocca per vederla intera.</string>
 </resources>

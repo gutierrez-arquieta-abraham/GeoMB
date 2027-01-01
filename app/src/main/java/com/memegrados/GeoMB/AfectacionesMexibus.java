@@ -81,11 +81,11 @@ public final class AfectacionesMexibus {
                                             TextoAfectacion.limpiarLugar(p.isNull("lugar") ? "" : p.optString("lugar", "")),
                                             p.isNull("estado") ? "" : p.optString("estado", ""), "",
                                             TextoAfectacion.limpiarInfo(p.isNull("info") ? "" : p.optString("info", "")),
-                                            false, Manifestaciones.C_ESTADO));
+                                            false, Manifestaciones.C_ESTADO, p.optString("imagen", "")));
                                 }
                             } else {
                                 lista.add(new Manifestaciones.Afectacion("", linea, lugar, estado, "", info,
-                                        false, Manifestaciones.C_ESTADO));
+                                        false, Manifestaciones.C_ESTADO, a.optString("imagen", "")));
                             }
                             // Bloqueo de ruteo según el caso (suspensión total / circuito / paso de largo).
                             Linea l = GtfsRepository.porNumero(app, linea);

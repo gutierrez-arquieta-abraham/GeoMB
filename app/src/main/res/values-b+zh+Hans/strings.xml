@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">为避免行程中途停止车站提醒，请取消 GeoMB 的电池限制：在“设置”中进入“电池”，选择“无限制”。部分手机（小米、华为、OPPO）还需开启自启动。</string>
     <string name="bateria_abrir_ajustes">打开设置</string>
     <string name="bateria_ahora_no">以后再说</string>
+    <string name="afect_imagen_desc">通知图片。点按可查看完整图片。</string>
 </resources>

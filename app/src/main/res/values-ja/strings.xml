@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">ルート案内の途中で停留所のお知らせが止まらないよう、GeoMBのバッテリー制限を解除してください。設定の「バッテリー」で「制限なし」を選びます。一部の端末（Xiaomi、Huawei、Oppo）では自動起動もオンにしてください。</string>
     <string name="bateria_abrir_ajustes">設定を開く</string>
     <string name="bateria_ahora_no">今はしない</string>
+    <string name="afect_imagen_desc">お知らせの画像。タップすると全体を表示します。</string>
 </resources>

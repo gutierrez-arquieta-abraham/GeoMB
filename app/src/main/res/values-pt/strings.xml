@@ -649,4 +649,5 @@
     <string name="bateria_mensaje">Para que os avisos de estação não parem no meio do trajeto, deixe o GeoMB sem restrição de bateria: em Configurações, entre em Bateria e escolha «Sem restrições». Em alguns celulares (Xiaomi, Huawei, Oppo), ative também a inicialização automática.</string>
     <string name="bateria_abrir_ajustes">Abrir configurações</string>
     <string name="bateria_ahora_no">Agora não</string>
+    <string name="afect_imagen_desc">Imagem do aviso. Toque para vê-la inteira.</string>
 </resources>

@@ -944,4 +944,5 @@
     <string name="voz_consejo_acoso">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación.</string>
     <string name="voz_consejo_acoso_911">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno.</string>
     <string name="voz_consejo_acoso_cdmx">Si percibe algún tipo de violencia o acoso durante su trayecto, favor de reportarlo al conductor o al oficial de la estación, o llame al nueve, uno, uno. En la Ciudad de México también puede marcar asterisco siete, seis, cinco: Línea S O S Mujeres.</string>
+    <string name="afect_imagen_desc">Imagen del aviso. Toca para verla completa.</string>
 </resources>

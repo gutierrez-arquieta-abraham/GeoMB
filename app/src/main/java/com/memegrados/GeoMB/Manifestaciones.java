@@ -54,6 +54,9 @@ public final class Manifestaciones {
         public final String info;       // información adicional
         public final boolean elevador;  // elevador/ascensor (solo movilidad reducida)
         public final int categoria;     // C_ESTADO / C_ELEVADOR / C_MANTENIMIENTO
+        /** Imagen adjunta del aviso (p. ej. la tabla de horarios que el tuit trae solo en la
+         *  foto), o "". Ruta de NUESTRO servidor (ver {@link #imagenSegura}). */
+        public final String imagen;
 
         public Afectacion(String linea, int lineaNum, String lugar, String estado,
                           String direccion, String info, boolean elevador) {
@@ -63,6 +66,12 @@ public final class Manifestaciones {
 
         public Afectacion(String linea, int lineaNum, String lugar, String estado,
                           String direccion, String info, boolean elevador, int categoria) {
+            this(linea, lineaNum, lugar, estado, direccion, info, elevador, categoria, "");
+        }
+
+        public Afectacion(String linea, int lineaNum, String lugar, String estado,
+                          String direccion, String info, boolean elevador, int categoria, String imagen) {
+            this.imagen = imagenSegura(imagen);
             this.linea = linea != null ? linea : "";
             this.lineaNum = lineaNum;
             this.lugar = lugar != null ? lugar : "";
@@ -71,6 +80,14 @@ public final class Manifestaciones {
             this.info = info != null ? info : "";
             this.elevador = elevador;
             this.categoria = categoria;
+        }
+
+        /** Solo la copia guardada en nuestro servidor ("/data/imagen_aviso/<sha1>.jpg"): la app
+         *  nunca pide imágenes a X ni a Facebook. Cualquier otra cosa se descarta. */
+        public static String imagenSegura(String url) {
+            if (url == null) return "";
+            String u = url.trim();
+            return u.matches("/data/imagen_aviso/[0-9a-f]{40}\\.jpg") ? u : "";
         }
 
         /** Clave estable de la situación (para no repetir avisos). */
