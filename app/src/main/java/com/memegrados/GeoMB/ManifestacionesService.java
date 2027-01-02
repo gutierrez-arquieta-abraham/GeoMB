@@ -257,7 +257,40 @@ public class ManifestacionesService extends Service {
 
     private final Runnable tick = this::revisar;
 
+    // ---- Lectura local encendida/apagada (panel oculto de pruebas de Configuración) ----
+    // Si en un teléfono la lectura de la página de Metrobús falla o gasta de más, se apaga ahí y la
+    // app usa solo lo que manda el servidor (panel + respaldo de cierres por sentido en
+    // AfectacionesMexibus). Por defecto ENCENDIDA (igual que antes de existir el interruptor).
+    private static final String PREF_LECTURA = "geomb_lectura_local";
+    private static final String K_ACTIVA = "activa";
+    /** Última vez (epoch ms) que la lectura local sí trajo la tabla de estado; 0 = ninguna aún. */
+    static volatile long ultimaLecturaOk = 0L;
+    /** Última vez (epoch ms) que un ciclo de lectura terminó SIN traer la tabla (falla). */
+    static volatile long ultimaLecturaFallida = 0L;
+
+    public static boolean lecturaLocalActiva(android.content.Context c) {
+        return c.getSharedPreferences(PREF_LECTURA, MODE_PRIVATE).getBoolean(K_ACTIVA, true);
+    }
+
+    /** Enciende o apaga la lectura local en este teléfono. Al apagarla detiene el servicio y borra
+     *  lo que había leído (bloqueos, cortes y tarjetas locales); lo del servidor sigue igual. */
+    public static void setLecturaLocalActiva(android.content.Context c, boolean activa) {
+        c.getSharedPreferences(PREF_LECTURA, MODE_PRIVATE).edit().putBoolean(K_ACTIVA, activa).apply();
+        if (activa) {
+            iniciar(c);
+        } else {
+            c.stopService(new Intent(c, ManifestacionesService.class));
+            Manifestaciones.actualizar(new HashSet<>(), new java.util.HashMap<>(), new java.util.HashMap<>(),
+                    new ArrayList<>(), "");
+            Manifestaciones.setExtraPorEstacion(new java.util.HashMap<>());
+            Manifestaciones.reemplazarCortesReales(new HashSet<>());
+            ultimaLecturaOk = 0L;
+            ultimaLecturaFallida = 0L;
+        }
+    }
+
     public static void iniciar(android.content.Context c) {
+        if (!lecturaLocalActiva(c)) return;   // apagada en este teléfono (panel oculto)
         try {
             androidx.core.content.ContextCompat.startForegroundService(
                     c, new Intent(c, ManifestacionesService.class));
@@ -363,6 +396,8 @@ public class ManifestacionesService extends Service {
         try {
             procesarFilas(jsonValue);
             guardarStore();
+            if (estadoFilas > 0) ultimaLecturaOk = System.currentTimeMillis();
+            else ultimaLecturaFallida = System.currentTimeMillis();
             notificar();
         } catch (Exception e) {
             Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "ManifestacionesService.onEstado", String.valueOf(e.getMessage()));

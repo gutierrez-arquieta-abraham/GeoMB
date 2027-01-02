@@ -780,6 +780,28 @@
                 android:text="@string/modo_ver_claves"
                 android:visibility="gone" />
 
+            <!-- Lectura local de la página de Metrobús (ManifestacionesService) en este teléfono -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/mb_outline" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_lectura_local"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/lectura_local_sw" />
+
+            <TextView
+                android:id="@+id/tv_lectura_local"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
             <!-- Simulador de afectación (prueba del planificador por sentido) -->
             <View
                 android:layout_width="match_parent"

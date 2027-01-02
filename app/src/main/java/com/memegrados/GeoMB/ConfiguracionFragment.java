@@ -146,6 +146,7 @@ public class ConfiguracionFragment extends Fragment {
         configurarOpcionesPrivacidad(view);
         configurarPrivacidadPublicaYEliminarCuenta(view);
         configurarSimulador(view);
+        configurarLecturaLocal(view);
 
         panel = view.findViewById(R.id.panel_personalizado);
         swCachondo = view.findViewById(R.id.sw_cachondo);
@@ -640,6 +641,29 @@ public class ConfiguracionFragment extends Fragment {
      * Inyector de PRUEBA: simula una afectación por sentido (línea, estación, sentido) para
      * validar el planificador sin esperar una afectación real. "Quitar" la borra.
      */
+    /** Interruptor de la lectura local de la página de Metrobús (ManifestacionesService) en este
+     *  teléfono, con su estado: si está trayendo la tabla o si está fallando. */
+    private void configurarLecturaLocal(View v) {
+        final SwitchMaterial sw = v.findViewById(R.id.sw_lectura_local);
+        final TextView tv = v.findViewById(R.id.tv_lectura_local);
+        if (sw == null || tv == null) return;
+        sw.setChecked(ManifestacionesService.lecturaLocalActiva(requireContext()));
+        estadoLecturaLocal(tv, sw.isChecked());
+        sw.setOnCheckedChangeListener((b, on) -> {
+            ManifestacionesService.setLecturaLocalActiva(requireContext(), on);
+            estadoLecturaLocal(tv, on);
+        });
+    }
+
+    private void estadoLecturaLocal(TextView tv, boolean on) {
+        if (!on) { tv.setText(R.string.lectura_local_off); return; }
+        long ok = ManifestacionesService.ultimaLecturaOk, mal = ManifestacionesService.ultimaLecturaFallida;
+        long ahora = System.currentTimeMillis();
+        if (mal > ok) tv.setText(getString(R.string.lectura_local_falla, (int) ((ahora - mal) / 60000)));
+        else if (ok > 0) tv.setText(getString(R.string.lectura_local_ok, (int) ((ahora - ok) / 60000)));
+        else tv.setText(R.string.lectura_local_sin_datos);
+    }
+
     private void configurarSimulador(View v) {
         final Spinner spL = v.findViewById(R.id.sp_sim_linea);
         final Spinner spE = v.findViewById(R.id.sp_sim_estacion);

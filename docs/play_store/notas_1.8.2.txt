@@ -1,0 +1,10 @@
+<es-419>
+• El planificador respeta las estaciones sin servicio en un solo sentido (por ejemplo, obstrucción de carril): te lleva a la siguiente estación y te regresa.
+• Horarios especiales de Mexibús y Mexicable en días festivos, publicados por GeoMB.
+• Más estabilidad en los avisos de servicio.
+</es-419>
+<en-US>
+• The planner respects stations closed in only one direction (for example, a blocked lane): it takes you to the next station and brings you back.
+• Special Mexibús and Mexicable schedules on holidays, published by GeoMB.
+• More stable service notices.
+</en-US>
