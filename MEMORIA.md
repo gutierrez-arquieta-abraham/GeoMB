@@ -216,6 +216,11 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
     muestra 60 s en la notificación del recorrido (texto colapsado + `nr_aviso` en la expandida).
 
 ## Afectaciones + notificaciones (evitar duplicados)
+- **Avisos de GeoMB desde Instagram (ene-2027):** push `tipo: "aviso_geomb"` (tema `actualizaciones`, canal
+  `avisos_geomb`, notificación con imagen grande) → `AvisosGeoMB.guardarPendiente`; al abrir `MainActivity`/`CitiActivity`
+  (`onResume`, si no hay bloqueo ni actualización obligatoria) `AvisosGeoMB.revisar` muestra UNA vez la ventana emergente
+  (título, imagen de `/data/imagen_aviso/…`, texto; traducidos con `Traductor`). Sin push, la toma de
+  `/data/avisos_geomb.json` (vigentes). Vistos en `geomb_avisos/vistos`. Servidor: `avisos_instagram.py` (metrobus_app).
 - **EC2 push** → `MensajesService.notificarAfectacion` (topic `afectaciones`), autoritativo cuando el EC2 vive.
 - **Local Metrobús** → `ManifestacionesService` (WebView scraping incidentesmovilidad.cdmx). **Local Mexibús** → `AfectMexibusFeed`
   (port a Java del parser de `mexibus_afectaciones.py`, lee los MISMOS 3 RSS). Ambos solo cuando EC2 caído.

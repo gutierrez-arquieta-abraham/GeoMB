@@ -553,6 +553,7 @@ public class MainActivity extends AppCompatActivity {
         // Activity se recreó, o Android liberó el proceso en segundo plano): se vuelve a mostrar.
         if (ActualizacionObligatoria.requerida()) mostrarBloqueoActualizacion();
         if (AccesoBloqueado.bloqueado()) mostrarAccesoBloqueado();
+        else if (!ActualizacionObligatoria.requerida()) AvisosGeoMB.revisar(this);   // aviso publicado en Instagram (ventana emergente, una vez)
     }
 
     @Override

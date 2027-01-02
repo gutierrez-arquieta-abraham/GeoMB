@@ -183,6 +183,7 @@ public class CitiActivity extends AppCompatActivity {
         super.onResume();
         if (ActualizacionObligatoria.requerida()) bloqueoActualizacion();   // por si se perdió al volver de la tienda
         if (AccesoBloqueado.bloqueado()) bloqueoAcceso();
+        else if (!ActualizacionObligatoria.requerida()) AvisosGeoMB.revisar(this);
     }
 
     // Navegación pedida mientras la actividad ya guardó su estado (p. ej. tocar la notificación de

@@ -805,6 +805,9 @@
     <string name="lectura_local_sin_datos">On. No reading has finished yet.</string>
     <string name="lectura_local_ok">On. Last good reading: %1$d min ago.</string>
     <string name="lectura_local_falla">On, but failing: the last reading did not get the status table (%1$d min ago). If it keeps failing, turn it off here.</string>
+    <string name="canal_avisos_geomb">GeoMB notices</string>
+    <string name="aviso_geomb_titulo">GeoMB notice</string>
+    <string name="aviso_geomb_ok">Got it</string>
     <string name="sim_titulo">Simulate a disruption (test)</string>
     <string name="sim_btn_simular">Simulate a disruption (station · direction)</string>
     <string name="sim_btn_sin_servicio">No service (section: from → to)</string>

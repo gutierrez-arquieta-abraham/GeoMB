@@ -52,6 +52,8 @@ public class MensajesService extends FirebaseMessagingService {
 
     private static final String CANAL = "avisos_push";
     private static final String CANAL_ACT = "actualizaciones";
+    private static final String CANAL_AVISOS = "avisos_geomb";
+    private static final int ID_AVISO_BASE = 4600;
     // Mismo ID de canal que SeguimientoService.CH_ALERTA ("alertas de cercanía") -- a propósito:
     // para el usuario es el MISMO concepto ("tu unidad está cerca"), solo que esta llega por FCM
     // en vez de calcularse localmente; así comparten el mismo control de Ajustes del sistema
@@ -78,6 +80,10 @@ public class MensajesService extends FirebaseMessagingService {
             }
             if ("unidad_cerca".equals(tipo)) {
                 notificarUnidadCerca(d);
+                return;
+            }
+            if ("aviso_geomb".equals(tipo)) {
+                notificarAvisoGeoMB(d);
                 return;
             }
             // Por defecto: afectación al servicio.
@@ -219,6 +225,40 @@ public class MensajesService extends FirebaseMessagingService {
     }
 
     /** Aviso de que hay una actualización; al tocar abre la ficha en la tienda. */
+    /** Aviso de GeoMB publicado en Instagram (avisos_instagram.py): notificación con la imagen
+     *  grande y, al abrir la app, ventana emergente una sola vez (AvisosGeoMB). */
+    private void notificarAvisoGeoMB(Map<String, String> d) {
+        final String id = valor(d.get("id"), "");
+        if (id.isEmpty() || AvisosGeoMB.visto(this, id)) return;
+        AvisosGeoMB.guardarPendiente(this, d);
+        final String tit = valor(d.get("titulo"), getString(R.string.aviso_geomb_titulo));
+        final String cue = valor(d.get("texto"), "");
+        final String imagen = Manifestaciones.Afectacion.imagenSegura(d.get("imagen"));
+        final int nid = ID_AVISO_BASE + ((id.hashCode() & 0x7fffffff) % 1000);
+        Traductor.traducirTexto(this, tit, titT ->
+                Traductor.traducirTexto(this, cue, cueT -> new Thread(() -> {
+                    try {
+                        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CANAL_AVISOS)
+                                .setSmallIcon(R.drawable.ic_bus)
+                                .setContentTitle(titT)
+                                .setContentText(cueT)
+                                .setStyle(new NotificationCompat.BigTextStyle().bigText(cueT))
+                                .setAutoCancel(true)
+                                .setContentIntent(DestinoNotif.mapa(this))
+                                .setPriority(NotificationCompat.PRIORITY_HIGH);
+                        Bitmap img = imagen.isEmpty() ? null : ImagenAviso.cargarYa(imagen, 1080);
+                        if (img != null) {
+                            b.setLargeIcon(img).setStyle(new NotificationCompat.BigPictureStyle()
+                                    .bigPicture(img).bigLargeIcon((Bitmap) null).setSummaryText(cueT));
+                        }
+                        NotificationManager nm = getSystemService(NotificationManager.class);
+                        if (nm != null) nm.notify(nid, b.build());
+                    } catch (Throwable t) {
+                        Telemetria.registrarError(this, Telemetria.ERR_EXCEPCION, "MensajesService.notificarAvisoGeoMB", String.valueOf(t));
+                    }
+                }, "notif-aviso").start()));
+    }
+
     private void notificarActualizacion(String titulo, String texto, long versionRemota) {
         if (!Modos.notifActualizaciones(this)) return;   // el usuario desactivó los avisos de actualización
         // Solo avisa si el dispositivo está desactualizado (versionCode local < remoto).
@@ -319,6 +359,8 @@ public class MensajesService extends FirebaseMessagingService {
                     getString(R.string.canal_manifestaciones_avisos), NotificationManager.IMPORTANCE_DEFAULT));
             nm.createNotificationChannel(new NotificationChannel(CANAL_ACT,
                     getString(R.string.canal_actualizaciones), NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(CANAL_AVISOS,
+                    getString(R.string.canal_avisos_geomb), NotificationManager.IMPORTANCE_HIGH));
             // Mismas propiedades que SeguimientoService.crearCanales() para este mismo ID de
             // canal (ver CANAL_PROXIMIDAD arriba) -- createNotificationChannel() es idempotente,
             // así que no importa cuál de los dos servicios lo registre primero.

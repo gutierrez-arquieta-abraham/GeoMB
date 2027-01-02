@@ -909,6 +909,9 @@
     <string name="lectura_local_sin_datos">Encendida. Aún no termina ninguna lectura.</string>
     <string name="lectura_local_ok">Encendida. Última lectura correcta: hace %1$d min.</string>
     <string name="lectura_local_falla">Encendida, pero está fallando: la última lectura no trajo la tabla de estado (hace %1$d min). Si sigue así, apágala aquí.</string>
+    <string name="canal_avisos_geomb">Avisos de GeoMB</string>
+    <string name="aviso_geomb_titulo">Aviso de GeoMB</string>
+    <string name="aviso_geomb_ok">Entendido</string>
     <string name="sim_titulo">Simular afectación (prueba)</string>
     <string name="sim_btn_simular">Simular afectación (estación · sentido)</string>
     <string name="sim_btn_sin_servicio">Sin servicio (tramo: desde → hasta)</string>
