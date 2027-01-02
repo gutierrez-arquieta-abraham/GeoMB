@@ -235,8 +235,10 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   nombre exacto; nada con retraso, «ambos sentidos», rangos «A - B» ni «línea completa») → `Manifestaciones.porSentidoPanel`,
   que consultan `bloqueadoHacia`/`sentidosBloqueados`. El planificador ya sabe seguir a la siguiente estación y regresar
   (transbordo al sentido contrario de la misma línea). Test: `AfectacionesMexibusSentidoMetrobusTest`.
-- **Interruptor de la lectura local (ene-2027):** en el panel oculto de pruebas de Configuración, «Lectura local de
-  Metrobús en este teléfono» (`sw_lectura_local`). Guardado en `geomb_lectura_local/activa`, **encendido por defecto**.
+- **Interruptor de la lectura local (ene-2027):** en el modo personalizado, **oculto hasta escribir la frase
+  `Modos.FRASE_LECTURA_METROBUS` = «Estado del servicio en el teléfono»** (igual que «Feed en el teléfono» para el
+  GTFS-rt local), «Lectura local de Metrobús en este teléfono» (`sw_lectura_local`). Al salir del modo personalizado
+  vuelve a encenderse. Guardado en `geomb_lectura_local/activa`, **encendido por defecto**.
   Apagado: `ManifestacionesService.iniciar()` no arranca, el servicio se detiene y se borran sus bloqueos/cortes/tarjetas;
   el ruteo queda con lo del servidor (incl. el respaldo de cierres por sentido). Ojo: apagado tampoco hay respaldo local de
   avisos Metrobús/Mexibús si el servidor se cae. El panel muestra si la última lectura trajo la tabla (`ultimaLecturaOk`)

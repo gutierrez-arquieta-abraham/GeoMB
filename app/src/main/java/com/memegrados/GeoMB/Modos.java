@@ -77,6 +77,11 @@ public final class Modos {
     // (UnidadRtEdge, y UnidadRtDirecto si el servidor no responde). Por defecto la app solo usa lo
     // que ya interpretó el servidor; esta función oculta la reactiva.
     public static final String FRASE_INTERPRETACION_LOCAL = "Feed en el teléfono";
+    // Lectura local de la página de Metrobús (ManifestacionesService): ENCENDIDA por defecto para
+    // todos; esta frase solo muestra su interruptor en el panel, para apagarla en un teléfono donde
+    // falla o gasta de más (y volver a encenderla). Ver ManifestacionesService.setLecturaLocalActiva.
+    public static final String FRASE_LECTURA_METROBUS = "Estado del servicio en el teléfono";
+    private static final String K_LECTURA_MB_DESB = "lectura_metrobus_desb";
 
     private Modos() {}
 
@@ -145,6 +150,8 @@ public final class Modos {
             setCachondo(c, false); setPbs(c, false); setEstiloCiti(c, false);
             setVozXimenaMetrobus(c, false); setVozXimenaMexibus(c, false); setVozXimenaMexicable(c, false);
             setVerUnidadesPatio(c, false); setInterpretacionLocal(c, false);
+            // La lectura local vuelve a su valor normal (encendida) al salir del modo personalizado.
+            if (!ManifestacionesService.lecturaLocalActiva(c)) ManifestacionesService.setLecturaLocalActiva(c, true);
         }
     }
 
@@ -171,6 +178,14 @@ public final class Modos {
 
     public static boolean patioDesbloqueado(Context c) {
         return personalizado(c) && (p(c).getBoolean(K_PATIO_DESB, false) || p(c).getBoolean(K_UNIDADES_PATIO, false));
+    }
+
+    public static boolean lecturaMetrobusDesbloqueada(Context c) {
+        return personalizado(c) && p(c).getBoolean(K_LECTURA_MB_DESB, false);
+    }
+
+    public static void desbloquearLecturaMetrobus(Context c) {
+        p(c).edit().putBoolean(K_LECTURA_MB_DESB, true).apply();
     }
 
     public static boolean interpretacionLocalDesbloqueada(Context c) {

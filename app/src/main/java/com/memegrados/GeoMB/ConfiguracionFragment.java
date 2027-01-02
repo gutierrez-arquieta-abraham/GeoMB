@@ -571,6 +571,9 @@ public class ConfiguracionFragment extends Fragment {
         } else if (Modos.FRASE_INTERPRETACION_LOCAL.equals(f)) {
             Modos.setInterpretacionLocal(requireContext(), true);
             Toast.makeText(requireContext(), R.string.modo_frase_ok, Toast.LENGTH_SHORT).show();
+        } else if (Modos.FRASE_LECTURA_METROBUS.equals(f)) {
+            Modos.desbloquearLecturaMetrobus(requireContext());
+            Toast.makeText(requireContext(), R.string.modo_frase_ok, Toast.LENGTH_SHORT).show();
         } else if (Modos.FRASE_UNIDADES_PATIO.equals(f)) {
             Modos.setVerUnidadesPatio(requireContext(), true);
             Toast.makeText(requireContext(), R.string.modo_frase_ok, Toast.LENGTH_SHORT).show();
@@ -604,6 +607,16 @@ public class ConfiguracionFragment extends Fragment {
         boolean interp = Modos.interpretacionLocal(requireContext());
         swInterpLocal.setVisibility(Modos.interpretacionLocalDesbloqueada(requireContext()) ? View.VISIBLE : View.GONE);
         swInterpLocal.setChecked(interp);
+        View swLectura = getView() == null ? null : getView().findViewById(R.id.sw_lectura_local);
+        View tvLectura = getView() == null ? null : getView().findViewById(R.id.tv_lectura_local);
+        if (swLectura != null && tvLectura != null) {
+            boolean desb = Modos.lecturaMetrobusDesbloqueada(requireContext());
+            boolean on = ManifestacionesService.lecturaLocalActiva(requireContext());
+            swLectura.setVisibility(desb ? View.VISIBLE : View.GONE);
+            tvLectura.setVisibility(desb ? View.VISIBLE : View.GONE);
+            ((SwitchMaterial) swLectura).setChecked(on);
+            estadoLecturaLocal((TextView) tvLectura, on);
+        }
         int visXimena = vozXimenaDisp ? View.VISIBLE : View.GONE;
         swVozXimenaMetrobus.setVisibility(visXimena);
         swVozXimenaMetrobus.setChecked(Modos.vozXimenaMetrobus(requireContext()));
@@ -649,7 +662,9 @@ public class ConfiguracionFragment extends Fragment {
         if (sw == null || tv == null) return;
         sw.setChecked(ManifestacionesService.lecturaLocalActiva(requireContext()));
         estadoLecturaLocal(tv, sw.isChecked());
-        sw.setOnCheckedChangeListener((b, on) -> {
+        // Click (no OnCheckedChange): refrescar() también hace setChecked y no debe reaplicarlo.
+        sw.setOnClickListener(x -> {
+            boolean on = sw.isChecked();
             ManifestacionesService.setLecturaLocalActiva(requireContext(), on);
             estadoLecturaLocal(tv, on);
         });
