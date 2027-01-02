@@ -58,6 +58,7 @@ public final class AfectacionesMexibus {
             try {
                 List<Manifestaciones.Afectacion> lista = new ArrayList<>();
                 Set<String> bloq = new HashSet<>();   // estaciones a bloquear (líneas suspendidas)
+                java.util.Map<String, Set<String>> mbSentido = new java.util.HashMap<>();   // Metrobús, un sentido
                 try {
                     String json = Backend.descargar(Config.PATH_AFECT_MXB);   // con failover
                     JSONObject o = new JSONObject(json);
@@ -78,6 +79,10 @@ public final class AfectacionesMexibus {
                                 for (int k = 0; k < partes.length(); k++) {
                                     JSONObject p = partes.optJSONObject(k);
                                     if (p == null) continue;
+                                    if (linea >= 1 && linea <= 7)
+                                        sentidoMetrobus(app, linea, p.optString("estado", ""),
+                                                TextoAfectacion.limpiarLugar(p.optString("lugar", "")),
+                                                p.optString("info", ""), mbSentido);
                                     lista.add(new Manifestaciones.Afectacion("", linea,
                                             TextoAfectacion.limpiarLugar(p.isNull("lugar") ? "" : p.optString("lugar", "")),
                                             p.isNull("estado") ? "" : p.optString("estado", ""), "",
@@ -87,6 +92,8 @@ public final class AfectacionesMexibus {
                             } else {
                                 lista.add(new Manifestaciones.Afectacion("", linea, lugar, estado, "", info,
                                         false, Manifestaciones.C_ESTADO, a.optString("imagen", "")));
+                                if (linea >= 1 && linea <= 7)
+                                    sentidoMetrobus(app, linea, estado, lugar, a.optString("info", ""), mbSentido);
                             }
                             // Bloqueo de ruteo según el caso (suspensión total / circuito / paso de largo).
                             Linea l = GtfsRepository.porNumero(app, linea);
@@ -102,6 +109,7 @@ public final class AfectacionesMexibus {
                 }
                 boolean cambio = Manifestaciones.setMexibus(lista);
                 Manifestaciones.setMexibusBloqueadas(bloq);
+                cambio |= Manifestaciones.setMetrobusPorSentidoPanel(mbSentido);
                 if (cambio && alTerminar != null) {
                     MAIN.post(() -> {
                         try { alTerminar.run(); } catch (Exception e) {
@@ -113,6 +121,20 @@ public final class AfectacionesMexibus {
                 android.util.Log.w("GeoMB", "AfectacionesMexibus: fallo en segundo plano", t);
             }
         });
+    }
+
+    /** Agrega a {@code out} el cierre de un sentido de Metrobús que describe una fila del panel
+     *  (ver {@link ManifestacionesService#estacionesSentidoMetrobus}), con las estaciones reales de esa línea. */
+    private static void sentidoMetrobus(Context app, int linea, String estado, String lugar, String info,
+                                        java.util.Map<String, Set<String>> out) {
+        Linea l = GtfsRepository.porNumero(app, linea);
+        if (l == null) return;
+        List<String> nombres = new ArrayList<>();
+        for (Estacion e : l.estaciones) nombres.add(e.nombre);
+        String[] r = ManifestacionesService.estacionesSentidoMetrobus(linea, estado, lugar, info, nombres);
+        if (r == null) return;
+        for (int i = 1; i < r.length; i++)
+            out.computeIfAbsent(Planificador.claveTerminal(linea) + "|" + r[i], z -> new HashSet<>()).add(r[0]);
     }
 
     /**

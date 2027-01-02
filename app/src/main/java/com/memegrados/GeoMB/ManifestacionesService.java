@@ -444,6 +444,46 @@ public class ManifestacionesService extends Service {
             java.util.regex.Pattern.compile("[,;\\n]+|\\s+(?:y|e)\\s+(?=[A-ZÁÉÍÓÚÑ])");
 
     /**
+     * Respaldo del ruteo de Metrobús con el panel del servidor: la lectura LOCAL de la página de
+     * Metrobús (procesarFilas, aquí mismo) es la que interpreta todos los casos, pero si en el teléfono
+     * falla, el aviso igual llega por AfectacionesMexibus y antes solo se mostraba. Caso real: L5 Recreo,
+     * "Obstrucción de carril" + "Sin servicio en dirección a Preparatoria 1": tarjeta visible y el
+     * planificador te bajaba en Recreo viniendo del norte.
+     *
+     * A propósito SOLO cubre el caso inequívoco, para no cerrar de más: un cierre ("sin servicio",
+     * cerrada, suspendida) u obstrucción de carril, CON un sentido explícito a una terminal de la
+     * línea, en estaciones nombradas tal cual en el catálogo. Sin sentido, "línea completa", rangos
+     * "A - B", retrasos o "ambos sentidos" no bloquean nada por esta vía (eso lo sigue decidiendo la
+     * lectura local, que sí distingue esos casos).
+     *
+     * @return {terminalNn, estaciónNn...} o null si la fila no describe ese caso.
+     */
+    static String[] estacionesSentidoMetrobus(int linea, String estado, String lugar, String info,
+                                              List<String> nombresLinea) {
+        if (linea < 1 || linea > 7 || nombresLinea == null) return null;
+        String sev = Planificador.norm((estado == null ? "" : estado) + " " + (info == null ? "" : info)
+                + " " + (lugar == null ? "" : lugar));
+        boolean retraso = sev.contains("retraso") || sev.contains("demora") || sev.contains("lento");
+        if (retraso || sev.contains("ambos sentidos") || sev.contains("ambas direcciones")) return null;
+        boolean carril = sev.contains("obstru") && sev.contains("carril");
+        if (!carril && !filaDescribeCierre(sev, estado)) return null;
+        String term = terminalEnTexto(linea, sev);
+        if (term == null) return null;
+        java.util.Map<String, String> cat = new java.util.HashMap<>();
+        for (String n : nombresLinea) { String nn = Planificador.norm(n); if (!nn.isEmpty()) cat.put(nn, nn); }
+        List<String> est = new ArrayList<>();
+        for (String it : itemsEstaciones(lugar == null ? "" : lugar)) {
+            String nn = Planificador.norm(it);
+            if (cat.containsKey(nn) && !nn.equals(term) && !est.contains(nn)) est.add(nn);
+        }
+        if (est.isEmpty()) return null;
+        String[] r = new String[est.size() + 1];
+        r[0] = term;
+        for (int i = 0; i < est.size(); i++) r[i + 1] = est.get(i);
+        return r;
+    }
+
+    /**
      * Separa el texto de la columna "estaciones" en nombres de estación INDEPENDIENTES, cada uno
      * ya normalizado ({@link Planificador#norm}) -- para compararlos por IGUALDAD EXACTA contra el
      * nombre normalizado de una estación del catálogo.

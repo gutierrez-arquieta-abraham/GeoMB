@@ -136,6 +136,12 @@ public final class Manifestaciones {
     // Estaciones (norm, con prefijo tal cual las indexa el planificador) bloqueadas por Mexibús
     // "Sin servicio": toda la línea queda inutilizable para el ruteo. Set aparte (no lo pisa Metrobús).
     private static final Set<String> mexibusBloq = ConcurrentHashMap.newKeySet();
+    // Metrobús: cierres de UN sentido tomados del panel del servidor (AfectacionesMexibus), clave
+    // "linea|estación" → terminales del sentido cerrado. Respaldo de la lectura local de la página
+    // de Metrobús (porSentido): si en el teléfono esa lectura falla, el aviso igual llega por el
+    // servidor y el planificador lo respeta (caso real: L5 Recreo, obstrucción de carril "sin
+    // servicio en dirección a Preparatoria 1", tarjeta visible pero ruta normal bajando ahí).
+    private static final Map<String, Set<String>> porSentidoPanel = new ConcurrentHashMap<>();
     // Bases troncales Mexibús (101-104) cuyo EXPRÉS no está disponible ahora mismo (p. ej. "solo se
     // brinda servicio ordinario"): el ordinario sigue corriendo, solo se le quita el exprés como
     // opción -- distinto de mexibusBloq, que bloquea estaciones enteras. Ver AfectMexibusFeed
@@ -174,6 +180,7 @@ public final class Manifestaciones {
         if (afectadas.contains(k)) return true;   // estado en tiempo real: ambos sentidos
         if (mexibusBloq.contains(k)) return true;   // línea Mexibús suspendida (toda la línea)
         if (contiene(porSentido, k, terminalNn)) return true;
+        if (contiene(porSentidoPanel, k, terminalNn)) return true;
         return movilidadReducida && contiene(porSentidoMR, k, terminalNn);
     }
 
@@ -248,6 +255,7 @@ public final class Manifestaciones {
         if (mexibusBloq.contains(k)) out.add(AMBOS);   // línea Mexibús suspendida
         Set<String> a = simulado.get(k);   if (a != null) out.addAll(a);
         Set<String> b = porSentido.get(k);  if (b != null) out.addAll(b);
+        Set<String> bp = porSentidoPanel.get(k);  if (bp != null) out.addAll(bp);
         if (movilidadReducida) { Set<String> c = porSentidoMR.get(k); if (c != null) out.addAll(c); }
         return out;
     }
@@ -415,6 +423,18 @@ public final class Manifestaciones {
         mexibusBloq.clear();
         mexibusBloq.addAll(nuevas);
         if (cambio) actualizado = System.currentTimeMillis();
+    }
+
+    /** Cierres de un sentido de Metrobús que vienen del panel del servidor (ver porSentidoPanel).
+     *  Las claves llegan ya armadas con la misma forma que clave(). Devuelve true si cambió. */
+    public static boolean setMetrobusPorSentidoPanel(Map<String, Set<String>> nuevas) {
+        if (nuevas == null) nuevas = new java.util.HashMap<>();
+        boolean cambio = !porSentidoPanel.equals(nuevas);
+        porSentidoPanel.clear();
+        for (Map.Entry<String, Set<String>> e : nuevas.entrySet())
+            porSentidoPanel.put(e.getKey(), new HashSet<>(e.getValue()));
+        if (cambio) actualizado = System.currentTimeMillis();
+        return cambio;
     }
 
     /** Bases troncales (101-104) cuyo exprés está fuera de servicio ahora mismo (el ordinario sigue). */

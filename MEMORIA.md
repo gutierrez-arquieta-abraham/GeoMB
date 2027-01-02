@@ -227,6 +227,14 @@ afectaciones del servicio, reportes y notificaciones push (FCM).
   Panel de estado alimentado por `AfectacionesMexibus` (JSON EC2) / local; bloqueo de ruteo por sin servicio / circuito / paso de largo.
   **Nota:** `AfectacionesMexibus` NO filtra por rango de línea → el mismo JSON (`/data/afectaciones_mexibus.json`, ahora fusión de Mexibús + Metrobús +
   manuales, ver Backend) alimenta el panel de **ambos** sistemas y **persiste** (ya no depende de cachar el push FCM).
+- **Ruteo Metrobús con el panel (respaldo, ene-2027):** el bloqueo por estación/sentido de Metrobús lo decide
+  `ManifestacionesService` (lectura local); si esa lectura falla en el teléfono, antes la tarjeta se veía pero el planificador
+  la ignoraba (caso real: L5 Recreo, «Obstrucción de carril» + «Sin servicio en dirección a Preparatoria 1», te bajaba ahí
+  viniendo del norte). Ahora `AfectacionesMexibus` también toma de las filas 1–7 del panel SOLO el caso inequívoco
+  (`ManifestacionesService.estacionesSentidoMetrobus`: cierre u obstrucción de carril + sentido explícito + estaciones con
+  nombre exacto; nada con retraso, «ambos sentidos», rangos «A - B» ni «línea completa») → `Manifestaciones.porSentidoPanel`,
+  que consultan `bloqueadoHacia`/`sentidosBloqueados`. El planificador ya sabe seguir a la siguiente estación y regresar
+  (transbordo al sentido contrario de la misma línea). Test: `AfectacionesMexibusSentidoMetrobusTest`.
 
 ### Tocar una notificación abre su módulo — `DestinoNotif.java` (dic 2026)
 Todas las notificaciones arman su PendingIntent con `DestinoNotif` (extra `destino_notif`); `MainActivity.irADestino()` y
